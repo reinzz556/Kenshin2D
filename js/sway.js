@@ -21,6 +21,13 @@ export function setupSway(env) {
     side:  { k: 135, c: 6.2, gain: 0.76, grav: 0.22, z: 0.70, turn: 1.25, drag: 0.65, seed: 2.7 },
     back:  { k: 95,  c: 5.2, gain: 0.85, grav: 0.28, z: -0.75, turn: 1.30, drag: 0.75, seed: 4.3 },
   };
+  // model.motionScale の bangs・side（char.json。書かなければ、全体の sway と同じ = 前と同じ）: 前髪・横髪だけの揺れの倍率。
+  // 全体を 1.5 倍にすると、前髪の下の土台（頭頂ベース）の直した所が、揺れたときに目立った。前の髪だけ、前の大きさ（1）に戻せるようにした
+  const MS = (model && model.motionScale) || {};
+  const MS_ALL = typeof MS.sway === 'number' && MS.sway > 0 ? MS.sway : 1;
+  const grpScale = (grp) => (typeof MS[grp] === 'number' && MS[grp] > 0 ? MS[grp] / MS_ALL : 1);
+  for (const k in SWAY) SWAY[k].gs = grpScale(k);
+  for (const k in CLUMP_SWAY) CLUMP_SWAY[k].gs = grpScale(k);
   // w2 は毛先の速さ（毛先もばねにして、行きすぎてから戻る）。by・wy は上下のはずみ
   for (const k in SWAY) Object.assign(SWAY[k], { phi: 0, w: 0, phi2: 0, w2: 0, by: 0, wy: 0, seed: Math.random() * 10, yv: 0, ys: 0 });
   // 房（レイヤー）ごとのばね。種類ごとの値（SWAY）を元に、速さ・止まりやすさ・大きさを少しずつ変えた、別々のばねを持たせる
@@ -138,13 +145,14 @@ export function setupSway(env) {
     const one1 = (s, g, K, C, G, seed) => {   // s: ばねの状態、g: 種類ごとの値、K・C・G: 速さ・止まりやすさ・大きさ
       if (forcedSway !== null) { s.phi = s.phi2 = forcedSway; s.by = q.has('swayBy') ? +q.get('swayBy') : 0; return; }
       // 振り向きのぶん: 前と同じ「頭の横位置の目安」に入っていた分（150px）を引いて、その髪の前後の位置に応じた分に置き換える
-      const yv = yawV * (g.z * g.turn - 150 / R0) * tune.turn * USER.sway;
+      const us = USER.sway * (g.gs || 1);
+      const yv = yawV * (g.z * g.turn - 150 / R0) * tune.turn * us;
       const dyv = yv - s.yv; s.yv = yv;
       s.ys += (yv - s.ys) * (1 - Math.exp(-dt * 14));                 // ならした速さ（流れる量に使う）
-      const flow = clamp(s.ys * 0.00022 * g.drag * tune.sway * USER.sway / 1.5, -0.16, 0.16);
+      const flow = clamp(s.ys * 0.00022 * g.drag * tune.sway * us / 1.5, -0.16, 0.16);
       const rest = -roll * g.grav - flow + 0.006 * Math.sin(time * 0.0011 + seed) * (ST.idle ? 1 : 0);
-      s.w -= ((dv + dyv) * G * tune.sway * USER.sway) / 900;
-      s.wy -= (dvy * G * tune.sway * USER.sway) / 1500;
+      s.w -= ((dv + dyv) * G * tune.sway * us) / 900;
+      s.wy -= (dvy * G * tune.sway * us) / 1500;
       for (let i = 0; i < steps; i++) {
         s.w += (-K * (s.phi - rest) - C * s.w) * h;
         s.phi += s.w * h;

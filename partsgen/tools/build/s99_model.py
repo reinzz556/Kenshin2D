@@ -149,6 +149,19 @@ if KEY_EYE and KEY_EYE_IMG:
             conv_ = lambda arr: [round(float(t), 1) for t in np.interp(xs_, mx_[od_], (oy + S * (cyL_ + (kb_[1] + np.asarray(arr, np.float32) * syk_ - cyL_) * ksy_ + KDY_ + wdy_))[od_])]
             KE_[tom][nm_] = {"T": conv_(k_["T"]), "B": conv_(k_["B"]), "L": conv_(k_["L"]), "closed": bool(k_.get("closed"))}
             RNG_[(tom, nm_)] = (float(mx_.min()), float(mx_.max()), adj_)
+            if nm_ == "open":
+                # 知らせるだけ（書き出しは変えない）: 開いた目の線（上のふち T・下のふち B）が、目頭の端から、同じ値のまま平らに続く列の数
+                # （シートの白目が、目の枠の絵より目頭の側で短く、端の値で延びた所）。多いと、目頭で、まつげの帯の折れ・白目のかけらが出やすい
+                # （kuro の L: 20 列）。R の目頭 = 右の端、L = 左の端。PY calib の「4 目頭の段」と同じ数え方
+                To_, Bo_ = KE_[tom]["open"]["T"], KE_[tom]["open"]["B"]
+                if tom == "L":
+                    To_, Bo_ = To_[::-1], Bo_[::-1]
+                fl_ = 1
+                while fl_ < len(To_) and To_[-1 - fl_] == To_[-1] and Bo_[-1 - fl_] == Bo_[-1]:
+                    fl_ += 1
+                if fl_ >= 12:
+                    print("  目のキー %s: 開いた目の線が、目頭の端から %d 列、平らに延びる（目頭を 7 倍に拡大して、折れ・白目のかけらを見る。"
+                          "PY calib の「4 目頭の段」）" % (tom, fl_))
             if CHAR.get("key_eye_trim"):
                 # キーの線が無い列（シートの白目の外）では、目の開き（L − B）を 0 にする（char.json の key_eye_trim: true。書かなければ前と同じ）。
                 # モデルの白目の絵（目の枠の絵から取る）が、シートの白目より、目頭・目尻の側へ広いと、線の無い列は、端の値のまま平らに延びる。
@@ -272,10 +285,13 @@ if KEY_MOUTH and KEY_MOUTH_IMG:
                                   for nm_, k_ in ((n_, KEY_MOUTH["keys"][km_src(n_)]) for n_ in KEY_MOUTH["keys"])}}   # key_mouth_alias: 線も、使う絵のキーのもの
 # eyeLineClip: true で、下まつげ・目尻の線・二重の線を、顔の輪郭の内側だけに描く（奥の目が輪郭をまたぐキャラ。書かなければ前と同じ）
 # diffAttach: {"涙": "eye", "汗": "eye"} のように、表情の差分を、目と同じ動きにする（目のすぐ下に描いた涙・汗の粒。書かなければ、肌の面）
+# browTune: {"minAngle": -0.25, "pinchOnNeg": 1.0, "pinchX": 14, "pinchY": 7}（クール系。眉をハの字にせず、その分を眉間寄せに変える。書かなければ前と同じ）
+# motionScale: 揺れの大きさの倍率 {"sway": 髪と飾り, "body": 体の動き, "bangs"・"side": 前髪・横髪だけ（書かなければ sway と同じ）}（エンジンが、使う人の好みに掛ける。書かなければ 1 = 前と同じ）
+# style: 表情のスタイル（"cool" など。書いたときだけ model.json に入る。エンジンは、おまかせのデモの台本を選ぶのに使う）
 # hairWrap: 後ろの房を、形を保ったまま、頭のまわりを回る塊として動かす強さ（0〜1。エンジンの HAIR_WRAP。頭の横に大きく張り出した房があるキャラ）
 # bodyTurn3d・legCurve・hipLean・hipStatic・mouseRoll・headSpring・bodyY・legIK: 体のひねり・脚の重心・首のかしげ・頭の追いかけ方（エンジンの同じ名前の項目。書かなければ前と同じ）
-for k_ in ("browAmp", "browTint", "lashOver", "lidShadow", "expr", "exprHide", "pinAttach", "mouthKeySharp", "keyMouthShapes", "noseAxis", "hairWrap", "diffAttach", "eyeLineClip", "hatDome",
-           "bodyTurn3d", "legCurve", "hipLean", "hipStatic", "mouseRoll", "headSpring", "bodyY", "legIK", "keyEyeUnderFade", "camMouth", "exprAlt", "format", "keyEyeCreaseFollow", "keyEyeCreaseSmooth", "puruCamSync"):
+for k_ in ("browAmp", "browTint", "browTune", "lashOver", "lidShadow", "expr", "exprHide", "pinAttach", "mouthKeySharp", "keyMouthShapes", "noseAxis", "hairWrap", "diffAttach", "eyeLineClip", "hatDome",
+           "bodyTurn3d", "legCurve", "hipLean", "hipStatic", "mouseRoll", "headSpring", "bodyY", "legIK", "keyEyeUnderFade", "keyMouthSmile", "camMouth", "exprAlt", "format", "keyEyeCreaseFollow", "keyEyeCreaseSmooth", "puruCamSync", "style", "motionScale"):
     if CHAR.get(k_) is not None:
         MODEL[k_] = CHAR[k_]                        # 眉の動きの大きさ、キャラごとの表情の足し・上書き。pinAttach: 髪飾りの動き（"skin" = 頭の面に沿う）
 if CHAR.get("iris_hl_split"):
