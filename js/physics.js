@@ -7,7 +7,8 @@ export function setupPhysics(env) {
   //   id・label   操作パネル（「飾りごとに決める」「揺れ物」）と書き出しで使う名前。label は、使う人が読んで分かる言葉にする
   //   layers      動かすレイヤーの名前（複数可。最初の 1 枚の箱を、支点と長さの基準にする）
   //   attach      何に付いているか。'hat' 頭（帽子と同じ動き）/ 'pin' 頭（髪飾りと同じ。向きで曲げない）/ 'body' 体
-  //   type        'jelly'    ぷるんと弾む。支点より上は伸び縮みしながら遅れて揺れ、支点より下（ふち）はさらに遅れて波打つ
+  //   type        'tail'     ふさふさした長いしっぽ（3 段のばねで S 字に波打つ。下の PHYS_DEF.tail の説明）
+  //               'jelly'    ぷるんと弾む。支点より上は伸び縮みしながら遅れて揺れ、支点より下（ふち）はさらに遅れて波打つ
   //               'cloth'    布のようにしなる（支点から先へ行くほど大きく、遅れて揺れる）
   //               'pendulum' 長さを保って吊り下がる（絵を伸ばさず、弧を描いて曲がる。かしげると真下へ垂れる）
   //               'sprout'   根元（支点）から上へ伸びる毛（アホ毛・立った毛束）。根元は動かさず、根元のまわりに、重さのある毛束として揺れる:
@@ -21,6 +22,9 @@ export function setupPhysics(env) {
   //   k2・c2      先（phi2）のばねの速さ・止まりやすさ。根元の k・c に掛ける倍率（書かなければ前と同じ: sprout 1.8・1.3、ほか 0.55・0.45）
   //   twitch      ときどき、ぴくっと動く {"every": [最短, 最長]（秒）, "kick": 速さ（ラジアン毎秒。＋で時計回り）, "n": 回数（省略 1）, "gap": 間（秒。省略 0.13）}
   //               （書かなければ前と同じ）。待機中（手で止めていないとき）だけ。速さを足すだけで、あとは、ばねが戻す
+  //   wag         いつも、ゆっくり左右に振る {"deg": 振れ幅（度。止まる向きを振る量）, "period": 1 往復の秒（省略 1.8）}（書かなければ前と同じ）。
+  //               犬のしっぽ。止まる向きを波で動かすだけなので、根元はばねで少し遅れ、先（phi2）は、さらに遅れて、ふわっと大きく追う。
+  //               速さの違う 2 つの波を重ねて、同じ振り方のくり返しに見えないようにする。大きさは、使う人の「揺れ」の好みに合わせる
   const PHYS_DEF = {
     jelly: { k: 120, c: 6, gain: 1, grav: 0, tip: 1.6, squash: 1, pulse: 0, max: 0.35 },
     cloth: { k: 110, c: 8, gain: 1, grav: 0.3, tip: 1.7, squash: 1, pulse: 0, max: 0.5 },
@@ -38,6 +42,13 @@ export function setupPhysics(env) {
     // 胴の側（内側）へは inMax（省略で max の 0.42 倍）で、外へは max で、やわらかく頭打ちにする（内へ振れた腕が、スカートの前へ深くかぶさらない）。
     // side: -1 画面の左の腕 / 1 右の腕（省略で、支点が顔の中心線のどちらにあるかで決める）。turn: 体の向き（body.tw）に合わせて、止まる向きをずらす量
     arm: { k: 55, c: 6.4, gain: 1, grav: 0.35, tip: 1.2, squash: 0, pulse: 0, max: 0.095 },
+    // 'tail' ふさふさした長いしっぽ（書かなければ使わない）。根元（phi）→ 中ほど（phi2）→ 先（phi3）の 3 段のばねで、S 字に遅れて波打つ。
+    // 体の動きは、付け根の動きを、しっぽ全体に平行に写す（足元へ引っ張られない。hangBody: false で、ほかの物と同じ bodyT）。
+    // spine: 曲がったしっぽの中心線（箱に対する割合 [[x, y], ...]。上から順）。書くと、中心線に沿って曲げる（書かなければ、支点から真下の線）。
+    // k3・c3・tip3: 先のばね（根元の k・c に掛ける倍率）と、中ほどに対する行きすぎ。flow: 体が横へ動くと、空気の抵抗で、後ろへたなびく。
+    // puff: 動いたとき、中ほどがふくらむ量。furLag: 外側の毛が、中心より遅れる量。liftY: 動いたとき、先がふわっと浮く量。
+    // wag: いつも、ゆっくり振る（{"deg", "period"}。表情が変わっても、振りの位置は飛ばない）。wagExpr: 表情ごとの振れ幅・速さの倍率 {"表情": {"deg", "speed"}}
+    tail: { k: 22, c: 2.8, gain: 1.65, grav: 0.35, k2: 0.58, c2: 0.58, tip: 1.45, k3: 0.42, c3: 0.52, tip3: 1.35, flow: 1.15, squash: 0.6, puff: 0.045, furLag: 0.08, liftY: 0.35, max: 0.48, pulse: 0 },
   };
   // 揺れ物の付き方を「固い板」にする（spec.frame。書かなければ前と同じ attach の動き）: 付いている点（frame.anchor。省略で支点）の動きだけを、
   // 揺れ物の全体に一次の変換として掛ける（makeFrame）。点ごとに頭の面へ沿わせないので、硬い物（ヘッドホン・アンテナ・ピアス）の形が曲がらない。
@@ -66,13 +77,78 @@ export function setupPhysics(env) {
     s.hw = Math.max(8, base.w / 2);
     s.rad = Math.max(s.up, 0.9 * Math.max(s.px - base.x, base.x + base.w - s.px));           // 支点から、いちばん遠い所までの目安（sprout）
     s.def = {}; for (const sl of PHYS_SLIDERS) s.def[sl.key] = s[sl.key];
+    if (s.type === 'tail') initTail(s, spec, base);
     PHYS.push(s); PHYS_BY_ID[s.id] = s;
     for (const n of spec.layers) PHYS_BY_LAYER[n] = s;
+  }
+  // しっぽ（'tail'）の背骨: 支点から下を N 等分した点ごとの、止まっているときの中心線の x（spineX）と、点から点への差（dsx・dsy）。
+  // 毎コマ、曲がった中心線（tCurve）を 1 回だけ作り、頂点の変形は、それを引くだけにする（配列は、ここで 1 回だけ作る）
+  function initTail(s, spec, base) {
+    const N = 24;
+    Object.assign(s, { phi3: 0, w3: 0, lift: 0, wagPhase: s.seed, wagDegM: 1, wagSpdM: 1 });
+    const sp = Array.isArray(spec.spine) && spec.spine.length >= 2 ? spec.spine.map((v) => [+v[0], +v[1]]).sort((a, b) => a[1] - b[1]) : null;
+    const xAt = (fy) => {   // 箱の高さの割合 fy での、中心線の x の割合（点の間は、なめらかにつなぐ）
+      if (fy <= sp[0][1]) return sp[0][0];
+      for (let i = 0; i < sp.length - 1; i++) {
+        if (fy <= sp[i + 1][1]) { const u = (fy - sp[i][1]) / Math.max(1e-6, sp[i + 1][1] - sp[i][1]); return lerp(sp[i][0], sp[i + 1][0], u * u * (3 - 2 * u)); }
+      }
+      return sp[sp.length - 1][0];
+    };
+    s.spineX = new Float32Array(N + 1); s.dsx = new Float32Array(N);
+    for (let i = 0; i <= N; i++) s.spineX[i] = sp ? base.x + xAt((s.py + (i / N) * s.len - base.y) / base.h) * base.w : s.px;
+    s.spineX[0] = s.px;
+    for (let i = 0; i < N; i++) s.dsx[i] = s.spineX[i + 1] - s.spineX[i];
+    s.dsy = s.len / N;
+    // 外・内: side は、しっぽの先が、付け根から見て画面のどちらへ出ているか（1 右・-1 左。spec.side で決めてもよい）。
+    // 体の側（内）へは inMax（書かなければ max と同じ）で頭打ちにする（脚の前・脚の間へ、先が深く入りこまないように）
+    s.side = spec.side === 1 || spec.side === -1 ? spec.side : (s.spineX[N] !== s.px ? Math.sign(s.spineX[N] - s.px) : s.px < HX ? -1 : 1);
+    s.inM = typeof spec.inMax === 'number' ? spec.inMax : s.max;
+    s.tCurve = { sx: new Float32Array(N + 1), sy: new Float32Array(N + 1), a: new Float32Array(N + 1), w: new Float32Array(N + 1) };
+    buildTailCurve(s);
+  }
+  function buildTailCurve(s) {
+    const { sx, sy, a, w } = s.tCurve, N = sx.length - 1;
+    const lenScale = 1 + clamp(s.by * s.squash, -0.045, 0.045);
+    // 先の角度は、上限（max の 1.85 倍）へ、やわらかく近づける（強く振ったとき、先が上限で、かくっと止まって見えないように）
+    const ex = s.exNow || 0, dp = s.phi3 - ex, M3 = (dp * s.side < 0 ? s.inM : s.max) * 1.85, p3 = ex + M3 * Math.tanh(dp / M3);
+    for (let i = 0; i <= N; i++) {
+      // 根元（phi）→ 中ほど（phi2）→ 先（phi3）へ、なめらかにつなぐ
+      const t = i / N, p1 = Math.pow(t, 1.2), p2 = Math.pow(t, 2.4);
+      a[i] = s.phi + (s.phi2 - s.phi) * p1 + (p3 - s.phi2) * p2;
+      w[i] = s.w + (s.w2 - s.w) * p1 + (s.w3 - s.w2) * p2;
+    }
+    sx[0] = s.px; sy[0] = s.py;
+    for (let i = 0; i < N; i++) {
+      const am = 0.5 * (a[i] + a[i + 1]), cm = Math.cos(am), sm = Math.sin(am), dx = s.dsx[i], dy = s.dsy * lenScale;
+      sx[i + 1] = sx[i] + dx * cm + dy * sm;
+      sy[i + 1] = sy[i] - dx * sm + dy * cm;
+    }
   }
   const forcedPhys = q.has('physPhi') ? +q.get('physPhi') : null, forcedPhysBy = q.has('physBy') ? +q.get('physBy') : 0;   // 確認用: 揺れを決まった量で止める
   let physPulse = 0;
   // 揺れ物の変形（モデルの座標の中で動かす。このあと attach の動きを掛ける）
   function physShift(s, x, y, out) {
+    if (s.type === 'tail') {
+      const d = y - s.py;
+      if (d <= 0) {   // 支点より上（付け根）は、根元の角度 phi で回すだけ（支点の高さで折れ目を作らない）
+        const l = x - s.px, c = Math.cos(s.phi), sn = Math.sin(s.phi);
+        out[0] = s.px + d * sn + l * c; out[1] = s.py + d * c - l * sn;
+        return;
+      }
+      const { sx, sy, a, w } = s.tCurve, N = sx.length - 1;
+      const dd = Math.min(d, s.len), t = dd / s.len, f = t * N, i = Math.min(Math.floor(f), N - 1), u = f - i;
+      const cx = sx[i] + (sx[i + 1] - sx[i]) * u, cy = sy[i] + (sy[i + 1] - sy[i]) * u;
+      const ang = a[i] + (a[i + 1] - a[i]) * u, wLoc = w[i] + (w[i + 1] - w[i]) * u;
+      const restX = s.spineX[i] + (s.spineX[i + 1] - s.spineX[i]) * u, ca = Math.cos(ang), sa = Math.sin(ang), l = x - restX;
+      // 動いたとき、中ほどが、もふっとふくらむ（根元と先は、ふくらませない）
+      const puffAmt = 1 + (s.puff || 0) * (s.lift + Math.max(0, -s.by * s.squash * 0.6)) * Math.sin(Math.PI * Math.pow(t, 0.85));
+      // 中心から遠い外側の毛ほど、動く向きと逆へ、少し遅れる
+      const ln = clamp(l / s.hw, -1, 1), furShift = -clamp(wLoc * (s.furLag || 0), -0.22, 0.22) * s.hw * ln * ln * sstep(0.15, 0.9, t);
+      const lEff = l * puffAmt + furShift, ex = d - dd;
+      const floatY = -s.len * 0.022 * s.lift * (s.liftY || 0) * Math.pow(t, 1.5);   // 動いたときだけ、先がふわっと浮く
+      out[0] = cx + ex * sa + lEff * ca; out[1] = cy + ex * ca - lEff * sa + floatY;
+      return;
+    }
     if (s.type === 'rigid') {   // 固い物: 支点のまわりに回るだけ（曲げない・伸ばさない）
       const c = Math.cos(s.phi), sn = Math.sin(s.phi), dx = x - s.px, dy = y - s.py;
       out[0] = s.px + dx * c - dy * sn; out[1] = s.py + dx * sn + dy * c;
@@ -164,7 +240,7 @@ export function setupPhysics(env) {
     // 飾りは、髪の面に寝ているので、奥へ向くと幅が縮むが、そこから下がっている真珠は、丸いまま）
     const hang = !!(s.hang && fr);
     return {
-      cell: s.cell || (s.type === 'pendulum' || s.type === 'sprout' ? 14 : s.type === 'cloth' ? 24 : s.type === 'skirt' || s.type === 'arm' ? 28 : 40), phys: s,
+      cell: s.cell || (s.type === 'pendulum' || s.type === 'sprout' ? 14 : s.type === 'tail' ? 20 : s.type === 'cloth' ? 24 : s.type === 'skirt' || s.type === 'arm' ? 28 : 40), phys: s,
       deform: (x, y, out) => {
         if (hang) {
           physShift(s, x, y, tmpP);
@@ -189,6 +265,13 @@ export function setupPhysics(env) {
           const gw = sstep(0, 0.14, (y - rootS.py) / rootS.len);
           out[0] = lerp(bx, wx, gw); out[1] = lerp(by, wy, gw);
         }
+        else if (att === 'body' && ((rootS.type === 'tail' && rootS.hangBody !== false) || rootS.hangBody)) {
+          // しっぽ（hangBody）: 付け根での体の動きを、そのまま平行に写す（bodyT は、足元へ向けて弱めるので、先がブーツの横に留まって見えた）
+          bodyT(sx, sy, out); const bx = out[0], by = out[1];
+          bodyT(rootS.px, rootS.py, out);
+          const wx = sx + (out[0] - rootS.px), wy = sy + (out[1] - rootS.py), gw = sstep(0, 0.10, (y - rootS.py) / rootS.len);
+          out[0] = lerp(bx, wx, gw); out[1] = lerp(by, wy, gw);
+        }
         else if (att === 'body') bodyT(sx, sy, out);
         else if (att === 'skin') { surfMap(SKIN, sx, sy, out); headPose(out); }   // 頭の面に沿う（耳と同じ。頭の横の結び目など。頭の端の外の物は、端と一緒に動く）
         else if (att === 'pin') env.pin.apply(sx, sy, out);
@@ -211,6 +294,7 @@ export function setupPhysics(env) {
       if (forcedPhys !== null || forcedSway !== null) {
         s.phi = s.phi2 = forcedPhys !== null ? forcedPhys : forcedSway; s.by = forcedPhysBy;
         if (s.type === 'skirt') { s.lift = Math.min(0.18, Math.abs(s.phi) * 0.4); s.phase = 0; }
+        if (s.type === 'tail') { s.phi3 = s.phi; s.lift = Math.min(0.22, Math.abs(s.phi) * 0.45); buildTailCurve(s); }
         continue;
       }
       if (s.type === 'skirt') {
@@ -237,6 +321,7 @@ export function setupPhysics(env) {
         s.phase = (s.phase || 0) + dt * (2.6 + Math.min(4.0, Math.abs(s.w2) * 3.0));
         continue;
       }
+      if (s.type === 'tail') { stepTail(s, dt, steps, h, onB(s) ? dvB : dv, onB(s) ? dvyB : dvy, bvy, roll, time); continue; }
       const onBody = s.attach === 'body';
       const a = onBody ? dvB : dv, ay = onBody ? dvyB : dvy;
       // 振り子は、頭（体）の傾きと同じ向きに振ると真下へ垂れる（headPose・bodyT は、roll が正で時計回り）。
@@ -250,6 +335,10 @@ export function setupPhysics(env) {
         rest += -sd * clamp(bvy * 0.00028 * s.liftY, -0.07, 0.07);
       }   // spec.turn: 体の向きに合わせて、止まる向きをずらす（腕: 右を向くと、両腕が少し左へ = 奥の腕は胴の後ろへ、手前の腕は外へ）
       const sg = s.gain * USER.sway * s.ug;   // 大きさ = キャラの初期値 × 使う人の好み（全体 × 飾りごと）
+      if (s.wag) {   // いつも、ゆっくり左右に振る（spec.wag。犬のしっぽ）
+        const wph = (2 * Math.PI * time) / (1000 * (s.wag.period || 1.8)) + s.seed;
+        rest += (typeof s.wag.deg === 'number' ? s.wag.deg : 3) * DEG * USER.sway * s.ug * (0.85 * Math.sin(wph) + 0.15 * Math.sin(2.37 * wph + 1.3));
+      }
       // spec.flow（書かなければ 0 = 前と同じ）: 頭が横へ動く速さに合わせて、空気の抵抗で、先が後ろへたなびく（垂れ耳。ゆっくり動かしても、ふわっと遅れる）
       const flow = s.flow ? clamp(-(onBody ? bodyVX : env.headVX) * 0.00022 * s.flow * sg, -0.10, 0.10) : 0;
       s.w -= (a * sg) / 550;
@@ -289,6 +378,48 @@ export function setupPhysics(env) {
       s.by = clamp(s.by, -0.09, 0.09);
       if (s.stiff) { s.phi2 = s.phi; s.w2 = s.w; }   // まっすぐのまま振れる（先の遅れを持たない）
     }
+  }
+  // しっぽ（'tail'）の 1 コマ: 3 段のばね（根元 → 中ほど → 先）。表情で、止まる向き（expr）と、振り方（wagExpr）が変わる
+  const onB = (s) => (s.attach || 'body') === 'body';
+  function stepTail(s, dt, steps, h, a, ay, bvy, roll, time) {
+    const onBody = onB(s);
+    const ex = s.expr ? (s.expr[env.exprName] || 0) * DEG : 0, sg = s.gain * USER.sway * s.ug;
+    s.exNow = ex;
+    const we = s.wagExpr && s.wagExpr[env.exprName], fe = 1 - Math.exp(-dt * 3.0);
+    s.wagDegM += ((we && typeof we.deg === 'number' ? we.deg : 1) - s.wagDegM) * fe;
+    s.wagSpdM += ((we && typeof we.speed === 'number' ? we.speed : 1) - s.wagSpdM) * fe;
+    let wagAng = 0;
+    if (s.wag) {   // 振りの位置は、速さを足していく（表情で速さが変わっても、飛ばない）
+      s.wagPhase += dt * (2 * Math.PI / (s.wag.period || 2.8)) * s.wagSpdM;
+      const wave = 0.78 * Math.sin(s.wagPhase) + 0.22 * Math.sin(1.63 * s.wagPhase + 1.1);
+      wagAng = (typeof s.wag.deg === 'number' ? s.wag.deg : 3.8) * DEG * USER.sway * s.ug * s.wagDegM * wave;
+    }
+    let rest = (onBody ? body.roll : roll) * s.grav + ex + wagAng;
+    if (s.turn) rest += s.turn * body.tw;
+    const vx = onBody ? bodyVX : env.headVX, flow = s.flow ? clamp(-vx * 0.00028 * s.flow * sg, -0.18, 0.18) : 0;
+    s.w -= (a * sg) / 520;
+    s.wy -= (ay * sg) / 1000 + (Math.abs(a) * sg) / 8000;
+    const k2 = s.k * s.k2, c2 = s.c * s.c2, k3 = s.k * s.k3, c3 = s.c * s.c3;
+    for (let i = 0; i < steps; i++) {
+      s.w += (-s.k * (s.phi - (rest + flow * 0.35)) - s.c * s.w) * h;
+      s.phi += s.w * h;
+      s.w2 += (-k2 * (s.phi2 - (rest + (s.phi - rest) * s.tip + flow * 0.85)) - c2 * s.w2) * h;
+      s.phi2 += s.w2 * h;
+      s.w3 += (-k3 * (s.phi3 - (rest + (s.phi2 - rest) * s.tip3 + flow * 1.35)) - c3 * s.w3) * h;
+      s.phi3 += s.w3 * h;
+      s.wy += (-s.k * 1.4 * s.by - s.c * 0.85 * s.wy) * h;
+      s.by += s.wy * h;
+    }
+    const lo = s.side > 0 ? s.inM : s.max, hi = s.side > 0 ? s.max : s.inM;   // 正の角は、先を画面の右へ振る
+    s.phi = clamp(s.phi, ex - lo, ex + hi);
+    s.phi2 = clamp(s.phi2, ex - lo * 1.45, ex + hi * 1.45);
+    s.phi3 = clamp(s.phi3, ex - lo * 3, ex + hi * 3);   // 絵に使うときは、max の 1.85 倍へ、やわらかく頭打ち（buildTailCurve）
+    s.by = clamp(s.by, -0.07, 0.07);
+    // 空気の浮き・ふくらみ（上がるのは速く、落ちるのは、ゆっくり）
+    const energy = s.w2 * s.w2 * 0.14 + s.w3 * s.w3 * 0.10 + Math.abs(s.phi3 - s.phi) * 0.45 + Math.max(0, bvy - 15) * 0.0005;
+    const liftT = clamp(energy * Math.min(sg, 2.2), 0, 1.0);
+    s.lift += (liftT - s.lift) * (1 - Math.exp(-dt * (liftT > s.lift ? 9.0 : 2.8)));
+    buildTailCurve(s);
   }
   return { PHYS, PHYS_BY_LAYER, PHYS_SLIDERS, physPart, stepPhys };
 }
