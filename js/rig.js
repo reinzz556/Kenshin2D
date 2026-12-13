@@ -12,7 +12,7 @@ export function setupRig(env) {
   const FACE_TOP = model.curves.face.y0, FACE_H = model.curves.face.R.length;
   const PIV = [1500, 1140];              // かしげの回転中心
   const pose = { sinY: 0, cosY: 1, sinP: 0, cosP: 1, sr: 0, cr: 1, ox: 0, oy: 0, down: 0 };
-  const body = { breath: 0, sway: 0, roll: 0, act: 0, tw: 0, sh: 0, sv: 0, sx: null, rv: 0, rx: null, tv: 0, hb: 0, hip: 0, hv: 0, by: 0, byv: 0 };
+  const body = { breath: 0, sway: 0, roll: 0, act: 0, tw: 0, sh: 0, sv: 0, sx: null, rv: 0, rx: null, tv: 0, hb: 0, hip: 0, hv: 0, by: 0, byv: 0, shL: 0, shR: 0, shLv: 0, shRv: 0 };
   const FACE_ROWS = model.curves.face, R0 = Math.max(...FACE_ROWS.R);
   const knots = (pts) => (y) => {         // なめらかな折れ線
     if (y <= pts[0][0]) return pts[0][1];
@@ -197,7 +197,7 @@ export function setupRig(env) {
     // 体の左右ひねり歪み（tw）や強い斜めシアーは入れず、ごく軽い平行追従＋剛体回転＋呼吸の上下のみ
     // ※ body.sway 自体は stepPhys のアクセサリー揺れ駆動のため維持する
     let sx = body.sway * 0.18 * Math.min(k, 1), shY = 0;
-    if (tune.bodyTurn > 0) {   // body.tw = sin(向き)×0.1×体の動き（ばねで遅れる）。胸から腰までが、ほぼ同じだけ寄り（腰の下から、なだらかに弱まる）、胴のふちは中ほどより少なく寄る
+    if (tune.bodyTurn > 0) {   // body.tw = sin(向き)×0.1×体の動き（100% まで）×0.75（ばねで遅れる。render.js の twK）。胸から腰までが、ほぼ同じだけ寄り（腰の下から、なだらかに弱まる）、胴のふちは中ほどより少なく寄る
       const wT = clamp((BODY_BOTTOM + 540 - y) / 900, 0, 1);
       if (BT3) {
         const u = clamp(dx / BT3.r, -1, 1), tw1 = tune.bodyTurn * body.tw * 10, ws = wT * wT * (3 - 2 * wT);
@@ -209,6 +209,10 @@ export function setupRig(env) {
     out[1] = BODY_BOTTOM + dx * sr + dy * cr - body.breath * 6 * k - body.act * Math.min(k, 1) - body.sh * Math.min(Math.abs(dx) / 600, 1.0) * Math.min(k, 1) * 0.5;
     if (shY) out[1] += shY;
     if (body.by && !BODY_Y_NOFADE) out[1] += body.by;   // 体の上下（model.bodyY。書かなければ 0。noFade のときは bodyT の最後で足す）
+    // ボディトラッキングの肩上げ（body.shL 画面の左・shR 右。+ で上へ px。0 のときは何もしない = 前と同じ）。
+    // 首元（中心から 140px まで）は動かさず、肩の外ほど持ち上げる。腰（BODY_BOTTOM）から 900px 上より下は、なだらかに 0 へ
+    const shSide = dx < 0 ? body.shL : body.shR;
+    if (shSide) out[1] -= shSide * sstep(140, 560, Math.abs(dx)) * sstep(BODY_BOTTOM, BODY_BOTTOM - 900, y);
   }
 
   // 目・眉・口・鼻などの「パーツ」。絵は曲げない。基準点を 3D 回転で動かし、形には、向きに応じた縮みだけを掛ける。

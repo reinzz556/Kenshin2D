@@ -82,11 +82,16 @@ export async function setupInput(env) {
   ST.landmarker = null; ST.camReady = false; ST.camStarting = false; ST.lastVideoTime = -1;
   // 読み取る物の切り替え（顔・体・手）。パネルの「トラッキング」で切り替える。
   // 「カメラ」を押すたびに、顔だけに戻す（ST.resetTrack。ui.js の setMode が呼ぶ）。体と手は、使う人が入れたときだけ読む（ブラウザには覚えない。使う人の希望）。
-  // 体と手は、今は確認の小窓に描くだけで、アバターの動きには、まだ使わない（読み取った点は ST.pose・ST.hands に置く。上半身・手を動かすときの足掛かり）。
+  // 体は、上半身の向き・肩上げ・傾き・重心の移動に使う（ST.bodyTrack。点から値を出す所は bodypose.js。体に掛けるのは render.js）。
+  // 手は、今は確認の小窓に描くだけで、アバターの動きには、まだ使わない（読み取った点は ST.hands）。
   // 体と手のモデルは、入れたときに初めて読み込む（入れていなければ、重さは前と同じ）。顔を外すと、カメラでは顔を読まず、正面でまばたきだけする
   try { localStorage.removeItem('keshin2d.ui.camTrack.v1'); } catch (e) { /* 前の版が覚えていた選び方を消す。消せなくても使わない */ }
   ST.track = { face: true, body: false, hand: false };
-  ST.pose = null; ST.hands = null;
+  ST.pose = null; ST.poseWorld = null; ST.hands = null;
+  // ボディトラッキングの値（w: 効かせる重み 0〜1。基準を合わせている間と、見失ったときは 0 へ）。「体」を外すと、0 に戻す
+  ST.bodyTrack = { w: 0, yaw: 0, shL: 0, shR: 0, roll: 0, shiftX: 0, shiftY: 0, calibrating: false };
+  const bodyTracker = (await import('./bodypose.js?v=' + JS_V)).createBodyTracker(ST.bodyTrack);
+  ST.recalibBody = () => bodyTracker.recalib();   // 「体の正面を合わせ直す」: 今の姿勢を、正面・肩の高さの基準にし直す
   const trk = { mp: null, files: null, body: null, hand: null, loading: { body: false, hand: false }, ms: 0 };
   async function loadTracker(kind) {
     if (!trk.mp || trk[kind] || trk.loading[kind]) return;
@@ -111,7 +116,11 @@ export async function setupInput(env) {
     if (!(kind in ST.track)) return;
     ST.track[kind] = !!on;
     if (kind === 'face' && !on) faceRest();
-    if (kind === 'body' && !on) ST.pose = null;
+    if (kind === 'body') {
+      if (on) bodyTracker.recalib();
+      else { ST.pose = null; ST.poseWorld = null; bodyTracker.reset(); }
+      document.body.classList.toggle('track-body', !!on);
+    }
     if (kind === 'hand' && !on) ST.hands = null;
     if (on && kind !== 'face') loadTracker(kind);
   };
@@ -195,7 +204,7 @@ export async function setupInput(env) {
     const msg = [];
     if (!T.face && !T.body && !T.hand) msg.push('トラッキングが選ばれていません');
     if (T.face && !face) msg.push('顔が見つかりません');
-    if (T.body) msg.push(!trk.body ? '体を準備中…' : !ST.pose ? '体が見つかりません' : '');
+    if (T.body) msg.push(!trk.body ? '体を準備中…' : !ST.pose ? '体が見つかりません' : ST.bodyTrack.calibrating ? '体の正面を合わせ中…' : '');
     if (T.hand) msg.push(!trk.hand ? '手を準備中…' : !ST.hands ? '手が見つかりません' : '');
     g.fillStyle = '#c0605a';
     let y = 40; for (const m of msg) if (m) { g.fillText(m, 14, y); y += 27; }
@@ -206,7 +215,12 @@ export async function setupInput(env) {
     ST.lastVideoTime = cam.currentTime;
     const t0 = performance.now();
     const res = ST.track.face ? ST.landmarker.detectForVideo(cam, time) : null;
-    if (ST.track.body && trk.body) { const r = trk.body.detectForVideo(cam, time); ST.pose = (r.landmarks && r.landmarks[0]) || null; }
+    if (ST.track.body && trk.body) {
+      const r = trk.body.detectForVideo(cam, time);
+      ST.pose = (r.landmarks && r.landmarks[0]) || null;
+      ST.poseWorld = (r.worldLandmarks && r.worldLandmarks[0]) || null;
+      bodyTracker.update(ST.pose, ST.poseWorld, ST.mirror, time);   // 顔を読まないとき・顔が見つからないときも、体は動かす（下の return より前）
+    }
     if (ST.track.hand && trk.hand) { const r = trk.hand.detectForVideo(cam, time); ST.hands = r.landmarks && r.landmarks.length ? r.landmarks : null; }
     const ms = performance.now() - t0;
     trk.ms = trk.ms ? lerp(trk.ms, ms, 0.1) : ms;
@@ -228,16 +242,25 @@ export async function setupInput(env) {
     const A = ST.mirror ? 'Left' : 'Right', B = ST.mirror ? 'Right' : 'Left';
     target.eyeR = eye(b['eyeBlink' + A] || 0);   // 画面左に映る目
     target.eyeL = eye(b['eyeBlink' + B] || 0);
-    target.eyeSmile = clamp((smile - 0.35) / 0.4, 0, 1);
+    // 笑った目: model.camMouth.eyeSmile = [笑いの値がここから, この幅で 1 になる]（書かなければ前と同じ [0.35, 0.4]）。
+    // 0.35 からだと、軽く笑っても目の絵が笑った目に替わらなかった（kuro）
+    const CMe = model.camMouth && Array.isArray(model.camMouth.eyeSmile) ? model.camMouth.eyeSmile : null;
+    target.eyeSmile = CMe ? clamp((smile - CMe[0]) / Math.max(CMe[1], 1e-3), 0, 1) : clamp((smile - 0.35) / 0.4, 0, 1);
     target.gazeX = clamp((((b.eyeLookInLeft || 0) - (b.eyeLookOutLeft || 0)) + ((b.eyeLookOutRight || 0) - (b.eyeLookInRight || 0))) * 0.8 * s, -1, 1);
     target.gazeY = clamp((((b.eyeLookDownLeft || 0) + (b.eyeLookDownRight || 0)) - ((b.eyeLookUpLeft || 0) + (b.eyeLookUpRight || 0))) * 0.7, -1, 1);
     target.browY = clamp((b.browInnerUp || 0) * 1.4 - ((b.browDownLeft || 0) + (b.browDownRight || 0)) * 0.8, -1, 1);
     target.browAngle = clamp(((b.browDownLeft || 0) + (b.browDownRight || 0)) * 0.9 - (b.browInnerUp || 0) * 0.8, -1, 1);
     // model.camMouth（書かなければ前と同じ: 倍率 1.6・上限 1）: {"dead": この開きまでは閉じたまま, "gain": 倍率, "max": 上限}。
-    // ふつうに話しただけで、いちばん大きく開いた口（laugh）まで開いて、かわいくなかった（usagi）
+    // ふつうに話しただけで、いちばん大きく開いた口（laugh）まで開いて、かわいくなかった（usagi）。
+    // "gamma": 倍率を掛けたあとの曲がり（1 より小さいと、小さな開きが大きく出る。書かなければ 1 = 前と同じ）。
+    // 口の縦の開きが浅いキャラで、ふつうに話しても口が動いて見えなかった（kuro）
     if (!ST.micOn) {
       const j = b.jawOpen || 0, CM = model.camMouth && typeof model.camMouth === 'object' ? model.camMouth : null;
-      target.mouthOpen = CM ? clamp(Math.max(0, j - (CM.dead || 0)) * (typeof CM.gain === 'number' ? CM.gain : 1.6), 0, typeof CM.max === 'number' ? CM.max : 1) : clamp(j * 1.6, 0, 1);
+      if (CM) {
+        let v = Math.max(0, j - (CM.dead || 0)) * (typeof CM.gain === 'number' ? CM.gain : 1.6);
+        if (typeof CM.gamma === 'number' && CM.gamma > 0 && CM.gamma !== 1) v = Math.pow(Math.min(v, 1), CM.gamma);
+        target.mouthOpen = clamp(v, 0, typeof CM.max === 'number' ? CM.max : 1);
+      } else target.mouthOpen = clamp(j * 1.6, 0, 1);
     }
     target.mouthForm = clamp(smile * 1.3 - ((b.mouthFrownLeft || 0) + (b.mouthFrownRight || 0)) * 0.7, -1, 1);
     target.mouthWidth = clamp(1 - (b.mouthPucker || 0) * 0.6 + smile * 0.15, 0.4, 1.3);
@@ -383,7 +406,7 @@ export async function setupInput(env) {
   //   say せりふ（ひらがな。口が母音どおりに動く。画面の下にも出す）
   //   nod うなずき・shake 首を横に振る { n 回数, amp 大きさ(°), per 1 回の秒 }、hop 小さくはねる、laugh 笑って体がゆれる(秒)、spin 目が回る(秒)
   // ダイジェスト版デモ台本（約 14 秒で 1 周。振り向き・かしげの揺れ、口パク、主要表情をテンポよく見せる）
-  const ACT = [
+  const ACT_CUTE = [
     // 1. 気づく → あいさつ（にこ＋うなずき）
     { d: 0, look: [0.45, -0.1], follow: 0.5, dur: 0.01, lag: 0, expr: '通常', eye: 1, smile: 0, tilt: 3, wink: 0, lean: 0, sink: 0, blink: 0 },
     { d: 0.45, look: [0, 0], follow: 0.95, dur: 0.38, expr: 'にこ', say: 'こんにちはー！', nod: { n: 1, amp: 14, per: 0.45 }, tilt: 6 },
@@ -408,6 +431,28 @@ export async function setupInput(env) {
     { a: 0.35, expr: '通常', smile: 0.3, tilt: 0 },
     { d: 0.65 },
   ];
+  // クール系のキャラ（model.json の style が "cool"）の台本（約 15 秒で 1 周）。はねる（hop）・目が回る（spin）は使わず、
+  // ゆっくりした視線・落ち着いた首振り・軽いうなずきで見せる。表情は、cool の初期値の 12 個（format2_style_cool.json）から
+  const ACT_COOL = [
+    // 1. 気づく → あいさつ（微笑＋軽いうなずき）
+    { d: 0, look: [0.4, -0.1], follow: 0.5, dur: 0.01, lag: 0, expr: '通常', eye: 1, smile: 0, tilt: 2, wink: 0, lean: 0, sink: 0, blink: 0 },
+    { d: 0.45, look: [0, 0], follow: 0.9, dur: 0.5, expr: '微笑', say: 'よっ、きてくれたのか。', nod: { n: 1, amp: 8, per: 0.5 }, tilt: 3 },
+    // 2. 横目で見る（ジト目）→ 正面へ戻って、にやり
+    { a: 0.25, expr: 'ジト目', look: [0.65, 0.05], follow: 0.75, dur: 0.6, tilt: -4, say: 'なんだよ、じろじろみて。' },
+    { a: 0.2, expr: 'にやり', look: [0, 0], head: [-0.06, 0.03], dur: 0.55, tilt: 5, say: 'ふっ、わるくないだろ？' },
+    // 3. 怒り → 笑い（体が小さくゆれる）
+    { a: 0.2, expr: '怒り', look: [-0.55, 0.05], follow: 0.7, dur: 0.45, tilt: -3, say: 'おい、ちょうしのんなよ。' },
+    { a: 0.25, expr: '笑い', look: [0, 0.04], head: [0.03, 0.05], dur: 0.5, tilt: 4, laugh: 0.8, say: 'ははっ、まあいいけどな。' },
+    // 4. 目をそらして照れる → ウインク
+    { a: 0.2, expr: '照れ', look: [-0.6, -0.25], follow: 0.6, dur: 0.6, tilt: -6, say: '……べつに、てれてないし。' },
+    { a: 0.3, expr: 'ウインク', wink: 1, look: [0, 0], head: [0.05, 0], dur: 0.45, tilt: 5 },
+    // 5. おわりのあいさつ（微笑＋うなずき）
+    { d: 0.85, expr: '微笑', wink: 0, look: [0, 0], head: [0, 0], dur: 0.5, tilt: 2, say: 'じゃあな、またこんど。', nod: { n: 1, amp: 9, per: 0.5 } },
+    { a: 0.3, expr: '通常', smile: 0.15, tilt: 0 },
+    { d: 0.6 },
+  ];
+  // model.json の style が "cool" のときだけ、クール系の台本（書かない・"cute" なら、前と同じ ACT_CUTE）
+  const ACT = model.style === 'cool' ? ACT_COOL : ACT_CUTE;
   { // 台本の各行の時刻を決める
     let t = 0, sayEnd = 0;
     for (const c of ACT) {

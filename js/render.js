@@ -48,6 +48,9 @@ export function setupRender(env) {
     if (box) { box.checked = ST.showHair; box.addEventListener('change', (e) => { ST.showHair = e.target.checked; }); }
   }
   ST.skipDraw = false;  // 確認用の早送り中は、計算だけして描かない
+  // 確認用（書かなければ前と同じ）: ?hideLayer=名前,名前*,… のレイヤーを描かない（* は、その名前で始まる物）。
+  // verify_model.py が、前髪を揺らしたとき、下地・前髪の影が、どれだけ見えてくるかを、描いた絵と描かない絵の差で数える
+  const HIDE = q.has('hideLayer') ? q.get('hideLayer').split(',').filter(Boolean) : null;
 
   ST.frameT = 0;   // いま描いているフレームの時刻（ミリ秒）。毛束のそよぎに使う
   function render(time, dt) {
@@ -77,6 +80,16 @@ export function setupRender(env) {
     const browLink = tune.link * (0.22 * Math.max(-F.gazeY, 0) - 0.1 * Math.max(F.gazeY, 0) + eyeLink);
     F.browY = clamp(F.browY + ex.browY + browLink, -1.2, 1.2);
     F.browAngle = clamp(F.browAngle + ex.browAngle, -1.2, 1.2);
+    // 眉頭を眉間へ寄せる量（表情の browPinch。PARAMS ではないので、毎フレーム、表情の値から作り直す。書かなければ 0 = 前と同じ）
+    F.browPinch = clamp(ex.browPinch || 0, 0, 1.2);
+    // model.json の browTune（クール系のキャラ。書かなければ前と同じ）: 眉の角度が minAngle よりハの字の側（−）へ倒れる分を止め、
+    // その分を、眉間寄せ（× pinchOnNeg）に変える。表情・カメラ（眉の内側を上げる）・手で動かす値の、どれでもハの字にならない
+    const BT = model.browTune && typeof model.browTune === 'object' ? model.browTune : null;
+    if (BT && typeof BT.minAngle === 'number' && F.browAngle < BT.minAngle) {
+      const over = BT.minAngle - F.browAngle;
+      F.browAngle = BT.minAngle;
+      if (typeof BT.pinchOnNeg === 'number' && BT.pinchOnNeg > 0) F.browPinch = clamp(F.browPinch + over * BT.pinchOnNeg, 0, 1.2);
+    }
     F.browShow = clamp(F.browShow + ex.browShow, 0, 1);
     F.eyeTilt = clamp(F.eyeTilt + ex.eyeTilt, -1, 1); F.eyeJito = clamp(F.eyeJito + ex.eyeJito, 0, 1); F.eyeShut = clamp(F.eyeShut + ex.eyeShut, 0, 1);
     F.irisSize = clamp(F.irisSize + ex.irisSize, -1, 1); F.cheek = clamp(F.cheek + ex.cheek, 0, 1); F.browForm = clamp(F.browForm + ex.browForm, -1.2, 1.2);
@@ -94,9 +107,20 @@ export function setupRender(env) {
     body.breath = (breath * 0.5 + 0.5) * (1 + 0.25 * bm1) * USER.body;
     body.sh = ST.idle ? (breath * 0.5 + 0.5) * 3.2 * bm : 0;
     body.hb = ST.idle ? Math.sin(bp - 0.5 * bm1 + 0.45 * bm1 * Math.sin(bp - 0.5 * bm1)) * USER.body : 0;   // 頭は、体より少し遅れて上下する
+    // ボディトラッキング（カメラの「体」。input.js の ST.bodyTrack。確認用の ?bt= / __setBodyTrack は ST.bodyTrackTest）。
+    // 重み btW が 0 のとき（体を読んでいない・基準を合わせ中・見失った）は、前とまったく同じ式を使う
+    const bt = (ST.mode === 'camera' && ST.track && ST.track.body && ST.bodyTrack) || ST.bodyTrackTest || null, btW = bt ? clamp(bt.w, 0, 1) : 0;
     // 体は、頭の動きに少し遅れてついてくる（ばね。少し行きすぎてから落ち着く）
-    const swayT = F.bodyX * 46 + F.yaw * 0.55 + (ST.idle ? Math.sin(time * 0.0007) * 4 * USER.body : 0), rollT = F.roll * DEG * 0.12 + F.bodyX * 0.02;
-    const twT = Math.sin((F.yaw / 30) * tune.yawMax * DEG) * 0.1 * bm;
+    const swayF = F.bodyX * 46 + F.yaw * 0.55, rollF = F.roll * DEG * 0.12 + F.bodyX * 0.02;
+    const swayT = (btW > 0 ? lerp(swayF, bt.shiftX * 58 * bm1 + F.yaw * 0.25, btW) : swayF) + (ST.idle ? Math.sin(time * 0.0007) * 4 * USER.body : 0);
+    const rollT = btW > 0 ? lerp(rollF, bt.roll * bm1 + F.roll * DEG * 0.06, btW) : rollF;
+    // 体のひねり（顔の向きにつられる分）。動きの好み「体」は 100% までしか効かせず、その 0.75 倍にする。
+    // 「体」150% をそのまま掛けていたときは、横を向ききると、胴の手前の側が 7% ほど横に広がって見えた（うさぎの胸。今は 3.6% ほど）
+    const twK = 0.1 * bm1 * 0.75;
+    const twF = Math.sin((F.yaw / 30) * tune.yawMax * DEG) * twK;
+    // ボディトラッキングのひねりの上限も、顔で横を向ききったときと同じ（指示書の値 0.085 では、袖と胴の境目に継ぎ目も出た）
+    const twMax = Math.abs(Math.sin(tune.yawMax * DEG) * twK);
+    const twT = btW > 0 ? lerp(twF, clamp(bt.yaw * twMax + twF * 0.25, -twMax, twMax), btW) : twF;
     if (body.sx === null || bm <= 0) { body.sx = swayT; body.rx = rollT; body.tw = twT; body.sv = body.rv = body.tv = 0; }
     else if (dt > 1e-5) {
       const om = TAU * 1.5, d = 0.62, nS = Math.max(1, Math.ceil(dt / 0.008)), hS = dt / nS;
@@ -109,7 +133,8 @@ export function setupRender(env) {
     body.sway = lerp(swayT, body.sx, bm1);
     if (tune.legSway > 0 && BODY_BOTTOM < BODY_FEET) {
       // 腰のゆれ: マウス・顔の向きについていき、待機中は、ゆっくり左右へ（約 4.5 秒で 1 往復）。少し行きすぎてから戻るばね
-      const hipT = tune.legSway * HIP_STATIC * (F.bodyX * 34 + Math.sin((F.yaw / 30) * tune.yawMax * DEG) * 70 + (ST.idle ? Math.sin(time * 0.0014) * 16 * USER.body : 0));
+      const hipF = F.bodyX * 34 + Math.sin((F.yaw / 30) * tune.yawMax * DEG) * 70;   // 体を読むときは、重心の移動と体の向きについていく
+      const hipT = tune.legSway * HIP_STATIC * ((btW > 0 ? lerp(hipF, bt.shiftX * 72 + bt.yaw * 36, btW) : hipF) + (ST.idle ? Math.sin(time * 0.0014) * 16 * USER.body : 0));
       if (dt > 1e-5 && dt < 0.5) {
         const om = TAU * 1.1, d = 0.45, nS = Math.max(1, Math.ceil(dt / 0.008)), hS = dt / nS;
         for (let i = 0; i < nS; i++) { body.hv += (om * om * (hipT - body.hip) - 2 * d * om * body.hv) * hS; body.hip += body.hv * hS; }
@@ -125,12 +150,23 @@ export function setupRender(env) {
       body.lyaw = F.yaw; body.lpitch = F.pitch;
       const dip = (BODY_Y.lrDip || 0) * Math.min(1, Math.abs(body.hv || 0) / (BODY_Y.lrRef || 260)), brY = ST.idle ? -(body.breath - 0.5) * (BODY_Y.breath || 0) * 2 : 0;
       const shake = BODY_Y.shakeDip ? BODY_Y.shakeDip * Math.min(1, Math.abs(yv) / 70) : 0, nod = BODY_Y.nodKick ? BODY_Y.nodKick * clamp(-pv / 70, -1, 1.3) : 0;
-      const byT = (pY + Math.max(dip, shake) + nod + brY) * USER.body;
+      const byF = (pY + Math.max(dip, shake) + nod + brY) * USER.body;
+      const byT = btW > 0 ? clamp(byF + btW * bt.shiftY * 65 * USER.body, -160, 160) : byF;   // 体を読むときは、沈む・伸びるにもついていく
       if (dt > 1e-5 && dt < 0.5) {
         const om = TAU * (BODY_Y.f || 1.65), d = typeof BODY_Y.d === 'number' ? BODY_Y.d : 0.62, nS = Math.max(1, Math.ceil(dt / 0.008)), hS = dt / nS;
         for (let i = 0; i < nS; i++) { body.byv += (om * om * (byT - body.by) - 2 * d * om * body.byv) * hS; body.by += body.byv * hS; }
       } else { body.by = byT; body.byv = 0; }
     }
+    // 肩上げ（体を読むときだけ。最大 46px）。ばねで追う。読まなくなって 0 に戻りきったら、ちょうど 0 にする（bodyT0 の肩の処理を飛ばす）
+    const shLT = btW > 0 ? btW * bt.shL * 46 * bm1 : 0, shRT = btW > 0 ? btW * bt.shR * 46 * bm1 : 0;
+    if (btW === 0 && Math.abs(body.shL) < 1e-4 && Math.abs(body.shR) < 1e-4 && Math.abs(body.shLv) < 1e-3 && Math.abs(body.shRv) < 1e-3) body.shL = body.shR = body.shLv = body.shRv = 0;
+    else if (dt > 1e-5 && dt < 0.5) {
+      const om = TAU * 2.6, d = 0.78, nS = Math.max(1, Math.ceil(dt / 0.008)), hS = dt / nS;
+      for (let i = 0; i < nS; i++) {
+        body.shLv += (om * om * (shLT - body.shL) - 2 * d * om * body.shLv) * hS; body.shL += body.shLv * hS;
+        body.shRv += (om * om * (shRT - body.shR) - 2 * d * om * body.shRv) * hS; body.shR += body.shRv * hS;
+      }
+    } else { body.shL = shLT; body.shR = shRT; body.shLv = body.shRv = 0; }
     body.roll = lerp(rollT, body.rx, bm1);
     const yaw = (F.yaw / 30) * tune.yawMax * DEG, pitch = (F.pitch / 25) * (F.pitch > 0 ? tune.upMax : tune.downMax) * DEG,
       roll = (F.roll / 25) * tune.rollMax * DEG + body.roll;
@@ -193,6 +229,7 @@ export function setupRender(env) {
       }
       const p = d.p, L = p.L;
       if (!ST.showHair && /^(結び髪|後ろ髪|頭\/前髪|頭\/帽子|頭\/ピン留め|頭\/顔\/輪郭\/前髪影)/.test(L.path)) continue;
+      if (HIDE && HIDE.some((h) => (h.endsWith('*') ? L.name.startsWith(h.slice(0, -1)) : L.name === h))) continue;
       const a = (d.alpha ? d.alpha() : p.alpha() * (L.hidden && !p.diff ? 0 : 1)) * L.opacity;
       if (a <= 0.003) continue;
       setBlend(L.blend === 'multiply');

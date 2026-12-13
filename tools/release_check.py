@@ -8,7 +8,7 @@
   --models  確かめるモデル（標準は usagi,akuma）
   --rebase  6 の基準の絵を、撮り直す（エンジンの見た目を、わざと変えたあとに）
 
-  1 JS の文法（node --check。GitHub Actions の ci.yml と同じ範囲）
+  1 JS の文法（node --check。GitHub Actions の ci.yml と同じ範囲）と、ボディトラッキングの値の向き（bodypose_check.mjs）
   2 tools/check_repo.py
   3 git の衛生: 入れないはずのファイル（.gitignore に当たる物）が追跡されていないか・
     追跡しているファイルに、手元のパス（C:\\Users\\<名前>\\ など）が無いか
@@ -78,7 +78,11 @@ def js_syntax():
             rc, out = run([NODE, "--check", f])
             if rc:
                 bad.append("%s: %s" % (os.path.basename(f), out.strip().splitlines()[-1] if out.strip() else rc))
-    say(1, "JS の文法", "NG" if bad else "ok", "%d ファイル" % len(files) + ("。" + " / ".join(bad[:3]) if bad else ""))
+    # ボディトラッキングの値の向き（カメラ・ブラウザは使わない）
+    rc, out = run([NODE, os.path.join(PT, "bodypose_check.mjs")])
+    if rc:
+        bad.append("bodypose_check.mjs: " + (out.strip().splitlines()[-1] if out.strip() else str(rc)))
+    say(1, "JS の文法", "NG" if bad else "ok", "%d ファイル・ボディトラッキングの値の向き" % len(files) + ("。" + " / ".join(bad[:3]) if bad else ""))
 
 
 def check_repo(logd):

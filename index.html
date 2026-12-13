@@ -54,6 +54,7 @@
   .seg button.on { background: var(--accent); }
   #camopts { margin-top: 6px; color: var(--dim); }
   body:not(.mode-camera) #camopts { display: none; }
+  body:not(.track-body) #bodycalrow { display: none; }
   #status { color: var(--dim); margin-top: 6px; min-height: 1.55em; font-size: 12px; }
 
   /* マイク: 入れると、右に音の大きさが出る */
@@ -139,11 +140,12 @@
     <button data-mode="demo" title="ひとり芝居を、くり返し再生します">おまかせ</button>
   </div>
   <div id="camopts">
-    <div class="row" id="trks" title="カメラで読み取る物。体と手は、今は右下の確認に描くだけで、アバターの動きには、まだ使いません。入れるほど重くなります">トラッキング：
+    <div class="row" id="trks" title="カメラで読み取る物。体は上半身の向き・肩・傾き・重心に反映されます（手は確認のみ）。入れるほど重くなります">トラッキング：
       <label class="chk">顔<input type="checkbox" data-trk="face" style="accent-color:#3f7fd9"></label>
       <label class="chk">体<input type="checkbox" data-trk="body" style="accent-color:#22a35a"></label>
       <label class="chk">手<input type="checkbox" data-trk="hand" style="accent-color:#d94040"></label>
     </div>
+    <div class="row" id="bodycalrow" style="margin-top:3px"><button id="bodycal" class="ghost" title="今の姿勢を体の正面・肩の高さの基準に合わせ直します">体の正面を合わせ直す</button></div>
     <div class="row" style="margin-top:3px"><label class="chk" title="自分が右を向くと、画面でも右を向きます"><input type="checkbox" id="mirror" checked> 鏡映し</label></div>
     <div class="row" style="margin-top:3px"><label class="chk" title="カメラの映像そのものは出しません。読み取った点と線だけを描きます（顔は青・体は緑・手は赤）。小窓の ✕ でも消せます"><input type="checkbox" id="campvon" checked> カメラの確認を右下に出す</label></div>
   </div>

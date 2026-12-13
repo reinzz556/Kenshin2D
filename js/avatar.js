@@ -41,7 +41,7 @@ const USER = {}; for (const u of USER_ITEMS) USER[u.key] = u.def;
 const URLSET = (() => { try { return JSON.parse(q.get('set') || 'null') || {}; } catch (e) { return {}; } })();
 const urlNum = (group, key, cur, min, max) => { const v = (URLSET[group] || {})[key]; return typeof v === 'number' && isFinite(v) ? Math.min(max, Math.max(min, v)) : cur; };
 
-const EX_KEYS = ['eyeSmile', 'eyeNarrow', 'browY', 'browAngle', 'browShow', 'mouthOpen', 'mouthForm', 'mouthWave', 'mouthTongue', 'eyeTilt', 'eyeJito', 'eyeShut', 'irisSize', 'cheek', 'browForm'];
+const EX_KEYS = ['eyeSmile', 'eyeNarrow', 'browY', 'browAngle', 'browShow', 'mouthOpen', 'mouthForm', 'mouthWave', 'mouthTongue', 'eyeTilt', 'eyeJito', 'eyeShut', 'irisSize', 'cheek', 'browForm', 'browPinch'];
 const ex = { eyeMul: 1, mouthWidth: 1, eyeMulR: 1, eyeMulL: 1 };
 for (const k of EX_KEYS) ex[k] = 0;
 const diffW = {};   // 差分レイヤーの濃さ（なめらかに追従した値）
@@ -51,6 +51,7 @@ ST.exprName = '通常';
 const EX_DYN = {
   eyeSmile: { t: 0, f: 5, d: 0.9 }, browShow: { t: 0, f: 5, d: 1 }, mouthOpen: { t: 0.06, f: 4, d: 0.8 },
   browY: { t: 0.035, f: 4.2, d: 0.5 }, browAngle: { t: 0.035, f: 4.2, d: 0.55 }, mouthForm: { t: 0.09, f: 3.6, d: 0.5 },
+  browPinch: { t: 0.035, f: 4.2, d: 0.6 },
 };
 const exV = {}, exFrom = {};
 ST.exprT0 = -1e9; ST.exprPrev = '通常'; ST.nowT = 0;
@@ -65,6 +66,10 @@ const status = (t) => { $('#status').textContent = t; };
 const MODEL_NAME = (q.get('model') || 'usagi').replace(/[^A-Za-z0-9_\-]/g, '');
 const MODEL_DIR = 'models/' + MODEL_NAME;
 const model = await (await fetch(MODEL_DIR + '/model.json')).json();
+// model.json の motionScale（書かなければ 1 = 前と同じ）: キャラの揺れの大きさの倍率 {"sway": 髪と飾り, "body": 体の動き}。
+// 使う人の好み（USER。「好みに合わせる」の 100%）に掛ける。好みの欄の 100% は、この倍率をかけた動きになる
+const MSCALE = (k) => { const v = model.motionScale && model.motionScale[k]; return typeof v === 'number' && v > 0 ? v : 1; };
+const USER_M = { get sway() { return USER.sway * MSCALE('sway'); }, get body() { return USER.body * MSCALE('body'); }, get puru() { return USER.puru; } };
 // 目と口は、キーの形（keyEye・keyMouth）で動かす。無いモデル（もとの Keshin2D の、清書した閉じ目・式で描く口のモデル）は、段階 4 から開けない
 if (!model.keyEye || !model.keyMouth) {
   status('このモデルは、目と口のキーの形（keyEye・keyMouth）が無いので、開けません。Keshin2D Unlimited の道具（partsgen/tools/pipeline.py model）で書き出し直してください');
@@ -77,7 +82,7 @@ if (model.eyeTune) for (const t of EYE_TUNE) if (typeof model.eyeTune[t.key] ===
 if (model.tune) for (const t of TUNE) if (typeof model.tune[t.key] === 'number') { t.def = Math.min(t.max, Math.max(t.min, model.tune[t.key])); tune[t.key] = t.def; }
 if (model.keyEye || model.keyMouth) {
   // 目: eyeSmile 笑い（開いたままなら細めた目、閉じると ⌒）、eyeTilt 傾き（− 困り / + にらみ）、eyeJito ジト目、eyeShut ぎゅっと閉じる、eyeMul 開き（1.2 で見開き）、
-  //     eyeMulR・eyeMulL 片目ずつ（R が画面左）、irisSize 瞳の大きさ。眉: browY・browAngle（+ 怒り / − 困り）・browForm。cheek ほほの赤み。mouth 口のキーの重み
+  //     eyeMulR・eyeMulL 片目ずつ（R が画面左）、irisSize 瞳の大きさ。眉: browY・browAngle（+ 怒り / − 困り）・browForm・browPinch（眉頭を眉間へ寄せる。0〜1.2）。cheek ほほの赤み。mouth 口のキーの重み
   Object.assign(EXPR, {
     'にこ': { eyeSmile: 1, cheek: 0.35, browY: 0.15, mouth: { closed: 1 } },
     '笑顔': { eyeSmile: 1, eyeMul: 0, cheek: 0.5, browY: 0.3, browForm: 0.3, mouth: { laugh: 1 } },
@@ -142,7 +147,7 @@ const { brows, eyes } = (await import('./eyes.js?v=' + JS_V)).setupEyes({
 });
 // ---- 髪の揺れ（ばね振り子） は sway.js
 const { EXPR_TEST, SWAY, SWAY_INST, TAU, YAW_TEST, clumpSync, forcedSway, smoother, stepSway, swayByLayer, swayInst, swaySpread } = (await import('./sway.js?v=' + JS_V)).setupSway({
-  R0, ST, USER, clamp, eyes, lerp, model, pose, q, tune, get stepPhys() { return stepPhys; },
+  R0, ST, USER: USER_M, clamp, eyes, lerp, model, pose, q, tune, get stepPhys() { return stepPhys; },
 });
 // ---- レイヤーごとの動かし方を決める ----------------------------------------
 const NECK_COMPLETE = !!(model.neck && model.neck.complete);
@@ -205,7 +210,7 @@ const { CLUMPS, CLUMP_DEF, HAIR_SHELL, HAT_SWAY, bangsGroup, clumpPart, clumpPos
 });
 // ---- 揺れ物（model.json の physics） は physics.js
 const { PHYS, PHYS_BY_LAYER, PHYS_SLIDERS, physPart, stepPhys } = (await import('./physics.js?v=' + JS_V)).setupPhysics({
-  DEG, HX, SHELL, SKIN, USER, body, bodyT, byName, clamp, forcedSway, hairPose, headPose, lerp, makeFrame: (...a) => makeFrame(...a), model,
+  DEG, HX, SHELL, SKIN, USER: USER_M, body, bodyT, byName, clamp, forcedSway, hairPose, headPose, lerp, makeFrame: (...a) => makeFrame(...a), model,
   pinFrame: (n) => pinFrame(n), pose, q, sstep, surfMap, get exprName() { return ST.exprName; }, get headVX() { return ST.headVX; },
   get idle() { return ST.idle; }, get pin() { return pin; },
 });
@@ -240,17 +245,32 @@ function keyMouthStep(dt) {
   // 口角が下がる値（mouthForm がマイナス）は、への字へ
   const neg = km.has('he') ? sstep(0.25, 0.8, -(cur.mouthForm - (P_OF.mouthForm ? P_OF.mouthForm.def : 0))) : 0;
   if (neg > 0) { for (const nm of names) kmT[nm] *= 1 - neg; kmT.he = (kmT.he || 0) + neg; }
+  const exOpen = Object.keys(em).some((n) => n !== 'closed' && km.K[n] && km.K[n].open);
+  // 口角が上がる値（mouthForm がプラス。カメラの笑い・手動の「口の形」・デモの笑顔）は、笑った口のキーへ
+  //（model.keyMouthSmile = {"key": キーの名前, "start": ここから, "end": ここで全部}。書かなければ、しない = 前と同じ）。
+  // カメラで笑っても、口が真顔のままだった（kuro）。口の開いた表情のときは、表情の口のまま
+  const KSm = model.keyMouthSmile && typeof model.keyMouthSmile === 'object' ? model.keyMouthSmile : null;
+  if (KSm && !exOpen && km.has(KSm.key || 'smile')) {
+    const pos = sstep(typeof KSm.start === 'number' ? KSm.start : 0.18, typeof KSm.end === 'number' ? KSm.end : 0.6, cur.mouthForm - (P_OF.mouthForm ? P_OF.mouthForm.def : 0));
+    const sk = KSm.key || 'smile';
+    if (pos > 0) { for (const nm of names) kmT[nm] *= 1 - pos; kmT[sk] = (kmT[sk] || 0) + pos; }
+  }
   // 口パク（母音）と、手動の「口の開き」
   const v = clamp(kmVow.vol * 1.2, 0, 1), vs = kmVow.a + kmVow.i + kmVow.u + kmVow.e + kmVow.o;
+  // 口の開いた表情（にやり・怒りなど）のあいだ、口の開きは効かない。model.camMouth.overrideOpen = 数（口の開きの値）にすると、
+  // 開きがそれを超えた所から、表情の口から、開いた口へ移る（書かなければ前と同じ）。カメラで口を開けても、口が動かなかった（kuro）
+  const ovT = model.camMouth && typeof model.camMouth.overrideOpen === 'number' ? model.camMouth.overrideOpen : null;
+  const ovK = !exOpen ? 1 : ovT === null ? 0 : sstep(ovT, ovT + 0.2, cur.mouthOpen);
   if (v > 0.01 && vs > 0.01) {
     for (const nm of names) kmT[nm] *= 1 - v;
     for (const c of ['a', 'i', 'u', 'e', 'o']) if (km.has(c)) kmT[c] = (kmT[c] || 0) + v * kmVow[c] / vs;
-  } else if (cur.mouthOpen > 0.01 && !Object.keys(em).some((n) => n !== 'closed' && km.K[n] && km.K[n].open)) {
+  } else if (cur.mouthOpen > 0.01 && ovK > 0) {
     // 閉じた口（closed）は、歯が見える絵柄（ギザ歯など）でも、口の開きで開ける（中が見えるキーとして数えると、開きが効かなかった）
     const O = clamp(cur.mouthOpen, 0, 1), a = km.has('small') ? 'small' : 'a', hl = km.has('laugh');
-    const wS = O < 0.4 ? O / 0.4 : O < 0.75 ? 1 - (O - 0.4) / 0.35 : 0;
-    const wA = O < 0.4 ? 0 : O < 0.75 ? (O - 0.4) / 0.35 : hl ? 1 - (O - 0.75) / 0.25 : 1;
-    const wL = O > 0.75 && hl ? (O - 0.75) / 0.25 : 0;
+    let wS = O < 0.4 ? O / 0.4 : O < 0.75 ? 1 - (O - 0.4) / 0.35 : 0;
+    let wA = O < 0.4 ? 0 : O < 0.75 ? (O - 0.4) / 0.35 : hl ? 1 - (O - 0.75) / 0.25 : 1;
+    let wL = O > 0.75 && hl ? (O - 0.75) / 0.25 : 0;
+    if (ovK < 1) { wS *= ovK; wA *= ovK; wL *= ovK; }
     const tot = Math.min(wS + wA + wL, 1);
     for (const nm of names) kmT[nm] *= 1 - tot;
     kmT[a] = (kmT[a] || 0) + wS; kmT.a = (kmT.a || 0) + wA; if (wL) kmT.laugh = (kmT.laugh || 0) + wL;
@@ -369,7 +389,7 @@ const MV = model.view || {};
 const VIEW = { cx: +(q.get('cx') || MV.cx || 1500), cy: +(q.get('cy') || MV.cy || 1010), half: 1060 / +(q.get('zoom') || MV.zoom || 1) };
 // ---- 配置（位置と大きさ）をマウスで変える は render.js
 const { F, render } = (await import('./render.js?v=' + JS_V)).setupRender({
-  $, BODY_BOTTOM, BODY_FEET, BODY_Y, DEG, EYE_L, EYE_R, FACE, HIP_STATIC, MODEL_NAME, NONE, PARAMS, PIV, ST, TAU, TILT_K, U, USER, VIEW, body,
+  $, BODY_BOTTOM, BODY_FEET, BODY_Y, DEG, EYE_L, EYE_R, FACE, HIP_STATIC, MODEL_NAME, NONE, PARAMS, PIV, ST, TAU, TILT_K, U, USER: USER_M, VIEW, body,
   bodyT, brows, cheeks, clamp, cur, drawRaw, draws, ex, eyes, gl, keyMouth, keyMouthStep, lerp, makeLayer, maskFbo, maskTex, model, mouth,
   nose, pFace, pWhiteL, pWhiteR, parts, pin, pose, q, setBlend, setMask, stepSway, tmp, tune, uploadPos, view,
 });
@@ -456,21 +476,33 @@ if (q.has('sim')) {
 window.__ready = true;
 window.__state = () => ({ mode: ST.mode, expr: ST.exprName, yaw: cur.yaw, pitch: cur.pitch, user: Object.assign({}, USER) });   // 確認の道具（uicheck.mjs）が読む
 // 揺れ物の今の状態（確認の道具 livecap.mjs --probe が読む。何回揺れて、何秒で止まるかを、数字で見るため）。J は、固い板（frame）の一次の変換
-window.__phys = () => PHYS.map((s) => ({ id: s.id, phi: s.phi, phi2: s.phi2, by: s.by, J: s.frameObj ? Array.from(s.frameObj.J) : null }));
+// 確認用のボディトラッキング（カメラの無い PC で、体の向き・肩上げを撮る）: __setBodyTrack({yaw: 1, shL: 1}) か、URL の ?bt=yaw:1,shL:1,roll:0.1。
+// 書かなければ null（ふだんは使わない）。カメラの「体」と同じ値（js/bodypose.js の説明）を、重み w 1 で入れる
+window.__setBodyTrack = (o) => { ST.bodyTrackTest = o ? Object.assign({ w: 1, yaw: 0, shL: 0, shR: 0, roll: 0, shiftX: 0, shiftY: 0 }, o) : null; };
+ST.bodyTrackTest = null;
+if (q.has('bt')) {
+  const o = {};
+  for (const kv of q.get('bt').split(',')) { const [k, v] = kv.split(':'); if (k && v !== undefined && isFinite(+v)) o[k.trim()] = +v; }
+  window.__setBodyTrack(o);
+}
+window.__phys = () => PHYS.map((s) => ({ id: s.id, phi: s.phi, phi2: s.phi2, by: s.by, J: s.frameObj ? Array.from(s.frameObj.J) : null, ...(typeof s.phi3 === 'number' ? { phi3: s.phi3 } : {}) }));
 
 // ---- 計測用（?probe=1）: 今の姿勢で、頭の輪郭・あご先・瞳が画面のどこへ行くかをページのタイトルに書き出す。
 // 顔のパーツの位置関係を、姿勢ごとに数字で比べるためのもの（読むのは partsgen/tools/ref/probe.mjs。奥の目と輪郭は eyeedge.py）
 if (q.has('probe')) {
   setTimeout(() => {
+    // 輪郭・頭のてっぺん・あご先も、目・鼻・口（group.apply）と同じに、頭の全体の動き（headPose: かしげ・上下の弾み・体の動き）まで写す。
+    // 前は surfMap だけで、目とは座標がずれていた（下を向くと、体が沈むぶん、目だけが 250 画素ほど下へ行き、目が輪郭の外にあるように測れた）
     const o = [0, 0], Rr = model.curves.face.R, pts = [];
+    const sm2 = (x, y) => { surfMap(SKIN, x, y, o); headPose(o); };
     for (let i = 0; i < Rr.length; i += 4) {
       const y = FACE_TOP + i;
-      surfMap(SKIN, HX - Rr[i], y, o); const xl = o[0], yl = o[1];
-      surfMap(SKIN, HX + Rr[i], y, o);
+      sm2(HX - Rr[i], y); const xl = o[0], yl = o[1];
+      sm2(HX + Rr[i], y);
       pts.push([xl, yl, o[0], o[1]]);
     }
-    surfMap(SKIN, HX, FACE_TOP, o); const top = [o[0], o[1]];
-    surfMap(SKIN, HX, FACE_TOP + Rr.length - 1, o); const chin = [o[0], o[1]];
+    sm2(HX, FACE_TOP); const top = [o[0], o[1]];
+    sm2(HX, FACE_TOP + Rr.length - 1); const chin = [o[0], o[1]];
     const e = {};
     for (const k of ['R', 'L']) { eyes[k].group.apply(eyes[k].cx, eyes[k].cy, o); e[k] = [o[0], o[1]]; }
     // 鼻と口（基準点と、口の左右の端）。目・あご先との位置関係を、数字で比べるため
@@ -479,6 +511,29 @@ if (q.has('probe')) {
     mg.apply(mg.ax, mg.ay, o); const mo = [o[0], o[1]];
     mg.apply(mc.xa, mg.ay, o); const mL = [o[0], o[1]];
     mg.apply(mc.xb, mg.ay, o); const mR = [o[0], o[1]];
-    document.title = 'PROBE' + JSON.stringify({ top, chin, e, pts, nose: nz, mouth: mo, mouthL: mL, mouthR: mR, R0, HX });
+    // &pgrid=1（書かなければ出さない = 前と同じ）: 目と眉のまわりの格子の点が、今の姿勢で画面のどこへ行くか。
+    // 白目は目の動き（group）、まつげ・下まつげ・目尻の線は、それに目尻のはね（lashX。tune.lash）を足した動き、眉は眉の動き。
+    // 確認の道具（eyeedge.py・verify_model.py）が、パーツの絵の外の端の画素を、この格子で写して、輪郭からのはみ出しを測る
+    let grid = null;
+    if (q.has('pgrid')) {
+      const ST_ = 12, r1 = (v) => Math.round(v * 10) / 10;
+      const mk = (x0, x1, y0, y1, f) => {
+        const xs = [], ys = [], P = [];
+        for (let x = x0; x <= x1; x += ST_) xs.push(x);
+        for (let y = y0; y <= y1; y += ST_) ys.push(y);
+        for (const y of ys) for (const x of xs) { f(x, y); P.push(r1(o[0]), r1(o[1])); }
+        return { x0, y0, st: ST_, nx: xs.length, ny: ys.length, p: P };
+      };
+      grid = { eye: {}, lash: {}, brow: {}, lashTune: tune.lash || 0, eyeLineClip: !!model.eyeLineClip };
+      for (const k of ['R', 'L']) {
+        const E_ = eyes[k], c = model.curves['eye' + k];
+        const x0 = Math.floor(c.xa - 240), x1 = Math.ceil(c.xb + 240), y0 = Math.floor(c.iris[1] - 200), y1 = Math.ceil(c.iris[1] + 180);
+        grid.eye[k] = mk(x0, x1, y0, y1, (x, y) => E_.group.apply(x, y, o));
+        grid.lash[k] = mk(x0, x1, y0, y1, (x, y) => E_.group.apply(E_.lashX(x), y, o));
+        const bl = byName['眉毛' + k], g = brows[k];
+        if (bl && g) grid.brow[k] = mk(Math.floor(bl.x - 60), Math.ceil(bl.x + bl.w + 60), Math.floor(bl.y - 60), Math.ceil(bl.y + bl.h + 60), (x, y) => g.apply(x, y, o));
+      }
+    }
+    document.title = 'PROBE' + JSON.stringify(Object.assign({ top, chin, e, pts, nose: nz, mouth: mo, mouthL: mL, mouthR: mR, R0, HX }, grid ? { grid } : {}));
   }, 1500);
 }

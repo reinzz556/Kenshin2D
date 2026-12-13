@@ -9,7 +9,7 @@
 //           好みに合わせる: 動きの好み（まとめボタン・飾りごと）、向きの上限（9 方向のボタンと上限）、母音の口の大きさ、全部もとに戻す →
 //           キャラを作る人向け: 髪の表示、中の項目を全部開いてスライダーを動かす →
 //           OBS 用の URL を作る → スクリプトのエラー・コンソールの警告とエラー・読み込みの失敗が無いか →
-//           Web カメラ（Chrome のテスト用の偽のカメラ。実際のカメラは使わない）を、ボタンと URL（mode=camera）の両方で開く（URL の方は、Chrome を起動し直してから） →
+//           Web カメラ（Chrome のテスト用の偽のカメラ。実際のカメラは使わない）を、ボタンと URL（mode=camera）の両方で開く（URL の方は、Chrome を起動し直してから）。カメラで「体」を入れる・合わせ直す・外す →
 //           OBS 用の URL を開いて、パネルが出ず、値が渡っているか → モデルを選ぶ欄で、ほかのモデルへ切り替わるか →
 //           外への通信が無いか。終わりに保存値（localStorage）を消す。マイクは押さない。
 // 途中の画面を <出力フォルダ>/ui_*.png に書く。結果は標準出力に 1 行ずつ出す（ok / NG）。
@@ -302,6 +302,23 @@ try {
   await cdp('Page.navigate', { url: pageUrl('mode=camera') });
   st = await camWait();
   say(/追従中/.test(st) && await camMode() === 'camera', `URL の mode=camera でも、追従が始まる（表示「${st}」・選ばれている動かし方 ${await camMode()}）`);
+  // 「体」（ボディトラッキング）: 入れると、体のモデルを読み、「体の正面を合わせ直す」が出る。合わせ直す・顔を外して体だけ・体を外す、でエラーが出ない
+  // （偽のカメラの映像に人はいないので、体は見つからない。値の向きは partsgen/tools/bodypose_check.mjs、見た目は ?bt= で確かめる）
+  const trkBox = (k) => `#trks input[data-trk="${k}"]`;
+  await ev('document.querySelector("#ui").scrollTop = 0');
+  await press(q1(trkBox('body')), 400);
+  let poseLoaded = false; for (let i = 0; i < 40 && !poseLoaded; i++) { await sleep(250); poseLoaded = reqs.some((u) => /pose_landmarker_lite\.task/.test(u)); }
+  const calShown = await ev(`document.body.classList.contains('track-body') && !!${q1('#bodycal')}.getClientRects().length`);
+  say(poseLoaded && calShown, `「体」を入れると、体のモデル（同梱の pose_landmarker_lite）を読み、「体の正面を合わせ直す」が出る（読み込み ${poseLoaded ? 'あり' : 'なし'}・ボタン ${calShown ? 'あり' : 'なし'}）`);
+  await sleep(800);
+  await press(q1('#bodycal'), 300);
+  await press(q1(trkBox('face')), 300);   // 顔を外して、体だけ
+  await sleep(1500);
+  const bodyOnly = await ev(`!${q1(trkBox('face'))}.checked && ${q1(trkBox('body'))}.checked`);
+  await press(q1(trkBox('body')), 300);
+  const calGone = await ev(`!document.body.classList.contains('track-body') && !${q1('#bodycal')}.getClientRects().length`);
+  await press(q1(trkBox('face')), 300);
+  say(bodyOnly && calGone && errors.length === nErr, `「体の正面を合わせ直す」・顔を外して体だけ・体を外す、が動く（体を外すと、ボタンが消える）` + (errors.length > nErr ? ': ' + errors.slice(nErr, nErr + 3).join(' / ') : ''));
   say(errors.length === nErr, 'Web カメラで、スクリプトのエラーが出ていない' + (errors.length > nErr ? ': ' + errors.slice(nErr, nErr + 3).join(' / ') : ''));
   // ================= OBS 用の URL を開く: パネルも「出す」ボタンも出ず、好みの値が渡っている
   if (obs) {
