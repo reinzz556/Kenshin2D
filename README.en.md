@@ -180,7 +180,8 @@ Everything below except this page is in Japanese.
 | --- | --- |
 | Building your own character (requirements, setup, flow) | [partsgen/README.md](partsgen/README.md) |
 | The prompt to give the agent | [partsgen/MASTER_PROMPT.md](partsgen/MASTER_PROMPT.md) |
-| The whole workflow, in four parts: setup, stages 0–8, how each part is made, settings and checks (Japanese) | [partsgen/WORKFLOW.md](partsgen/WORKFLOW.md) |
+| The main workflow: setup, stages 0–8 and the chapter index (Japanese) | [partsgen/WORKFLOW.md](partsgen/WORKFLOW.md) |
+| How each part is made, settings and checks, in 7 chapters: hair, eyes and mouth, full body, swaying parts, `char.json`, checks, external image generation (Japanese) | [partsgen/workflow/](partsgen/workflow/) |
 | Quality bar, how to check, failures and fixes | [partsgen/KNOWHOW.md](partsgen/KNOWHOW.md) |
 | Rules for coding agents | [AGENTS.md](AGENTS.md) |
 | Change history | [CHANGELOG.md](CHANGELOG.md) |

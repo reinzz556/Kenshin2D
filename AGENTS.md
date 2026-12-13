@@ -31,7 +31,7 @@
 - **キャラに依る名前・値は、道具（`partsgen/tools/`）とエンジン（`js/`）に書かない。** `char.json` にだけ書く。レイヤーの後処理は `layer_ops`（1 つの処理 = `partsgen/tools/build/ops/<種類>.py` の関数 1 つ）、揺れ物は `"preset"`（`partsgen/tools/build/physics_presets.json`）。
 - **`char.json` に新しい項目を足したら、その名前を `partsgen/tools/build/char_keys.json` に足す。** 無い名前は、書き出しのときに「知らない項目」と知らせる（つづりのまちがいに気づくため。止めない）。`tools/check_repo.py` が、道具が読む名前の登録もれと、同梱の 3 つの `char.json` の知らない名前を確かめる。`tune`・`eyeTune`・`bodyY` の中の名前と、`layer_ops` の `op` は、エンジン（`js/presets.js` など）と `build/ops/` から読むので、書かなくてよい。
 - **文字コードと改行**: UTF-8（BOM なし）・LF。`.bat` は英数字だけ・CRLF（cmd.exe が、ほかの文字を読み違える）。`.ps1` は BOM 付き・CRLF。
-- 文書を変えたら、`README.md` と `README.en.md` をそろえる。作り方や確かめ方を変えたら、`partsgen/WORKFLOW.md`・`MASTER_PROMPT.md`・`KNOWHOW.md`・ひな形（`partsgen/chars/_template/`）も直す。
+- 文書を変えたら、`README.md` と `README.en.md` をそろえる。作り方や確かめ方を変えたら、`partsgen/WORKFLOW.md`（本筋）・`partsgen/workflow/` のその章・`MASTER_PROMPT.md`・`KNOWHOW.md`・ひな形（`partsgen/chars/_template/`）も直す。
 - コミットは、利用者に頼まれてから行う。
 - 撮影の道具（Chrome を使う物）は、**2 つ同時に走らせない**。終わったら、起動した処理が残っていないことを確かめる（`partsgen/tools/procs.ps1`）。**利用者がふだん使っているブラウザは、終了させない。**
 - 画像生成（Codex・Antigravity 内蔵画像生成など）は、利用者の使用量・クォータを使う。描かせる前に、枚数と時間の見込みを伝える。
@@ -39,9 +39,9 @@
 
 ## 新しいキャラクターを作る
 
-`partsgen/MASTER_PROMPT.md` が、利用者から渡される指示文です。その「最初に読むもの」のとおりに、`partsgen/WORKFLOW.md`（手順の全部）と `partsgen/KNOWHOW.md`（品質の基準・確かめ方・失敗と直し方）を、全部読んでから始めてください。
+`partsgen/MASTER_PROMPT.md` が、利用者から渡される指示文です。その「最初に読むもの」のとおりに、`partsgen/WORKFLOW.md`（手順の本筋）と `partsgen/KNOWHOW.md`（品質の基準・確かめ方）を、全部読んでから始めてください。部品ごとの作り方・値・確かめ方・症状と直し方は `partsgen/workflow/` の 7 つの章にあり、その段階・その部品のときに読みます（どの章かは `WORKFLOW.md` の「章の一覧」）。
 
-- 設定の出発点は `partsgen/chars/_template/`（`"format": 2`）、手本は `partsgen/chars/usagi/`（`char.json`・`prompts/`・元の絵 `src.png`。全身・ふわふわ）と `partsgen/chars/akuma/`（脚を描き足した全身・羽としっぽ・キバ・自動の合わせ `auto_calib`）。全身のキャラは `partsgen/WORKFLOW.md` の「全身」（脚の描き足し・関節で分ける・`legIK`・揺れ物の初期値）。
+- 設定の出発点は `partsgen/chars/_template/`（`"format": 2`）、手本は `partsgen/chars/usagi/`（`char.json`・`prompts/`・元の絵 `src.png`。全身・ふわふわ）と `partsgen/chars/akuma/`（脚を描き足した全身・羽としっぽ・キバ・自動の合わせ `auto_calib`）。全身のキャラは `partsgen/workflow/01_base_fullbody.md` の「全身」（脚の描き足し・関節で分ける・`legIK`・揺れ物の初期値）。
 - 手順書の中の `kurage02`・`chiwa` などは、もとの Keshin2D と、開発中に作ったキャラの名前（このリポジトリには入っていない）。そこに書いた値と経緯は、例として読む。
 - やること・決めることの残りは `pipeline.py todo <キャラ名>`（一覧は `partsgen/tools/build/todo.json`）。目と口のキーは `pipeline.py key <キャラ名>` で取り、絵柄で足す `keyshape.py` の指定は `char.json` の `key_extract` に書く（作業フォルダの手書きのスクリプトにしない）。案を見比べるときは `pipeline.py try`、区切りごとに `pipeline.py snapshot <キャラ名> <メモ>`。
 - 準備ができているかは `pipeline.py check`（Antigravity など内蔵画像生成を使う場合は `pipeline.py check --backend external`）で確かめる。道具は Windows でしか確かめていない。
@@ -57,7 +57,7 @@
 | エンジンの動き | 変える前とあとで、usagi と akuma の決まった姿勢を撮って、画素で比べる（`partsgen/tools/regress.py shoot <モデル> <出力>` → `compare <前> <あと>`。乱数は `seed=1` で決まった並びになるので、`demo_*` の 3 枚も入れて、64 枚全部が同じになるはず） |
 | 道具（`partsgen/tools/`） | usagi と akuma を、別名で書き出し直して（`pipeline.py model usagi usagi_t`・`pipeline.py model akuma akuma_t`）、`models/<名前>/` と、ファイルごとに比べる（作業フォルダがある PC でだけ、できる。試しの `models/<名前>_t/` と `start_<名前>_t.bat` は、あとで消す）。`pipeline.py calib <名前>` で、基準画像との数字の照らし合わせも見る |
 
-くわしくは `partsgen/WORKFLOW.md` の「回帰テスト」。
+くわしくは `partsgen/workflow/06_verify_regression.md` の「回帰テスト」。
 
 上の確かめは、`python tools/release_check.py` で、まとめて順に走らせられる（結果を 1 つの表にする。撮影は 1 つずつ。試しの書き出しは、失敗しても消す）。`--quick` は数秒で終わる物だけ（JS の文法・`check_repo.py`・git の衛生・`calib`）。公開の前は、`--quick` を付けずに全部 ok にする。
 

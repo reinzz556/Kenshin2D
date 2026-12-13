@@ -10,7 +10,8 @@
 |---|---|
 | この文書 | 要るもの・準備・流れ・人が決めること |
 | `MASTER_PROMPT.md` | エージェントに渡す指示文 |
-| `WORKFLOW.md` | 手順の全部（準備・工程表（段階 0〜8）・部品ごとの作り方（髪・目と口・全身・揺れ物ほか）・値と確かめ の 4 部。最初に目次） |
+| `WORKFLOW.md` | 手順の本筋（準備・工程表（段階 0〜8）・止まる所・章の一覧） |
+| `workflow/` | 部品ごとの作り方・値・確かめ方の 7 章（`01_base_fullbody`・`02_hair_layers`・`03_eye_mouth_keys`・`04_physics_props`・`05_char_json`・`06_verify_regression`・`07_external_backend`）。各章の終わりに、症状 → 原因 → 直し方の表 |
 | `KNOWHOW.md` | 品質の基準、確認のしかた、失敗と直し方 |
 | `UPSCALER.md` | 拡大に使う Real-ESRGAN の用意 |
 | `chars/usagi/` | 手本のキャラ（全身・ふわふわ）の設定（`char.json`）・画像生成への指示文（`prompts/`）・元の絵（`src.png`） |
