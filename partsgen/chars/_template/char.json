@@ -3,7 +3,6 @@
  "format": 2,
  "style": "cute",
  "auto_calib": true,
- "keyEyeCreaseSmooth": true,
  "iris_hue": [
   150,
   275

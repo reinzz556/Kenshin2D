@@ -1,6 +1,10 @@
 {
  "_comment": "usagi（うさぎ）の設定。Keshin2D Unlimited の書き方（\"format\": 2。書かない項目は partsgen/tools/build/format2_defaults.json の初期値）。全身・ふわふわの手本。元の絵は src.png（絵の利用条件は README の「ライセンス」）",
  "format": 2,
+ "_pin_v2": "key_eye_trim・keyEyeCreaseSmooth・head_fit_jaw は、2026-12 に初期値を true にしたとき、前と同じ書き出しにするため null（使わない）と書いた",
+ "key_eye_trim": null,
+ "keyEyeCreaseSmooth": null,
+ "head_fit_jaw": null,
  "key_extract": {"eye": {"options": ["--legacy-edge-erode"]}, "mouth": {"options": ["--mouth-join", "40"]}},
  "iris_hue": [
   150,

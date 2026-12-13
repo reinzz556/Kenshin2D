@@ -100,6 +100,8 @@ with tempfile.TemporaryDirectory() as td:
 w4 = np.dstack([white, np.full(white.shape[:2], 255, np.uint8)])
 k4 = np.zeros((10, 10, 4), np.uint8); k4[..., 3] = 255; k4[..., :3] = (30, 30, 30)
 say(genlib.light_ratio(w4) > 0.8 and genlib.light_ratio(k4) == 0.0, "白っぽい画素の割合")
+g4 = np.zeros((10, 10, 4), np.uint8); g4[..., 3] = 255; g4[..., :3] = (160, 180, 160)
+say(genlib.near_ratio(g4, (157, 184, 160)) == 1.0 and genlib.near_ratio(w4, (157, 184, 160)) == 0.0 and genlib.near_ratio(k4, (157, 184, 160)) == 0.0, "背景色に近い画素の割合")
 
 print("全部 ok" if not bad else "NG %d 個" % bad)
 sys.exit(1 if bad else 0)

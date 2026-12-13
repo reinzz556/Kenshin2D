@@ -13,7 +13,7 @@
   ・描けた絵の確かめ（check_drawn）: Codex で描かせた絵も、取り込みと同じ目で見る（縦横比・透過・市松模様・内側の穴）。絵は変えない（知らせるだけ）
   ・やり直しのときの前の絵の退避（archive_try）・緑の背景に重ねた確認の絵（save_check）
   ・取り込み（ingest_file）: 縦横比の確かめ → imgutil.ingest_image → 前の絵を退避 → 置き換え
-  ・明るい髪の知らせ（light_ratio）: hair.ref_bg を書いていないのに、髪のあたりが白っぽいとき（白い髪は、白い背景の見本で外形が読めない）
+  ・髪の見本の背景色に近い髪の知らせ（near_ratio）: 髪のあたりに、hair.ref_bg（初期値は灰緑）に近い色が多いとき。明るい髪の割合（light_ratio）も残す（白い髪は、白い背景の見本で外形が読めない）
 """
 import os, re, shutil, subprocess, sys, time
 
@@ -229,6 +229,16 @@ def light_ratio(rgba):
     c = rgba[..., :3][a].astype(np.int16)
     light = (c.min(axis=1) >= 205) & ((c.max(axis=1) - c.min(axis=1)) <= 18)   # 色みの少ない白・銀（肌の色は、赤みがあるので入らない）
     return float(light.mean())
+
+
+def near_ratio(rgba, rgb, dist=48):
+    """不透明な画素のうち、色 rgb（[R, G, B]）との RGB の距離が dist より近い画素の割合（0〜1）。rgba: (H, W, 4) の uint8"""
+    import numpy as np
+    a = rgba[..., 3] > 128
+    if not a.any():
+        return 0.0
+    c = rgba[..., :3][a].astype(np.float32) - np.asarray(rgb, np.float32)[None, :]
+    return float((np.sqrt((c * c).sum(axis=1)) < dist).mean())
 
 
 # ---------------------------------------------------------------- try（案の見比べ）

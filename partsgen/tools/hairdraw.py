@@ -34,6 +34,8 @@ DRY_RUN = False                                      # --dry-run: 渡す指示�
 WORK = None                                          # --work: キャラ 1 体の作業フォルダ（英数字だけのパス。pipeline.py の --work と同じ）
 
 
+REF_BG = (157, 184, 160)   # 髪の見本の背景色の初期値（char.json の hair.ref_bg。hairlayers.py の初期値と同じ）
+
 class Ctx:
     def __init__(self, char):
         self.char = char
@@ -43,10 +45,10 @@ class Ctx:
             sys.exit('キャラの設定がありません: ' + cfg)
         self.conf = json.load(open(cfg, encoding='utf-8'))
         self.hair = self.conf.get('hair') or sys.exit('char.json に "hair" がありません')
-        # 完成絵の見本（chara.png）の背景色。char.json の hair.ref_bg: [R, G, B]（書かなければ白 = 前と同じ）。
-        # 髪が白・白銀のキャラは、白い背景では、髪の外形（毛先・はねた毛）が背景に溶けて、見本から読み取れない。
-        # キャラの絵に無い色（髪より暗く、服より明るい色）にする（WORKFLOW.md の段階 2）
-        self.ref_bg = tuple(int(v) for v in self.hair.get('ref_bg', (255, 255, 255)))
+        # 完成絵の見本（chara.png）の背景色。char.json の hair.ref_bg: [R, G, B]（書かなければ灰緑 [157, 184, 160]。hairlayers.py と同じ）。
+        # 前の初期値の白では、白・白銀の髪の外形（毛先・はねた毛）が背景に溶けて、見本から読み取れなかった（usagi・akuma・kuro は、みな書いていた）。
+        # 髪がこの色に近いキャラは、キャラの絵に無い色（髪より暗く、服より明るい色）を書く（workflow/02_hair_layers.md）
+        self.ref_bg = tuple(int(v) for v in self.hair.get('ref_bg', REF_BG))
         self.work = WORK or kenv.char_work(char)
         self.hd = os.path.join(self.work, 'hair')
         self._light_checked = False
@@ -57,9 +59,9 @@ class Ctx:
         return os.path.join(self.hd, 'src', name + '.png')
 
     def check_light_hair(self):
-        """hair.ref_bg を書いていないのに、髪のあたり（後ろ髪の範囲）が白っぽいときに知らせる（止めない）。
-        白い背景の見本では、白・銀の髪の外形（毛先・はねた毛）が背景に溶けて読めない（WORKFLOW.md の段階 2）"""
-        if self._light_checked or 'ref_bg' in self.hair or 'box' not in (self.hair.get('back') or {}):
+        """髪のあたり（後ろ髪の範囲）に、髪の見本の背景色（hair.ref_bg）に近い色が多いときに知らせる（止めない）。
+        背景に近い色の髪は、見本の上で外形（毛先・はねた毛）が背景に溶けて読めない（workflow/02_hair_layers.md）"""
+        if self._light_checked or 'box' not in (self.hair.get('back') or {}):
             return
         self._light_checked = True
         p = os.path.join(self.work, '00_base_3x.png')
@@ -67,10 +69,10 @@ class Ctx:
             return
         x0, y0, x1, y1 = [int(round(v)) for v in self.hair['back']['box']]
         im = Image.open(p).convert('RGBA')
-        r = genlib.light_ratio(np.asarray(im.crop((max(0, x0), max(0, y0), min(im.width, x1), min(im.height, y1)))))
+        r = genlib.near_ratio(np.asarray(im.crop((max(0, x0), max(0, y0), min(im.width, x1), min(im.height, y1)))), self.ref_bg)
         if r >= 0.2:
-            print('注意: 髪のあたりの %d%% が、白っぽい色です。char.json の hair.ref_bg（髪の見本の背景色）を書いていないので、白い背景の見本になり、'
-                  '白・銀の髪の外形が読めないおそれがあります。キャラの絵に無い色（髪より暗く、服より明るい色）を [R, G, B] で書きます' % round(r * 100))
+            print('注意: 髪のあたりの %d%% が、髪の見本の背景色 %s に近い色です。見本の上で、髪の外形が背景に溶けて読めないおそれがあります。'
+                  'char.json の hair.ref_bg に、キャラの絵に無い色（髪より暗く、服より明るい色）を [R, G, B] で書きます' % (round(r * 100), list(self.ref_bg)))
 
     def crop(self, stem, part, bg):
         """3 倍の絵の、その部分の範囲を、背景色に重ねて切り出す"""
