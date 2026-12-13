@@ -71,8 +71,9 @@ def js_syntax():
     files = sorted(glob.glob(os.path.join(PT, "*.mjs")) + glob.glob(os.path.join(PT, "ref", "*.mjs")))
     bad = []
     with tempfile.TemporaryDirectory() as td:
-        for f in sorted(glob.glob(os.path.join(ROOT, "js", "*.js"))):      # エンジンは ES モジュール（.mjs として読ませる。ci.yml と同じ）
-            dst = os.path.join(td, os.path.basename(f)[:-3] + ".mjs")
+        # エンジンは ES モジュール（.mjs として読ませる。ci.yml と同じ）。js/ の下のフォルダも（名前は「フォルダ_ファイル」にして並べる）
+        for f in sorted(glob.glob(os.path.join(ROOT, "js", "**", "*.js"), recursive=True)):
+            dst = os.path.join(td, os.path.relpath(f, os.path.join(ROOT, "js"))[:-3].replace(os.sep, "_") + ".mjs")
             shutil.copy(f, dst); files.append(dst)
         for f in files:
             rc, out = run([NODE, "--check", f])

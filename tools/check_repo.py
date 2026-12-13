@@ -171,7 +171,7 @@ LINK = re.compile(r"\]\(([^)\s]+)\)|(?:src|href)=\"([^\"]+)\"")
 
 def check_links():
     docs = []
-    for pat in ("*.md", ".github/*.md", "partsgen/*.md", "partsgen/chars/*/*.md"):
+    for pat in ("*.md", ".github/*.md", "partsgen/*.md", "partsgen/workflow/*.md", "partsgen/chars/*/*.md"):   # partsgen/workflow/: 手順書の章（分けたあと）
         docs += glob.glob(os.path.join(ROOT, pat))
     missing, n = [], 0
     for d in sorted(set(docs)):
@@ -226,7 +226,8 @@ def check_server():
                 time.sleep(0.1)
         try:
             listed = [m["name"] for m in json.loads(get("models/index.json")[1])["models"]]
-            js_ = sorted("js/" + f for f in os.listdir(os.path.join(ROOT, "js")) if f.endswith(".js"))   # エンジンのモジュールの全部
+            # エンジンのモジュールの全部（js/ の下のフォルダも。エンジンをフォルダに分けても、配れないファイルを見落とさない）
+            js_ = sorted(os.path.relpath(f, ROOT).replace(os.sep, "/") for f in glob.glob(os.path.join(ROOT, "js", "**", "*.js"), recursive=True))
             for p in ["index.html"] + js_ + ["models/%s/model.json" % n for n in listed]:
                 st, body = get(p)
                 if st != 200 or not body:

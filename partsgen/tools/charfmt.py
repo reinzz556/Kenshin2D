@@ -26,7 +26,9 @@ KEYS_PATH = os.path.join(HERE, "build", "char_keys.json")
 
 def known_keys():
     """{"top": 一番上の名前, "tune"・"eyeTune"・"bodyY": 中の名前, "op": layer_ops の op の名前}。中の名前は、使う所（エンジン・道具）から読む"""
-    js = {os.path.basename(p): open(p, encoding="utf-8").read() for p in glob.glob(os.path.join(ROOT, "js", "*.js"))}
+    # js/ の下のフォルダも読む（名前は js/ からの相対。直下の presets.js は "presets.js" のまま）
+    js = {os.path.relpath(p, os.path.join(ROOT, "js")).replace(os.sep, "/"): open(p, encoding="utf-8").read()
+          for p in glob.glob(os.path.join(ROOT, "js", "**", "*.js"), recursive=True)}
 
     def preset(name):     # js/presets.js の export const <name> = [ { key: '…', … }, … ];
         m = re.search(r"export const %s = \[(.*?)\n\];" % name, js.get("presets.js", ""), re.S)

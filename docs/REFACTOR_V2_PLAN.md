@@ -168,8 +168,8 @@ flowchart TD
 | # | 中身 | 確かめ |
 |---|---|---|
 | A1 | 今の変更を、新しいブランチ `v2-refactor` に、7 つのコミットに分けて入れる | **済み**（2026-12-13。`release_check.py --quick` が全部 ok） |
-| A2 | 乱数を `js/rng.js` の 1 か所から取る。`input.js` と `sway.js` の `Math.random` を全部置き換える。URL に `seed=数` があると決まった並び、無ければ今と同じ。`regress.py shoot` は `seed=1` を付けて撮る | 2 回撮って、`demo_*` も入れて **64 枚全部が同じ** |
-| A3 | `js/` の下のフォルダも見るようにする: `check_repo.py`・`release_check.py`・`charfmt.py`・`ci.yml`。`ci.yml` に `bodypose_check.mjs` を足す | `check_repo.py`・`release_check.py --quick` が全部 ok |
+| A2 | 乱数を `js/rng.js` の 1 か所から取る。`input.js` と `sway.js` の `Math.random` を全部置き換える。URL に `seed=数` があると決まった並び、無ければ今と同じ。`regress.py shoot` は `seed=1` を付けて撮る | **済み**（`d2c3aa7`。usagi・akuma・kuro で、2 回撮って 64 枚全部が同じ） |
+| A3 | `js/` の下のフォルダも見るようにする: `check_repo.py`・`release_check.py`・`charfmt.py`・`ci.yml`。`ci.yml` に `bodypose_check.mjs` を足す。`check_repo.py` の文書のリンクの確かめに `partsgen/workflow/` を足す | **済み**（試しに `js/_t/` に文法のまちがったファイルを置いて、4 か所とも気づくことを確かめた） |
 | A4 | **kuro を同梱する**（1 段目の終わり）。下の表 | 3 体で `release_check.py` が全部 ok |
 
 A4 の中身:
@@ -294,8 +294,8 @@ shiro は、白い犬耳・しっぽのある男性（絵は Kakko が用意す�
 | 順 | 中身 | 2 段目の前に | 見込み | 止まって見せる所 |
 |---|---|---|---|---|
 | 1 | A1 コミット | 済み | — | — |
-| 2 | A2 乱数に種（`input.js`・`sway.js`）→ 64 枚全部が同じ | 要る | 1 時間 | |
-| 3 | A3 フォルダの下も見る（`check_repo`・`release_check`・`charfmt`・`ci.yml`） | 要る | 1 時間 | |
+| 2 | A2 乱数に種（`input.js`・`sway.js`）→ 64 枚全部が同じ | 済み | — | |
+| 3 | A3 フォルダの下も見る（`check_repo`・`release_check`・`charfmt`・`ci.yml`） | 済み | — | |
 | 4 | C1・C2・C6 画像生成の共通化・指示文の分け方・白いキャラの安全弁 | 要る | 半日 | 2 つの方式の指示文の見比べ |
 | 5 | C3・C4 2 段目のコマンド・確かめの道具の穴 | 要る | 半日〜1 日 | `try` の見比べの絵・新しいシート |
 | 6 | D 手順書を分ける・ひな形を小さく・kuro の指示書の表 | 要る | 1〜1.5 日 | 本筋の目次 |

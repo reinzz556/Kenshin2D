@@ -37,7 +37,13 @@ jobs:
           set -e
           for f in partsgen/tools/*.mjs partsgen/tools/ref/*.mjs; do node --check "$f"; done
           tmp="$(mktemp -d)"
-          for f in js/*.js; do
-            cp "$f" "$tmp/$(basename "$f" .js).mjs"
-            node --check "$tmp/$(basename "$f" .js).mjs"
+          # js/ and its subfolders (the engine is ES modules: check them as .mjs)
+          for f in $(find js -name '*.js' | sort); do
+            dst="$tmp/$(printf '%s' "${f#js/}" | tr '/' '_' | sed 's/\.js$//').mjs"
+            cp "$f" "$dst"
+            node --check "$dst"
           done
+
+      # The body-tracking math (no camera or browser).
+      - name: Body tracking values
+        run: node partsgen/tools/bodypose_check.mjs
