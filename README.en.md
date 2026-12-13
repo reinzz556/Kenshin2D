@@ -65,7 +65,8 @@ The window that opened (the black console) is a small local server. To stop it, 
 - **A new character from one picture**, using image generation and the bundled tools ([Make your own character](#make-your-own-character))
 - Webcam frames and microphone audio are processed inside the browser only. Nothing is uploaded
 - The webcam picture itself is never shown on screen, so your face cannot end up in a stream by accident. The small check window at the bottom right draws only the tracked points and lines (face in blue, body in green, hands in red). Close it with ✕, and turn it back on with カメラの確認を右下に出す (show the camera check at the bottom right) in the panel
-- Each kind of camera tracking (face, body, hands) can be switched on and off under トラッキング (tracking) in the panel. Each time you press カメラ (camera), only the face is switched on. Body and hand tracking are only drawn in the check window for now and do not move the avatar yet. Each one you turn on adds load (the "読み取り ○ ms" figure in the check window is the time spent tracking per frame)
+- Each kind of camera tracking (face, body, hands) can be switched on and off under トラッキング (tracking) in the panel. Each time you press カメラ (camera), only the face is switched on. Each one you turn on adds load (the "読み取り ○ ms" figure in the check window is the time spent tracking per frame). Hand tracking is only drawn in the check window for now and does not move the avatar yet
+- With 体 (body) switched on, your upper body moves the avatar: turning the body a little, raising your shoulders (one or both), leaning, shifting sideways and sinking down, all kept subtle. The pose you hold for about 0.3 seconds right after switching it on becomes the "front" reference, so face the camera during that time (the check window shows 体の正面を合わせ中…). After you sit differently, 体の正面を合わせ直す (re-set the body front) makes your current pose the reference. When your body leaves the picture, the avatar eases back to the front pose
 
 ## Bundled models
 
@@ -167,7 +168,7 @@ The finished model goes to `models/<name>/` and opens from the selector at the t
 - The character tools in `partsgen/` were made and tested on Windows. They are not tested on macOS or Linux (for just running the viewer, see "What you need" above).
 - The prompt, the workflow and the notes are in Japanese. An agent that reads Japanese can follow them as they are.
 - Use a picture you are allowed to use.
-- A new character's settings (`partsgen/chars/<name>/char.json`) use the Unlimited format (`"format": 2`). Anything left out gets the defaults for full-body, soft bouncy motion and face finishing (see "Unlimited の書き方" in `partsgen/WORKFLOW.md`). Settings in the original Keshin2D format (without `"format"`) are not read.
+- A new character's settings (`partsgen/chars/<name>/char.json`) use the Unlimited format (`"format": 2`). Anything left out gets the defaults for full-body, soft bouncy motion and face finishing (see "Unlimited の書き方" in `partsgen/WORKFLOW.md`). Writing `"style": "cool"` switches to the cool-style defaults and mouth prompts (wide mouths, a single fang on one side, brows that never slant into a worried "/ \" shape, calmer motion); leave it out for the cute style. Settings in the original Keshin2D format (without `"format"`) are not read.
 
 The settings and prompts of the bundled usagi (`partsgen/chars/usagi/`) and akuma (`partsgen/chars/akuma/`) are the examples for building a full-body character. akuma has legs drawn in that the original picture did not have, and uses `auto_calib`.
 
@@ -194,6 +195,7 @@ Folder layout:
 | `js/presets.js`, `js/gl.js`, `js/rig.js`, `js/rig_leg.js` | Parameter tables, WebGL, head and body pose, leg bending |
 | `js/eyes.js`, `js/mouth.js`, `js/sway.js`, `js/hair.js`, `js/physics.js`, `js/pin_eyes.js`, `js/parts.js` | Eyes and brows, mouth position, hair sway, hair clumps, physics, ornament eyes, per-layer deformers |
 | `js/render.js`, `js/input.js`, `js/ui.js` | Rendering, input (mouse, camera, mic, demo), control panel |
+| `js/bodypose.js` | Turns the camera body points into body turn, shoulder raise, lean and weight shift (check: `node partsgen/tools/bodypose_check.mjs`) |
 | `js/keyshape.js` | Drives the eyes and the mouth by deforming drawn key shapes |
 | `js/lipsync.js` | Microphone lip sync (volume and vowels) |
 | `models/<name>/` | A model (`model.json` and `parts/*.png`). `usagi` and `akuma` are bundled |
