@@ -31,7 +31,7 @@ export function setupRig(env) {
   // k: 斜め下で、奥の端を、向きに応じて深くする量（奥の輪郭は、ほほの前の面でできる。R0·sin(左右) の倍率）。g: 斜め下での、奥のほほのふくらみの足し
   // s: 左右の向きに対する、k・g の立ち上がりの速さ（小さいほど、少し横を向いただけで効く。目は、少し横を向いただけで、奥の輪郭へ寄るので、
   // 向きの sin に比例させると、左右 10〜20°のときに、いちばん余裕が小さくなった）
-  const FD = { a: q.has('fdA') ? +q.get('fdA') : 0.5, b: q.has('fdB') ? +q.get('fdB') : 0.72, k: q.has('fdK') ? +q.get('fdK') : 0.8, g: q.has('fdG') ? +q.get('fdG') : 0.14, s: q.has('fdS') ? +q.get('fdS') : 0.25 };
+  const FD = { a: q.num('fdA') ?? 0.5, b: q.num('fdB') ?? 0.72, k: q.num('fdK') ?? 0.8, g: q.num('fdG') ?? 0.14, s: q.num('fdS') ?? 0.25 };
   ST.z0pFn = null;
   const SKIN = {
     R: (y) => { const f = clamp(y - FACE_ROWS.y0, 0, FACE_ROWS.R.length - 1), i = Math.min(Math.floor(f), FACE_ROWS.R.length - 2); return Math.max(lerp(FACE_ROWS.R[i], FACE_ROWS.R[i + 1], f - i) - EDGE_BAND, 6); },
@@ -98,14 +98,14 @@ export function setupRig(env) {
   //   top: 下向きで頭頂を下げる量（0 にすると頭頂が残り、頭が縦に伸びて見える = 頭のてっぺんが見えてくる）
   //   upK / downK: 目・眉・鼻・口が頭の中で上下に滑る量の倍率
   //   chinUp: 上向きであご先が上がる量（奥行き、R0 の倍率）
-  const PITCH = { top: q.has('pTop') ? +q.get('pTop') : 0.0, upK: q.has('pUpK') ? +q.get('pUpK') : 1.3, downK: q.has('pDownK') ? +q.get('pDownK') : 1.35, chinUp: q.has('pChin') ? +q.get('pChin') : 0.35 };
+  const PITCH = { top: q.num('pTop') ?? 0.0, upK: q.num('pUpK') ?? 1.3, downK: q.num('pDownK') ?? 1.35, chinUp: q.num('pChin') ?? 0.35 };
   // 斜めを向いたときの、顔の中心線の傾き（tune.headTilt）。
   // 前は、左右の位置が、上下の向きによらなかった（左右へ回してから、画面の横軸で上下に回す順）。斜め下では、目・口・あご先が、正面と同じ縦の並びのまま横へ動き、
   // 目より、あごと口が先へ出て、あごのしゃくれた顔に見える。
   // ねらい（目安の値）: あご先に対する両目の中点は、真横で 0、下を向くと +0.20E 先へ（E = 両目の間隔）、上を向くと −0.12E。
   // 頭を、先に上下へ回してから左右へ回す（頭を立体として回す）と、高さ y の点は、奥行きが (y − 支点)·sinP だけ変わり、横へ (y − 支点)·sinP·sinY ずれる。
   // 支点は、あご先（あご先は、上下を向いても、ほぼ動かさない。首とのつなぎ目も変わらない）。強さ TILT_K は、目安の大きさに合わせた（剛体の 0.6 倍）
-  const TILT_K = q.has('tiltK') ? +q.get('tiltK') : 0.6, TILT_Y0 = FACE_TOP + FACE_H - 1;
+  const TILT_K = q.num('tiltK') ?? 0.6, TILT_Y0 = FACE_TOP + FACE_H - 1;
   ST.tiltT = 0;                           // 今の姿勢の傾き（高さ 1 あたりの、横のずれ）。毎フレーム、姿勢と一緒に決める
   const sm = [0, 0];
   function surfMap(S, x, y, out) {
@@ -235,7 +235,7 @@ export function setupRig(env) {
   //             奥の口角だけが跳ね上がり、開いた口は、底が向いた側へ突き出て、あごがしゃくれた人の口に見える。
   //             丸い面に乗った物の、実際のずれは sinθ × (基準点からの距離)² ÷ (2 × 丸みの半径)。口の幅では、30°でも、手前の半分は奥の半分の 1.2 倍ほど。
   //             ねらい: 左右 20°前後でも、口は、ほぼ左右対称のまま、位置が動いて幅が詰まるだけ
-  const MOUTH_ROUND = (q.has('mRound') ? +q.get('mRound') : 0.75) * R0;
+  const MOUTH_ROUND = (q.num('mRound') ?? 0.75) * R0;
   //   opt.xz    目と眉を、左右にだけ余分に動かす奥行き(px)。tune.eyeFit の割合で足す。
   //   opt.leadFit  口を余分にずらす割合（lead）の、目安に合わせた値。tune.mouthFit の割合で、lead から切り替わる。
   //             目安の値（左右いっぱい。正面からのずれ ÷ 両目の間隔 E。向いた側が +）:
@@ -243,7 +243,7 @@ export function setupRig(env) {
   //             前のモデル（kurage02。30°）は、口 1.65・鼻 2.11・あご先 1.24: あご・口・鼻が、目より先へ出すぎ（= 目が遅れている）。
   //             頭の輪郭を基準にすると、鼻とあご先は目安どおりで、目と眉が 0.074R（29 画素）遅れ、口が 0.033R（13 画素）出すぎ。
   //             そこで、目と眉を xz ぶん先へ動かして、あご先の真上に置き、口は lead を小さくして、あご先より 0.078E（30°のとき）だけ先に置く
-  const EYE_XZ = (q.has('eyeXz') ? +q.get('eyeXz') : 0.154) * R0, MOUTH_LEAD_FIT = q.has('mLead') ? +q.get('mLead') : 0.077;
+  const EYE_XZ = (q.num('eyeXz') ?? 0.154) * R0, MOUTH_LEAD_FIT = q.num('mLead') ?? 0.077;
   function makeGroup(ax, ay, z, zx, zPitch, opt) {
     const g = { ax, ay, p: [0, 0], sx: 1, sy: 1, sh: 0, A: 0, Q: 0, qk: 0, ql: 0, aw: (opt && opt.aw) || 1, px: opt && typeof opt.px === 'number' ? opt.px : ax };
     const side = ax < HX - 20 ? -1 : ax > HX + 20 ? 1 : 0;

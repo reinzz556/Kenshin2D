@@ -55,9 +55,9 @@ export function setupSway(env) {
   ST.lastYawS = null;
   const YAW_TEST = q.has('yawTest');
   const EXPR_TEST = q.get('exprTest');
-  const forcedSway = q.has('sway') ? +q.get('sway') : null;
+  const forcedSway = q.num('sway');
   // 確認用: sway= で止めるとき、毛束ごとの毛先の遅れを、束ごとに違う向きへ入れる量（束どうしが離れたとき、下から何が見えるかを確かめる）
-  const swaySpread = q.has('swaySpread') ? +q.get('swaySpread') : 0;
+  const swaySpread = q.num('swaySpread') ?? 0;
   ST.headVX = 0; ST.lastHeadX = null; ST.headVY = 0; ST.lastHeadY = null;
   // ---- 瞳のぷるん ---------------------------------------------------------------
   // まばたきで目が開ききった瞬間を合図に、瞳を「きゅっと縮む → 縦に大きくふくらむ → 縦と横で違う速さで揺れ戻る」と動かす。
@@ -76,7 +76,7 @@ export function setupSway(env) {
     out[0] = decay * (Math.cos(TAU * bt * 4.0) * 0.78 + Math.sin(TAU * bt * 6.9 + 0.25) * 0.22) * 0.21;
     out[1] = decay * (Math.cos(TAU * bt * 5.0 + 0.08) * 0.8 + Math.sin(TAU * bt * 8.3 + 0.65) * 0.2) * 0.39;
   }
-  const forcedPuru = q.has('puruT') ? +q.get('puruT') : null;   // 確認用: ぷるんを、合図から決まった秒数の所で止める
+  const forcedPuru = q.num('puruT');   // 確認用: ぷるんを、合図から決まった秒数の所で止める
   ST.eyeRest = 1;       // 今の表情での「開いた目」の開き（細めた表情でも、開ききったことが分かるように）
   const puruTmp = [0, 0];
   // model.puruCamSync（char.json。書かなければ false = 前と同じ）: カメラで動かすときだけ、ぷるんの合図を、左右の目で 1 つにする。
@@ -143,7 +143,7 @@ export function setupSway(env) {
     const yawS = pose.sinY * R0, yawV = ST.lastYawS === null ? 0 : (yawS - ST.lastYawS) / dt;
     ST.lastYawS = yawS;
     const one1 = (s, g, K, C, G, seed) => {   // s: ばねの状態、g: 種類ごとの値、K・C・G: 速さ・止まりやすさ・大きさ
-      if (forcedSway !== null) { s.phi = s.phi2 = forcedSway; s.by = q.has('swayBy') ? +q.get('swayBy') : 0; return; }
+      if (forcedSway !== null) { s.phi = s.phi2 = forcedSway; s.by = q.num('swayBy') ?? 0; return; }
       // 振り向きのぶん: 前と同じ「頭の横位置の目安」に入っていた分（150px）を引いて、その髪の前後の位置に応じた分に置き換える
       const us = USER.sway * (g.gs || 1);
       const yv = yawV * (g.z * g.turn - 150 / R0) * tune.turn * us;

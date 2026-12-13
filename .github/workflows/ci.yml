@@ -47,3 +47,7 @@ jobs:
       # The body-tracking math (no camera or browser).
       - name: Body tracking values
         run: node partsgen/tools/bodypose_check.mjs
+
+      # The URL options table (js/urlopts.js) against the names the engine reads.
+      - name: URL options
+        run: node partsgen/tools/urlopts_check.mjs

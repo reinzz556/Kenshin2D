@@ -50,7 +50,7 @@ export function setupRender(env) {
   ST.skipDraw = false;  // 確認用の早送り中は、計算だけして描かない
   // 確認用（書かなければ前と同じ）: ?hideLayer=名前,名前*,… のレイヤーを描かない（* は、その名前で始まる物）。
   // verify_model.py が、前髪を揺らしたとき、下地・前髪の影が、どれだけ見えてくるかを、描いた絵と描かない絵の差で数える
-  const HIDE = q.has('hideLayer') ? q.get('hideLayer').split(',').filter(Boolean) : null;
+  const HIDE = q.list('hideLayer')?.filter(Boolean) ?? null;
 
   ST.frameT = 0;   // いま描いているフレームの時刻（ミリ秒）。毛束のそよぎに使う
   function render(time, dt) {

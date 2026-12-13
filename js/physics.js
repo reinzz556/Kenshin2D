@@ -124,7 +124,7 @@ export function setupPhysics(env) {
       sy[i + 1] = sy[i] - dx * sm + dy * cm;
     }
   }
-  const forcedPhys = q.has('physPhi') ? +q.get('physPhi') : null, forcedPhysBy = q.has('physBy') ? +q.get('physBy') : 0;   // 確認用: 揺れを決まった量で止める
+  const forcedPhys = q.num('physPhi'), forcedPhysBy = q.num('physBy') ?? 0;   // 確認用: 揺れを決まった量で止める
   let physPulse = 0;
   // 揺れ物の変形（モデルの座標の中で動かす。このあと attach の動きを掛ける）
   function physShift(s, x, y, out) {

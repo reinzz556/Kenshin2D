@@ -8,7 +8,7 @@
   --models  確かめるモデル（標準は usagi,akuma）
   --rebase  6 の基準の絵を、撮り直す（エンジンの見た目を、わざと変えたあとに）
 
-  1 JS の文法（node --check。GitHub Actions の ci.yml と同じ範囲）と、ボディトラッキングの値の向き（bodypose_check.mjs）
+  1 JS の文法（node --check。GitHub Actions の ci.yml と同じ範囲）と、エンジンの単体の確かめ（ボディトラッキングの値の向き bodypose_check.mjs・URL の指定の表 urlopts_check.mjs）
   2 tools/check_repo.py
   3 git の衛生: 入れないはずのファイル（.gitignore に当たる物）が追跡されていないか・
     追跡しているファイルに、手元のパス（C:\\Users\\<名前>\\ など）が無いか。
@@ -66,6 +66,9 @@ def run(cmd, log=None, timeout=1800):
 
 # ---- 1〜3: 数秒で終わる物
 
+UNIT_MJS = ["bodypose_check.mjs", "urlopts_check.mjs"]   # エンジンの単体の確かめ（partsgen/tools/。ci.yml でも走らせる）
+
+
 def js_syntax():
     if not NODE:
         return say(1, "JS の文法", "飛ばし", "node がありません")
@@ -80,11 +83,12 @@ def js_syntax():
             rc, out = run([NODE, "--check", f])
             if rc:
                 bad.append("%s: %s" % (os.path.basename(f), out.strip().splitlines()[-1] if out.strip() else rc))
-    # ボディトラッキングの値の向き（カメラ・ブラウザは使わない）
-    rc, out = run([NODE, os.path.join(PT, "bodypose_check.mjs")])
-    if rc:
-        bad.append("bodypose_check.mjs: " + (out.strip().splitlines()[-1] if out.strip() else str(rc)))
-    say(1, "JS の文法", "NG" if bad else "ok", "%d ファイル・ボディトラッキングの値の向き" % len(files) + ("。" + " / ".join(bad[:3]) if bad else ""))
+    # エンジンの単体の確かめ（カメラ・ブラウザは使わない）: ボディトラッキングの値の向き・URL の指定の表
+    for u in UNIT_MJS:
+        rc, out = run([NODE, os.path.join(PT, u)])
+        if rc:
+            bad.append(u + ": " + (out.strip().splitlines()[-1] if out.strip() else str(rc)))
+    say(1, "JS の文法", "NG" if bad else "ok", "%d ファイル・単体の確かめ %d 本" % (len(files), len(UNIT_MJS)) + ("。" + " / ".join(bad[:3]) if bad else ""))
 
 
 def check_repo(logd):

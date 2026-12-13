@@ -63,6 +63,7 @@
 
 ## 見た目の確かめ方
 
+- **URL の指定の一覧**は `js/urlopts.js`（名前・型・初期値・意味）。エンジンに指定を足したら、その表にも足す（`node partsgen/tools/urlopts_check.mjs` が、つき合わせる）。
 - **止めた絵**: URL の指定で、向き・表情を止めて撮る（`regress.py shoot` の `--poses "名前=指定;名前=指定"`。指定は `yaw=-30&pitch=-25&exp=笑顔&hair=1&sim=4` のように書く）。一覧の縮小では見落とすので、1 枚 800 画素以上で見る。
 - **動き**: 実際の時間で録って見る（`node partsgen/tools/ref/livecap.mjs <モデル> <出力> <台本>`。台本は `mouse`・`expr`・`talk`・`idle` か、JSON）。
 - **揺れ物**: 何回揺れて、何秒で止まるかを、数字で数える（`livecap.mjs --probe` → `partsgen/tools/ref/physstat.py`）。

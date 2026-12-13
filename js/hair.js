@@ -16,13 +16,13 @@ export function setupHair(env) {
   //   長い後ろ髪の土台（後頭部）も、ここに書けば、頭に付けたままにせず、両側の長い房と同じばねで揺れる（parts.js は、後ろ髪の固定より先に房を見る）
   // ?hairBend= で、曲がる大きさの倍率を試せる
   const CLUMPS = model.hairClumps || null;
-  const HAIR_BEND = q.has('hairBend') ? +q.get('hairBend') : 1;
+  const HAIR_BEND = q.num('hairBend') ?? 1;
   // model.json の hairWrap（0〜1。書かなければ 0 = 前と同じ。?hairWrap= で試せる）: 後ろの房を、形を保ったまま、頭のまわりを回る塊として動かす。
   // 房ごとに、奥行きを 1 つ決める（房の左右のまん中が、頭の中心線から遠いほど浅い。まうしろで 0.5·R0、半幅 1.75·R0 の楕円）。
   // 横を向くと、房の全体が、(まん中の横位置)·(cos − 1) + 奥行き·sin だけ、横へ動く（幅は変えない）:
   //   奥の側の房は、顔の後ろへ大きく回り込み（見える所が小さくなる）、手前の側の房は、少し寄るだけで、幅を保つ。
   // 前（殻に、点ごとに沿わせる）は、頭の横に大きく張り出した房で、手前の房が狭く・奥の房が広くなった（立体として逆）
-  const HAIR_WRAP = clamp(q.has('hairWrap') ? +q.get('hairWrap') : (typeof model.hairWrap === 'number' ? model.hairWrap : 0), 0, 1);
+  const HAIR_WRAP = clamp(q.num('hairWrap') ?? (typeof model.hairWrap === 'number' ? model.hairWrap : 0), 0, 1);
   const CL_N = 24;
   function clumpPose(x, y, out) {
     const h = sstep(1260, 1750, y) * 0.7;   // 肩より上の横髪は途中で折れず頭に自然についていく
@@ -99,7 +99,7 @@ export function setupHair(env) {
     '後頭部': SHELL.cap, '後ろ髪2': SHELL.back2, '後ろ髪1R': SHELL.back1, '後ろ髪1L': SHELL.back1,
     '横髪R': SHELL.side, '横髪L': SHELL.side, '下髪': SHELL.bun, 'お団子': SHELL.bun, 'アホ毛': SHELL.bun,
   };
-  const HAT_SWAY = q.has('hatSway') ? +q.get('hatSway') : (model.hat && typeof model.hat.sway === 'number' ? model.hat.sway : 0.25);   // 帽子のふちの揺れ（前髪の揺れに対する倍率）
+  const HAT_SWAY = q.num('hatSway') ?? (model.hat && typeof model.hat.sway === 'number' ? model.hat.sway : 0.25);   // 帽子のふちの揺れ（前髪の揺れに対する倍率）
   const bangsGroup = (name) => (/前髪[67]|エアインテーク/.test(name) ? 'side' : 'bangs');
   return { CLUMPS, CLUMP_DEF, HAIR_SHELL, HAT_SWAY, bangsGroup, clumpPart, clumpPose };
 }

@@ -17,7 +17,7 @@ export function setupPinEyes(env) {
     PIN_EYE_ST.push(st); PIN_EYE_BY_LAYER[it.layer] = st; PIN_EYE_BY_PIN[it.pin] = st;
   });
   const pinRnd = (st) => { let x = st.seed; x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; st.seed = x || 1; return (st.seed >>> 0) / 4294967296; };
-  const PIN_LOOK_Q = q.has('pinLook') ? q.get('pinLook').split(',').map(Number) : null, PIN_BLINK_Q = q.has('pinBlink') ? clamp(+q.get('pinBlink'), 0, 1) : null;
+  const PIN_LOOK_Q = q.list('pinLook')?.map(Number) ?? null, PIN_BLINK_Q = q.has('pinBlink') ? clamp(+q.get('pinBlink'), 0, 1) : null;
   let pinMeetNext = 14, pinMeetUntil = -1, pinExprPrev = '通常';
   // 表情ごとの、うさぎの反応（目の大きさの倍率・見る先の上乗せ）
   const PIN_EXPR = {
