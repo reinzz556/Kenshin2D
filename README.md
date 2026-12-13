@@ -190,9 +190,11 @@ http://127.0.0.1:8770/index.html?model=usagi&ui=0&bg=transparent
 |---|---|
 | `index.html`、`js/avatar.js` | ビューアとエンジン（読み込み・組み立て・メインループ） |
 | `js/presets.js`・`js/gl.js`・`js/rig.js`・`js/rig_leg.js` | パラメータの表、WebGL、頭と体の立体と姿勢、脚の屈伸 |
-| `js/eyes.js`・`js/mouth.js`・`js/sway.js`・`js/hair.js`・`js/physics.js`・`js/pin_eyes.js`・`js/parts.js` | 目と眉、口の位置、髪の揺れ、髪の房、揺れ物、髪飾りの目、レイヤーごとの動かし方 |
+| `js/eyes.js`・`js/mouth.js`・`js/sway.js`・`js/hair.js`・`js/physics/`（種類ごとのファイル）・`js/pin_eyes.js`・`js/parts.js` | 目と眉、口の位置、髪の揺れ、髪の房、揺れ物、髪飾りの目、レイヤーごとの動かし方 |
 | `js/render.js`・`js/input.js`・`js/ui.js` | 描画、入力（マウス・カメラ・マイク・デモ）、操作パネル |
 | `js/bodypose.js` | カメラの「体」の点から、体の向き・肩上げ・傾き・重心の移動を出す（確かめ: `node partsgen/tools/bodypose_check.mjs`） |
+| `js/pose.js` | 体と頭の姿勢の計算のうち、画面に触らない部分（倍率・ばね・体のねらいの値。確かめ: `node partsgen/tools/pose_check.mjs`） |
+| `js/urlopts.js`・`js/testhooks.js` | URL の指定の一覧と読み方（確かめ: `node partsgen/tools/urlopts_check.mjs`）、確かめの道具が読む窓口 |
 | `js/keyshape.js` | 目と口を、描いた絵（キーの形）の変形で動かす |
 | `js/lipsync.js` | マイクの口パク（音の大きさと母音） |
 | `models/<名前>/` | モデル（`model.json` と `parts/*.png`）。同梱は `usagi` と `akuma` |

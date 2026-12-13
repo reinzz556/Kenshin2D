@@ -215,8 +215,8 @@ const { CLUMPS, CLUMP_DEF, HAIR_SHELL, HAT_SWAY, bangsGroup, clumpPart, clumpPos
   HX, PIV, R0, SHELL, ST, SWAY, SWAY_INST, TILT_Y0, body, bodyT, clamp, clumpSync, ex, forcedSway, hairPose, lerp, model, pitchY, pose, q, sstep, step,
   surfMap, swayInst, swaySpread, tmp, tune,
 });
-// ---- 揺れ物（model.json の physics） は physics.js
-const { PHYS, PHYS_BY_LAYER, PHYS_SLIDERS, physPart, stepPhys } = (await import('./physics.js?v=' + JS_V)).setupPhysics({
+// ---- 揺れ物（model.json の physics） は physics/index.js（種類ごとの式は physics/<種類>.js）
+const { PHYS, PHYS_BY_LAYER, PHYS_SLIDERS, physPart, stepPhys } = (await import('./physics/index.js?v=' + JS_V)).setupPhysics({
   DEG, HX, SHELL, SKIN, USER, MSC, body, bodyT, byName, clamp, forcedSway, hairPose, headPose, lerp, makeFrame: (...a) => makeFrame(...a), model,
   pinFrame: (n) => pinFrame(n), pose, q, sstep, surfMap, get exprName() { return ST.exprName; }, get headVX() { return ST.headVX; },
   get idle() { return ST.idle; }, get pin() { return pin; },

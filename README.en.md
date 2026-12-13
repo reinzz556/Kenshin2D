@@ -194,9 +194,11 @@ Folder layout:
 |---|---|
 | `index.html`, `js/avatar.js` | The viewer and the engine (loading, assembly, main loop) |
 | `js/presets.js`, `js/gl.js`, `js/rig.js`, `js/rig_leg.js` | Parameter tables, WebGL, head and body pose, leg bending |
-| `js/eyes.js`, `js/mouth.js`, `js/sway.js`, `js/hair.js`, `js/physics.js`, `js/pin_eyes.js`, `js/parts.js` | Eyes and brows, mouth position, hair sway, hair clumps, physics, ornament eyes, per-layer deformers |
+| `js/eyes.js`, `js/mouth.js`, `js/sway.js`, `js/hair.js`, `js/physics/` (one file per type), `js/pin_eyes.js`, `js/parts.js` | Eyes and brows, mouth position, hair sway, hair clumps, physics, ornament eyes, per-layer deformers |
 | `js/render.js`, `js/input.js`, `js/ui.js` | Rendering, input (mouse, camera, mic, demo), control panel |
 | `js/bodypose.js` | Turns the camera body points into body turn, shoulder raise, lean and weight shift (check: `node partsgen/tools/bodypose_check.mjs`) |
+| `js/pose.js` | The body and head pose math that does not touch the screen (motion scale, springs, body targets; check: `node partsgen/tools/pose_check.mjs`) |
+| `js/urlopts.js`, `js/testhooks.js` | The URL options table and how they are read (check: `node partsgen/tools/urlopts_check.mjs`), and the hooks the check tools read |
 | `js/keyshape.js` | Drives the eyes and the mouth by deforming drawn key shapes |
 | `js/lipsync.js` | Microphone lip sync (volume and vowels) |
 | `models/<name>/` | A model (`model.json` and `parts/*.png`). `usagi` and `akuma` are bundled |

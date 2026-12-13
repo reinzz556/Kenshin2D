@@ -55,3 +55,7 @@ jobs:
       # The body and head pose math (js/pose.js) against the old formulas.
       - name: Pose math
         run: node partsgen/tools/pose_check.mjs
+
+      # The swaying parts (js/physics/): every type has the same shape, settles, and the tail attaches to the body.
+      - name: Swaying parts
+        run: node partsgen/tools/physics_check.mjs

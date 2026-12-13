@@ -77,7 +77,7 @@
   "pins": {"髪飾り": {"follow": "auto"}},
                                   髪に留めた飾りの本体（花など、揺らさない絵）を、留めている房に付いた固い板にする。anchor: 付いている点（そのレイヤーの箱の中の割合。省略で、まん中）。
                                   follow: 房の名前か "auto"（その点を覆う、いちばん上の前の髪の房）。同じ飾りのリボン・鎖は、physics に "frame": {"pin": "髪飾り"} と書いて、同じ板に乗せる
-  "physics": [                    揺れ方（エンジンへそのまま渡る。項目の説明は js/physics.js の「揺れ物」）。
+  "physics": [                    揺れ方（エンジンへそのまま渡る。項目の説明は js/physics/index.js の「揺れ物」と、種類ごとの js/physics/<種類>.js）。
                                   label は、画面（「飾りごとに決める」「揺れ物」）に、そのまま出る名前。使う人が読んで分かる言葉で書く（「髪飾りのリボン」など）
     {"id": "hat", "label": "傘", "type": "jelly", "attach": "hat", "layers": ["帽子"], "pivot": [0.5, 0.7], "pulse": 1},
     {"id": "hatDrapeR", "label": "傘の垂れ", "type": "cloth", "attach": "hat", "parent": "hat", "layers": ["帽子垂れR"], "pivot": [0.8, 0.12]},
