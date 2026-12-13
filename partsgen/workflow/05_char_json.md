@@ -27,6 +27,8 @@ Keshin2D/                       このリポジトリ
     README.md, MASTER_PROMPT.md, WORKFLOW.md, KNOWHOW.md, UPSCALER.md
     tools/                       道具（キャラに依らない）
       pipeline.py                各段階の実行（PY。Codex 向けの draw に加え、外部・内蔵画像生成向けの prep・ingest）
+      pipe_common.py ほか        pipeline.py の中身を、役目ごとに分けた物（pipe_common 共通・pipe_draw 絵を描かせる・pipe_build 組み立てと書き出し・
+                                 pipe_key キー・pipe_check 確かめと記録）。走らせるのは pipeline.py
       hairdraw.py                髪を重ねる層で作る（HD。key・guide・draw・prep・ingest・locks）。locks は hairlayers.py を呼ぶ
       imgutil.py                 外部・内蔵画像生成が作った絵の取り込み（透過維持、または単色クロマキー透過抜き・デスピル・サイズ合わせ）
       genlib.py                  画像生成の共通の部品（Codex の起動・prep の指示文の直し・描けた絵の確かめ・退避・取り込み）。PY と HD が使う
@@ -36,6 +38,7 @@ Keshin2D/                       このリポジトリ
       kenv.py                    PC ごとに違う場所の決め方（作業フォルダの置き場所・一時フォルダ・Codex CLI の探し方）。ほかの道具が読む
       eye.py, build.py           顔・目・耳の切り出し（位置と大きさを知るため）
       keyshape.py                目と口の差分シート → キーの形（絵 + まぶた・口の線）
+      keyshape_common.py ほか    keyshape.py の中身（keyshape_common 共通と指定の値・keyshape_eye 目・keyshape_mouth 口）。走らせるのは keyshape.py
       build2.py                  モデルの書き出し（清書した絵を置く、表情差分を作る、キーの形をレイヤーにする）
       build/s10〜s99_*.py        build2.py の段階ごとのファイル（build2.py が、同じ名前の場所で、番号の順に実行する。単独では動かない）
       build/ops/<名前>.py        レイヤーの後処理（char.json の layer_ops）の 1 つずつ。行う順の決め方は build/s70_layer_ops.py
