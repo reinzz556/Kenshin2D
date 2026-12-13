@@ -1,7 +1,7 @@
 // 描画（配置の変更・コマごとの姿勢の計算・描く）。avatar.js から分けた（Unlimited のリファクタリングの段階 1。中身は変えていない）。
-// env: avatar.js の値と関数（$・BODY_BOTTOM・BODY_FEET・BODY_Y・DEG・EYE_L・EYE_R・FACE・HIP_STATIC・MODEL_NAME・NONE・PARAMS・PIV・ST・TAU・TILT_K・U・USER・VIEW・body・bodyT・brows・cheeks・clamp・cur・drawRaw・draws・ex・eyes・gl・keyMouth・keyMouthStep・lerp・makeLayer・maskFbo・maskTex・model・mouth・nose・pFace・pWhiteL・pWhiteR・parts・pin・pose・q・setBlend・setMask・stepSway・tmp・tune・uploadPos・view）
+// env: avatar.js の値と関数（$・BODY_BOTTOM・BODY_FEET・BODY_Y・DEG・EYE_L・EYE_R・FACE・HIP_STATIC・MODEL_NAME・NONE・PARAMS・PIV・POSE（pose.js）・ST・TAU・TILT_K・U・USER・MSC（motionScale の倍率）・VIEW・body・bodyT・brows・cheeks・clamp・cur・drawRaw・draws・ex・eyes・gl・keyMouth・keyMouthStep・lerp・makeLayer・maskFbo・maskTex・model・mouth・nose・pFace・pWhiteL・pWhiteR・parts・pin・pose・q・setBlend・setMask・stepSway・tmp・tune・uploadPos・view）
 export function setupRender(env) {
-  const { $, BODY_BOTTOM, BODY_FEET, BODY_Y, DEG, EYE_L, EYE_R, FACE, HIP_STATIC, MODEL_NAME, NONE, PARAMS, PIV, ST, TAU, TILT_K, U, USER, VIEW, body, bodyT, brows, cheeks, clamp, cur, drawRaw, draws, ex, eyes, gl, keyMouth, keyMouthStep, lerp, makeLayer, maskFbo, maskTex, model, mouth, nose, pFace, pWhiteL, pWhiteR, parts, pin, pose, q, setBlend, setMask, stepSway, tmp, tune, uploadPos, view } = env;
+  const { $, BODY_BOTTOM, BODY_FEET, BODY_Y, DEG, EYE_L, EYE_R, FACE, HIP_STATIC, MODEL_NAME, NONE, PARAMS, PIV, POSE, ST, TAU, TILT_K, U, USER, MSC, VIEW, body, bodyT, brows, cheeks, clamp, cur, drawRaw, draws, ex, eyes, gl, keyMouth, keyMouthStep, lerp, makeLayer, maskFbo, maskTex, model, mouth, nose, pFace, pWhiteL, pWhiteR, parts, pin, pose, q, setBlend, setMask, stepSway, tmp, tune, uploadPos, view } = env;
   // ---- 配置（位置と大きさ）をマウスで変える ------------------------------------
   //   ドラッグ: 位置を動かす / ホイール: カーソルの場所を中心に大きさを変える / ダブルクリック: 初期の配置に戻す
   // 配置はモデルごとにブラウザへ保存する。URL で cx・cy・zoom を指定したとき（確認用の撮影など）は、保存した配置を使わない
@@ -72,8 +72,7 @@ export function setupRender(env) {
       const tg = eyeLinkT * (1 + 0.5 * Math.min(bb, 1));
       if (browSp.x === null) { browSp.x = tg; browSp.v = 0; }
       if (dt > 1e-5) {
-        const om = TAU * 4.6, d = bb <= 1 ? lerp(1, 0.42, bb) : lerp(0.42, 0.28, bb - 1), nS = Math.max(1, Math.ceil(dt / 0.008)), hS = dt / nS;
-        for (let i = 0; i < nS; i++) { browSp.v += (om * om * (tg - browSp.x) - 2 * d * om * browSp.v) * hS; browSp.x += browSp.v * hS; }
+        POSE.spring(browSp, 'x', 'v', tg, TAU * 4.6, bb <= 1 ? lerp(1, 0.42, bb) : lerp(0.42, 0.28, bb - 1), dt);
       }
       eyeLink = browSp.x;
     } else browSp.x = null;
@@ -100,45 +99,31 @@ export function setupRender(env) {
     F.mouthWave = clamp(F.mouthWave + ex.mouthWave, 0, 1);
     F.mouthTongue = clamp(F.mouthTongue + ex.mouthTongue, 0, 1);
 
-    // --- 体と頭の姿勢 ---
+    // --- 体と頭の姿勢 ---（ねらいの値・ばねは pose.js。数字は前と同じ）
+    const uBody = USER.body * MSC.body;   // 好みの「体」× キャラの倍率（motionScale.body）
     // 呼吸: 吸うのは速く、吐くのはゆっくり（tune.bodyMove。0 で前と同じ、同じ速さの行き来）
-    const bm = tune.bodyMove * USER.body, bm1 = Math.min(bm, 1), bp = time * 0.0018;
+    const bm = tune.bodyMove * uBody, bm1 = Math.min(bm, 1), bp = time * 0.0018;
     const breath = ST.idle ? Math.sin(bp + 0.45 * bm1 * Math.sin(bp)) : 0;
-    body.breath = (breath * 0.5 + 0.5) * (1 + 0.25 * bm1) * USER.body;
+    body.breath = (breath * 0.5 + 0.5) * (1 + 0.25 * bm1) * uBody;
     body.sh = ST.idle ? (breath * 0.5 + 0.5) * 3.2 * bm : 0;
-    body.hb = ST.idle ? Math.sin(bp - 0.5 * bm1 + 0.45 * bm1 * Math.sin(bp - 0.5 * bm1)) * USER.body : 0;   // 頭は、体より少し遅れて上下する
+    body.hb = ST.idle ? Math.sin(bp - 0.5 * bm1 + 0.45 * bm1 * Math.sin(bp - 0.5 * bm1)) * uBody : 0;   // 頭は、体より少し遅れて上下する
     // ボディトラッキング（カメラの「体」。input.js の ST.bodyTrack。確認用の ?bt= / __setBodyTrack は ST.bodyTrackTest）。
     // 重み btW が 0 のとき（体を読んでいない・基準を合わせ中・見失った）は、前とまったく同じ式を使う
     const bt = (ST.mode === 'camera' && ST.track && ST.track.body && ST.bodyTrack) || ST.bodyTrackTest || null, btW = bt ? clamp(bt.w, 0, 1) : 0;
-    // 体は、頭の動きに少し遅れてついてくる（ばね。少し行きすぎてから落ち着く）
-    const swayF = F.bodyX * 46 + F.yaw * 0.55, rollF = F.roll * DEG * 0.12 + F.bodyX * 0.02;
-    const swayT = (btW > 0 ? lerp(swayF, bt.shiftX * 58 * bm1 + F.yaw * 0.25, btW) : swayF) + (ST.idle ? Math.sin(time * 0.0007) * 4 * USER.body : 0);
-    const rollT = btW > 0 ? lerp(rollF, bt.roll * bm1 + F.roll * DEG * 0.06, btW) : rollF;
-    // 体のひねり（顔の向きにつられる分）。動きの好み「体」は 100% までしか効かせず、その 0.75 倍にする。
-    // 「体」150% をそのまま掛けていたときは、横を向ききると、胴の手前の側が 7% ほど横に広がって見えた（うさぎの胸。今は 3.6% ほど）
-    const twK = 0.1 * bm1 * 0.75;
-    const twF = Math.sin((F.yaw / 30) * tune.yawMax * DEG) * twK;
-    // ボディトラッキングのひねりの上限も、顔で横を向ききったときと同じ（指示書の値 0.085 では、袖と胴の境目に継ぎ目も出た）
-    const twMax = Math.abs(Math.sin(tune.yawMax * DEG) * twK);
-    const twT = btW > 0 ? lerp(twF, clamp(bt.yaw * twMax + twF * 0.25, -twMax, twMax), btW) : twF;
+    // 体は、頭の動きに少し遅れてついてくる（ばね。少し行きすぎてから落ち着く）。ひねりの上限は、顔で横を向ききったときと同じ（pose.js の bodyTargets）
+    const { swayT, rollT, twT } = POSE.bodyTargets(F, bt, btW, bm1, ST.idle, time, uBody, tune.yawMax);
     if (body.sx === null || bm <= 0) { body.sx = swayT; body.rx = rollT; body.tw = twT; body.sv = body.rv = body.tv = 0; }
     else if (dt > 1e-5) {
-      const om = TAU * 1.5, d = 0.62, nS = Math.max(1, Math.ceil(dt / 0.008)), hS = dt / nS;
-      for (let i = 0; i < nS; i++) {
-        body.sv += (om * om * (swayT - body.sx) - 2 * d * om * body.sv) * hS; body.sx += body.sv * hS;
-        body.rv += (om * om * (rollT - body.rx) - 2 * d * om * body.rv) * hS; body.rx += body.rv * hS;
-        body.tv += (om * om * (twT - body.tw) - 2 * d * om * body.tv) * hS; body.tw += body.tv * hS;
-      }
+      POSE.spring(body, 'sx', 'sv', swayT, TAU * 1.5, 0.62, dt);
+      POSE.spring(body, 'rx', 'rv', rollT, TAU * 1.5, 0.62, dt);
+      POSE.spring(body, 'tw', 'tv', twT, TAU * 1.5, 0.62, dt);
     }
     body.sway = lerp(swayT, body.sx, bm1);
     if (tune.legSway > 0 && BODY_BOTTOM < BODY_FEET) {
       // 腰のゆれ: マウス・顔の向きについていき、待機中は、ゆっくり左右へ（約 4.5 秒で 1 往復）。少し行きすぎてから戻るばね
-      const hipF = F.bodyX * 34 + Math.sin((F.yaw / 30) * tune.yawMax * DEG) * 70;   // 体を読むときは、重心の移動と体の向きについていく
-      const hipT = tune.legSway * HIP_STATIC * ((btW > 0 ? lerp(hipF, bt.shiftX * 72 + bt.yaw * 36, btW) : hipF) + (ST.idle ? Math.sin(time * 0.0014) * 16 * USER.body : 0));
-      if (dt > 1e-5 && dt < 0.5) {
-        const om = TAU * 1.1, d = 0.45, nS = Math.max(1, Math.ceil(dt / 0.008)), hS = dt / nS;
-        for (let i = 0; i < nS; i++) { body.hv += (om * om * (hipT - body.hip) - 2 * d * om * body.hv) * hS; body.hip += body.hv * hS; }
-      } else { body.hip = hipT; body.hv = 0; }
+      const hipT = POSE.hipTarget(F, bt, btW, ST.idle, time, uBody, tune.yawMax, tune.legSway, HIP_STATIC);   // 体を読むときは、重心の移動と体の向きについていく
+      if (dt > 1e-5 && dt < 0.5) POSE.spring(body, 'hip', 'hv', hipT, TAU * 1.1, 0.45, dt);
+      else { body.hip = hipT; body.hv = 0; }
     } else { body.hip = 0; body.hv = 0; }
     if (BODY_Y && BODY_BOTTOM < BODY_FEET) {
       // 体の上下（model.bodyY。書かなければ動かさない）: 上を向くと浮き、下を向くと沈む（沈むほうを多めに）。左右へ振ると、途中で少し沈む（U 字）。
@@ -150,22 +135,18 @@ export function setupRender(env) {
       body.lyaw = F.yaw; body.lpitch = F.pitch;
       const dip = (BODY_Y.lrDip || 0) * Math.min(1, Math.abs(body.hv || 0) / (BODY_Y.lrRef || 260)), brY = ST.idle ? -(body.breath - 0.5) * (BODY_Y.breath || 0) * 2 : 0;
       const shake = BODY_Y.shakeDip ? BODY_Y.shakeDip * Math.min(1, Math.abs(yv) / 70) : 0, nod = BODY_Y.nodKick ? BODY_Y.nodKick * clamp(-pv / 70, -1, 1.3) : 0;
-      const byF = (pY + Math.max(dip, shake) + nod + brY) * USER.body;
-      const byT = btW > 0 ? clamp(byF + btW * bt.shiftY * 65 * USER.body, -160, 160) : byF;   // 体を読むときは、沈む・伸びるにもついていく
+      const byF = (pY + Math.max(dip, shake) + nod + brY) * uBody;
+      const byT = btW > 0 ? clamp(byF + btW * bt.shiftY * 65 * uBody, -160, 160) : byF;   // 体を読むときは、沈む・伸びるにもついていく
       if (dt > 1e-5 && dt < 0.5) {
-        const om = TAU * (BODY_Y.f || 1.65), d = typeof BODY_Y.d === 'number' ? BODY_Y.d : 0.62, nS = Math.max(1, Math.ceil(dt / 0.008)), hS = dt / nS;
-        for (let i = 0; i < nS; i++) { body.byv += (om * om * (byT - body.by) - 2 * d * om * body.byv) * hS; body.by += body.byv * hS; }
+        POSE.spring(body, 'by', 'byv', byT, TAU * (BODY_Y.f || 1.65), typeof BODY_Y.d === 'number' ? BODY_Y.d : 0.62, dt);
       } else { body.by = byT; body.byv = 0; }
     }
     // 肩上げ（体を読むときだけ。最大 46px）。ばねで追う。読まなくなって 0 に戻りきったら、ちょうど 0 にする（bodyT0 の肩の処理を飛ばす）
-    const shLT = btW > 0 ? btW * bt.shL * 46 * bm1 : 0, shRT = btW > 0 ? btW * bt.shR * 46 * bm1 : 0;
+    const { shLT, shRT } = POSE.shoulderTargets(bt, btW, bm1);
     if (btW === 0 && Math.abs(body.shL) < 1e-4 && Math.abs(body.shR) < 1e-4 && Math.abs(body.shLv) < 1e-3 && Math.abs(body.shRv) < 1e-3) body.shL = body.shR = body.shLv = body.shRv = 0;
     else if (dt > 1e-5 && dt < 0.5) {
-      const om = TAU * 2.6, d = 0.78, nS = Math.max(1, Math.ceil(dt / 0.008)), hS = dt / nS;
-      for (let i = 0; i < nS; i++) {
-        body.shLv += (om * om * (shLT - body.shL) - 2 * d * om * body.shLv) * hS; body.shL += body.shLv * hS;
-        body.shRv += (om * om * (shRT - body.shR) - 2 * d * om * body.shRv) * hS; body.shR += body.shRv * hS;
-      }
+      POSE.spring(body, 'shL', 'shLv', shLT, TAU * 2.6, 0.78, dt);
+      POSE.spring(body, 'shR', 'shRv', shRT, TAU * 2.6, 0.78, dt);
     } else { body.shL = shLT; body.shR = shRT; body.shLv = body.shRv = 0; }
     body.roll = lerp(rollT, body.rx, bm1);
     const yaw = (F.yaw / 30) * tune.yawMax * DEG, pitch = (F.pitch / 25) * (F.pitch > 0 ? tune.upMax : tune.downMax) * DEG,

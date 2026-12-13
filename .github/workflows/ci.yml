@@ -51,3 +51,7 @@ jobs:
       # The URL options table (js/urlopts.js) against the names the engine reads.
       - name: URL options
         run: node partsgen/tools/urlopts_check.mjs
+
+      # The body and head pose math (js/pose.js) against the old formulas.
+      - name: Pose math
+        run: node partsgen/tools/pose_check.mjs

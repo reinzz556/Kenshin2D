@@ -1,7 +1,7 @@
 // 髪の揺れ（ばね振り子）と、瞳のぷるん。avatar.js から分けた（Unlimited のリファクタリングの段階 1。中身は変えていない）。
-// env: avatar.js の値と関数（R0・ST・USER・clamp・eyes・lerp・model・pose・q・random・tune）、そのときの値（getter）: stepPhys
+// env: avatar.js の値と関数（R0・ST・USER・MSC（motionScale の倍率。USER に掛けて使う）・clamp・eyes・lerp・model・pose・q・random・tune）、そのときの値（getter）: stepPhys
 export function setupSway(env) {
-  const { R0, ST, USER, clamp, eyes, lerp, model, pose, q, random, tune } = env;
+  const { R0, ST, USER, MSC, clamp, eyes, lerp, model, pose, q, random, tune } = env;
   // ---- 髪の揺れ（ばね振り子） -------------------------------------------------
   // phi が根元側の振れ角、phi2 が毛先の遅れ。k ばね、c 減衰、gain 頭の動きの効き、grav 傾けたとき垂れる量
   // z は、その髪が頭の回る軸からどれだけ前（+）・後ろ（-）にあるか（顔の半幅 R0 を 1 として）。
@@ -86,7 +86,7 @@ export function setupSway(env) {
   const camPuru = { armed: false, lastT: -9 };
   // 位置のゆれは、視線が動いたとき・頭が動いたときに、ばねを弾く
   function stepEyeJig(dt, dv, dvy, time) {
-    const steps = Math.max(1, Math.ceil(dt / 0.008)), h = dt / steps, amt = tune.sway * USER.sway / 1.5, ts = time / 1000;
+    const steps = Math.max(1, Math.ceil(dt / 0.008)), h = dt / steps, amt = tune.sway * (USER.sway * MSC.sway) / 1.5, ts = time / 1000;
     const follow = 1 - Math.exp(-dt * 38);
     const camSync = CAM_SYNC && ST.mode === 'camera';
     if (camSync) {
@@ -145,7 +145,7 @@ export function setupSway(env) {
     const one1 = (s, g, K, C, G, seed) => {   // s: ばねの状態、g: 種類ごとの値、K・C・G: 速さ・止まりやすさ・大きさ
       if (forcedSway !== null) { s.phi = s.phi2 = forcedSway; s.by = q.num('swayBy') ?? 0; return; }
       // 振り向きのぶん: 前と同じ「頭の横位置の目安」に入っていた分（150px）を引いて、その髪の前後の位置に応じた分に置き換える
-      const us = USER.sway * (g.gs || 1);
+      const us = (USER.sway * MSC.sway) * (g.gs || 1);
       const yv = yawV * (g.z * g.turn - 150 / R0) * tune.turn * us;
       const dyv = yv - s.yv; s.yv = yv;
       s.ys += (yv - s.ys) * (1 - Math.exp(-dt * 14));                 // ならした速さ（流れる量に使う）

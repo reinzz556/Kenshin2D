@@ -71,8 +71,10 @@ const MODEL_DIR = 'models/' + MODEL_NAME;
 const model = await (await fetch(MODEL_DIR + '/model.json')).json();
 // model.json の motionScale（書かなければ 1 = 前と同じ）: キャラの揺れの大きさの倍率 {"sway": 髪と飾り, "body": 体の動き}。
 // 使う人の好み（USER。「好みに合わせる」の 100%）に掛ける。好みの欄の 100% は、この倍率をかけた動きになる
-const MSCALE = (k) => { const v = model.motionScale && model.motionScale[k]; return typeof v === 'number' && v > 0 ? v : 1; };
-const USER_M = { get sway() { return USER.sway * MSCALE('sway'); }, get body() { return USER.body * MSCALE('body'); }, get puru() { return USER.puru; } };
+// 体と頭の姿勢の計算のうち、画面にも状態にも触らない部分（倍率・ばね・体のねらいの値）は pose.js。
+// 倍率は、使う所で「USER.sway * MSC.sway」「USER.body * MSC.body」と掛ける（前は、掛けたあとの値を返す入れ物 USER_M を渡していた。同じ数）
+const POSE = await import('./pose.js?v=' + JS_V);
+const MSC = POSE.motionScale(model);
 // 目と口は、キーの形（keyEye・keyMouth）で動かす。無いモデル（もとの Keshin2D の、清書した閉じ目・式で描く口のモデル）は、段階 4 から開けない
 if (!model.keyEye || !model.keyMouth) {
   status('このモデルは、目と口のキーの形（keyEye・keyMouth）が無いので、開けません。Keshin2D Unlimited の道具（partsgen/tools/pipeline.py model）で書き出し直してください');
@@ -152,7 +154,7 @@ const { brows, eyes } = (await import('./eyes.js?v=' + JS_V)).setupEyes({
 // 乱数は 1 か所から（URL の seed=数 で、決まった並びになる。js/rng.js）
 const { random } = (await import('./rng.js?v=' + JS_V)).setupRng(q);
 const { EXPR_TEST, SWAY, SWAY_INST, TAU, YAW_TEST, clumpSync, forcedSway, smoother, stepSway, swayByLayer, swayInst, swaySpread } = (await import('./sway.js?v=' + JS_V)).setupSway({
-  R0, ST, USER: USER_M, clamp, eyes, lerp, model, pose, q, random, tune, get stepPhys() { return stepPhys; },
+  R0, ST, USER, MSC, clamp, eyes, lerp, model, pose, q, random, tune, get stepPhys() { return stepPhys; },
 });
 // ---- レイヤーごとの動かし方を決める ----------------------------------------
 const NECK_COMPLETE = !!(model.neck && model.neck.complete);
@@ -215,7 +217,7 @@ const { CLUMPS, CLUMP_DEF, HAIR_SHELL, HAT_SWAY, bangsGroup, clumpPart, clumpPos
 });
 // ---- 揺れ物（model.json の physics） は physics.js
 const { PHYS, PHYS_BY_LAYER, PHYS_SLIDERS, physPart, stepPhys } = (await import('./physics.js?v=' + JS_V)).setupPhysics({
-  DEG, HX, SHELL, SKIN, USER: USER_M, body, bodyT, byName, clamp, forcedSway, hairPose, headPose, lerp, makeFrame: (...a) => makeFrame(...a), model,
+  DEG, HX, SHELL, SKIN, USER, MSC, body, bodyT, byName, clamp, forcedSway, hairPose, headPose, lerp, makeFrame: (...a) => makeFrame(...a), model,
   pinFrame: (n) => pinFrame(n), pose, q, sstep, surfMap, get exprName() { return ST.exprName; }, get headVX() { return ST.headVX; },
   get idle() { return ST.idle; }, get pin() { return pin; },
 });
@@ -394,7 +396,7 @@ const MV = model.view || {};
 const VIEW = { cx: +(q.get('cx') || MV.cx || 1500), cy: +(q.get('cy') || MV.cy || 1010), half: 1060 / +(q.get('zoom') || MV.zoom || 1) };
 // ---- 配置（位置と大きさ）をマウスで変える は render.js
 const { F, render } = (await import('./render.js?v=' + JS_V)).setupRender({
-  $, BODY_BOTTOM, BODY_FEET, BODY_Y, DEG, EYE_L, EYE_R, FACE, HIP_STATIC, MODEL_NAME, NONE, PARAMS, PIV, ST, TAU, TILT_K, U, USER: USER_M, VIEW, body,
+  $, BODY_BOTTOM, BODY_FEET, BODY_Y, DEG, EYE_L, EYE_R, FACE, HIP_STATIC, MODEL_NAME, NONE, PARAMS, PIV, POSE, ST, TAU, TILT_K, U, USER, MSC, VIEW, body,
   bodyT, brows, cheeks, clamp, cur, drawRaw, draws, ex, eyes, gl, keyMouth, keyMouthStep, lerp, makeLayer, maskFbo, maskTex, model, mouth,
   nose, pFace, pWhiteL, pWhiteR, parts, pin, pose, q, setBlend, setMask, stepSway, tmp, tune, uploadPos, view,
 });

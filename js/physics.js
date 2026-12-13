@@ -1,7 +1,7 @@
 // 揺れ物（model.json の physics）。avatar.js から分けた（Unlimited のリファクタリングの段階 1。中身は変えていない）。
-// env: avatar.js の値と関数（DEG・HX・SHELL・SKIN・USER・body・bodyT・byName・clamp・forcedSway・hairPose・headPose・lerp・makeFrame・model・pinFrame・pose・q・sstep・surfMap）、そのときの値（getter）: exprName・headVX・idle・pin
+// env: avatar.js の値と関数（DEG・HX・SHELL・SKIN・USER・MSC（motionScale の倍率）・body・bodyT・byName・clamp・forcedSway・hairPose・headPose・lerp・makeFrame・model・pinFrame・pose・q・sstep・surfMap）、そのときの値（getter）: exprName・headVX・idle・pin
 export function setupPhysics(env) {
-  const { DEG, HX, SHELL, SKIN, USER, body, bodyT, byName, clamp, forcedSway, hairPose, headPose, lerp, makeFrame, model, pinFrame, pose, q, sstep, surfMap } = env;
+  const { DEG, HX, SHELL, SKIN, USER, MSC, body, bodyT, byName, clamp, forcedSway, hairPose, headPose, lerp, makeFrame, model, pinFrame, pose, q, sstep, surfMap } = env;
   // ---- 揺れ物（model.json の physics）------------------------------------------
   // 髪のほかに揺らしたい物（帽子、髪飾りの鎖、胸のリボンなど）を、キャラごとの設定で指定する。エンジンはキャラを知らない。
   //   id・label   操作パネル（「飾りごとに決める」「揺れ物」）と書き出しで使う名前。label は、使う人が読んで分かる言葉にする
@@ -300,7 +300,7 @@ export function setupPhysics(env) {
       if (s.type === 'skirt') {
         // 重みのある 2 段のばね（本体 phi・すそ phi2）。腰が横へ動くと、空気の抵抗で、すそが後ろへたなびく（flow）。
         // すその止まりやすさを上げて（c × 0.78）、腰のゆれ（約 1.1 Hz）と共振して、すそだけが長く揺れ続けないようにする
-        const sg = s.gain * USER.sway * s.ug, ex = s.expr ? (s.expr[env.exprName] || 0) * DEG : 0;
+        const sg = s.gain * (USER.sway * MSC.sway) * s.ug, ex = s.expr ? (s.expr[env.exprName] || 0) * DEG : 0;
         const flow = clamp(-bvx * 0.00038 * sg, -0.14, 0.14);
         const rest = 0.006 * Math.sin(time * 0.0013 + s.seed) * (env.idle ? 1 : 0) + ex;
         s.w -= (dvB * sg) / 480;
@@ -334,10 +334,10 @@ export function setupPhysics(env) {
         const sd = s.side || (s.px < HX ? -1 : 1);
         rest += -sd * clamp(bvy * 0.00028 * s.liftY, -0.07, 0.07);
       }   // spec.turn: 体の向きに合わせて、止まる向きをずらす（腕: 右を向くと、両腕が少し左へ = 奥の腕は胴の後ろへ、手前の腕は外へ）
-      const sg = s.gain * USER.sway * s.ug;   // 大きさ = キャラの初期値 × 使う人の好み（全体 × 飾りごと）
+      const sg = s.gain * (USER.sway * MSC.sway) * s.ug;   // 大きさ = キャラの初期値 × 使う人の好み（全体 × 飾りごと）
       if (s.wag) {   // いつも、ゆっくり左右に振る（spec.wag。犬のしっぽ）
         const wph = (2 * Math.PI * time) / (1000 * (s.wag.period || 1.8)) + s.seed;
-        rest += (typeof s.wag.deg === 'number' ? s.wag.deg : 3) * DEG * USER.sway * s.ug * (0.85 * Math.sin(wph) + 0.15 * Math.sin(2.37 * wph + 1.3));
+        rest += (typeof s.wag.deg === 'number' ? s.wag.deg : 3) * DEG * (USER.sway * MSC.sway) * s.ug * (0.85 * Math.sin(wph) + 0.15 * Math.sin(2.37 * wph + 1.3));
       }
       // spec.flow（書かなければ 0 = 前と同じ）: 頭が横へ動く速さに合わせて、空気の抵抗で、先が後ろへたなびく（垂れ耳。ゆっくり動かしても、ふわっと遅れる）
       const flow = s.flow ? clamp(-(onBody ? bodyVX : env.headVX) * 0.00022 * s.flow * sg, -0.10, 0.10) : 0;
@@ -383,7 +383,7 @@ export function setupPhysics(env) {
   const onB = (s) => (s.attach || 'body') === 'body';
   function stepTail(s, dt, steps, h, a, ay, bvy, roll, time) {
     const onBody = onB(s);
-    const ex = s.expr ? (s.expr[env.exprName] || 0) * DEG : 0, sg = s.gain * USER.sway * s.ug;
+    const ex = s.expr ? (s.expr[env.exprName] || 0) * DEG : 0, sg = s.gain * (USER.sway * MSC.sway) * s.ug;
     s.exNow = ex;
     const we = s.wagExpr && s.wagExpr[env.exprName], fe = 1 - Math.exp(-dt * 3.0);
     s.wagDegM += ((we && typeof we.deg === 'number' ? we.deg : 1) - s.wagDegM) * fe;
@@ -392,7 +392,7 @@ export function setupPhysics(env) {
     if (s.wag) {   // 振りの位置は、速さを足していく（表情で速さが変わっても、飛ばない）
       s.wagPhase += dt * (2 * Math.PI / (s.wag.period || 2.8)) * s.wagSpdM;
       const wave = 0.78 * Math.sin(s.wagPhase) + 0.22 * Math.sin(1.63 * s.wagPhase + 1.1);
-      wagAng = (typeof s.wag.deg === 'number' ? s.wag.deg : 3.8) * DEG * USER.sway * s.ug * s.wagDegM * wave;
+      wagAng = (typeof s.wag.deg === 'number' ? s.wag.deg : 3.8) * DEG * (USER.sway * MSC.sway) * s.ug * s.wagDegM * wave;
     }
     let rest = (onBody ? body.roll : roll) * s.grav + ex + wagAng;
     if (s.turn) rest += s.turn * body.tw;
