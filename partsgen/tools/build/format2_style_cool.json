@@ -1,0 +1,28 @@
+{
+ "_comment": "char.json に \"style\": \"cool\" と書いたとき（\"format\": 2 と一緒に）、format2_defaults.json の上に重ねる、クール系の初期値（kuro で決めた値）。ここに書いた項目は、format2_defaults.json の同じ項目と、まるごと入れ替わる（expr・exprHide・exprAlt も。かわいい系のハート・むぅなどが残らない）。char.json に同じ項目を書けば、書いた値が勝つ（中が {…} の項目は、書いた中の項目だけ入れ替わる）。読むのは partsgen/tools/charfmt.py",
+ "bodyY": {"up": 55, "down": 95, "pitchScale": 20, "lrDip": 28, "lrRef": 150, "shakeDip": 24, "nodKick": 22, "breath": 14, "f": 1.5, "d": 0.72},
+ "headSpring": {"f": 2.1, "d": 0.96},
+ "eyeTune": {"puru": 0.3, "lens": 0.4, "shimmer": 0.25, "gazeBounce": 0.65},
+ "key_mouth_no_teeth": false,
+ "key_mouth_lighten": null,
+ "mouthKeySharp": 8,
+ "keyMouthSmile": {"key": "smile", "start": 0.16, "end": 0.55},
+ "camMouth": {"dead": 0.015, "gain": 2.0, "max": 1.0, "gamma": 0.72, "eyeSmile": [0.22, 0.35], "overrideOpen": 0.3},
+ "browTune": {"minAngle": -0.25, "pinchOnNeg": 1.0},
+ "exprHide": ["ハート", "キラキラ", "ぐるぐる", "むぅ", "ω", "てへ", "わーい", "にこ", "笑顔", "青ざめ", "ぽかん", "びっくり"],
+ "expr": {
+  "微笑": {"eyeMul": 0.94, "eyeSmile": 0.65, "browY": 0.08, "browAngle": 0, "mouth": {"smile": 1}},
+  "閉じ目": {"eyeMul": 0, "eyeSmile": 0.12, "browY": 0.05, "mouth": {"smile": 1}},
+  "にやり": {"eyeMul": 0.72, "eyeTilt": 0.25, "browY": -0.15, "browAngle": 0.28, "cheek": 0, "mouth": {"smug": 1}},
+  "にしし": {"eyeMul": 0.76, "eyeSmile": 0.55, "browY": 0.12, "browAngle": 0.15, "cheek": 0, "mouth": {"grin": 1}},
+  "笑い": {"eyeMul": 0.85, "eyeSmile": 0.35, "browY": 0.18, "cheek": 0, "mouth": {"laugh": 1}},
+  "ウインク": {"eyeMulR": 0, "eyeMulL": 0.85, "eyeSmile": 0.35, "browY": 0.1, "browAngle": 0.1, "cheek": 0, "mouth": {"smug": 1}},
+  "ジト目": {"eyeJito": 0.9, "browY": -0.22, "browAngle": 0.05, "browPinch": 0.3, "browShow": 0.65, "cheek": 0, "mouth": {"closed": 1}},
+  "蔑む": {"diffs": ["闇"], "eyeJito": 0.75, "eyeTilt": 0.35, "browY": -0.3, "browAngle": 0.32, "browPinch": 0.45, "browShow": 0.82, "cheek": 0, "mouth": {"he": 1}},
+  "怒り": {"eyeTilt": 0.85, "browY": -0.38, "browAngle": 0.75, "browPinch": 0.75, "browShow": 0.9, "cheek": 0, "mouth": {"clench": 1}},
+  "困り": {"eyeTilt": -0.2, "browY": -0.16, "browAngle": -0.2, "browPinch": 1.0, "browShow": 0.78, "cheek": 0, "mouth": {"he": 1}},
+  "照れ": {"eyeMul": 0.88, "eyeTilt": -0.1, "browY": -0.1, "browAngle": -0.22, "browPinch": 0.65, "browShow": 0.68, "cheek": 0.25, "mouth": {"closed": 1}},
+  "闇": {"diffs": ["黒", "闇"], "eyeMul": 0.86, "eyeJito": 0.35, "browY": -0.22, "browAngle": 0.12, "browPinch": 0.4, "cheek": 0, "mouth": {"closed": 1}}
+ },
+ "exprAlt": {"にこ": "微笑", "笑顔": "笑い", "わーい": "にしし", "てへ": "ウインク", "ハート": "照れ", "キラキラ": "微笑", "ω": "にやり", "ぐるぐる": "困り", "青ざめ": "困り", "びっくり": "通常", "ぽかん": "通常", "むぅ": "ジト目"}
+}

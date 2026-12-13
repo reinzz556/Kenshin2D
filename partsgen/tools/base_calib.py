@@ -8,10 +8,11 @@
    1 目の高さと開き       目のシートの開いた目の上まぶた・下まぶた と、目の枠の絵（31 = 基準画像の目）の差。開きの比
    2 瞳とまぶた           ふだんの目で、瞳が上まぶた・下まぶたに、かかっているか（すき間が無いか）
    3 閉じた目の間         目を閉じたキーで、両目の目頭どうしの間が、開いた目より狭くならないか
-   4 目頭の段             開いた目の帯だけが細く、ほかのキーの帯は太いままの列（多いと、目を細めたとき、目頭でまつげが折れる）
+   4 目頭の段             R・L の目頭の側で、開いた目の帯だけが細い列・閉じる向きの逆転・平らな列（多いと、まばたき・半目で、目頭で
+                          まつげが「カクッ」と折れる。まばたきの軸 o70・o50・o20 は FIX）
    5 白目の目頭           開いた目の下まぶたが、目頭の側で、目の枠の絵より大きく上がっていないか（視線で瞳が肌の色で切れる）
    6 二重の線             開いた目・閉じた目で、二重の線が、まつげの帯の上に見えるか（帯の下に隠れていないか）
-   7 口                   閉じた口の幅と、基準画像の口の幅。開いた口の幅 ÷ 閉じた口の幅
+   7 口                   閉じた口の幅と、基準画像の口の幅。開いた口の幅 ÷ 閉じた口の幅。a・laugh・small の縦の開き。smile の高さ
    8 おでこ               前の土台（頭頂ベース）が、前髪のすき間から、おでこの肌の上に出ていないか
    9 顔の中の位置         瞳・口の、左右のまん中と、基準画像の記録からのずれ
 
@@ -136,32 +137,67 @@ if "open" in gaps:
         else:
             say("OK", "3 閉じた目", txt)
 
-# ---------- 4 目頭の段（R の目頭 = 右の端）
-if "R" in KE and "open" in KE["R"]:
-    ko = KE["R"]["open"]
-    tho = arr(ko["B"]) - arr(ko["T"]); n = len(tho)
-    half = 0.5 * float(np.nanmedian(tho[n // 4:3 * n // 4]))
-    for k in ("o70", "o50", "smileNarrow", "jito"):
-        if k not in KE["R"]:
+# ---------- 4 目頭の段（R の目頭 = 右の端、L の目頭 = 左の端。目頭の側を右の端にそろえて測る）
+# 開いた目の帯が、目頭だけ不自然に細い（または、目頭の先が細く二股）と、まばたきの途中・半目・keyEyeRest < 1 のふだんの目で、
+# 開いた目の絵が、目頭で上へ引き伸ばされて、まつげが「カクッ」と折れる（kuro: o70 で 25 列・閉じる向きの逆転 4.4 画素）。
+#   太さの比  = (そのキーの帯の太さ ÷ そのキーのまん中の太さ) ÷ (開いた目の帯の太さ ÷ 開いた目のまん中の太さ)。目頭の側 3 割で、1.4 以上の列を数える
+#   逆転      = まん中では上のふちが閉じる向き（下）へ動くのに、目頭の側で上へ動く量
+#   平らな列  = 開いた目の線が、目頭の端から、同じ値のまま続く列（シートの目が、目の枠より目頭の側で短い）
+# まばたきの軸（o70・o50・o20）だけを FIX にする（列 15 以上・逆転 3.5 以上。WARN は列 8・逆転 2）。smileNarrow は目の形が変わるので WARN まで
+# （列 15 から。akuma の笑顔の細目は 8・11 列で、折れて見えない）。jito・glare は目頭の形が違う絵なので測らない
+KINK_HINT = "keyshape.py eye で目のキーを取り直す（目頭のふちを削らないのが初期値。まだ折れるなら、末尾に --edge-floor 0.45〜0.6）"
+for side in "RL":
+    if side not in KE or "open" not in KE[side]:
+        continue
+    f_ = (lambda v: v) if side == "R" else (lambda v: v[::-1])
+    ko = KE[side]["open"]
+    To, Bo = f_(arr(ko["T"])), f_(arr(ko["B"]))
+    tho = Bo - To; n = len(tho)
+    mo = float(np.nanmedian(tho[n // 4:3 * n // 4]))
+    flat = 1
+    while flat < n and To[n - 1 - flat] == To[-1] and Bo[n - 1 - flat] == Bo[-1]:
+        flat += 1
+    txt = "%s: 開いた目の線が、目頭の端から平らな列 %d" % (side, flat)
+    if flat >= 12:
+        say("WARN", "4 目頭の段", txt, "シートの目が、目の枠（31）より目頭の側で短い。目頭を 7 倍に拡大して、折れ・白目のかけらを見る（key_eye_trim: true）")
+    else:
+        say("OK", "4 目頭の段", txt)
+    inner = slice(int(0.7 * n), n)
+    ro = tho[inner] / max(mo, 1.0)
+    for k in ("o70", "o50", "o20", "smileNarrow"):
+        if k not in KE[side]:
             continue
-        kk = KE["R"][k]; thk = arr(kk["B"]) - arr(kk["T"])
-        cnt = int(sum(1 for i in range(int(0.7 * n), n) if tho[i] < half and thk[i] >= half))
-        txt = "%-11s 開いた目の帯だけが細い列 %d（目頭の側 3 割の中）" % (k, cnt)
-        if cnt >= 14:
-            say("WARN", "4 目頭の段", txt, "keyshape.py eye の末尾に --no-edge-erode を付けて、キーを取り直す")
+        kk = KE[side][k]
+        Tk, Bk = f_(arr(kk["T"])), f_(arr(kk["B"]))
+        thk = Bk - Tk
+        mk = float(np.nanmedian(thk[n // 4:3 * n // 4]))
+        rk = thk[inner] / max(mk, 1.0)
+        nr = rk / np.maximum(ro, 0.05)
+        cnt = int(np.sum((rk >= 0.5) & (nr >= 1.4)))
+        dT = Tk - To
+        dmid = float(np.nanmedian(dT[n // 4:3 * n // 4]))
+        rev = max(0.0, -float(np.nanmin(dT[inner]))) if dmid > 4.0 else 0.0
+        txt = "%s %-11s 目頭の側 3 割で、開いた目の帯だけが細い列 %d（太さの比 1.4 倍以上。最大 %.2f）・閉じる向きの逆転 %.1f 画素" % (side, k, cnt, float(np.nanmax(nr)), rev)
+        blink = k != "smileNarrow"
+        if blink and (cnt >= 15 or rev >= 3.5):
+            say("FIX", "4 目頭の段", txt, KINK_HINT)
+        elif cnt >= (8 if blink else 15) or rev >= 2.0:
+            say("WARN", "4 目頭の段", txt, KINK_HINT)
         else:
             say("OK", "4 目頭の段", txt)
-    # 目頭の手前 30 列での、上まつげの上のふちの段（そのキーの線 − 開いた目の線 が、目頭の端より手前で、どれだけ大きいか）。
+    # 目頭の手前での、上まつげの上のふちの段（そのキーの線 − 開いた目の線 が、目頭の端より手前で、どれだけ大きいか）。
     # 大きいと、まばたきの途中・半目で、開いた目の絵が、目頭で上へ引き伸ばされて、先がはねる（akuma: 段 34〜45 画素。目頭まで届かない線を、
-    # 端の値のまま平らに延ばしていた）。jito・glare は、目頭の形が開いた目と違う絵なので、測らない
-    To = arr(ko["T"])
+    # 端の値のまま平らに延ばしていた）。平らな列を除いた、その手前 35 列で測る
+    e_ = n - flat + 1
     for k in ("o70", "o50", "o20", "smileNarrow"):
-        if k not in KE["R"]:
+        if k not in KE[side]:
             continue
-        kk = KE["R"][k]; dT = arr(kk["T"]) - To
-        cliff = float(np.nanmax(dT[-30:]) - dT[-1])
-        thr = float((kk["B"][-1] - kk["T"][-1]) / max(1.0, ko["B"][-1] - ko["T"][-1]))
-        txt = "%-11s 目頭の手前 30 列での、上のふちの段 %.1f・目頭の端の帯の太さ（開いた目の何倍か）%.2f" % (k, cliff, thr)
+        kk = KE[side][k]
+        Tk, Bk = f_(arr(kk["T"])), f_(arr(kk["B"]))
+        dT = Tk - To
+        cliff = float(np.nanmax(dT[max(0, e_ - 35):e_]) - dT[e_ - 1])
+        thr = float((Bk[-1] - Tk[-1]) / max(1.0, Bo[-1] - To[-1]))
+        txt = "%s %-11s 目頭の手前 35 列での、上のふちの段 %.1f・目頭の端の帯の太さ（開いた目の何倍か）%.2f" % (side, k, cliff, thr)
         if cliff >= 30:
             say("WARN", "4 目頭の段", txt, "そのキーの線が目頭まで届いているか見る（key_eye_adjust の dx で外へずらしたキーは、書き出しが、開いた目の線に沿って延ばす）")
         else:
@@ -215,6 +251,10 @@ if cr is not None and ck and "R" in KE and ck in KE["R"]:
         say("OK", "6 二重の線", txt)
 
 # ---------- 7 口
+# 表情のスタイル（char.json の "style"）。cool は、閉じた口が小さく、開いた口は 1.25〜1.55 倍の横長が正しい形。
+# 書かない・cute は、前と同じ判定（kuro: 1.1 倍の WARN を消そうとして、横だけ 0.63 倍に縮め、口が正三角形 ▽ に見えた）
+IS_COOL = RAW.get("style") == "cool"
+WIDE_MAX = 1.65 if IS_COOL else 1.1
 mn = None
 try:
     mn = json.load(open(os.path.join(work, "face", "manifest.json"), encoding="utf-8"))
@@ -235,7 +275,66 @@ if wc and mn and mn.get("mouth"):
         w_ = xspan("口キー_" + k)
         if w_:
             rk = (w_[1] - w_[0] + 1) / wk
-            say("WARN" if rk > 1.1 else "OK", "7 口", "%-6s の幅 ÷ 閉じた口 = %.2f%s" % (k, rk, "（開いた口が、閉じた口より広い。カートゥーン風に見える）" if rk > 1.1 else ""))
+            if not IS_COOL:
+                say("WARN" if rk > 1.1 else "OK", "7 口", "%-6s の幅 ÷ 閉じた口 = %.2f%s" % (k, rk, "（開いた口が、閉じた口より広い。カートゥーン風に見える）" if rk > 1.1 else ""))
+            else:   # cool: 横長の口が正しい。横だけ縮めて、正三角形 ▽ にしない
+                say("WARN" if rk > WIDE_MAX else "OK", "7 口", "%-6s の幅 ÷ 閉じた口 = %.2f（cool の目安 1.25〜1.55 倍・%.2f まで）%s" % (
+                    k, rk, WIDE_MAX, "。広すぎる" if rk > WIDE_MAX else ""), "key_mouth_scale の横を、縦と同じだけ縮める（横だけ縮めない）" if rk > WIDE_MAX else None)
+# 縦の開きと、笑った口の高さ（model.json の keyMouth の線から。kuro で、口パク・カメラの口が小さく、微笑の口が下へ落ちて見えた）
+KMk = (M.get("keyMouth") or {}).get("keys") or {}
+if "closed" in KMk:
+    qc = KMk["closed"]
+    w0 = float(qc["xb"] - qc["xa"])
+    cl_mid = (np.array(qc["U"], np.float32) + np.array(qc["Lo"], np.float32)) / 2
+    # 開いた口の、まん中の縦の開き ÷ 閉じた口の幅（usagi・akuma: a 0.54・0.48、laugh 0.61・0.52、small 0.35・0.28。kuro の最初の口: 0.27・0.32・0.17）
+    for k, lim in (("a", 0.35), ("laugh", 0.40), ("small", 0.20)):
+        q = KMk.get(k)
+        if not q:
+            continue
+        U_, L_ = np.array(q["U"], np.float32), np.array(q["Lo"], np.float32)
+        c_ = len(U_) // 2
+        g_ = float((L_ - U_)[max(0, c_ - 2):c_ + 3].max()) / max(w0, 1)
+        if g_ < lim:
+            say("WARN", "7 口", "%-6s の縦の開き ÷ 閉じた口の幅 = %.2f（%.2f 未満。口パク・カメラで、口が開いて見えにくい）" % (k, g_, lim),
+                "口シートを、縦に大きく開いた口で描き直す。すぐ試すなら key_mouth_scale の縦（[横, 縦] の縦。上唇を軸に伸びる）")
+        else:
+            say("OK", "7 口", "%-6s の縦の開き ÷ 閉じた口の幅 = %.2f" % (k, g_))
+    if IS_COOL:
+        # cool だけ: 開いた口が縦長・正三角形 ▽ 寄りでないか（幅 ÷ まん中の縦の開き。kuro: a 2.77・laugh 2.96）、
+        # カメラでいちばん大きく開く laugh が、a より浅くないか（kuro の v2 の口で起きた）
+        gap = {}
+        for k in ("a", "laugh"):
+            q = KMk.get(k)
+            if not q:
+                continue
+            U_, L_ = np.array(q["U"], np.float32), np.array(q["Lo"], np.float32)
+            c_ = len(U_) // 2
+            gap[k] = float((L_ - U_)[max(0, c_ - 2):c_ + 3].max())
+            wh = float(q["xb"] - q["xa"]) / max(gap[k], 1e-3)
+            if wh < 2.2:
+                say("WARN", "7 口", "%-6s の幅 ÷ 縦の開き = %.2f（2.2 未満。cool の口が、縦長・正三角形 ▽ 寄りに見える）" % (k, wh),
+                    "口シートを、横幅を広げた舟形で描き直す。key_mouth_scale で、横だけ縮めていないか（[横, 縦] で 横 < 縦 にしない）")
+            else:
+                say("OK", "7 口", "%-6s の幅 ÷ 縦の開き = %.2f（cool の横長の口）" % (k, wh))
+        if "a" in gap and "laugh" in gap:
+            if gap["laugh"] < gap["a"] * 0.95:
+                say("WARN", "7 口", "laugh の縦の開き %.1f が、a の %.1f より浅い（カメラでいちばん大きく開けた口が、「あ」より小さく見える）" % (gap["laugh"], gap["a"]),
+                    "key_mouth_scale の laugh の縦を上げる（例 [横, 1.45]）か、口シートを描き直す")
+            else:
+                say("OK", "7 口", "laugh の縦の開き %.1f ≧ a の %.1f × 0.95" % (gap["laugh"], gap["a"]))
+    # 笑った閉じた口（smile）: 線全体の高さが、閉じた口より下へずれていないか（閉じた口の幅の 0.06 倍まで）。
+    # 口角を上げずに、まん中だけ下へたわませて描かれると、口全体が下へ落ちて見える
+    q = KMk.get("smile")
+    if q and not q.get("open"):
+        sm_mid = (np.array(q["U"], np.float32) + np.array(q["Lo"], np.float32)) / 2
+        d_ = float(sm_mid.mean() - cl_mid.mean())
+        ends_ = float((sm_mid[0] + sm_mid[-1]) / 2 - (cl_mid[0] + cl_mid[-1]) / 2)
+        txt = "smile の高さ: 線の平均が閉じた口より %+.1f（下が +）、口角 %+.1f" % (d_, ends_)
+        if d_ > 0.06 * w0:
+            say("WARN", "7 口", txt + "（口全体が下へ落ちて見える）",
+                'key_mouth_adjust: {"smile": {"dy": %d}}（3 倍の絵の画素。撮って見て決める）。描き直すなら、線のまん中を閉じた口の高さのまま、口角を上げる' % int(round(-d_ / S)))
+        else:
+            say("OK", "7 口", txt)
 
 # ---------- 8 おでこ
 base = alpha("頭頂ベース"); skin = alpha("輪郭ベース")

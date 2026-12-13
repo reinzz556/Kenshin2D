@@ -34,8 +34,10 @@
     「飾りを取り除いた体」を描かせると、取り除いた物のほかに、文字・柄・すその線が少しずつ変わる。取り除いた物の所だけを置き換えれば、ほかは、もとのまま。
     置き換える所: boxes（3 倍の絵の画素）の中で、もとの絵の色が where に当たる画素を、grow 画素広げ、feather 画素ぼかし、gain 倍した重み（1 で頭打ち）。
     where: {"alpha_gt": 128, "rgb_gt": [R, G, B], "rgb_lt": [R, G, B], "minus_gt": [[ch1, ch2, 差], …]}（どれも省略できる。ch は 0 = R・1 = G・2 = B。
-    rgb_gt・rgb_lt で、条件を付けない色は -1・256 と書く）。色の代わりに "poly": [[x, y], …] で、置き換える所を多角形で決めることもできる。
-    不透明度は、もとの絵のまま。
+    rgb_gt・rgb_lt で、条件を付けない色は -1・256 と書く）。色の代わりに "poly": [[x, y], …] で、置き換える所を多角形で決めることもできる
+    （離れた何か所かは "polys": [[[x, y], …], …]。poly と一緒に書くと、両方）。
+    不透明度は、もとの絵のまま。"alpha": true と書くと、置き換える所は、不透明度も、描かせた絵から取る（「ズボンを取り除いた体」で、
+    もとの体のベルトより下だけを、透明な所まで置き換える）。
 """
 import sys, os, json
 import numpy as np
@@ -138,6 +140,10 @@ def bg_key(res, k):
 def patch(res, p, work):
     """もとの絵の一部だけを、描かせた絵で置き換える（extras.jobs.<番号>.patch。冒頭の説明）。res は置いた絵（RGBA）"""
     op = os.path.join(work, p["onto"] + "_3x.png")
+    if not os.path.isfile(op) and os.path.isfile(os.path.join(work, p["onto"] + ".png")):
+        # <onto>_3x.png が無ければ <onto>.png（置いたあとの絵 "48_body_nopants_placed" など。前は、ここで止まっていた）。
+        # 別の番号で描き直した体（ズボンを取った体）の上に、さらに一部だけを置き換えるとき（kuro: 48 の上に、鎖とキーホルダーを取った 53）
+        op = os.path.join(work, p["onto"] + ".png")
     if not os.path.isfile(op):
         sys.exit("extras.jobs の patch.onto の絵がありません: " + op)
     o = np.asarray(Image.open(op).convert("RGBA")).astype(np.float32)
@@ -146,8 +152,10 @@ def patch(res, p, work):
         sys.exit("extras.jobs の patch.onto の絵の大きさ %s が、置いた絵 %s と違います" % (o.shape[1::-1], (W, H)))
     n = res.astype(np.float32)
     m = np.zeros((H, W), np.uint8)
-    if p.get("poly"):
-        cv2.fillPoly(m, [np.int32(np.round(np.array(p["poly"], np.float32)))], 1)
+    if p.get("poly") or p.get("polys"):
+        # "polys": [[[x, y], …], …]（書かなければ使わない）: 離れた何か所かを、多角形 1 つずつで決める（鎖とキーホルダーを取り除いた体。kuro）
+        pl = ([p["poly"]] if p.get("poly") else []) + list(p.get("polys") or [])
+        cv2.fillPoly(m, [np.int32(np.round(np.array(q, np.float32))) for q in pl], 1)
     else:
         wh = p.get("where") or {}
         sel = o[..., 3] > float(wh.get("alpha_gt", 128))
@@ -166,6 +174,12 @@ def patch(res, p, work):
     f = float(p.get("feather", 3))
     w = (cv2.GaussianBlur(m.astype(np.float32), (0, 0), f) if f > 0 else m.astype(np.float32))[..., None]
     w = np.clip(w * float(p.get("gain", 1.0)), 0, 1)
+    if p.get("alpha"):
+        # alpha: true（書かなければ、不透明度は、もとの絵のまま = 前と同じ）: 置き換える所は、不透明度も、描かせた絵から取る
+        #（「ズボンを取り除いた体」で、もとの体の、ベルトより下だけを、透明にする所まで置き換える）。不透明度を掛けた色で混ぜる
+        out = unpremult(premult(o) * (1 - w) + premult(n) * w)
+        print("  patch: %s の %d 画素を、描かせた絵で置き換えた（不透明度も）" % (p["onto"], int((w[..., 0] > 0.5).sum())))
+        return out
     out = o.copy()
     out[..., :3] = o[..., :3] * (1 - w) + n[..., :3] * w
     print("  patch: %s の %d 画素を、描かせた絵で置き換えた" % (p["onto"], int((w[..., 0] > 0.5).sum())))
@@ -318,7 +332,10 @@ def main():
         if up == 1.0:
             src = os.path.join(work, out + ".png")
         gen = np.asarray(Image.open(src).convert("RGBA"))
-        base = Image.open(os.path.join(work, meta["from"] + "_3x.png")).convert("RGBA")
+        bp_ = os.path.join(work, meta["from"] + "_3x.png")
+        if not os.path.isfile(bp_) and os.path.isfile(os.path.join(work, meta["from"] + ".png")):
+            bp_ = os.path.join(work, meta["from"] + ".png")     # 見本のもとが、置いたあとの絵（"53_body_noacc_placed" など）のとき
+        base = Image.open(bp_).convert("RGBA")
         W, H = base.size
         TF = None
         if meta["from"] == FULL:

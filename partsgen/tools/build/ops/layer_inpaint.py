@@ -11,6 +11,8 @@
 #   書いたときだけ効く項目（書かなければ、前と同じ埋め方）:
 #     "keep_dark": 明るさ  … これより暗い所（輪郭線）は埋めず、埋める色の元にもしない（透明な所も使わない）。輪郭線をまたぐ線を消すとき
 #     "axis": "y"          … 上と下の色だけから埋める（縦の毛筋をぼかさない）。横に走る線を消すとき
+#     "use_lum_min": 明るさ … 埋める所の外は、これより明るい所の色だけを使う（埋める所は、暗くても全部埋める）。
+#                            黒い影・継ぎ目を、まわりの肌で埋めるとき（外の輪郭線の黒が、にじんで入らない）。kuro の首の黒い帯・首輪の下のくさび
 #   前髪の上に透けて描かれた眉の線を消した（akuma の前髪右）
 def op_layer_inpaint(ip_, ii_):
     names_ = [n_ for n_, *_ in spec]
@@ -47,14 +49,15 @@ def op_layer_inpaint(ip_, ii_):
     by0_, by1_, bx0_, bx1_ = max(0, ys_.min() - 12), min(h_, ys_.max() + 13), max(0, xs_.min() - 12), min(w_, xs_.max() + 13)
     sub_ = f_[by0_:by1_, bx0_:bx1_].copy(); msub_ = mk_[by0_:by1_, bx0_:bx1_]
     sub_[msub_] = np.median(f_[ring_], axis=0)
-    if kd_ is None and ip_.get("axis") != "y":
+    if kd_ is None and ip_.get("axis") != "y" and ip_.get("use_lum_min") is None:
         for _ in range(int(ip_.get("iters", 90))):
             nb_ = (np.roll(sub_, 1, 0) + np.roll(sub_, -1, 0) + np.roll(sub_, 1, 1) + np.roll(sub_, -1, 1)) * 0.25
             sub_[msub_] = nb_[msub_]
     else:
         # 使える色（埋める所と、その外の、不透明で、輪郭線より明るい所）だけの平均で埋める
         lsub_ = lum_[by0_:by1_, bx0_:bx1_]
-        use_ = msub_ | ((ca_[by0_:by1_, bx0_:bx1_] > 0.9) & (lsub_ >= float(kd_ if kd_ is not None else -1)))
+        thr_ = ip_["use_lum_min"] if ip_.get("use_lum_min") is not None else (kd_ if kd_ is not None else -1)
+        use_ = msub_ | ((ca_[by0_:by1_, bx0_:bx1_] > 0.9) & (lsub_ >= float(thr_)))
         wt_ = use_.astype(np.float32)
         dirs_ = [(1, 0), (-1, 0)] if ip_.get("axis") == "y" else [(1, 0), (-1, 0), (1, 1), (-1, 1)]
         for _ in range(int(ip_.get("iters", 90))):

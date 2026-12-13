@@ -1,10 +1,12 @@
 {
  "_comment": "新しいキャラの出発点。chars/<キャラ名>/ へ写して使う。道具（eye.py・build.py・build2.py）は環境変数 CHARCFG でこのファイルを読む（pipeline.py が渡す）。\"format\": 2 = Unlimited の書き方（書かない項目は初期値。partsgen/tools/charfmt.py）",
  "_todo": [
+  "段階 0（表情のスタイル）: style を cute（かわいい・女の子寄り。usagi。書かなくても同じ）か cool（かっこいい・男の子やクール系。kuro）にする。指示文に無ければ、ユーザーに聞く。cool は、書かない項目に partsgen/tools/build/format2_style_cool.json の値（12 個の表情・カメラの口・眉 browTune・落ち着いた動き）が入り、口シート 62・64 の指示文は partsgen/tools/codex/styles/cool/ の物が使われ、おまかせのデモもクール系の台本になる。cool は 21・22・23・24 を描かなくてよい（WORKFLOW.md の「表情のスタイル」）",
+  "段階 5c（口のキー）: keyshape.py mouth の 64 のコマ名は、cute が -,omega,wavy,grin,tri,round,smug,pout,square、cool が -,smile,wavy,grin,tri,round,smug,clench,square。cool の口は、key_mouth_scale の横だけを縮めない（[横, 縦] で 横 < 縦 にしない。PY calib の「開いた口が広い」は cool では 1.65 倍までが正常）",
   "段階 1（全身のキャラ）: 先に全身の基準画像 00f を描かせる（prompt_00f.txt。手本 prompt_example_00f.txt。頭から足の先まで、元の絵の頭身のまま）。00 の指示文には、prompt_example_00.txt の「full.png」の段落を足す（00f の上の部分を、比率を変えずに大きく清書）。PY upscale のあと PY fullfit で重ね合わせを見る。脚・しっぽなどの extras.jobs の ref は \"from\": \"00f_full\"（範囲は 00f の 3 倍の絵の座標）。胸から上だけのキャラは 00f を描かない",
   "auto_calib: true（消さない）: 書き出しのとき、目の高さ key_eye_dy・目の開き key_eye_rest・閉じた目と細めた目の目頭 key_eye_adjust の dx・口の大きさ key_mouth_scale・二重の線 keyEyeCreaseFollow を、基準画像に合わせて決める（_check/auto_calib.json）。自分で書いた値が勝つ。閉じた目の大きさ（sx・sy）は手で。瞳を基準画像と同じだけまぶたに隠すなら iris_fit_lid に \"mode\": \"match_base\"",
   "段階 6: PY model のたびに PY calib <キャラ名>（基準画像とモデルの数字の照らし合わせ。_check/calib.txt）。FIX を 0 に、WARN を 1 つずつ見て決める",
-  "段階 6（目）: model_out.log の「目の高さ」を見て、ずれていれば key_eye_dy。key_eye_rest は、シートの開いた目が見開いているとき（開きの比 1.08 倍より上）だけ書く。key_eye_slope は、キーと片側を指定する（{\"glare\": {\"outer\": 3.5}}。数 1 つは、開いた目の目頭まで削って、視線で瞳が切れる）。瞳は iris_fit_lid（初期値）で上下のまぶたにくっつく（iris_scale・iris_dy を書くと、しない）。keyshape.py eye の標準の末尾に --no-edge-erode",
+  "段階 6（目）: model_out.log の「目の高さ」を見て、ずれていれば key_eye_dy。key_eye_rest は、シートの開いた目が見開いているとき（開きの比 1.08 倍より上）だけ書く。key_eye_slope は、キーと片側を指定する（{\"glare\": {\"outer\": 3.5}}。数 1 つは、開いた目の目頭まで削って、視線で瞳が切れる）。瞳は iris_fit_lid（初期値）で上下のまぶたにくっつく（iris_scale・iris_dy を書くと、しない）。keyshape.py eye は、目頭のふちを削らないのが初期値（前の --no-edge-erode）。PY calib の「4 目頭の段」が FIX なら、末尾に --edge-floor 0.45〜0.6 を付けて取り直す",
   "段階 5c・6（目と、おでこ）: 閉じた目が、開いた目より近く・大きく見えたら key_eye_adjust（{\"closed\": {\"sx\": 0.9, \"sy\": 0.86, \"dx\": -14}}。dx は鼻の側が +）。目を開けると二重の線が消えるなら keyEyeCreaseFollow（0.85〜0.9。書かなければ 0.4）。keyshape.py eye が出す「目頭の端」「二重の線の、開いた目での余裕」の数字で決める。おでこが髪の色に見えたら hair/layers/_layers_base_clip.png（hair_base_clip_gaps は初期値で入る。margin を増やす・null で切る）。WORKFLOW.md の段階 6 の「顔まわりの必ず見る所」。keyEyeCreaseSmooth: true（ひな形に入っている。消さない）: 目を閉じたとき、二重の線の目頭側が「∧」に折れないように、線の全体を、なめらかな曲線で動かす（akuma）",
   "表情（Unlimited の標準。usagi で決めた）: 12 個の表情（expr・exprHide）・おまかせの代わりの表情（exprAlt）・斜線の無い赤面（blush_lines: false）・目のキーのごみ消し（key_eye_clean）・白目のふちをなじませる処理（sclera_soft_default）・片目の見本の大きさ（eyec_ref_scale 1.4）は、format2_defaults.json の初期値で入る。書かなくてよい。ほかの表情（笑顔・ウインク・ジト目など）を出すキャラは exprHide を書く（全部出すなら []）。キバ・八重歯のあるキャラは key_mouth_no_teeth: false と mouthKeySharp: 8 を書き、62・64 の指示文に「丸い上唇から、小さなキバを 1 本だけのぞかせる（歯の帯は描かない）」と足す（手本 chars/akuma/prompts/prompt_62.txt。WORKFLOW.md の段階 5c）",
   "Unlimited の書き方（\"format\": 2）: 書かない項目は partsgen/tools/build/format2_defaults.json の値（usagi で決めた、体の上下 bodyY・頭の追いかけ方 headSpring・腰と脚・体のひねり bodyTurn3d・カメラの口 camMouth・下まつげ keyEyeUnderFade・髪の回り込み hairWrap・瞳の動き eyeTune・口のキーの歯消し key_mouth_no_teeth と明るさ key_mouth_lighten・瞳の光 iris_hl_split・alpha_full）になる。変えたい所だけ書く（中が {…} の項目は、書いた中の項目だけ入れ替わる）。使わない項目は null、歯を見せる絵柄なら key_mouth_no_teeth: false。WORKFLOW.md の「Unlimited の書き方」",
@@ -26,6 +28,7 @@
   "段階 5b（髪。重ねる層）: hair の center_x・head_r、back の box・size（キービジュアルの範囲）、front・back の layers（層を奥から。name・id・role（base か clump）・g（bangs・side・back）・z・box・guide_poly・root・tip・note。左右対称は mirror）。入っているのは akuma の値。HD guide で見本と目印を見てから HD draw → HD locks（WORKFLOW.md の「髪」の章）。長い後ろ髪のキャラ: 後ろ髪の土台（b_base）は肩で止めず、服の裾の裏まで延ばす。hair_clump_tune で、後頭部に g・root・tip（両側の長い後ろ髪と同じ根元の高さ・長さ）と sync: true を書き、両側と一緒に揺らす（書かないと、揺らしたとき、間に背景がのぞく。akuma）",
   "段階 6: view（正面の絵を見て、いちばん上の物まで画面に入るように）",
   "段階 6: key_eye_dy・key_eye_rest・iris_scale（fidscale.py の目の拡大で、基準画像と比べて決める）、browTint（髪の上に透かす眉が、髪と同じ色で見えないとき。例 [0.58, 0.5, 0.82]）、neck_clean（首が二重に見えるとき true。服が赤・肌色のキャラでは使わない）",
+  "段階 6（クール系のキャラ）: 困り・照れ・カメラで眉がハの字になるのを止めるときは browTune {\"minAngle\": -0.25, \"pinchOnNeg\": 1.0}、expr の困り・照れは browAngle −0.2 前後 + browPinch（眉間寄せ。0〜1.2）。minAngle は browAngle を変えて撮り、眉がほぼ水平になる値（WORKFLOW.md の「キーの形」の表）",
   "段階 6c: mouthShapes（母音ごとの口の開き・幅。口パクで、口のキーを混ぜる量に使う）は、そのままでよい",
   "段階 5c（絵柄による）: keyshape.py の eye の末尾に、輪郭線を黒で描く絵柄は --dark-static（eyec_ref_scale も広げる。例 1.45）、白目の上に赤みのある灰色の影があれば --white-shade、目尻のはねの中に暗い影がある・帯の目頭側が暗い赤茶へ変わるなら --lash-fill 1500〜4000、見本の白目がクリーム色なら --white-warm 40、白い髪・白い肌で、眉が明るい灰色・目のまわりに淡い影のある絵柄は --white-by-lash --white-min 100 --white-diff 6 --static-min 60 --red-margin 45 を --dark-static・--lash-fill 1500 と一緒に（値は、見本の色を測って決める。WORKFLOW.md 段階 5c の 5）。まぶたのまわりを、ぼかした濃淡で塗る絵柄（厚塗り）は --lower-rim 8 --soft-lines",
   "段階 6（目）: key_eye_scale（シートの目が大きいとき）・iris_dy（つり目で瞳が上まぶたに入り込む絵柄。fidscale.py で瞳孔の下の端と瞳の色の境目を測って決める。例 −20）",
@@ -40,6 +43,7 @@
   "段階 6（顔。fidscale.py の顔の拡大で、基準画像と比べて決める）: head_fit_jaw（true。あごの線の左右のまん中が、基準と 10 画素より ずれるとき）・head_fit_pad（[0, 0, 0, 下]。あご先が高い = あごが短いとき）・head_tone_gain（true。head_tone: 0 のキャラで、肌の色が全体にずれるとき）・bang_shadow（{\"opacity\": 0}。基準画像に、髪の影が無いとき）・iris_mirror（true。左右の瞳が鏡写しの絵柄）・key_mouth_scale（{\"closed\": 倍率}。閉じた口の幅が、基準と 1 割より 違うとき）",
   "段階 6（首。輪郭線が黒で、えり・ヘッドホンが首に接しているキャラ）: neck_grow（線の太さ + 余裕。例 31）・neck_line_lum（例 150）・neck_line_black（例 12）・neck_back（true）。mview.py で、首のレイヤーを単体で見て決める（輪郭線が赤茶の絵柄は neck_clean）",
   "段階 6c: 開いた口にキバ・歯が見える絵柄は mouthKeySharp: 8（開く途中で、二重に透ける）",
+  "段階 6c（口）: PY calib の「7 口」で、a・laugh・small の縦の開きと、smile の高さが WARN なら、口シートを描き直す（つなぎに key_mouth_scale の縦・key_mouth_adjust の dy）。カメラの口が小さいキャラは camMouth の gain・gamma・overrideOpen、カメラの笑いで口も笑わせるなら keyMouthSmile（partsgen/WORKFLOW.md の段階 6c の口）",
   "段階 7（髪。頭の横に大きく張り出した房があるキャラ）: 横を向いた頭の全体（yaw=±30）で、奥の側の房が、正面と同じ大きさのまま残るなら、直下に \"hairWrap\": 1（後ろの房を、塊として頭のまわりに回す。URL の hairWrap=0・1 で見比べる）",
   "段階 5c（絵柄による）: 下まぶたの線が、黒と赤茶のまじった細い線の絵柄は、keyshape.py eye の末尾に --lower-rim 8（笑って細めた目で、瞳が、線なしで切れて見える）",
   "段階 7（表情を、横・斜めでも見て決める）: 涙・汗の粒を、目のすぐ下に描いたキャラは \"diffAttach\": {\"涙\": \"eye\", \"汗\": \"eye\"}（斜め下で、粒が瞳に重なる）。奥の目が輪郭をまたぐ向きで、下まぶたの線が輪郭の外へ出るなら \"eyeLineClip\": true",
@@ -49,9 +53,11 @@
   "段階 5c（絵柄による）: まつげが、赤茶がかった黒（R − B が 30 以上）の絵柄は keyshape.py eye の末尾に --lash-rb（例 90）、上まつげの帯の中に、灰色のつや・白い点がある絵柄は --lash-lum（例 125）と --lash-fill 4000 を、--dark-static と一緒に。「線が取れません」が出なくても、道具が出す「帯の太さ」が、どのコマも同じくらいかを見る。シートに、まつげのつや・白い点が描かれていなければ、指示文（prompts/prompt_61〜67.txt）に書き足して、描き直す",
   "段階 6b（追加で描かせた絵を置くとき）: PY place の「一致」が高くても、拡大率が小さめのことがある。その物だけにある色の面があれば、partsgen/tools/placecolor.py <キャラ名> <番号> --color R,G,B で、手置きの値（extras.jobs.<番号>.place。3 つ = [拡大率, 左, 上]、4 つ = [横, 縦, 左, 上]）を出す",
   "段階 6b（ケモ耳 = 頭の上の、動物の耳があるキャラ）: 人の耳は作らない。耳は、左右 1 枚ずつ描かせて（extras.jobs の 42・43。見本は 00_base のその耳のまわり）、extras.layers に {\"name\": \"犬耳左\", \"job\": \"42\", \"after\": \"シャツ\"}、extras.physics に {\"id\": \"earL\", \"label\": \"犬の耳（画面左）\", \"type\": \"sprout\", \"layers\": [\"犬耳左\"], \"pivot\": [付け根], \"frame\": {\"surf\": \"side\", \"z\": 0.1, \"zx\": 0.3, \"stand\": false}, \"gain\": 1.0, \"k\": 100, \"c\": 8, \"squash\": 1.0, \"max\": 0.2, \"grav\": 0.12, \"expr\": {\"困り\": -9, \"びっくり\": 8, …}, \"twitch\": {\"every\": [5, 11], \"kick\": -0.9, \"n\": 2, \"gap\": 0.14}}（画面右の耳は、expr と kick の符号を逆に）。付け根が、もとの絵より短く描かれていたら extras.jobs.<番号>.root（{\"poly\": [[x, y], …], \"cover\": [\"03_front_hair\"]}）で描き足して、pivot を置き直す（WORKFLOW.md の「ケモ耳」）",
-  "段階 6（目。fidscale.py の目の拡大を、正方形の範囲で）: 目頭・目尻で、まつげの帯の先の上・外に、白目のかけらが出たら \"key_eye_trim\": true。二重の線が、基準画像より赤く濃いなら \"key_eye_crease_tint\": [R, G, B]（基準画像の線の色）。eye_marks で分けた印が、基準画像とずれていたら \"shift\": [[dx, dy], …]"
+  "段階 6（目。fidscale.py の目の拡大を、正方形の範囲で）: 目頭・目尻で、まつげの帯の先の上・外に、白目のかけらが出たら \"key_eye_trim\": true。二重の線が、基準画像より赤く濃いなら \"key_eye_crease_tint\": [R, G, B]（基準画像の線の色）。eye_marks で分けた印が、基準画像とずれていたら \"shift\": [[dx, dy], …]",
+  "段階 7（止まる所 2 の前に必ず）: PY verify <キャラ名> --full（直している途中は --full なし）。_verify/report.txt の FIX を 0 に（目と眉のはみ出しは tune.lash 0・eyeLineClip・downMax と yawMax を下げる・faceDown・eyeFit、顔の輪郭のずれは head_fit_jaw。入れたら model_out.log の offset が変わっていないか見て、変わったら legIK などモデルの座標の値を合わせ直す。肌のしみ・灰色の陰は head_tone: 0 と head_tone_gain: true）。WARN は 1 つずつ見て決める。_verify/sheets/ の 6 枚を、1 コマ 800 画素以上で、全部見る（06 は、髪を左右に揺らした絵）"
  ],
  "format": 2,
+ "style": "cute",
  "auto_calib": true,
  "keyEyeCreaseSmooth": true,
  "iris_hue": [

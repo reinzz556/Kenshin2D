@@ -18,6 +18,10 @@
   pipeline.py calib   <キャラ名> [モデル名]    基準画像とモデルを、数字で照らし合わせる（base_calib.py。目の高さ・瞳とまぶた・閉じた目・二重の線・口・おでこ）。
                                            モデルは変えない。作業フォルダの _check/calib.txt
   pipeline.py fidelity <キャラ名> [モデル名]   元の絵・00_base・モデルの顔を同じ大きさで並べる（fidelity.py）。作業フォルダの _check/fidelity.png
+  pipeline.py verify  <キャラ名> [モデル名] [--full] [--strict]
+                                           動かしたときの破綻を、まとめて確かめる（verify_model.py。止まる所 2 の前に必ず通す）。
+                                           止めた絵と数字・15 の姿勢で目と眉のはみ出し・拡大のシート 6 枚（--full で、動きの段・揺れ物・画面の操作も）。
+                                           作業フォルダの _verify/report.txt。--strict: FIX があれば終了コード 1
   pipeline.py status  <キャラ名>               作業フォルダに、どの絵があるかを出す
 
 キャラごとのものは partsgen/chars/<キャラ名>/ に置く:
@@ -81,8 +85,15 @@ KEY_PROMPTS = {"61": "key_eye1.txt", "65": "key_eye1.txt", "63": "key_eye2.txt",
 
 
 def prompt_path(o, n):
-    """その番号の指示文（無ければ None）。キャラ用 → 共通の prompt_<番号>.txt → キーの形のシートの共通の指示文、の順"""
-    cands = [os.path.join(o.chardir, "prompts", "prompt_%s.txt" % n), os.path.join(HERE, "codex", "prompt_%s.txt" % n)]
+    """その番号の指示文（無ければ None）。キャラ用 → 表情のスタイルの共通（codex/styles/<style>/。char.json の "style" が cute 以外のとき）
+    → 共通の prompt_<番号>.txt → キーの形のシートの共通の指示文、の順。draw・prep・status は、みなここを通る"""
+    cands = [os.path.join(o.chardir, "prompts", "prompt_%s.txt" % n)]
+    st = (getattr(o, "conf", None) or {}).get("style")
+    if st and st != "cute":
+        cands.append(os.path.join(HERE, "codex", "styles", st, "prompt_%s.txt" % n))
+        if n in KEY_PROMPTS:
+            cands.append(os.path.join(HERE, "codex", "styles", st, KEY_PROMPTS[n]))
+    cands.append(os.path.join(HERE, "codex", "prompt_%s.txt" % n))
     if n in KEY_PROMPTS:
         cands.append(os.path.join(HERE, "codex", KEY_PROMPTS[n]))
     return next((p for p in cands if os.path.isfile(p)), None)
@@ -243,6 +254,8 @@ def extra_ref(o, n):
     from PIL import Image
     r = o.extra[n]["ref"]
     src = os.path.join(o.work, r["from"] + "_3x.png")
+    if not os.path.isfile(src) and os.path.isfile(os.path.join(o.work, r["from"] + ".png")):
+        src = os.path.join(o.work, r["from"] + ".png")     # 置いたあとの絵（"48_body_nopants_placed" など。前は、ここで止まっていた）
     if not os.path.isfile(src):
         sys.exit("見本のもとの絵がありません: " + src)
     im = Image.open(src).convert("RGBA")
@@ -682,6 +695,13 @@ def calib(o):
     sys.exit(subprocess.run(PY + [os.path.join(HERE, "base_calib.py"), o.char, name, o.work]).returncode)
 
 
+def verify(o):
+    """動かしたときの破綻を、まとめて確かめる（verify_model.py）。モデルは変えない"""
+    name = (o.args[0] if o.args else o.char)
+    cmd = PY + [os.path.join(HERE, "verify_model.py"), o.char, name, o.work] + (["--full"] if o.full else []) + (["--strict"] if o.strict else [])
+    sys.exit(subprocess.run(cmd).returncode)
+
+
 def fidelity(o):
     """元の絵に似ているかを見るための、並べた絵を作る。モデルがまだ無ければ、元の絵と 00_base だけ並べる"""
     name = (o.args[0] if o.args else o.char)
@@ -690,10 +710,14 @@ def fidelity(o):
 
 def status(o):
     print("作業フォルダ: " + o.work)
+    print("表情のスタイル: %s" % ((o.conf or {}).get("style") or "cute（書いていない）"))
     for k, (stem, _) in JOBS.items():
         a = os.path.isfile(os.path.join(o.work, stem + ".png")); b = os.path.isfile(os.path.join(o.work, stem + "_3x.png"))
         pr = prompt_path(o, k)
-        where = "－" if not pr else ("○" if os.path.dirname(pr) == os.path.join(o.chardir, "prompts") else "○（共通の %s）" % os.path.basename(pr))
+        sd = os.path.dirname(pr) if pr else ""
+        where = "－" if not pr else ("○" if sd == os.path.join(o.chardir, "prompts") else
+                                     "○（共通 %s: %s）" % (os.path.basename(sd), os.path.basename(pr)) if os.path.dirname(sd) == os.path.join(HERE, "codex", "styles") else
+                                     "○（共通の %s）" % os.path.basename(pr))
         print("  %-3s %-22s 絵 %s  3倍 %s  指示文 %s" % (k, stem, "○" if a else "－", "○" if b else ("　" if k in SQUARE else "－"), where))
     for d in ("eye", "face", "model_out"):
         print("  %-10s %s" % (d, "○" if os.path.isdir(os.path.join(o.work, d)) else "－"))
@@ -758,7 +782,7 @@ def install_upscaler(o):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["check", "install-upscaler", "draw", "prep", "ingest", "upscale", "place", "face", "model", "shots", "audit", "calib", "fullfit", "fidelity", "status"])
+    ap.add_argument("cmd", choices=["check", "install-upscaler", "draw", "prep", "ingest", "upscale", "place", "face", "model", "shots", "audit", "calib", "fullfit", "fidelity", "verify", "status"])
     ap.add_argument("char", nargs="?")
     ap.add_argument("args", nargs="*")
     ap.add_argument("--work", help="キャラ 1 体の作業フォルダ（英数字だけのパス）。置き場所ごと変えるのは、環境変数 KESHIN2D_WORK")
@@ -769,6 +793,8 @@ if __name__ == "__main__":
     ap.add_argument("--bg", default="auto", help="prep / ingest: 単色背景の指定（auto / green / magenta / blue / #RRGGBB / R,G,B / none）")
     ap.add_argument("--size", default=None, help="ingest: リサイズ先を明示（例: 1024x1536）")
     ap.add_argument("--force-key", action="store_true", help="ingest: 透過 PNG でも透過を捨ててクロマキーで抜き直す")
+    ap.add_argument("--full", action="store_true", help="verify: 動きの段・揺れ物・画面の操作も確かめる（1〜2 分 余分にかかる）")
+    ap.add_argument("--strict", action="store_true", help="verify: FIX があれば終了コード 1")
     o = ap.parse_args()
     if o.cmd == "check":
         check(o)
@@ -777,4 +803,4 @@ if __name__ == "__main__":
     if not o.char:
         ap.error("キャラ名を指定してください（例: pipeline.py %s mychara）" % o.cmd)
     setup(o)
-    {"draw": draw, "prep": prep, "ingest": ingest, "upscale": upscale, "place": place, "face": face, "model": model, "shots": shots, "audit": audit, "calib": calib, "fullfit": fullfit, "fidelity": fidelity, "status": status}[o.cmd](o)
+    {"draw": draw, "prep": prep, "ingest": ingest, "upscale": upscale, "place": place, "face": face, "model": model, "shots": shots, "audit": audit, "calib": calib, "fullfit": fullfit, "fidelity": fidelity, "verify": verify, "status": status}[o.cmd](o)

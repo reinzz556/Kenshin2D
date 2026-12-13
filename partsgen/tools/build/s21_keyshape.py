@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# build2.py の段階: キーの形（目と口のキーの絵。key_eye_clean・key_mouth_no_teeth・key_mouth_alias・key_mouth_lighten・key_mouth_scale）
+# build2.py の段階: キーの形（目と口のキーの絵。key_eye_clean・key_mouth_no_teeth・key_mouth_alias・key_mouth_lighten・key_mouth_scale・key_mouth_adjust）
 # build2.py が、ほかの段階と同じ名前の場所（globals）で、順に実行する（ここだけで単独には動かない）。
 # もとは build2.py の 285〜479 行目（Unlimited のリファクタリングの段階 1 で、書き方を変えずに分けた）
 
@@ -206,6 +206,9 @@ if KEY_DIR and os.path.isfile(os.path.join(KEY_DIR, "mouth.json")):
     # 描かせたシートの「閉じた口」（closed）が、基準画像の口より幅広く描かれたときに使う（fidscale.py の口の拡大で、幅を比べて決める）。
     # 数 1 つなら、高さは変えない（口の位置を動かさない）。[横, 縦] の縦は、そのキーの上唇の高さ（U の平均）を軸に縮める（上唇の位置は動かない。
     # 開いた口が大きすぎるキャラで、口を小さくする）。開いた口の大きさは、画面の「母音の口の大きさ」（keyMouthShapes）でも決められる
+    # char.json の key_mouth_adjust: {"キーの名前": {"dx": 画素, "dy": 画素}}（3 倍の絵の画素。+dy で下。書かなければ 0 = 前と同じ）。そのキーの絵と線を、
+    # まるごと、ずらす（key_mouth_scale のあと）。描かせたシートで、表情の口が、閉じた口より下・上にずれて描かれたとき（kuro の smile: 線のまん中が 13 画素下）。
+    # PY calib の「7 口」が、閉じた系の口の高さのずれと、dy の目安を出す
     # char.json の key_mouth_alias: {"キーの名前": "使う絵のキーの名前"}（書かなければ、そのキー自身 = 前と同じ）。そのキーの絵と線に、別のキーの絵と線を使う
     #（口角が外へはねた a・laugh・i の代わりに、口角が丸い e・small を使う。倍率 key_mouth_scale は、もとのキーの名前のものを使う）
     def km_src(nm_):
@@ -225,6 +228,9 @@ if KEY_DIR and os.path.isfile(os.path.join(KEY_DIR, "mouth.json")):
         if sy_ != 1.0:
             uy_ = mb2_[1] + float(np.nanmean(np.array(k_["U"], np.float32))) * bh_ / float(KEY_MOUTH["canvas"][1])
             nh_ = int(round(bh_ * sy_)); y0_ = int(round(uy_ - (uy_ - mb2_[1]) * sy_))
+        ad_ = (CHAR.get("key_mouth_adjust") or {}).get(nm_) or {}
+        if ad_:
+            x0_ += int(round(float(ad_.get("dx", 0)))); y0_ += int(round(float(ad_.get("dy", 0))))
         return x0_, y0_, nw_, nh_
     KM_CHK_ = {}
     for nm_ in KEY_MOUTH["keys"]:

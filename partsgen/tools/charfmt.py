@@ -3,6 +3,9 @@
 
   "format": 2    Unlimited の書き方。書かなかった項目に、build/format2_defaults.json の値を入れる
                  （全身・ふわふわの動き・顔の仕上げ・カメラの口。値は usagi で決めた物）。
+  "style": "cool" 表情のスタイル（"format": 2 と一緒に書く）。format2_defaults.json の上に、build/format2_style_cool.json を重ねる
+                 （クール系: 横長の舟形の口・片側の八重歯・ハの字にしない眉・落ち着いた動き。値は kuro で決めた物）。
+                 書かない・"cute" なら、format2_defaults.json だけ（前と同じ）。知らない値は、止まって知らせる
   書かない       止まって知らせる（前の書き方 = 初期値を入れない互換モードは、ろてじんさんのシステムから分けたときに外した）。
 
 char.json を読む道具（common.py・build.py・eye.py・extras.py・pipeline.py）が、読んだすぐあとに with_defaults を通す。
@@ -15,6 +18,9 @@ import os, re, glob, json, copy, difflib
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 DEFAULTS_PATH = os.path.join(HERE, "build", "format2_defaults.json")
+# 表情のスタイル（char.json の "style"）。"cute" は format2_defaults.json そのもの。ほかは build/format2_style_<名前>.json を重ねる
+STYLES = ("cute", "cool")
+STYLE_PATH = os.path.join(HERE, "build", "format2_style_%s.json")
 KEYS_PATH = os.path.join(HERE, "build", "char_keys.json")
 
 
@@ -61,6 +67,22 @@ def format2_defaults():
     return {k: v for k, v in d.items() if not k.startswith("_")}
 
 
+def style_defaults(style):
+    """表情のスタイルごとの初期値。書かない（None）・"cute" は format2_defaults() のまま。
+    "cool" などは、format2_defaults() の項目を、format2_style_<名前>.json の同じ項目で、まるごと入れ替える
+    （merged で合わせると、かわいい系の expr の「ハート」「むぅ」や exprAlt が残る）。知らない値は止まる"""
+    if style is None or style == "cute":
+        return format2_defaults()
+    if style not in STYLES:
+        raise SystemExit("char.json の \"style\" が %r です。書けるのは %s のどれか（書かなければ cute）" % (style, "・".join(STYLES)))
+    base = format2_defaults()
+    over = json.load(open(STYLE_PATH % style, encoding="utf-8"))
+    for k, v in over.items():
+        if not k.startswith("_"):
+            base[k] = copy.deepcopy(v)
+    return base
+
+
 def merged(default, value):
     """書いた値と初期値を合わせた値。中が {…} どうしなら、書いた中の項目だけ入れ替える（並びは初期値の順、足した項目はそのあと）"""
     if isinstance(default, dict) and isinstance(value, dict):
@@ -78,7 +100,8 @@ def with_defaults(char):
     if char.get("format") != 2:
         raise SystemExit("char.json に \"format\": 2 がありません（または知らない版 %r）。Unlimited の書き方のキャラは \"format\": 2 と書きます"
                          "（partsgen/chars/_template/char.json と同じ）" % (char.get("format"),))
-    for k, v in format2_defaults().items():
+    # "style" は、書いたときだけ char に残る（書かなければ、何も足さない = 前と同じ）
+    for k, v in style_defaults(char.get("style")).items():
         if k not in char:
             char[k] = copy.deepcopy(v)
         elif char[k] is not None:

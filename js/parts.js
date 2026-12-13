@@ -55,6 +55,9 @@ export async function setupParts(env) {
     return p;
   }
   const BROW_AMP = typeof model.browAmp === 'number' ? model.browAmp : 16;
+  // 眉間寄せ（F.browPinch）の大きさ: model.json の browTune.pinchX（横、画素）・pinchY（眉頭の先の沈み、画素）。書かなければ 14・7
+  const BROW_TUNE = model.browTune && typeof model.browTune === 'object' ? model.browTune : {};
+  const PINCH_X = typeof BROW_TUNE.pinchX === 'number' ? BROW_TUNE.pinchX : 14, PINCH_Y = typeof BROW_TUNE.pinchY === 'number' ? BROW_TUNE.pinchY : 7;
   function browPart(L, key) {
     const g = brows[key], side = key === 'R' ? 1 : -1;
     return {
@@ -63,7 +66,15 @@ export async function setupParts(env) {
         const a = env.F.browAngle * side * 0.3, lx = x - g.ax, ly = y - g.ay;
         const ca = Math.cos(a), sa = Math.sin(a);
         const bend = env.F.browForm ? -env.F.browForm * 11 * (1 - Math.min(1, (lx / (0.5 * L.w)) ** 2)) : 0;   // まん中が上がる（+）・下がる（−）
-        g.apply(g.ax + lx * ca - ly * sa, g.ay + lx * sa + ly * ca - env.F.browY * BROW_AMP + bend, out);
+        // 眉間寄せ（F.browPinch が 0 なら、しない = 前と同じ）: 眉頭の側ほど眉間へ寄せ、眉頭の先だけ少し沈める（眉尻の側は横棒のまま）。
+        // R は画面左の眉で、眉頭は右（lx > 0）。L は画面右の眉で、眉頭は左（lx < 0）。lx * side > 0 が眉頭の側
+        let px = 0, py = 0;
+        if (env.F.browPinch) {
+          const tIn = Math.max(0, Math.min(1, (lx * side) / (0.5 * L.w)));   // 0: まん中〜眉尻、1: 眉頭の先
+          px = env.F.browPinch * side * PINCH_X * (0.35 + 0.65 * tIn);
+          py = env.F.browPinch * PINCH_Y * Math.pow(tIn, 1.5);
+        }
+        g.apply(g.ax + lx * ca - ly * sa + px, g.ay + lx * sa + ly * ca - env.F.browY * BROW_AMP + bend + py, out);
       },
     };
   }
@@ -228,6 +239,15 @@ export async function setupParts(env) {
     }
     if (path.startsWith('カーディガン') || path.startsWith('上半身')) return bodyPart(L);
     if (path === '頭/耳') return { cell: 24, deform: earDeform };
+    if (path === '頭/顔/輪郭/前髪影' && n.startsWith('前髪影_')) {
+      // 房ごとに分けた前髪の影（前髪影_<房の名前>。char.json の bang_shadow の split）: 影を落としている房と、同じ曲げ方で動かす。
+      // 房が離れても、影は、その房の下にだけ付いていく（1 枚の影は、1 つのばねで板のように動き、房のすき間から肌に出てきた）
+      const cn = n.slice(4);
+      return { cell: 24, sel1: FACE, deform: (x, y, out) => {
+        const d = CLUMP_DEF[cn];
+        if (d) d(x, y, out); else { surfMap(SHELL.bangs, x, y, out); headPose(out); }
+      } };
+    }
     if (path === '頭/顔/輪郭/前髪影') {
       // 前髪の影は、落ちている先は肌だが、動きは前髪についていく
       const src = byName[n.replace('影', '')] || L, root = src.y, len = src.h;
