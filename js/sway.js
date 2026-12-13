@@ -1,7 +1,7 @@
 // 髪の揺れ（ばね振り子）と、瞳のぷるん。avatar.js から分けた（Unlimited のリファクタリングの段階 1。中身は変えていない）。
-// env: avatar.js の値と関数（R0・ST・USER・clamp・eyes・lerp・model・pose・q・tune）、そのときの値（getter）: stepPhys
+// env: avatar.js の値と関数（R0・ST・USER・clamp・eyes・lerp・model・pose・q・random・tune）、そのときの値（getter）: stepPhys
 export function setupSway(env) {
-  const { R0, ST, USER, clamp, eyes, lerp, model, pose, q, tune } = env;
+  const { R0, ST, USER, clamp, eyes, lerp, model, pose, q, random, tune } = env;
   // ---- 髪の揺れ（ばね振り子） -------------------------------------------------
   // phi が根元側の振れ角、phi2 が毛先の遅れ。k ばね、c 減衰、gain 頭の動きの効き、grav 傾けたとき垂れる量
   // z は、その髪が頭の回る軸からどれだけ前（+）・後ろ（-）にあるか（顔の半幅 R0 を 1 として）。
@@ -29,7 +29,7 @@ export function setupSway(env) {
   for (const k in SWAY) SWAY[k].gs = grpScale(k);
   for (const k in CLUMP_SWAY) CLUMP_SWAY[k].gs = grpScale(k);
   // w2 は毛先の速さ（毛先もばねにして、行きすぎてから戻る）。by・wy は上下のはずみ
-  for (const k in SWAY) Object.assign(SWAY[k], { phi: 0, w: 0, phi2: 0, w2: 0, by: 0, wy: 0, seed: Math.random() * 10, yv: 0, ys: 0 });
+  for (const k in SWAY) Object.assign(SWAY[k], { phi: 0, w: 0, phi2: 0, w2: 0, by: 0, wy: 0, seed: random() * 10, yv: 0, ys: 0 });
   // 房（レイヤー）ごとのばね。種類ごとの値（SWAY）を元に、速さ・止まりやすさ・大きさを少しずつ変えた、別々のばねを持たせる
   // （ねらい: 左右の髪は、同じ動きをしない。少しずつ違う時間で揺れて、ばらける）。
   // 幅の広い後ろ髪は 1 枚の絵なので、左半分と右半分に別のばねを持たせ、まん中でなめらかにつなぐ（絵は崩れない）。

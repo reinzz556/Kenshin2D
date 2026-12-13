@@ -14,7 +14,7 @@
     追跡しているファイルに、手元のパス（C:\\Users\\<名前>\\ など）が無いか
   4 pipeline.py calib（基準画像との照らし合わせ）: FIX が 0・WARN が前より増えていない
   5 別名（<モデル>_rc）で書き出し直して、models/<モデル>/ とファイルごとに比べる。試しの物は、失敗しても必ず消す
-  6 決まった 64 姿勢を撮って、作業フォルダの基準と画素で比べる（乱数を使う demo_* は除く。基準が無ければ作るだけ）
+  6 決まった 64 姿勢を撮って、作業フォルダの基準と画素で比べる（demo_* も。乱数は seed=1 で決まった並び。基準が無ければ作るだけ）
   7 画面の操作（partsgen/tools/uicheck.mjs）
   8 撮影の処理が残っていないか（partsgen/tools/procs.ps1。Windows だけ）
 
@@ -242,17 +242,16 @@ def regress(models, rc_dir, logd, rebase):
             say(6, label, "記録", "基準を %d 枚撮った（比べていない）: %s" % (n, base)); continue
         shutil.rmtree(diffd, ignore_errors=True)
         _, out = run([VPY, "-I", os.path.join(PT, "regress.py"), "compare", base, now, "--out", diffd], os.path.join(logd, "6_compare_%s.txt" % m), timeout=600)
-        bad, demo = [], 0
+        bad = []
         for l in out.splitlines():
             g = re.match(r"(DIFF|MISSING|SIZE)\s+(\S+)", l)
             if g:
-                if g.group(2).startswith("demo_"):
-                    demo += 1
-                else:
-                    bad.append(g.group(2)[:-4] if g.group(2).endswith(".png") else g.group(2))
+                bad.append(g.group(2)[:-4] if g.group(2).endswith(".png") else g.group(2))
+        # demo_* も比べる（regress.py が seed=1 を付けて撮るので、乱数も毎回同じ。前は乱数のため demo_* を除いていた）。
+        # seed を付ける前に撮った基準では demo_* がちがうので、一度 --rebase で撮り直す
         say(6, label, "NG" if bad else "ok",
-            ("ちがう %d 枚: %s（並べた絵: %s）" % (len(bad), "・".join(bad[:6]), diffd) if bad else "%d 枚が基準と同じ" % (n - demo))
-            + "。乱数を使う demo_* は %d 枚ちがう（見ない）" % demo)
+            ("ちがう %d 枚: %s（並べた絵: %s）" % (len(bad), "・".join(bad[:6]), diffd) if bad else "%d 枚が基準と同じ" % n)
+            + ("。demo_* だけなら、seed を付ける前の基準かもしれない（--rebase で撮り直す）" if bad and all(b.startswith("demo_") for b in bad) else ""))
 
 
 def uicheck(models, rc_dir, logd):

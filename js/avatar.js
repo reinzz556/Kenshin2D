@@ -146,8 +146,10 @@ const { brows, eyes } = (await import('./eyes.js?v=' + JS_V)).setupEyes({
   EXPR, EYE_XZ, HX, R0, byName, clamp, ex, lerp, makeGroup, model, pose, sstep, tune, get F() { return F; },
 });
 // ---- 髪の揺れ（ばね振り子） は sway.js
+// 乱数は 1 か所から（URL の seed=数 で、決まった並びになる。js/rng.js）
+const { random } = (await import('./rng.js?v=' + JS_V)).setupRng(q);
 const { EXPR_TEST, SWAY, SWAY_INST, TAU, YAW_TEST, clumpSync, forcedSway, smoother, stepSway, swayByLayer, swayInst, swaySpread } = (await import('./sway.js?v=' + JS_V)).setupSway({
-  R0, ST, USER: USER_M, clamp, eyes, lerp, model, pose, q, tune, get stepPhys() { return stepPhys; },
+  R0, ST, USER: USER_M, clamp, eyes, lerp, model, pose, q, random, tune, get stepPhys() { return stepPhys; },
 });
 // ---- レイヤーごとの動かし方を決める ----------------------------------------
 const NECK_COMPLETE = !!(model.neck && model.neck.complete);
@@ -396,7 +398,7 @@ const { F, render } = (await import('./render.js?v=' + JS_V)).setupRender({
 // ---- 入力: マウス / デモ / Webカメラ / マイク / 自動まばたき は input.js
 const { GAZE_SPRING, KM_SHAPE, KM_SHAPE_INIT, KM_SHAPE_KEY, KM_SHAPE_KEYS, LS, P_OF, act, actStop, blink, gazeStep, lipNow, lipSet, mouse, previewMotion, restMouth, startCamera, startMic, stopMic, updateTargets } = await (await import('./input.js?v=' + JS_V)).setupInput({
   $, DEG, EXPR, EXPR_TEST, JS_V, MODEL_NAME, PARAMS, ST, TAU, URLSET, USER, YAW_TEST, body, clamp, cur, eyeTune, keyMouth, kmVow, lerp, model,
-  q, smoother, sstep, status, target, get setExpr() { return setExpr; }, get setMode() { return setMode; },
+  q, random, smoother, sstep, status, target, get setExpr() { return setExpr; }, get setMode() { return setMode; },
 });
 // ---- UI は ui.js
 const { secManual, setExpr, setMode } = (await import('./ui.js?v=' + JS_V)).setupUI({

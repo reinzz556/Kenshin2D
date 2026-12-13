@@ -1,7 +1,7 @@
 // 入力（マウス・Webカメラ・マイクの口パク・口パクデモ・デモのひとり芝居・自動のまばたきと視線）。avatar.js から分けた（Unlimited のリファクタリングの段階 1。中身は変えていない）。
 // env: avatar.js の値と関数（$・DEG・EXPR・EXPR_TEST・JS_V・MODEL_NAME・PARAMS・ST・TAU・URLSET・USER・YAW_TEST・body・clamp・cur・eyeTune・keyMouth・kmVow・lerp・model・q・smoother・sstep・status・target）、そのときの値（getter）: setExpr・setMode
 export async function setupInput(env) {
-  const { $, DEG, EXPR, EXPR_TEST, JS_V, MODEL_NAME, PARAMS, ST, TAU, URLSET, USER, YAW_TEST, body, clamp, cur, eyeTune, keyMouth, kmVow, lerp, model, q, smoother, sstep, status, target } = env;
+  const { $, DEG, EXPR, EXPR_TEST, JS_V, MODEL_NAME, PARAMS, ST, TAU, URLSET, USER, YAW_TEST, body, clamp, cur, eyeTune, keyMouth, kmVow, lerp, model, q, random, smoother, sstep, status, target } = env;
   // ---- 入力: マウス / デモ / Webカメラ / マイク / 自動まばたき ----------------
   const mouse = { x: 0, y: 0 };
   ST.previewT0 = -1;   // 「ためしに動かす」を始めた時刻（秒。-1 = していない）
@@ -16,10 +16,10 @@ export async function setupInput(env) {
 
   // 自動まばたき。閉じるのは加速しながら速く、開くのは減速しながら少しゆっくり。開いた直後に一瞬だけ見開く。
   // 種類は 3 つ（ふつう・二度・長め）で、時間は毎回少し変える（時間と割合は PuruPuruPNGTuber の blinkEventSteps に合わせた）
-  const rnd = (a, b) => a + Math.random() * (b - a);
+  const rnd = (a, b) => a + random() * (b - a);
   const blink = { next: 1200, steps: null, i: 0, t0: 0 };
   function blinkSteps() {
-    const r = Math.random();   // [閉じる, 閉じたまま, 開く, 次までの間] ms
+    const r = random();   // [閉じる, 閉じたまま, 開く, 次までの間] ms
     if (r < 0.18) return [[rnd(62, 86), rnd(32, 56), rnd(108, 146), rnd(86, 142)], [rnd(58, 82), rnd(30, 52), rnd(118, 158), 0]];
     if (r < 0.27) return [[rnd(72, 98), rnd(120, 210), rnd(150, 210), 0]];
     return [[rnd(62, 90), rnd(32, 66), rnd(122, 178), 0]];
@@ -44,7 +44,7 @@ export async function setupInput(env) {
     t -= s[2];
     const tail = last ? BLINK_POP : s[3];
     if (t < tail) return 1 + 0.04 * (1 - smoother(clamp(t / BLINK_POP, 0, 1)));
-    if (last) { blink.steps = null; blink.next = time + (Math.random() < 0.2 ? rnd(850, 1500) : rnd(1900, 4600)); return 1; }
+    if (last) { blink.steps = null; blink.next = time + (random() < 0.2 ? rnd(850, 1500) : rnd(1900, 4600)); return 1; }
     blink.i++; blink.t0 = time;
     return 1;
   }
@@ -52,7 +52,7 @@ export async function setupInput(env) {
   const saccade = { next: 2000, x: 0, y: 0 };
   function autoGaze(time) {
     if (time > saccade.next) {
-      saccade.x = (Math.random() - 0.5) * 0.35; saccade.y = (Math.random() - 0.5) * 0.2;
+      saccade.x = (random() - 0.5) * 0.35; saccade.y = (random() - 0.5) * 0.2;
       saccade.next = time + rnd(1200, 4000);
     }
   }

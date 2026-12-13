@@ -97,7 +97,7 @@ def shoot_fast(o):
     for name, qs in plist:
         if only and not any(name.startswith(p) for p in only):
             continue
-        q = urllib.parse.quote("model=%s&%s%s" % (o.model, "" if o.ui else "ui=0&", qs), safe="=&.-,")
+        q = urllib.parse.quote("model=%s&%s%s&seed=1" % (o.model, "" if o.ui else "ui=0&", qs), safe="=&.-,")   # seed=1: 乱数を決まった並びに（demo_* も毎回同じ。js/rng.js。指定に seed= があれば、そちらが先）
         items.append({"name": name, "url": "%s?%s" % (o.page, q)})
         dst = os.path.join(o.out, name + ".png")
         if os.path.isfile(dst):
@@ -129,7 +129,7 @@ def shoot(o):
         for name, qs in plist:
             if only and not any(name.startswith(p) for p in only):
                 continue
-            q = urllib.parse.quote("model=%s&%s%s" % (o.model, "" if o.ui else "ui=0&", qs), safe="=&.-,")
+            q = urllib.parse.quote("model=%s&%s%s&seed=1" % (o.model, "" if o.ui else "ui=0&", qs), safe="=&.-,")   # seed=1: 乱数を決まった並びに（demo_* も毎回同じ。js/rng.js。指定に seed= があれば、そちらが先）
             url = "http://127.0.0.1:%d/%s?%s" % (port, o.page, q)
             dst = os.path.abspath(os.path.join(o.out, name + ".png"))
             ok = False
