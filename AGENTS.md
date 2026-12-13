@@ -35,7 +35,7 @@
 - コミットは、利用者に頼まれてから行う。
 - 撮影の道具（Chrome を使う物）は、**2 つ同時に走らせない**。終わったら、起動した処理が残っていないことを確かめる（`partsgen/tools/procs.ps1`）。**利用者がふだん使っているブラウザは、終了させない。**
 - 画像生成（Codex・Antigravity 内蔵画像生成など）は、利用者の使用量・クォータを使う。描かせる前に、枚数と時間の見込みを伝える。
-- 画像生成は 2 系統に対応している: ① **Codex CLI 方式**（`pipeline.py draw`・`hairdraw.py key` / `draw`）、② **外部・内蔵画像生成方式**（Antigravity など。`pipeline.py check --backend external`・`pipeline.py prep` → 画像生成 → `pipeline.py ingest`、髪は `hairdraw.py <名前> prep` → 画像生成 → `ingest`。本物の透過 PNG を優先してそのまま使い、JPEG など透過なし出力のツールだけ単色背景から `partsgen/tools/imgutil.py` がクロマキー透過抜き・デスピル・サイズ合わせを行う）。
+- 画像生成は 2 系統に対応している: ① **Codex CLI 方式**（`pipeline.py draw`・`hairdraw.py key` / `draw`）、② **外部・内蔵画像生成方式**（Antigravity など。`pipeline.py check --backend external`・`pipeline.py prep` → 画像生成 → `pipeline.py ingest`、髪は `hairdraw.py <名前> prep` → 画像生成 → `ingest`。本物の透過 PNG を優先してそのまま使い、JPEG など透過なし出力のツールだけ単色背景から `partsgen/tools/imgutil.py` がクロマキー透過抜き・デスピル・サイズ合わせを行う。白・明るい灰色の背景は、白い髪まで抜けるので、自動では抜かずに止める）。2 つの方式の共通の処理は `partsgen/tools/genlib.py` にまとめてある。指示文のファイルは Codex 向けに書き、`prep` が外部・内蔵の方式向けに言い方を直す（`genlib.external_prompt`）。
 
 ## 新しいキャラクターを作る
 

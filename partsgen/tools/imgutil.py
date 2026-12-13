@@ -5,6 +5,7 @@
   ・透過の無い絵（JPEG や不透明 PNG）で、背景を抜く必要がある絵は、単色クロマキー（緑 #00FF00・マゼンタ #FF00FF・青 #0000FF・任意 RGB）から
     透過を作り、背景に接する縁だけ半透明化・デスピルして絵の内側の色を傷めないようにする
   ・市松模様（白とグレーの格子）や単色でない背景を自動判定で検出した場合は、黙って不透明保存せずエラーで止める
+  ・白・明るい灰色の単色背景も、自動では抜かずに止める（白い髪・耳まで抜けるため。抜くときは --bg で色を明示する）
   ・透過の不要な絵（シートや髪の key）に透過 PNG が渡された場合は、指定の背景色（既定: 白）へ合成してから RGB にする
   ・拡大・縮小は premultiplied で行い、縁に背景色や黒が残らないようにする
 
@@ -246,6 +247,12 @@ def _classify_solid_rgb(r, g, b):
     return ("rgb", "auto_solid", (int(round(r)), int(round(g)), int(round(b))))
 
 
+def is_light_neutral(rgb):
+    """白・明るい灰色（明るく、色みが少ない）なら True。自動の背景抜きで、白いキャラの髪まで抜かないための目安"""
+    r, g, b = [float(v) for v in rgb[:3]]
+    return min(r, g, b) >= 200 and (max(r, g, b) - min(r, g, b)) <= 30
+
+
 def detect_chroma_mode(rgb):
     """外周全体の多数決から、単色背景の種類（green / magenta / blue / auto_solid）を判定する。
     下の隅に服がかかっていても、外周のまとまった割合が同じ色なら判定できる。単色でなければ None"""
@@ -401,6 +408,13 @@ def chromakey_rgba(rgb, bg_spec="auto", fallback_bg=None):
             raise ChromaKeyError(
                 "背景が単色と判定できませんでした（透過抜き不可）。"
                 "単色背景で描き直すか、背景色が分かっている場合は --bg green / magenta / blue / #RRGGBB を指定してください"
+            )
+        if det[0] != "preset" and is_light_neutral(det[2]):
+            # 白・明るい灰色の背景は、自動では抜かない。外周とつながった同じ色を抜くので、白い髪・耳・しっぽの毛先まで抜ける（shiro のような白いキャラ）。
+            # 抜いてよいと分かっているときだけ、--bg で色を明示する
+            raise ChromaKeyError(
+                "背景が白・明るい灰色（RGB %d,%d,%d）です。白い髪・耳・服の毛先まで透明になるおそれがあるので、自動では抜きません。"
+                "緑 #00FF00・マゼンタ #FF00FF などの単色背景で描き直すか、抜いてよいと確かめたうえで --bg %d,%d,%d を指定してください" % (det[2] + det[2])
             )
         kind, name, bg_rgb = det
 

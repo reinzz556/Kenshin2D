@@ -1,0 +1,231 @@
+# -*- coding: utf-8 -*-
+"""画像生成の共通の部品。pipeline.py（draw・prep・ingest）と hairdraw.py（key・draw・prep・ingest）が使う。
+
+画像生成の方式は 2 つ（AGENTS.md）:
+  codex     Codex CLI に描かせる（draw）。指示文は、Codex 向けに書いてある（作業フォルダに保存させ、場所を報告させる）
+  external  外部・内蔵の画像生成（Antigravity など）。prep で、見本・指示文・job.json を用意し、描けた絵を ingest で取り込む
+
+ここにまとめた物:
+  ・Codex を探す・起動する（codex_exe・run_codex）
+  ・prep の背景色の選び方（choose_prep_bg）・job.json の推奨の背景色（job_recommended_bg）
+  ・外部・内蔵の方式で渡す指示文（external_prompt）: Codex だけに向けた言い方（作業フォルダに保存・場所の報告）を外し、背景の案内を足す。
+    指示文のファイルは変えない（Codex で描かせるときは、前と同じ指示文を渡す）
+  ・描けた絵の確かめ（check_drawn）: Codex で描かせた絵も、取り込みと同じ目で見る（縦横比・透過・市松模様・内側の穴）。絵は変えない（知らせるだけ）
+  ・やり直しのときの前の絵の退避（archive_try）・緑の背景に重ねた確認の絵（save_check）
+  ・取り込み（ingest_file）: 縦横比の確かめ → imgutil.ingest_image → 前の絵を退避 → 置き換え
+  ・明るい髪の知らせ（light_ratio）: hair.ref_bg を書いていないのに、髪のあたりが白っぽいとき（白い髪は、白い背景の見本で外形が読めない）
+"""
+import os, re, shutil, subprocess, sys, time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+import kenv
+
+
+# ---------------------------------------------------------------- Codex
+def codex_exe():
+    """Codex CLI の実行ファイル。見つからなければ止める（探し方は kenv.codex_exe）"""
+    exe = kenv.codex_exe()
+    if not exe:
+        sys.exit("Codex CLI が見つかりません。環境変数 CODEX_EXE に codex の実行ファイルを指定してください。")
+    return exe
+
+
+def run_codex(exe, job, prompt, in_names, timeout):
+    """job フォルダで Codex に 1 枚描かせる（in_names: job フォルダの中の、渡す絵のファイル名）。
+    記録は job/prompt.txt（渡した指示文）と job/out.txt（Codex の出力）。打ち切られたら True を返す"""
+    open(os.path.join(job, "prompt.txt"), "w", encoding="utf-8", newline="\n").write(prompt)
+    args = []
+    for nm in in_names:
+        args += ["-i", nm]
+    try:
+        with open(os.path.join(job, "out.txt"), "wb") as log:
+            subprocess.run([exe, "exec", "--skip-git-repo-check", "-s", "workspace-write", "-C", job] + args + ["-"],
+                           input=prompt.encode("utf-8"), stdout=log, stderr=subprocess.STDOUT, cwd=job, timeout=timeout)
+        return False
+    except subprocess.TimeoutExpired:
+        return True
+
+
+# ---------------------------------------------------------------- prep（外部・内蔵の方式）
+def choose_prep_bg(work, bg_spec, need_alpha):
+    """prep で案内する単色背景の色。00_base（無ければ src）の色を見て、キャラに多い色を避ける。透過の要らない絵は 'none'"""
+    import imgutil
+    try:
+        kind, name, _ = imgutil.parse_bg(bg_spec)
+    except ValueError as e:
+        sys.exit(str(e))
+    if not need_alpha:
+        return "none"
+    probe = next((p for p in (os.path.join(work, "00_base.png"), os.path.join(work, "src.png")) if os.path.isfile(p)), None)
+    if probe:
+        rec, risks = imgutil.analyze_bg_safety(probe)
+        if kind == "auto":
+            if rec != "green":
+                print("背景色の自動選択: キャラに緑の画素が多いため --bg %s を選びました（危険率 green:%.1f%% / magenta:%.1f%% / blue:%.1f%%）" % (
+                    rec, risks["green"], risks["magenta"], risks["blue"]))
+            return rec
+        if kind == "preset" and name in risks and risks[name] >= 0.2:
+            print("注意: キャラの色が --bg %s で抜ける恐れがあります（危険率 green:%.1f%% / magenta:%.1f%% / blue:%.1f%% → --bg %s を推奨）" % (
+                name, risks["green"], risks["magenta"], risks["blue"], rec))
+    return bg_spec if kind != "auto" else "green"
+
+
+def job_recommended_bg(jobdir):
+    """prep で書いた job.json の recommended_bg（無ければ None）"""
+    import json
+    jfile = os.path.join(jobdir, "job.json")
+    if os.path.isfile(jfile):
+        try:
+            return json.load(open(jfile, encoding="utf-8")).get("recommended_bg")
+        except (OSError, ValueError):
+            pass
+    return None
+
+
+# Codex だけに向けた言い方を、外部・内蔵の方式の言い方に直す（指示文のファイルは、Codex 向けのまま）。
+# 上から順に当てる。(正規表現, 置き換え)。置き換えが "" なら消す
+_EXTERNAL_REWRITES = [
+    # 保存のさせ方: 「作業フォルダに X.png という名前で保存」→「X.png という名前で保存」（外部・内蔵の方式には、決まった作業フォルダが無い）
+    (re.compile(r"作業フォルダに (\S+?\.png) という名前で保存"), r"\1 という名前で保存"),
+    # 最後の報告（Codex の出力を読むため）
+    (re.compile(r"^最後に、保存したファイルの場所[^\n]*報告してください。[^\n]*\n?", re.M), ""),
+    # コードを使ってよい場合（Codex が、出来た絵を名前を付けて保存し直すとき）
+    (re.compile(r"コードを使ってよいのは、生成された画像ファイルを指定の名前で保存し直すときだけです。"), ""),
+    # 添付の絵が、作業フォルダにもあること（Codex は作業フォルダから読める）
+    (re.compile(r"作業フォルダにも同じものが (\S+?\.png) と (\S+?\.png) として置いてあります。"), ""),
+    (re.compile(r"（作業フォルダにも同じものがあります）"), ""),
+    (re.compile(r"。作業フォルダにも同じものがあります）"), "）"),
+]
+# 直したあとにも残っていたら知らせる言葉（新しい言い回しに気づくため）
+_CODEX_ONLY_WORDS = ("作業フォルダ", "報告してください")
+
+
+def external_prompt(prompt):
+    """外部・内蔵の方式で渡す指示文（Codex だけに向けた言い方を直す）。(直した指示文, 残った Codex 向けの行のリスト) を返す"""
+    s = prompt
+    for rx, rep in _EXTERNAL_REWRITES:
+        s = rx.sub(rep, s)
+    s = re.sub(r"[ \t]+\n", "\n", s)
+    left = [l.strip() for l in s.splitlines() if any(w in l for w in _CODEX_ONLY_WORDS)]
+    return s, left
+
+
+def write_job(job, prompt, inputs, meta):
+    """prep の job フォルダを作り直す。inputs: {指示文の中での名前: 絵のパス か PIL の絵}。meta に inputs・prompt を足して job.json に書く。
+    返す: (入力のパスの辞書, 指示文のパス)"""
+    import json
+    shutil.rmtree(job, ignore_errors=True); os.makedirs(job)
+    in_paths = {}
+    for nm, src in inputs.items():
+        dst = os.path.join(job, nm + ".png")
+        if isinstance(src, str):
+            shutil.copy(src, dst)
+        else:
+            src.save(dst)
+        in_paths[nm] = dst
+    pfile = os.path.join(job, "prompt.txt")
+    open(pfile, "w", encoding="utf-8", newline="\n").write(prompt)
+    meta = dict(meta)
+    meta["inputs"] = in_paths
+    meta["prompt"] = pfile
+    order = ["number", "name", "out", "need_alpha", "output_preference", "expected_size", "recommended_bg", "fallback_bg", "inputs", "prompt", "dest"]
+    meta = {k: meta[k] for k in order if k in meta}
+    json.dump(meta, open(os.path.join(job, "job.json"), "w", encoding="utf-8", newline="\n"), ensure_ascii=False, indent=1)
+    return in_paths, pfile
+
+
+# ---------------------------------------------------------------- 描けた絵
+def check_drawn(path, need_alpha, expected=None):
+    """描けた絵を確かめる（絵は変えない）。気になる所の短い説明のリストを返す（無ければ空）"""
+    import numpy as np
+    from PIL import Image
+    import imgutil
+    notes = []
+    with Image.open(path) as im:
+        im.load()
+        w, h = im.size
+        if expected and not imgutil.check_aspect(w, h, expected[0], expected[1]):
+            notes.append("縦横比が標準とちがう（%dx%d。標準 %dx%d）" % (w, h, expected[0], expected[1]))
+        if need_alpha:
+            if not imgutil.has_meaningful_alpha(im):
+                rgb = np.asarray(im.convert("RGB"))
+                notes.append("透過がない" + ("（背景が市松模様）" if imgutil.detect_checkerboard(rgb) else ""))
+            else:
+                a = np.asarray(im.convert("RGBA"))[..., 3]
+                holes, hpx = imgutil.count_inner_holes(a)
+                if holes > 0 and hpx >= 25:
+                    notes.append("内側の穴 %d 箇所（%d px）" % (holes, hpx))
+    return notes
+
+
+def archive_try(dst, tries_dir, stem):
+    """やり直しのときは、前の絵を <tries_dir>/<stem>_try<番号>.png へ退避する（無ければ何もしない）。退避した先のパスを返す"""
+    if not os.path.isfile(dst):
+        return None
+    os.makedirs(tries_dir, exist_ok=True)
+    k = 1
+    while os.path.isfile(os.path.join(tries_dir, "%s_try%d.png" % (stem, k))):
+        k += 1
+    to = os.path.join(tries_dir, "%s_try%d.png" % (stem, k))
+    shutil.move(dst, to)
+    return to
+
+
+def save_check(im, check_dir, name):
+    """緑の背景に重ねた確認の絵を <check_dir>/v_<name> に保存する（im: PIL の RGBA）"""
+    from PIL import Image
+    os.makedirs(check_dir, exist_ok=True)
+    b = Image.new("RGBA", im.size, (0, 200, 0, 255)); b.alpha_composite(im)
+    b.convert("RGB").save(os.path.join(check_dir, "v_" + name))
+
+
+# ---------------------------------------------------------------- 取り込み
+def ingest_file(label, src_path, dst, need_alpha, expected, override_size, bg_spec, force_key, flatten_bg, fallback_bg, archive, why):
+    """外部・内蔵の画像生成で作った絵を、dst へ取り込む。止まるときは sys.exit。
+    expected: 標準の大きさ（縦横比を確かめる。override_size があれば、確かめずにその大きさにする）。archive(): 前の絵を退避する関数。
+    why: 縦横比がちがうと、どこが崩れるか（知らせの文に入れる）。返す: (大きさ, 処理の説明)"""
+    import imgutil
+    from PIL import Image
+    src_path = os.path.abspath(src_path)
+    if not os.path.isfile(src_path):
+        sys.exit("画像ファイルがありません: " + src_path)
+    ts = override_size or expected
+    if ts and not override_size:
+        try:
+            with Image.open(src_path) as im_chk:
+                iw, ih = im_chk.size
+        except (OSError, ValueError) as e:
+            sys.exit("%s の取り込みに失敗しました: 画像として読めません（%s）: %s" % (label, e.__class__.__name__, src_path))
+        if not imgutil.check_aspect(iw, ih, ts[0], ts[1]):
+            sys.exit(
+                "%s の縦横比が標準と異なります（入力 %dx%d、標準 %dx%d）。"
+                "%sため取り込みを止めました。"
+                "同じ縦横比で描き直すか、意図どおりなら --size %dx%d を指定してください" % (label, iw, ih, ts[0], ts[1], why, ts[0], ts[1])
+            )
+    tmp_dst = dst + ".ingest.tmp.png"
+    try:
+        sz, note = imgutil.ingest_image(
+            src_path, tmp_dst, need_alpha=need_alpha, bg_spec=("none" if not need_alpha else bg_spec), target_size=ts,
+            force_key=force_key, flatten_bg=flatten_bg, fallback_bg=fallback_bg,
+        )
+    except (imgutil.ChromaKeyError, ValueError, OSError) as e:
+        if os.path.isfile(tmp_dst):
+            os.remove(tmp_dst)
+        sys.exit("%s の取り込みに失敗しました: %s" % (label, e))
+    archive()
+    os.replace(tmp_dst, dst)
+    return sz, note
+
+
+# ---------------------------------------------------------------- 明るい髪
+def light_ratio(rgba):
+    """不透明な画素のうち、白っぽい（明るく、色みの少ない）画素の割合（0〜1）。rgba: (H, W, 4) の uint8"""
+    import numpy as np
+    a = rgba[..., 3] > 128
+    if not a.any():
+        return 0.0
+    c = rgba[..., :3][a].astype(np.int16)
+    light = (c.min(axis=1) >= 205) & ((c.max(axis=1) - c.min(axis=1)) <= 18)   # 色みの少ない白・銀（肌の色は、赤みがあるので入らない）
+    return float(light.mean())

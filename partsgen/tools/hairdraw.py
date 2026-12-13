@@ -9,6 +9,8 @@
   draw <部分>     層を 1 つずつ描かせる（mirror の層は描かせない）。指示文は codex/hair_layer.txt
   prep [対象...]  見本・目印・指示文・job.json だけを hair/jobs/<名前>/ へ用意する（Antigravity など外部・内蔵の画像生成向け。対象は key / front / back）
   ingest <名前>=<画像>...  外部・内蔵の画像生成で作った絵を hair/src/<名前>.png へ取り込む（必要なら単色クロマキー透過抜き・デスピル・サイズ合わせ）
+オプション: --work <フォルダ>（キャラ 1 体の作業フォルダ。pipeline.py と同じ）・--dry-run（key・draw: 渡す指示文と絵だけを hair/jobs/ に用意し、描かせない）・
+  --bg・--size・--force-key（prep・ingest）。やり直しで描いた・取り込んだときは、前の絵を hair/_tries/<名前>_try<番号>.png へ退避する
   locks           描かせた層を置いて、hair/layers/hair_locks.json にする（hairlayers.py）。前の土台の、おでこへのぞく所も抜く（hair_base_clip_gaps）
 部分は front（前の髪: 頭頂ベース・前髪・横髪）と back（後ろ髪）。層は char.json の hair.<部分>.layers（くわしくは hairlayers.py と、ひな形・usagi・akuma の char.json）。
 房で作る髪の手順（design・parts・map・split・gaps と hairlocks.py・hairclumps.py。前の作り方）は、段階 4 で外した。
@@ -26,15 +28,10 @@ for _f in (sys.stdout, sys.stderr):
 HERE = os.path.dirname(os.path.abspath(__file__))
 PARTSGEN = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
-import kenv, imgutil
+import kenv, imgutil, genlib                          # Codex の探し方・起動・退避・取り込みは、pipeline.py と共通（genlib.py）
 CODEX = os.path.join(HERE, 'codex')
-
-
-def codex_exe():
-    exe = kenv.codex_exe()                           # 探し方は kenv.py（pipeline.py と同じ）
-    if not exe:
-        sys.exit('Codex CLI が見つかりません。環境変数 CODEX_EXE に codex の実行ファイルを指定してください。')
-    return exe
+DRY_RUN = False                                      # --dry-run: 渡す指示文と絵だけを hair/jobs/<名前>/ に用意し、描かせない
+WORK = None                                          # --work: キャラ 1 体の作業フォルダ（英数字だけのパス。pipeline.py の --work と同じ）
 
 
 class Ctx:
@@ -50,13 +47,30 @@ class Ctx:
         # 髪が白・白銀のキャラは、白い背景では、髪の外形（毛先・はねた毛）が背景に溶けて、見本から読み取れない。
         # キャラの絵に無い色（髪より暗く、服より明るい色）にする（WORKFLOW.md の段階 2）
         self.ref_bg = tuple(int(v) for v in self.hair.get('ref_bg', (255, 255, 255)))
-        self.work = kenv.char_work(char)
+        self.work = WORK or kenv.char_work(char)
         self.hd = os.path.join(self.work, 'hair')
+        self._light_checked = False
         for d in ('src', 'grp', 'jobs'):
             os.makedirs(os.path.join(self.hd, d), exist_ok=True)
 
     def src(self, name):
         return os.path.join(self.hd, 'src', name + '.png')
+
+    def check_light_hair(self):
+        """hair.ref_bg を書いていないのに、髪のあたり（後ろ髪の範囲）が白っぽいときに知らせる（止めない）。
+        白い背景の見本では、白・銀の髪の外形（毛先・はねた毛）が背景に溶けて読めない（WORKFLOW.md の段階 2）"""
+        if self._light_checked or 'ref_bg' in self.hair or 'box' not in (self.hair.get('back') or {}):
+            return
+        self._light_checked = True
+        p = os.path.join(self.work, '00_base_3x.png')
+        if not os.path.isfile(p):
+            return
+        x0, y0, x1, y1 = [int(round(v)) for v in self.hair['back']['box']]
+        im = Image.open(p).convert('RGBA')
+        r = genlib.light_ratio(np.asarray(im.crop((max(0, x0), max(0, y0), min(im.width, x1), min(im.height, y1)))))
+        if r >= 0.2:
+            print('注意: 髪のあたりの %d%% が、白っぽい色です。char.json の hair.ref_bg（髪の見本の背景色）を書いていないので、白い背景の見本になり、'
+                  '白・銀の髪の外形が読めないおそれがあります。キャラの絵に無い色（髪より暗く、服より明るい色）を [R, G, B] で書きます' % round(r * 100))
 
     def crop(self, stem, part, bg):
         """3 倍の絵の、その部分の範囲を、背景色に重ねて切り出す"""
@@ -64,6 +78,7 @@ class Ctx:
         p = os.path.join(self.work, stem + '_3x.png')
         if not os.path.isfile(p):
             sys.exit('3 倍の絵がありません（先に PY upscale <キャラ名> を）: ' + p)
+        self.check_light_hair()
         im = Image.open(p).convert('RGBA')
         b = Image.new('RGBA', im.size, tuple(bg) + (255,)); b.alpha_composite(im)
         # 範囲が、絵の外へ出てもよい（外は、背景色で埋める）。髪が、絵の幅いっぱい・絵の上の端まであるキャラ（大きく広がる髪、高いアホ毛）は、
@@ -76,40 +91,38 @@ class Ctx:
 
 
 
-def run_jobs(c, jobs, par=4):
-    """jobs: [(出力の名前, 指示文, {渡す名前: PIL の絵})]。同時に par 個まで。出来た絵は hair/src/<名前>.png"""
+def run_jobs(c, jobs, par=4, need_alpha=True, sizes=None):
+    """jobs: [(出力の名前, 指示文, {渡す名前: PIL の絵})]。同時に par 個まで。出来た絵は hair/src/<名前>.png。
+    need_alpha・sizes（{名前: (幅, 高さ)}）は、描けた絵の確かめに使う（genlib.check_drawn。知らせるだけ）"""
     if os.environ.get('HAIR_ONLY'):                 # HAIR_ONLY=front_in_1,back_in_0: その絵だけ描き直す
         jobs = [j_ for j_ in jobs if j_[0] in os.environ['HAIR_ONLY'].split(',')]
-    exe = codex_exe(); res = {}; sem = threading.Semaphore(par)
+    exe = None if DRY_RUN else genlib.codex_exe(); res = {}; sem = threading.Semaphore(par)
+    sizes = sizes or {}
 
     def one(name, prompt, ins):
         with sem:
             job = os.path.join(c.hd, 'jobs', name)
             shutil.rmtree(job, ignore_errors=True); os.makedirs(job)
-            args = []
+            names = []
             for nm, im in ins.items():
-                im.save(os.path.join(job, nm + '.png')); args += ['-i', nm + '.png']
-            open(os.path.join(job, 'prompt.txt'), 'w', encoding='utf-8').write(prompt)
+                im.save(os.path.join(job, nm + '.png')); names.append(nm + '.png')
+            if exe is None:
+                open(os.path.join(job, 'prompt.txt'), 'w', encoding='utf-8', newline='\n').write(prompt)
+                res[name] = '用意だけ（描かせていない）: ' + job; return
             t0 = time.time()
-            try:
-                with open(os.path.join(job, 'out.txt'), 'wb') as log:
-                    subprocess.run([exe, 'exec', '--skip-git-repo-check', '-s', 'workspace-write', '-C', job] + args + ['-'],
-                                   input=prompt.encode('utf-8'), stdout=log, stderr=subprocess.STDOUT, cwd=job, timeout=420)
-            except subprocess.TimeoutExpired:
-                pass
+            genlib.run_codex(exe, job, prompt, names, 420)
             got = os.path.join(job, name + '.png')
             if os.path.isfile(got):
                 dst = c.src(name)
-                if os.path.isfile(dst):                      # やり直しのときは、前の絵を残す
-                    os.makedirs(os.path.join(c.hd, '_tries'), exist_ok=True)
-                    shutil.move(dst, os.path.join(c.hd, '_tries', '%s_%d.png' % (name, int(os.path.getmtime(dst)))))
+                genlib.archive_try(dst, os.path.join(c.hd, '_tries'), name)   # やり直しのときは、前の絵を残す（<名前>_try<番号>.png）
                 shutil.copy(got, dst)
                 im = Image.open(dst).convert('RGBA')
                 n = cv2.connectedComponentsWithStats((np.asarray(im)[..., 3] > 128).astype(np.uint8))[0] - 1
-                b = Image.new('RGBA', im.size, (0, 200, 0, 255)); b.alpha_composite(im)
-                os.makedirs(os.path.join(c.hd, '_check'), exist_ok=True)
-                b.convert('RGB').save(os.path.join(c.hd, '_check', 'v_' + name + '.png'))
+                genlib.save_check(im, os.path.join(c.hd, '_check'), name + '.png')
                 res[name] = '%3d 秒  大きさ %s  塊 %d' % (time.time() - t0, im.size, n)
+                warn = genlib.check_drawn(dst, need_alpha, sizes.get(name))
+                if warn:
+                    res[name] += '\n    注意: ' + '・'.join(warn)
             else:
                 res[name] = '%3d 秒  失敗（記録: %s）' % (time.time() - t0, os.path.join(job, 'out.txt'))
 
@@ -118,7 +131,8 @@ def run_jobs(c, jobs, par=4):
     for t in th: t.join()
     for name, _, _ in jobs:
         print('%-16s %s' % (name, res.get(name)))
-    print('緑の背景に重ねた確認画像:', os.path.join(c.hd, '_check'))
+    if not DRY_RUN:
+        print('緑の背景に重ねた確認画像:', os.path.join(c.hd, '_check'))
 
 
 def tpl(name, **kw):
@@ -143,7 +157,8 @@ def key(c, part):
     if '{OUT}' not in pr:
         sys.exit('hair_key.txt に {OUT} がありません。保存する名前を {OUT}.png と書いてください（同じ指示文で、案を key_1・key_2 … と描かせます）')
     chara = c.crop('00_base', 'back', c.ref_bg)
-    run_jobs(c, [('key_%d' % (i + 1), pr.replace('{OUT}', 'key_%d' % (i + 1)), {'chara': chara}) for i in range(int(os.environ.get('HAIR_KEY_N', 2)))])
+    jobs = [('key_%d' % (i + 1), pr.replace('{OUT}', 'key_%d' % (i + 1)), {'chara': chara}) for i in range(int(os.environ.get('HAIR_KEY_N', 2)))]
+    run_jobs(c, jobs, need_alpha=False, sizes={j[0]: tuple(c.hair['back']['size']) for j in jobs})
 
 
 
@@ -181,6 +196,7 @@ def layer_guides(c, part):
     p = os.path.join(c.work, '00_base_3x.png')
     if not os.path.isfile(p):
         sys.exit('基準画像（3 倍）がありません: ' + p)
+    c.check_light_hair()
     base = Image.open(p).convert('RGBA')
     if c.hair.get('layer_ref') == 'key':
         # hair.layer_ref: "key"（書かなければ、基準画像 = 前と同じ）: 層の見本を、選んだキービジュアル（hair/src/key.png）から切り出す。
@@ -225,63 +241,33 @@ def layer_draw(c, part):
         pr = tpl('hair_layer.txt', OUT=e['id'], NAME=e['name'], W=e['size'][0], H=e['size'][1],
                  ROLE=ROLE_LAYER[(part, 'base' if e['role'] == 'base' else 'clump')], NOTE=e.get('note') or '（とくになし）')
         jobs.append((e['id'], pr, {'chara': chara, 'guide': guide}))
-    run_jobs(c, jobs)
-
-
-def _choose_hair_prep_bg(c, bg_spec, need_alpha):
-    try:
-        kind, name, _ = imgutil.parse_bg(bg_spec)
-    except ValueError as e:
-        sys.exit(str(e))
-    if not need_alpha:
-        return 'none'
-    probe = next((p for p in (os.path.join(c.work, '00_base.png'), os.path.join(c.work, 'src.png')) if os.path.isfile(p)), None)
-    if probe:
-        rec, risks = imgutil.analyze_bg_safety(probe)
-        if kind == 'auto':
-            if rec != 'green':
-                print('背景色の自動選択: キャラに緑の画素が多いため --bg %s を選びました（危険率 green:%.1f%% / magenta:%.1f%% / blue:%.1f%%）' % (
-                    rec, risks['green'], risks['magenta'], risks['blue']))
-            return rec
-        if kind == 'preset' and name in risks and risks[name] >= 0.2:
-            print('注意: キャラの色が --bg %s で抜ける恐れがあります（危険率 green:%.1f%% / magenta:%.1f%% / blue:%.1f%% → --bg %s を推奨）' % (
-                name, risks['green'], risks['magenta'], risks['blue'], rec))
-    return bg_spec if kind != 'auto' else 'green'
+    run_jobs(c, jobs, need_alpha=True, sizes={e['id']: tuple(e['size']) for e in L if not e.get('mirror')})
 
 
 def prep_jobs(c, jobs, need_alpha=True, bg_spec='auto', sizes=None):
     """外部・内蔵の画像生成（Antigravity など）向けに、見本画像・指示文・job.json を hair/jobs/<名前>/ へ用意する（Codex は起動しない）"""
     if os.environ.get('HAIR_ONLY'):
         jobs = [j_ for j_ in jobs if j_[0] in os.environ['HAIR_ONLY'].split(',')]
-    bg_arg = _choose_hair_prep_bg(c, bg_spec, need_alpha)
+    bg_arg = genlib.choose_prep_bg(c.work, bg_spec, need_alpha)
     sizes = sizes or {}
     for name, prompt, ins in jobs:
-        job = os.path.join(c.hd, 'jobs', name)
-        shutil.rmtree(job, ignore_errors=True); os.makedirs(job)
-        in_paths = {}
-        for nm, im in ins.items():
-            p = os.path.join(job, nm + '.png')
-            im.save(p)
-            in_paths[nm] = p
-        pr_out = prompt
+        # Codex だけに向けた言い方（作業フォルダへの保存・場所の報告）を直す（genlib.external_prompt）
+        pr_out, left = genlib.external_prompt(prompt)
+        if left:
+            print('注意: 指示文に、Codex だけに向けた言い方が残っています（外部・内蔵の画像生成では、読みかえてください）: ' + ' / '.join(x[:50] for x in left))
         if need_alpha:
-            has_green = ('#00ff00' in prompt.lower())
-            pr_out = prompt + imgutil.bg_prompt_note(bg_arg, has_existing_green=has_green, avoid_ref_bg=True)
-        pfile = os.path.join(job, 'prompt.txt')
-        open(pfile, 'w', encoding='utf-8', newline='\n').write(pr_out)
+            has_green = ('#00ff00' in pr_out.lower())
+            pr_out = pr_out + imgutil.bg_prompt_note(bg_arg, has_existing_green=has_green, avoid_ref_bg=True)
         sz = sizes.get(name)
-        meta = {
+        in_paths, pfile = genlib.write_job(os.path.join(c.hd, 'jobs', name), pr_out, ins, {
             'name': name,
             'need_alpha': need_alpha,
             'output_preference': 'transparent_png_first' if need_alpha else 'rgb',
             'expected_size': list(sz) if sz else None,
             'recommended_bg': bg_arg if need_alpha else 'none',
             'fallback_bg': bg_arg if need_alpha else 'none',
-            'inputs': in_paths,
-            'prompt': pfile,
             'dest': c.src(name),
-        }
-        json.dump(meta, open(os.path.join(job, 'job.json'), 'w', encoding='utf-8', newline='\n'), ensure_ascii=False, indent=1)
+        })
         print('%-16s %s  サイズ:%s  入力:%s' % (
             name, ('透過PNG優先(不可時:%s)' % bg_arg) if need_alpha else '透過不要(key)',
             '%dx%d' % tuple(sz) if sz else '見本どおり',
@@ -316,29 +302,6 @@ def key_prep(c):
     n_key = int(os.environ.get('HAIR_KEY_N', 2))
     jobs = [('key_%d' % (i + 1), pr.replace('{OUT}', 'key_%d' % (i + 1)), {'chara': chara}) for i in range(n_key)]
     prep_jobs(c, jobs, need_alpha=False, bg_spec='none', sizes={j[0]: sz for j in jobs})
-
-
-def _hair_job_recommended_bg(c, name):
-    jfile = os.path.join(c.hd, 'jobs', name, 'job.json')
-    if os.path.isfile(jfile):
-        try:
-            return json.load(open(jfile, encoding='utf-8')).get('recommended_bg')
-        except (OSError, ValueError):
-            pass
-    return None
-
-
-def _archive_hair_existing(c, name, dst):
-    if os.path.isfile(dst):
-        td = os.path.join(c.hd, '_tries')
-        os.makedirs(td, exist_ok=True)
-        ts = int(os.path.getmtime(dst))
-        cand = os.path.join(td, '%s_%d.png' % (name, ts))
-        k = 1
-        while os.path.isfile(cand):
-            cand = os.path.join(td, '%s_%d_%d.png' % (name, ts, k))
-            k += 1
-        shutil.move(dst, cand)
 
 
 def ingest_hair(c, items, bg_spec='auto', size_spec=None, force_key=False):
@@ -376,43 +339,15 @@ def ingest_hair(c, items, bg_spec='auto', size_spec=None, force_key=False):
                     name, of, '（id: %s）' % id_of_name[of] if of in id_of_name else ''))
             if name not in layer_sizes:
                 sys.exit('知らない名前です: %s（使える名前: key・key_<数>・%s）' % (name, '・'.join(sorted(layer_sizes)) or 'なし'))
-        src_path = os.path.abspath(src_path)
-        if not os.path.isfile(src_path):
-            sys.exit('画像ファイルがありません: ' + src_path)
         need_alpha = not is_key
         expected = (tuple(c.hair['back']['size']) if 'back' in c.hair and 'size' in c.hair['back'] else None) if is_key else layer_sizes[name]
-        ts = override_size or expected
-        if ts and not override_size:
-            try:
-                with Image.open(src_path) as im_chk:
-                    iw, ih = im_chk.size
-            except (OSError, ValueError) as e:
-                sys.exit('%s の取り込みに失敗しました: 画像として読めません（%s）: %s' % (name, e.__class__.__name__, src_path))
-            if not imgutil.check_aspect(iw, ih, ts[0], ts[1]):
-                sys.exit(
-                    '%s の縦横比が標準と異なります（入力 %dx%d、標準 %dx%d）。'
-                    'hairlayers.py の位置合わせが崩れるため取り込みを止めました。'
-                    '同じ縦横比で描き直すか、意図どおりなら --size %dx%d を指定してください' % (name, iw, ih, ts[0], ts[1], ts[0], ts[1])
-                )
         dst = c.src(name)
-        tmp_dst = dst + '.ingest.tmp.png'
-        fb_bg = _hair_job_recommended_bg(c, name) if (need_alpha and bg_spec == 'auto') else None
-        try:
-            sz, note = imgutil.ingest_image(
-                src_path, tmp_dst, need_alpha=need_alpha, bg_spec=('none' if not need_alpha else bg_spec),
-                target_size=ts, force_key=force_key, flatten_bg=tuple(c.ref_bg), fallback_bg=fb_bg,
-            )
-        except (imgutil.ChromaKeyError, ValueError, OSError) as e:
-            if os.path.isfile(tmp_dst):
-                os.remove(tmp_dst)
-            sys.exit('%s の取り込みに失敗しました: %s' % (name, e))
-        _archive_hair_existing(c, name, dst)
-        os.replace(tmp_dst, dst)
+        fb_bg = genlib.job_recommended_bg(os.path.join(c.hd, 'jobs', name)) if (need_alpha and bg_spec == 'auto') else None
+        sz, note = genlib.ingest_file(name, src_path, dst, need_alpha, expected, override_size, bg_spec, force_key, tuple(c.ref_bg), fb_bg,
+                                      lambda: genlib.archive_try(dst, os.path.join(c.hd, '_tries'), name), 'hairlayers.py の位置合わせが崩れる')
         im = Image.open(dst).convert('RGBA')
         n_cc = cv2.connectedComponentsWithStats((np.asarray(im)[..., 3] > 128).astype(np.uint8))[0] - 1
-        b = Image.new('RGBA', im.size, (0, 200, 0, 255)); b.alpha_composite(im)
-        os.makedirs(os.path.join(c.hd, '_check'), exist_ok=True)
-        b.convert('RGB').save(os.path.join(c.hd, '_check', 'v_' + name + '.png'))
+        genlib.save_check(im, os.path.join(c.hd, '_check'), name + '.png')
         print('%-16s [%s]  大きさ %s  塊 %d' % (name, note, sz, n_cc))
     print('緑の背景に重ねた確認画像:', os.path.join(c.hd, '_check'))
 
@@ -462,6 +397,17 @@ if __name__ == '__main__':
     if '--force-key' in argv:
         argv.remove('--force-key')
         force_key = True
+    if '--dry-run' in argv:
+        argv.remove('--dry-run')
+        DRY_RUN = True
+    if '--work' in argv:
+        i_ = argv.index('--work')
+        if i_ + 1 >= len(argv):
+            sys.exit('--work の後ろに、キャラ 1 体の作業フォルダ（英数字だけのパス）を指定してください')
+        WORK = os.path.abspath(argv[i_ + 1])
+        del argv[i_:i_ + 2]
+        if not kenv.is_ascii(WORK):
+            sys.exit('作業フォルダのパスに日本語などが入っています。--work には、英数字だけのパスを指定してください: ' + WORK)
     if len(argv) < 2:
         sys.exit(__doc__)
     c = Ctx(argv[0]); st = argv[1]; rest = argv[2:]

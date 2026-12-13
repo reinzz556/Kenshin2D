@@ -11,7 +11,8 @@
   1 JS の文法（node --check。GitHub Actions の ci.yml と同じ範囲）と、ボディトラッキングの値の向き（bodypose_check.mjs）
   2 tools/check_repo.py
   3 git の衛生: 入れないはずのファイル（.gitignore に当たる物）が追跡されていないか・
-    追跡しているファイルに、手元のパス（C:\\Users\\<名前>\\ など）が無いか
+    追跡しているファイルに、手元のパス（C:\\Users\\<名前>\\ など）が無いか。
+    画像生成まわりの道具の単体の確かめ（partsgen/tools/genlib_check.py。.venv の Python。画像生成はしない）
   4 pipeline.py calib（基準画像との照らし合わせ）: FIX が 0・WARN が前より増えていない
   5 別名（<モデル>_rc）で書き出し直して、models/<モデル>/ とファイルごとに比べる。試しの物は、失敗しても必ず消す
   6 決まった 64 姿勢を撮って、作業フォルダの基準と画素で比べる（demo_* も。乱数は seed=1 で決まった並び。基準が無ければ作るだけ）
@@ -116,6 +117,16 @@ def git_hygiene():
         note.append("手元のパスがある: " + "・".join(hits[:5]))
     note.append("コミットしていない変更 %d 件" % dirty if dirty else "コミットしていない変更なし")
     say(3, "git の衛生", "NG" if (ign or hits) else "ok", "。".join(note))
+
+
+def tool_units(logd):
+    """画像生成まわりの道具の単体の確かめ（指示文の直し・白い背景で止まる・描けた絵の確かめ）。作業フォルダは使わない"""
+    if not VPY:
+        return say(3, "道具の単体", "飛ばし", ".venv がありません")
+    rc, out = run([VPY, "-I", os.path.join(PT, "genlib_check.py")], os.path.join(logd, "3_genlib_check.txt"), timeout=120)
+    ng = [l[3:].strip() for l in out.splitlines() if l.startswith("NG  ")]
+    n = len([l for l in out.splitlines() if l.startswith("ok  ")])
+    say(3, "道具の単体", "NG" if rc else "ok", ("・".join(ng[:3]) if ng else "%d 項目" % n) if rc else "%d 項目（genlib_check.py）" % n)
 
 
 # ---- 4〜5: 作業フォルダを使う物
@@ -287,6 +298,7 @@ def main():
     js_syntax()
     check_repo(logd)
     git_hygiene()
+    tool_units(logd)
     calib(models, rc_dir, logd)
     if not o.quick:
         export_compare(models, logd)
