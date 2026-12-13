@@ -1,5 +1,5 @@
 新しいキャラの出発点。このフォルダを chars/<キャラ名>/ へ写して使う（キャラ名は英数字。モデル名にもなる）。
-char.json の _todo に、置き直す項目と、どの段階で決めるかが書いてある。置き直したら _todo から消す。
+置き直す項目と、どの段階で決めるかは、pipeline.py todo <キャラ名> が出す（一覧は partsgen/tools/build/todo.json。前は char.json の _todo に書いていた）。
 
 prompts/（このフォルダには無い。chars/<キャラ名>/prompts/ を作って書く）:
   - 自分で書く物: prompt_00・01・03・03b・04・11（あるキャラは 05・12・13。全身のキャラは 00f）、hair_key.txt。
@@ -16,7 +16,7 @@ prompts/（このフォルダには無い。chars/<キャラ名>/prompts/ を作
   - 外部・内蔵の画像生成（Codex CLI を使わない方式）を使うときは、pipeline.py prep / hairdraw.py prep が指示文の末尾に「透過 PNG 優先・透過できないツールのみ単色背景フォールバック」の案内を自動で足す（緑系のキャラなどで緑以外が選ばれた場合も、上の #00FF00 を読み替える案内が付く）。
 
 書き方は Unlimited（"format": 2）。書かない項目は、partsgen/tools/build/format2_defaults.json の初期値（usagi で決めた、全身・ふわふわの動き・顔の仕上げ）になる。
-変えたい所だけ書く（使わない項目は null）。レイヤーの後処理は layer_ops、揺れ物は "preset"（_todo のいちばん上の 4 つ。WORKFLOW.md の「Unlimited の書き方」）。
+変えたい所だけ書く（使わない項目は null）。レイヤーの後処理は layer_ops、揺れ物は "preset"（todo.json の t09〜t12。WORKFLOW.md の「Unlimited の書き方」）。
 
 中身は、今の作り方（もとの Keshin2D の kurage02 と同じ。目と口はキーの形、向きの上限は広く）の値:
   - tune: 向きの上限 30・16・28・25、lash・browBounce・faceFit・mouthFit・eyeFit・headTilt・faceDown が 1

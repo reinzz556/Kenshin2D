@@ -21,6 +21,8 @@
  "alpha_full": 250,
  "blush_lines": false,
  "eyec_ref_scale": 1.4,
+ "key_extract": {"eye": {"options": [], "steps": [{"sheet": "61", "grid": "3x3", "names": "open,o70,o50,o20,closed,smileNarrow,wide,sad,smileClosed"}, {"sheet": "63", "grid": "2x2", "names": "-,jito,glare,shut"}]},
+  "mouth": {"options": [], "steps": [{"sheet": "62", "grid": "3x3", "names": "closed,a,i,u,e,o,small,laugh,he"}, {"sheet": "64", "grid": "3x3", "names": "-,omega,wavy,grin,tri,round,smug,pout,square"}]}},
  "key_eye_clean": {"keys": ["open", "o70", "o50", "o20", "closed", "smileClosed", "smileNarrow", "sad", "glare", "jito", "shut", "wide"], "grow": 6},
  "sclera_soft_default": {"tint_px": 16, "strength": 0.85, "blur": 0, "top_keep": 0.25, "ref": "輪郭ベース"},
  "expr": {

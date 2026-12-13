@@ -30,7 +30,7 @@ AI で簡単に作れる 60 点ではなく、人が作る 100 点を超える 1
 - partsgen/WORKFLOW.md（手順の全部。必ず全部読む）
 - partsgen/KNOWHOW.md（品質の基準・確認のしかた・守ること・失敗と直し方。必ず全部読む）
 - partsgen/chars/usagi/（char.json と prompts/ と元の絵 src.png。今の作り方の手本。全身・ふわふわ）
-- partsgen/chars/_template/（ひな形。README.txt と、char.json の _todo）
+- partsgen/chars/_template/（ひな形。README.txt と char.json）。やることの一覧は PY todo <キャラ名>（partsgen/tools/build/todo.json）
 - partsgen/tools/codex/（どのキャラでも使う指示文）
 
 ## いちばん大事な考え方
@@ -102,7 +102,7 @@ WORKFLOW.md の「流れ」の段階 0〜8 を、その順に進めてくださ�
 とくに間違えやすい所:
 
 - 段階 0 の最初に、表情のスタイルを決める。指示文に書いていなければ、ユーザーに「cute（かわいい・女の子寄り: 丸い口・歯なし・ハート/キラキラ・ふわふわの動き）」か「cool（かっこいい・男の子やクール系: 横長の舟形の口・片側の八重歯・ハの字にしない横棒の眉・微笑/にやり/にしし/ジト目/蔑む・落ち着いた動き）」かを聞いて決め、char.json に "style": "cute" か "style": "cool" を書く。cool は、書かなかった項目に build/format2_style_cool.json の値が入り（表情の 12 個・カメラの口・眉・動き）、口シートの指示文は codex/styles/cool/ の物が使われ、おまかせのデモもクール系の台本になる（WORKFLOW.md の「表情のスタイル」）。
-- 段階 0 で、partsgen/chars/_template を写す。ひな形は、今の作り方（キーの形・広い向きの上限）の値になっている。_todo の項目を、段階ごとに置き直す。元の絵は、作業フォルダ（PY status <キャラ名> に出る場所）へ src.png として写す。
+- 段階 0 で、partsgen/chars/_template を写す。ひな形は、今の作り方（キーの形・広い向きの上限）の値になっている。PY todo <キャラ名> の残りの項目を、段階ごとに置き直す（見て決めた項目は PY todo <キャラ名> done <番号>）。区切り（止まる所・大きく直す前後）ごとに PY snapshot <キャラ名> <メモ> で、char.json と確かめの結果を写す。目と口のキーは PY key <キャラ名> で取り、絵柄で足す keyshape.py の指定は char.json の key_extract に書く。元の絵は、作業フォルダ（PY status <キャラ名> に出る場所）へ src.png として写す。
 - 段階 1 の PY fidelity の前に、char.json へ、頭の範囲を 2 つ書く（src_face_box = 元の絵の中、base_face_box = 00_base の中。髪・髪飾りまで入れ、縦横の比をそろえる）。書かないと、00_base の頭が、ひな形に入っている手本のキャラの位置で切り出され、元の絵の拡大も出ない。
 - 段階 2 では、最初に PY upscale で 00・01 を拡大し、char.json の hair.back の box をこのキャラの値に置いてから、03・04・11（と 05・12・13）と HD key を同時に走らせる（HD key は、3 倍の絵が無いと止まる）。09・10 は描かせない。hair_key.txt は、保存する名前を {OUT}.png と書く。
 - 段階 1 で、元の絵の小物（髪飾り・ヘッドホン・金具・鎖・ベルト）が小さいとき（全身の絵など）は、partsgen/tools/refsheet.py で、小物を拡大して並べた見本を作り、char.json の job_inputs で 00 に添える（元の絵 1 枚だけでは、元の絵に無い鋲が付いたり、鎖や模様が消えたりした）。年齢の印象・頭と肩幅の比・小物の形は、元の絵のままにする（頼まれていない解釈を足さない）。

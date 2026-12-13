@@ -178,7 +178,7 @@ A4 の中身:
 |---|---|
 | `.gitignore` | `models/kuro/` と `partsgen/chars/kuro/` を入れる。作業ノート（`*.md`）と、直す前の写し（`char_before_*.json`）は入れない |
 | 元の絵 | `partsgen/chars/kuro/src.png` が無い（作業フォルダにだけある）。写して入れる |
-| `char.json` | `_todo` を消す（C3 のあと）。書き出しが変わらないことを、ファイルごとに比べる |
+| `char.json` | `_todo` を消す（C3 のあと）。書き出しが変わらないことを、ファイルごとに比べる。**ひな形は済み**（C3。kuro の `char.json` の `_todo` は、kuro の作業ノートと一緒に、利用者が決める） |
 | 指示文 `prompts/` | 34 ファイルのうち、残す物を決める（usagi・akuma にならう） |
 | README（日本語・英語） | kuro の説明・画面の写真・絵の利用条件 |
 | 確かめ | `release_check.py` の初期のモデル・`check_repo.py`・`cross-platform.yml` に kuro を足す |
@@ -202,8 +202,8 @@ A4 の中身:
 |---|---|---|
 | C1 | 画像生成の共通の部品 `partsgen/tools/genlib.py` を作り、`pipeline.py` と `hairdraw.py` の同じ処理（Codex を探す・背景色の選び方・前の絵の退避の名前・取り込み・確認の絵）をまとめる。`hairdraw.py` にも `--work` を付ける | **済み**。`--dry-run` を足した（PY draw・HD key・draw）。akuma・kuro で、Codex に渡す指示文・絵・`job.json`・取り込んだ絵が前と同じ（Codex の代わりに何もしないダミーで確かめた）。前の絵の退避の名前は、髪も `<名前>_try<番号>.png` にそろえた |
 | C2 | 共通の指示文から、Codex 向けの「保存のしかた」を外し、Codex で描かせるときだけ足す。外部・内蔵の方式では、背景の案内だけを足す（食いちがいをなくす）。Codex で描いた絵も、縦横比・ほぼ透明な画素・穴を確かめる | **済み**。ただし作り方を変えた: 指示文のファイル（各キャラの `prompts/` も）は Codex 向けのまま変えず、`prep` が外部・内蔵の方式向けに言い方を直す（`genlib.external_prompt`。手元の 109 ファイルで、直しきれない言い方 0）。Codex で描いた絵の確かめは「注意:」を出すだけ（絵は変えない） |
-| C3 | 2 段目で使うコマンド: ① `pipeline.py try`（案を描かせて、1 枚の見比べの絵にする。2 つの方式とも）② `pipeline.py snapshot`（`char.json`・`calib.txt`・`report.txt` を写して残す。`--list`）③ `pipeline.py todo`（`_todo` を `char.json` から出し、作業フォルダの状態から残りを示す）④ `pipeline.py key`（`keyshape.py` のオプションを `char.json` の `key_extract` から読む） | `--dry-run`。kuro で `snapshot`・`todo`・`key` を試し、`key` で取り直したキーが今と同じ |
-| C4 | 確かめの道具の穴をふさぐ（書き出しは変えない）: シート 03 の表情を、モデルの表情から選ぶ（クール系の表情も撮る）・首を ±25° 傾けた絵・パーツのふちの背景色のにじみと穴・`eye_under`・`crease` の欠け・閉じた口の高さ | 3 体で `verify` を走らせ、まちがった知らせが無い |
+| C3 | 2 段目で使うコマンド: ① `pipeline.py try`（案を描かせて、1 枚の見比べの絵にする。2 つの方式とも）② `pipeline.py snapshot`（`char.json`・`calib.txt`・`report.txt` を写して残す。`--list`）③ `pipeline.py todo`（`_todo` を `char.json` から出し、作業フォルダの状態から残りを示す）④ `pipeline.py key`（`keyshape.py` のオプションを `char.json` の `key_extract` から読む） | **済み**。`key`: usagi・akuma・kuro の指定を `char.json` の `key_extract` に書き（akuma は 4 段。段ごとの指定と、二重の線を前の段のまま残す `keep_crease`）、3 体とも、取り直したキーが今のキーと 1 画素も違わない（目 17・口 18 ファイル）。初期値（コマ名）は `format2_defaults.json`・`format2_style_cool.json`。`todo`: 一覧を `tools/build/todo.json`（54 項目。11 項目は `char.json`・作業フォルダから済んだと分かる）に移し、ひな形の `_todo` は消した。`snapshot` は `_log/intervene.md` に 1 行足す。`try`: Codex は `--count` 枚、外部は `--from`、`--pick` で採用（見比べの絵は `_try/<番号>/compare.png`）。Codex で実際に描かせた確かめは、していない（使用量のため。`--dry-run` と `--from` で確かめた） |
+| C4 | 確かめの道具の穴をふさぐ（書き出しは変えない）: シート 03 の表情を、モデルの表情から選ぶ（クール系の表情も撮る）・首を ±25° 傾けた絵・パーツのふちの背景色のにじみと穴・`eye_under`・`crease` の欠け・閉じた口の高さ | **済み**。シート 03 は、モデルが出す表情（kuro は 12 個）、シート 05 に首のかしげ ±25°。パーツのふちの緑かぶり・肌と胴と髪の土台の穴・目のキーの下まつげと二重の線・閉じた口の高さ（`base_calib.py` の 9。`key_mouth_adjust` で動かした分は除く）。3 体とも、新しい知らせは 0（壊したモデルの写しでは、4 つとも知らせが出た）。マゼンタ・青のかぶりは、口・瞳・青ざめの色と区別できないので、見ない |
 | C5 | `keyshape.py` を目・口・共通に、`pipeline.py` をサブコマンドごとに分ける | 3 体の書き出しがファイルごとに同じ |
 | C6 | **白いキャラの安全弁**: 外周が白・明るい灰色の絵を「単色背景」として抜こうとしたら止める（抜きたいときだけ、明示のオプションで）。明るい髪なのに `hair.ref_bg` を書いていないときに知らせる | **済み**。単体の確かめ `genlib_check.py`（`release_check.py --quick` の 3 に入れた） |
 
@@ -297,7 +297,7 @@ shiro は、白い犬耳・しっぽのある男性（絵は Kakko が用意す�
 | 2 | A2 乱数に種（`input.js`・`sway.js`）→ 64 枚全部が同じ | 済み | — | |
 | 3 | A3 フォルダの下も見る（`check_repo`・`release_check`・`charfmt`・`ci.yml`） | 済み | — | |
 | 4 | C1・C2・C6 画像生成の共通化・指示文の分け方・白いキャラの安全弁 | 済み | — | 2 つの方式の指示文の見比べ |
-| 5 | C3・C4 2 段目のコマンド・確かめの道具の穴 | 要る | 半日〜1 日 | `try` の見比べの絵・新しいシート |
+| 5 | C3・C4 2 段目のコマンド・確かめの道具の穴 | 済み | 半日〜1 日 | `try` の見比べの絵・新しいシート |
 | 6 | D 手順書を分ける・ひな形を小さく・kuro の指示書の表 | 要る | 1〜1.5 日 | 本筋の目次 |
 | 7 | E 初期値（7 章の 2 で「前」にした場合） | 要る | 半日 | 3 体の書き出しが同じ |
 | 8 | B1・B2・B3 エンジン（単体の確かめも） | 2 段目と並べてよい | 1 日 | |

@@ -19,7 +19,7 @@
   "head_dark_fix", "head_fit_jaw", "head_fit_pad", "head_scalp", "head_tone", "head_tone_gain",
   "headSpring", "hipLean", "hipStatic", "hl_follow", "iris_circle", "iris_dark_hue",
   "iris_dy", "iris_fit_lid", "iris_hl_split", "iris_hue", "iris_mirror", "iris_rim_hue",
-  "iris_rim_top", "iris_scale", "iris_vmin", "job_inputs", "key_eye_adjust", "key_eye_clean",
+  "iris_rim_top", "iris_scale", "iris_vmin", "job_inputs", "key_eye_adjust", "key_eye_clean", "key_extract",
   "key_eye_crease_tint", "key_eye_dy", "key_eye_rest", "key_eye_scale", "key_eye_slope", "key_eye_trim",
   "key_mouth_adjust", "key_mouth_alias", "key_mouth_lighten", "key_mouth_no_teeth", "key_mouth_scale", "keyEyeCreaseFollow", "keyEyeCreaseSmooth",
   "keyEyeUnderFade", "keyMouthShapes", "keyMouthSmile", "lash_iris_bits", "lash_keep_inner", "lash_solid", "lashOver",

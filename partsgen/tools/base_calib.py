@@ -14,7 +14,7 @@
    6 二重の線             開いた目・閉じた目で、二重の線が、まつげの帯の上に見えるか（帯の下に隠れていないか）
    7 口                   閉じた口の幅と、基準画像の口の幅。開いた口の幅 ÷ 閉じた口の幅。a・laugh・small の縦の開き。smile の高さ
    8 おでこ               前の土台（頭頂ベース）が、前髪のすき間から、おでこの肌の上に出ていないか
-   9 顔の中の位置         瞳・口の、左右のまん中と、基準画像の記録からのずれ
+   9 顔の中の位置         瞳・口の、左右のまん中と、基準画像の記録からのずれ。閉じた口の高さ
 
   判定: OK・WARN（見て決める）・FIX（直す）。直し方の候補は、char.json に書く形で出す。結果は <作業フォルダ>/_check/calib.txt にも書く
 """
@@ -402,6 +402,21 @@ if mn and len(cen) == 2:
     if wc:
         mc = (wc[0] + wc[1]) / 2
         say("WARN" if abs(mc - mid) > 8 else "OK", "9 位置", "閉じた口のまん中 %.1f・両目のまん中 %.1f（%+.1f）" % (mc, mid, mc - mid))
+# 閉じた口の高さ（基準画像の記録の口のまん中と、閉じた口のキーの、上下の端のまん中）。key_mouth_adjust の closed の dy（3 倍の絵の画素）で
+# わざと動かした分は除いて見る（kuro: dy −18 で上へ）。書き出しの、口のキーの置き場所がずれていないかを見る
+if mn and mn.get("mouth") and "口キー_closed" in BY:
+    r = alpha("口キー_closed")
+    if r is not None:
+        a, x0, y0 = r
+        ys = np.where(a.max(axis=1) > 0.5)[0]
+        if len(ys):
+            cy = y0 + (ys[0] + ys[-1]) / 2.0
+            by_ = FIT["oy"] + S * float(mn["mouth"]["center"][1])
+            adj = float(((RAW.get("key_mouth_adjust") or {}).get("closed") or {}).get("dy") or 0) * S
+            d_ = cy - by_ - adj
+            txt = "閉じた口の高さ: 基準画像の記録から 縦 %+.1f（下が +%s）" % (cy - by_, "。key_mouth_adjust の closed の dy で動かした %+.1f を除くと %+.1f" % (adj, d_) if adj else "")
+            say("WARN" if abs(d_) > 10 else "OK", "9 位置", txt,
+                'key_mouth_adjust: {"closed": {"dy": %d}}（3 倍の絵の画素。ほかの口のキーも同じだけ。撮って見て決める）' % int(round(-d_ / S)) if abs(d_) > 10 else None)
 
 os.makedirs(os.path.join(work, "_check"), exist_ok=True)
 p = os.path.join(work, "_check", "calib.txt")

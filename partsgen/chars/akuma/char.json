@@ -1,6 +1,11 @@
 {
  "_comment": "akuma（あくま）の設定。Keshin2D Unlimited の書き方（\"format\": 2。書かない項目は partsgen/tools/build/format2_defaults.json の初期値）。全身（脚を描き足した）・羽としっぽ・キバ・自動の合わせ（auto_calib）の手本。元の絵は src.png（絵の利用条件は README の「ライセンス」）",
  "format": 2,
+ "key_extract": {"eye": {"options": ["--lash-fill", "4000", "--lower-rim", "8", "--soft-lines", "--edge-floor", "0.6"], "steps": [
+   {"sheet": "61", "grid": "3x3", "names": "open,o70,o50,o20,closed,smileNarrow,wide,sad,-", "options": ["--lash-rb", "85"]},
+   {"sheet": "61", "grid": "3x3", "names": "-,-,-,-,-,-,-,-,smileClosed", "options": ["--lash-rb", "85", "--dark-static"]},
+   {"sheet": "61", "grid": "3x3", "names": "open,o70,o50,-,-,-,wide,-,-", "options": ["--lash-rb", "110"], "keep_crease": true},
+   {"sheet": "63", "grid": "2x2", "names": "-,jito,glare,shut", "options": ["--lash-rb", "110"], "keep_crease": true}]}},
  "src_face_box": [
   447,
   55,

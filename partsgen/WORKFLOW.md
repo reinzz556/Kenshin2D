@@ -68,6 +68,7 @@ Keshin2D/                       このリポジトリ
       imgutil.py                 外部・内蔵画像生成が作った絵の取り込み（透過維持、または単色クロマキー透過抜き・デスピル・サイズ合わせ）
       genlib.py                  画像生成の共通の部品（Codex の起動・prep の指示文の直し・描けた絵の確かめ・退避・取り込み）。PY と HD が使う
       genlib_check.py            genlib.py と imgutil.py の単体の確かめ（画像生成はしない。release_check.py が走らせる）
+      snaptodo.py                PY snapshot・PY todo の中身（作業の写しと、やることの一覧の残り）。一覧は build/todo.json
       upscale.py                 3 倍に拡大（Real-ESRGAN）。--install で、Real-ESRGAN を取ってきて置く
       kenv.py                    PC ごとに違う場所の決め方（作業フォルダの置き場所・一時フォルダ・Codex CLI の探し方）。ほかの道具が読む
       eye.py, build.py           顔・目・耳の切り出し（位置と大きさを知るため）
@@ -137,7 +138,11 @@ Keshin2D/                       このリポジトリ
 | `PY audit <キャラ名> [モデル名]` | 各パーツを単体で緑の背景に出す（`_audit/`。顔の小さなパーツを並べた `face_parts.png`、頭の消し跡を強調した `head_diff.png`） |
 | `PY shots <キャラ名> [モデル名]` | 決まった 64 姿勢を撮る（`_shots/`。約 30 秒） |
 | `PY verify <キャラ名> [モデル名] [--full] [--strict]` | 動かしたときに崩れないかを、決まった順に確かめる（段階 7。止まる所 2 の前は `--full`）。モデルも `char.json` も変えない。`_verify/report.txt`（FIX・WARN と直し方の候補）・`sheets/`（拡大のシート 6 枚）。`--full` なしで約 1〜2 分、`--full` で約 3〜4 分。`--strict` は、FIX があれば終了コード 1 |
-| `./.venv/Scripts/python.exe -I partsgen/tools/keyshape.py eye / mouth …` | 目・口の差分シートを、キーの形（絵 + 線）にする（段階 5c。「キーの形」の章） |
+| `PY key <キャラ名> [eye] [mouth] [--dry-run] [--out <フォルダ>]` | 目・口の差分シート（61〜64）を、キーの形（絵 + 線）にする（段階 5c。`char.json` の `key_extract` の順に `keyshape.py` を走らせる。前のキーは `_tries/key_try<番号>/` へ。`--out` は、別のフォルダの `key/` に取る = 今のキーと比べるとき） |
+| `PY try <キャラ名> <番号> [--count N]` / `--from <画像>...` / `--pick <k>` | 案を何枚か描かせて、1 枚の見比べの絵（`_try/<番号>/compare.png`。左が今の絵）にする。正式な絵は、`--pick` で選ぶまで変えない。Codex は `--count` 枚を同時に（1 枚ずつ使用量を使う）、外部・内蔵の画像生成は、描いた絵を `--from` で取り込む（`ingest` と同じ透過抜き・サイズ合わせ）。`--pick` で、前の絵は `_tries/` へ、3 倍の絵は消える（`PY upscale` からやり直す） |
+| `PY todo <キャラ名> [done\|undo <番号>...]` | やること・決めることの一覧（`partsgen/tools/build/todo.json`。前は、ひな形の `char.json` の `_todo`）の、残りを出す。`char.json` の項目・作業フォルダのファイルで済んだと分かる物は、道具が見る。見て決めた項目は `done <番号>` で印を付ける（作業フォルダの `_todo.json`） |
+| `PY snapshot <キャラ名> [メモ]` / `--list` | `char.json` と、確かめの結果（`_check/calib.txt`・`_verify/report.txt`・`model_out.log`）を `_snap/<日時>_<メモ>/` に写し、前の写しから変わった項目を出す。作業フォルダの `_log/intervene.md` に、手を入れた記録の 1 行を足す（段階・読んだ章・分類は、あとで書き足す）。区切りごと（止まる所・直す前後）に取る |
+| `./.venv/Scripts/python.exe -I partsgen/tools/keyshape.py eye / mouth …` | `PY key` が呼ぶ、キーの形を取る道具（「キーの形」の章。手で走らせるのは、指定を試すときだけ。決めた指定は `key_extract` に書く） |
 | `./.venv/Scripts/python.exe -I partsgen/tools/fidscale.py <キャラ名> <モデル名>[,…] <出力.png> [--box …]` | 基準画像（`00_base`）とモデルを、同じ縮尺・同じ位置で並べる |
 
 作業フォルダの置き場所を変えるのは、環境変数 `KESHIN2D_WORK`（どの道具にも効く）。`PY` の `--work <フォルダ>` は、その道具だけ、キャラ 1 体のフォルダを変える（`HD` は受け取らないので、ふつうは使わない。試すときは、`chars/<キャラ名>` と作業フォルダを `<キャラ名>_test` として写す）。
@@ -234,7 +239,7 @@ Keshin2D/                       このリポジトリ
   - **00（元の絵 1 枚 → 正面の基準画像）の手本は、`chars/_template/prompt_example_00.txt`（もとの Keshin2D の `kurage02` の物）。** 小物が小さい全身の絵なら、小物を拡大した見本（`items.png`）も渡す `chars/usagi/prompts/prompt_00.txt` を手本にする（`char.json` の `job_inputs`）。
   - 決まった番号の絵に渡す絵を足す・替えるのは、`char.json` の `"job_inputs": {"00": {"src": "src", "front": "front"}}`（指示文の中での名前: 作業フォルダの絵の名前）。ふつうは使わない（`kurage02` は、先に決めてあった正面の絵を基準にするために使った）。
   - hair_key.txt は、保存する名前を `{OUT}.png` と書く（`HD` が、`key_1`・`key_2` に置き換える）。
-- ひな形の char.json の `_todo` に、このキャラ用に置き直す項目が書いてある（`hair.back` の範囲は段階 2、目の箱・種の点・色の条件は段階 4、キーの形のシートの範囲は段階 5c、hair のほかの項目は段階 5b、目のキーの位置と `view` は段階 6）。唇に色があるキャラは lip を足す。置き直したら `_todo` から消す。
+- `PY todo <キャラ名>` が、このキャラ用に置き直す項目の残りを出す（一覧は `partsgen/tools/build/todo.json`。`hair.back` の範囲は段階 2、目の箱・種の点・色の条件は段階 4、キーの形のシートの範囲は段階 5c、hair のほかの項目は段階 5b、目のキーの位置と `view` は段階 6）。唇に色があるキャラは lip を足す。道具が見て分からない項目は、置き直したら `PY todo <キャラ名> done <番号>` で印を付ける。
 - **ひな形は、今の作り方（キーの形・広い向きの上限）の値になっている**: `tune` の向きの上限（左右 30・上 16・下 28・かしげ 25）と、広い上限で要る項目（`lash`・`browBounce`・`faceFit`・`mouthFit`・`eyeFit`・`headTilt`・`faceDown`）、`lashOver` 0、`lidShadow`、眉を髪の上に透かす `params.browShow`、キーの形のシートの `extras.jobs`（61〜68。範囲は段階 5c で置き直す）。意味は「キャラごとに置き直す値」の 2 つ目の表。
 - pad_top（頭頂より上の余白）は、帽子・アホ毛・大きな髪飾りなど、頭頂より上へ大きく出る物があれば残す（無いと、上が切れる）。view（最初の表示の中心と大きさ）は、段階 6 の正面の絵を見て、いちばん上の物まで入るように直す。
 - talkDemo（「口パクデモ」のせりふ）を、このキャラの名前に直す。
@@ -345,20 +350,23 @@ PY draw <キャラ名> 30 31 33 35 36 22 23 24 25 26（10 枚。同時に走ら�
    - **キバ・八重歯の描かせ方（Unlimited の標準）**: 白い歯の帯（横一列の歯）は描かせず、**丸い上唇のふちの片側から、小さなキバを 1 本だけ、のぞかせる**（口の幅の 1 割弱）。キバを出すのは、大きく開いた口（`a`・`e`・`laugh`・`grin`・`tri`・`smug`）だけ。閉じた口と、小さくすぼめた丸い口には描かせない。見本（`fang`）は、キバの形と位置の見本としてだけ使い、口の幅・大きさ・歯の帯は、まねさせない。`char.json` には `"key_mouth_no_teeth": false`（歯消しをすると、キバも消える）と `"mouthKeySharp": 8`（口の開け閉めの途中で、キバが 2 重に透けて見えないように）を書く。手本は `chars/akuma/prompts/prompt_62.txt`・`prompt_64.txt`。
 3. **描かせる**: `PY draw <キャラ名> 61 63` → `PY draw <キャラ名> 62 64`（2 枚ずつ。1 枚 3 分ほど）。2 案を見比べたいときは、続けて `65 67`・`66 68`（`akuma`: 8 枚以上を同時に走らせると、接続が切れて、1 枚 7 分を超え、時間切れになった）。
 4. **選ぶ**: 目は、まつげの描き方がコマごとに変わっていない案、開いた目が基準画像（`01_base_nohair`）の目に近い案、はねがコマの上のふちに触れていない案。口は、そのキャラの画風で、形がはっきり違う案。**カートゥーン風でないか・口角がとがっていないか・開いた口の幅が、閉じた口を超えていないか**も見る。**好みの判断なので、選んだ理由を書き、選ばなかった案は消さずに残して、止まる所 2 で両方を見せる**（ここでは止まらない）。選んだ番号を、下のコマンドの 61〜64 の所に使う。
-5. **キーにする**（`W` = 作業フォルダ。同じ種類のシートは、続けて処理すると `key/eye.json`・`key/mouth.json` に足していく。案を選び直して作り直すときは、先に `key/` を消す）:
+5. **キーにする**（`PY key`。案を選び直したときも、そのまま取り直せる）:
 
 ```bash
-W="<作業フォルダ>"                                                    # PY status <キャラ名> の 1 行目に出る場所
-PYK="./.venv/Scripts/python.exe -I partsgen/tools/keyshape.py"
-$PYK eye   "$W" "$W/61_key_eye1.png"     3x3 open,o70,o50,o20,closed,smileNarrow,wide,sad,smileClosed "$W/_ref_61.json" "$W/01_base_nohair_3x.png"
-$PYK eye   "$W" "$W/63_key_eye2.png"     2x2 -,jito,glare,shut                                      "$W/_ref_63.json" "$W/01_base_nohair_3x.png"
-$PYK mouth "$W" "$W/62_mouth_sheet.png"  3x3 closed,a,i,u,e,o,small,laugh,he                        "$W/_ref_62.json" "$W/01_base_nohair_3x.png"
-$PYK mouth "$W" "$W/64_mouth_sheet2.png" 3x3 -,omega,wavy,grin,tri,round,smug,pout,square           "$W/_ref_64.json" "$W/01_base_nohair_3x.png"
-# "style": "cool" のキャラは、64 のコマ名が違う（閉じた微笑み smile・食いしばり clench）
-$PYK mouth "$W" "$W/64_mouth_sheet2.png" 3x3 -,smile,wavy,grin,tri,round,smug,clench,square         "$W/_ref_64.json" "$W/01_base_nohair_3x.png"
+PY key <キャラ名> --dry-run    # 走らせる keyshape.py の指定を出す（シート・コマ名・指定）
+PY key <キャラ名>              # 目と口の両方を取る（前のキーは _tries/key_try<k>/ へ）。PY key <キャラ名> eye だけ・mouth だけ、もできる
 ```
 
-   絵柄によって、`eye` の行の末尾に付ける指定（どれも、付けなければ前と同じ。開発中のキャラ `pink02`・`neon` で足して、そのキャラで確かめた）:
+   `PY key` は、`char.json` の `key_extract` の順に `keyshape.py` を走らせる。書かなければ、上の標準の 4 枚（61 → 63、62 → 64。64 のコマ名は、`style` の初期値: cute は `-,omega,wavy,grin,tri,round,smug,pout,square`、`"style": "cool"` は `-,smile,wavy,grin,tri,round,smug,clench,square`）。**絵柄で足す指定は、`key_extract` に書く**（どの指定で取ったかが、`char.json` に残る。前は、作業ノートにしか残らず、取り直すと違うキーになった）:
+
+```json
+"key_extract": {"eye": {"options": ["--lower-rim", "8", "--soft-lines", "--dark-static", "--crease-dark"]},
+                "mouth": {"options": ["--mouth-join", "40"]}}
+```
+
+   コマごとに指定を変えるときは、`steps` に段を並べる（`akuma`: 61 を `--lash-rb 85` で取り、笑って閉じた目だけ `--dark-static`、開いた目・見開いた目と 63 を `--lash-rb 110` で取り直す。`"keep_crease": true` の段は、二重の線を取り直さず、前の段の線のまま）。`partsgen/chars/akuma/char.json` の `key_extract` が手本。`eye`・`mouth` の中は、書いた項目（`options`・`steps`）だけが入れ替わる。
+
+   絵柄によって、`key_extract.eye.options` に書く指定（どれも、付けなければ前と同じ。開発中のキャラ `pink02`・`neon` で足して、そのキャラで確かめた）:
    - `--dark-static`: **輪郭線を黒で描く絵柄**。黒い輪郭線・耳の線・眉（目のすぐ上にあるとき）が「濃いまつげ」に入り、「線が取れません」になる（`neon` は 9 コマ中 7 コマ）。細くてコマのふちまで続く濃い線と、白目から離れた濃い塊を、動かない線にする。目の範囲（`eyec_ref_scale`）を広げて、目尻のはねがコマのふちに触れないようにしてから使う（`neon` は 1.45）。**`eyec_ref_scale` を変えたら、26 を描き直す**（`_eyec_ref.json` は、26 を描かせるときに作り直される）。そのあと、61・63・65・67 の `ref.box` を、新しい `_eyec_ref.json` の値に置き直して、シートも描き直す。
    - `--white-shade`: **白目の上に、赤みのある灰色の影が描いてある絵柄**（`neon`: 202,184,195）。付けないと、影が白目に入らず、白目の上のふち（B）が、影と白の境目の平らな線になる。モデルで、帯と白目の間に肌色のすき間が開き、影が動かない灰色のまだらになった。付けると、開いた目の開きが 76 → 103 になり、帯が白目に乗った。
    - `--lash-fill <面積>`: **目尻のはねの中に、赤みのある暗い影がある絵柄**（`pink02`）。はねの中が帯の穴になり、黒いはねの中に肌色の点が見えた。帯に囲まれた、この面積までの穴を、帯に入れる（`pink02` 1500、`neon` 4000）。**まつげの帯の目頭側が、黒から暗い赤茶へ変わる絵柄**でも使う（付けないと、ジト目・にらみの帯に、四角い穴が残った。1500）。
@@ -518,9 +526,9 @@ $PYK mouth "$W" "$W/64_mouth_sheet2.png" 3x3 -,smile,wavy,grin,tri,round,smug,cl
 
 **まず、決まった確かめを通す（`PY verify <キャラ名>`。止まる所 2 の前に、必ず `--full` を付けて通す）**。`partsgen/tools/verify_model.py` が、モデルも `char.json` も変えずに、次の順に確かめて、作業フォルダの `_verify/`（`report.txt`・`report.json`・`sheets/`）に出す。直している途中は、`--full` なしで回す（Chrome を 2 回使って、2 分ほど）。
 
-1. 止めた絵と数字（Chrome なし）: 基準画像との照らし合わせ（`base_calib.py`）、**顔の輪郭のまん中と、目鼻口のまん中のずれ**（8 画素で WARN、12 画素で FIX → `head_fit_jaw`）、**輪郭ベースの肌の中の暗いしみ**（もとの絵の、人の耳の影の残りなど。`spots.png`）、**髪のレイヤーの、輪郭線の無い、まっすぐ切れた端**（描かせた枠の端で切れた房。上の層に隠れない所だけ。`hair_cut.png`）、全身のモデルで `tune.bodyTurn`・`legSway` が 0 でないか。
+1. 止めた絵と数字（Chrome なし）: 基準画像との照らし合わせ（`base_calib.py`）、**顔の輪郭のまん中と、目鼻口のまん中のずれ**（8 画素で WARN、12 画素で FIX → `head_fit_jaw`）、**輪郭ベースの肌の中の暗いしみ**（もとの絵の、人の耳の影の残りなど。`spots.png`）、**髪のレイヤーの、輪郭線の無い、まっすぐ切れた端**（描かせた枠の端で切れた房。上の層に隠れない所だけ。`hair_cut.png`）、全身のモデルで `tune.bodyTurn`・`legSway` が 0 でないか、**パーツのふちの緑かぶり**（クロマキーの抜き残し）、**肌・胴・髪の土台のパーツ（輪郭ベース・首・胴・頭頂ベース・後頭部）の内側の穴**、**目のキーの下まつげ・二重の線が無い**。`base_calib.py` は、閉じた口の高さも、基準画像の記録と比べる（`key_mouth_adjust` の `closed` の `dy` で動かした分は除く）。
 2. 15 の姿勢（左右 −30・−15・0・15・30 × 上下 25・0・−25。**正面の下向きも入る**）で、**両目の、白目・上まつげ・下まつげ・目尻の線・眉**が、顔の輪郭からどれだけはみ出すか（`probe.mjs` の `pgrid=1` で、エンジンが実際に使う変形を受け取って、`ref/eyeedge.py` が、レイヤーの絵の外形を写して測る。`tune.lash` と `eyeLineClip` で、輪郭で切られる物は、はみ出しに数えない）。
-3. 拡大のシート 6 枚（1 コマ 800 画素）: `01_face9_hair1`（顔 9 方向・髪あり）・`02_face9_hair0`（髪なし。**いちばん大事**。目・眉・肌のしみ）・`03_expr_diag`（斜め下と横の表情）・`04_eye_mouth_extreme`（視線・まばたき・口・その組み合わせ。終わりの 4 コマは、片目の開き 1・0.7・0.5・0.3 を髪なしで 5.5 倍。目頭のまつげが折れていないか）・`05_head_body_motion`（頭・首・全身）・`06_hair_sway`（髪を左右に揺らす。`sway=−0.12・0・0.12` で、おでこの拡大と頭の全体、横を向いて揺らしたおでこ。終わりの 2 コマは、揺らした絵で、前の土台が揺らして新しく見えてきた所を赤（止まっているときから見えている所は塗らない）、前髪の影を青で塗った物。赤が、おでこ・目のまわりの肌の上に出ていたら、房の下の土台がすじに見えている（`hair_base_trim`）。青が、前髪のふちから離れて、ほほ・目のまわりに広がっていたら、影が房とずれている（`bang_shadow` の `split`）。頭の上の、房のすき間の小さな赤は、すき間の奥の髪なので、もとの絵で確かめる）。段 1 は、前髪の影が 1 枚・土台を削っていないとき、WARN で知らせる。
+3. 拡大のシート 6 枚（1 コマ 800 画素）: `01_face9_hair1`（顔 9 方向・髪あり）・`02_face9_hair0`（髪なし。**いちばん大事**。目・眉・肌のしみ）・`03_expr_diag`（斜め下と横の表情。モデルが出す表情を撮る = `cool` は 微笑・笑い・ジト目・蔑む・闇 なども）・`04_eye_mouth_extreme`（視線・まばたき・口・その組み合わせ。終わりの 4 コマは、片目の開き 1・0.7・0.5・0.3 を髪なしで 5.5 倍。目頭のまつげが折れていないか）・`05_head_body_motion`（頭・首・全身。首の拡大は、かしげ ±25° も）・`06_hair_sway`（髪を左右に揺らす。`sway=−0.12・0・0.12` で、おでこの拡大と頭の全体、横を向いて揺らしたおでこ。終わりの 2 コマは、揺らした絵で、前の土台が揺らして新しく見えてきた所を赤（止まっているときから見えている所は塗らない）、前髪の影を青で塗った物。赤が、おでこ・目のまわりの肌の上に出ていたら、房の下の土台がすじに見えている（`hair_base_trim`）。青が、前髪のふちから離れて、ほほ・目のまわりに広がっていたら、影が房とずれている（`bang_shadow` の `split`）。頭の上の、房のすき間の小さな赤は、すき間の奥の髪なので、もとの絵で確かめる）。段 1 は、前髪の影が 1 枚・土台を削っていないとき、WARN で知らせる。
 4. `--full` のとき: 動きの段（`seqshoot.py`。まばたき・口の開き・左右）、揺れ物の揺れ（`livecap.mjs --probe` → `physstat.py`）、画面の操作（`uicheck.mjs`）。
 
 **`report.txt` の FIX が 0 になるまで直す**（残すときは、理由を、止まる所 2 で伝える）。WARN は、絵を見て決める。数字が全部 ok でも、6 枚のシートは、1 コマずつ自分の目で見る（数字で測っていない崩れがある）。しきい値は、同梱の `usagi`・`akuma` で FIX が出ず、直す前の `kuro`（開発中に作ったキャラ。このリポジトリには入っていない）で、目のはみ出し・肌のしみ・髪の切れ目・輪郭のずれが見つかるように決めた。

@@ -229,3 +229,31 @@ def light_ratio(rgba):
     c = rgba[..., :3][a].astype(np.int16)
     light = (c.min(axis=1) >= 205) & ((c.max(axis=1) - c.min(axis=1)) <= 18)   # 色みの少ない白・銀（肌の色は、赤みがあるので入らない）
     return float(light.mean())
+
+
+# ---------------------------------------------------------------- try（案の見比べ）
+def compare_sheet(items, out_path, need_alpha, cell=768):
+    """items: [(見出し, 絵のパス)]。無い絵は飛ばす。透過の絵は、緑の上に重ねる。横に並べた 1 枚を out_path に書いて、そのパスを返す"""
+    from PIL import Image, ImageDraw
+    ims = []
+    for lab, p in items:
+        if not os.path.isfile(p):
+            continue
+        im = Image.open(p).convert("RGBA")
+        sc = cell / float(max(im.size))
+        im = im.resize((max(1, round(im.width * sc)), max(1, round(im.height * sc))), Image.LANCZOS)
+        bg = Image.new("RGBA", im.size, (0, 200, 0, 255) if need_alpha else (255, 255, 255, 255))
+        ims.append((lab, Image.alpha_composite(bg, im).convert("RGB")))
+    if not ims:
+        sys.exit("並べる絵がありません")
+    H = max(i.height for _, i in ims) + 40
+    W = sum(i.width for _, i in ims) + 10 * (len(ims) + 1)
+    sh = Image.new("RGB", (W, H), (60, 60, 60))
+    d = ImageDraw.Draw(sh)
+    x = 10
+    for lab, im in ims:
+        sh.paste(im, (x, 36))
+        d.text((x + 4, 6), str(lab), fill=(255, 255, 255), font_size=26)
+        x += im.width + 10
+    sh.save(out_path)
+    return out_path

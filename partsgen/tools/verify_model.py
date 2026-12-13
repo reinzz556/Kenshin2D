@@ -43,6 +43,18 @@ JERK = 2.0                                   # 動きの段（seqshoot.py の段
 PEAKS, SETTLE = 5, 1.2                       # 揺れ物: 一気に向きを変えたあとの山の数・止まるまでの秒
 
 EXPRS3 = ["通常", "照れ", "困り", "怒り", "にやり", "ぐるぐる", "ハート", "ウインク"]   # 閉じた目は、シート 04（eyeR=0・eyeL=0）で見る
+HALO_G, HALO_MIN = 0.03, 30                  # パーツのふち（半透明）の緑かぶり: ふちの画素のこの割合より多く・この画素数より多ければ WARN（3 体とも 0）
+HOLE_MIN = 25                                # 肌・胴・髪の土台のパーツの、内側の透明な穴（この画素数より大きい塊）
+HOLE_LAYERS = ("輪郭ベース", "首", "胴", "頭頂ベース", "後頭部")   # 穴があってはならないパーツ（髪の房・鎖・アイラインの輪は、穴があってよい）
+
+
+def exprs3(M):
+    """シート 03 で撮る表情: EXPRS3 のうち、モデルが出す表情（expr。ウインクは片目だけ閉じる形を見るので、いつも）と、
+    モデルが出すのに EXPRS3 に無い表情（クール系の 微笑・笑い・ジト目・蔑む・闇 など。閉じ目は、シート 04 で見る）"""
+    shown = list((M.get("expr") or {}).keys())
+    if not shown:
+        return list(EXPRS3)
+    return [e for e in EXPRS3 if e in ("通常", "ウインク") or e in shown] + [e for e in shown if e not in EXPRS3 and e != "閉じ目"]
 
 
 class Report:
@@ -263,6 +275,43 @@ def phase1(o, M, mdir, R, out):
         else:
             R.add(1, "OK", "hair_sway", "前髪を揺らしたときの備え（前髪の影は房ごと%s）" % ("・前の土台を削った" if ch is not None else ""))
 
+    # 1g パーツ単体: ふちの緑かぶり（クロマキーの抜き残し）・肌と胴と髪の土台の、内側の穴・目のキーの、下まつげと二重の線
+    halo, holes = [], []
+    for l in M["layers"]:
+        p = os.path.join(mdir, "parts", l["src"])
+        if not os.path.isfile(p):
+            continue
+        im = np.asarray(Image.open(p).convert("RGBA")).astype(np.int16)
+        a = im[..., 3]
+        edge = (a > 10) & (a < 245)
+        g = int((edge & (im[..., 1] > im[..., 0] + 50) & (im[..., 1] > im[..., 2] + 50)).sum())
+        if g >= HALO_MIN and g > HALO_G * max(1, int(edge.sum())):
+            halo.append("%s %d 画素" % (l["name"], g))
+        if l["name"] in HOLE_LAYERS:
+            tr = (a <= 128).astype(np.uint8)
+            n, lab, st, _ = cv2.connectedComponentsWithStats(tr, 4)
+            border = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]])).tolist())
+            hs = sorted((int(st[i, cv2.CC_STAT_AREA]) for i in range(1, n) if i not in border and st[i, cv2.CC_STAT_AREA] >= HOLE_MIN), reverse=True)
+            if hs:
+                holes.append("%s %d 個（%s 画素）" % (l["name"], len(hs), "・".join(map(str, hs[:3]))))
+    if halo:
+        R.add(1, "WARN", "halo", "パーツのふちに、緑かぶり（クロマキーの抜き残し）: " + "・".join(halo[:6]),
+              "そのパーツのもとの絵を、緑の背景に重ねて見る（PY audit）。取り込みで抜いた絵なら --bg を指定して取り込み直す。layer_ops の色の処理で消してもよい")
+    else:
+        R.add(1, "OK", "halo", "パーツのふちに、緑かぶりは無い")
+    if holes:
+        R.add(1, "WARN", "holes", "肌・胴・髪の土台のパーツに、内側の穴: " + "・".join(holes),
+              "PY audit の絵で、穴の場所を見る。描かせた絵の抜けなら描き直すか、layer_ops の layer_inpaint で埋める")
+    else:
+        R.add(1, "OK", "holes", "肌・胴・髪の土台のパーツに、内側の穴は無い（%s）" % "・".join(n for n in HOLE_LAYERS if n in by))
+    if any(n.startswith("目キー_") for n in by):
+        miss = [n for n in ("目キー_underR", "目キー_creaseR") if n not in by]
+        if miss:
+            R.add(1, "WARN", "eye_key_parts", "目のキーに %s が無い（下まつげ・二重の線が、まばたきで動かない）" % "・".join(miss),
+                  "作業フォルダの key/ に eye_under.png・eye_crease.png があるか見る。無ければ PY key をやり直す（二重の線は、o50・o70・smileNarrow・o20 のどれかのコマから取る）")
+        else:
+            R.add(1, "OK", "eye_key_parts", "目のキーの、下まつげと二重の線（%s から）" % (M.get("keyEyeCrease") or "?"))
+
 
 # ---------------------------------------------------------------- 2 15 の姿勢で目と眉
 def phase2(o, M, mdir, R, out):
@@ -321,7 +370,7 @@ def phase3(o, M, R, out):
         for j, (yn, y) in enumerate((("L", -30), ("C", 0), ("R", 30))):
             P.append(("s1_%d%d_%s%s" % (i + 1, j + 1, pn, yn), "hair=1&%s&yaw=%d&pitch=%d" % (F, y, p)))
             P.append(("s2_%d%d_%s%s" % (i + 1, j + 1, pn, yn), "hair=0&%s&yaw=%d&pitch=%d" % (F0, y, p)))
-    for i, e in enumerate(EXPRS3):        # 表情ごとに 2 コマ（右下・左）。名前は英数字（シートの文字が □ にならない）
+    for i, e in enumerate(exprs3(M)):     # 表情ごとに 2 コマ（右下・左）。名前は英数字（シートの文字が □ にならない）
         P.append(("s3_%02da_e%d_downR" % (i, i), "hair=1&%s&yaw=30&pitch=-25&exp=%s" % (F, e)))
         P.append(("s3_%02db_e%d_L" % (i, i), "hair=1&%s&yaw=-30&exp=%s" % (F, e)))
     E4 = "zoom=2.6&cx=%d&cy=%d" % (fcx, ey + 60)
@@ -338,8 +387,8 @@ def phase3(o, M, R, out):
     for n, q in (("a", "yaw=0"), ("b", "yaw=-30"), ("c", "yaw=30"), ("d", "pitch=25"), ("e", "pitch=-25"), ("f", "roll=25")):
         P.append(("s5_h%s" % n, "hair=1&%s&%s" % (H, q)))
     NK = "zoom=3.4&cx=%d&cy=%d" % (fcx, chin + 120)
-    for n, q in (("a", "hair=0&yaw=0"), ("b", "hair=0&yaw=30"), ("c", "hair=1&yaw=-30"), ("d", "hair=1&pitch=25")):
-        P.append(("s5_n%s" % n, "%s&%s" % (NK, q)))
+    for n, q in (("a", "hair=0&yaw=0"), ("b", "hair=0&yaw=30"), ("c", "hair=1&yaw=-30"), ("d", "hair=1&pitch=25"), ("e", "hair=1&roll=25"), ("f", "hair=1&roll=-25")):
+        P.append(("s5_n%s" % n, "%s&%s" % (NK, q)))       # e・f: 首をかしげたとき、首の付け根・えりから、首がはみ出さないか
     full = isinstance(M.get("bodyPivot"), (int, float)) and (M.get("yMax") or 0) > M["bodyPivot"] + 600
     if full:
         yM = M.get("yMax") or 6000

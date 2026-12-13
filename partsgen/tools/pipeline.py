@@ -23,6 +23,16 @@
                                            止めた絵と数字・15 の姿勢で目と眉のはみ出し・拡大のシート 6 枚（--full で、動きの段・揺れ物・画面の操作も）。
                                            作業フォルダの _verify/report.txt。--strict: FIX があれば終了コード 1
   pipeline.py status  <キャラ名>               作業フォルダに、どの絵があるかを出す
+  pipeline.py key     <キャラ名> [eye] [mouth] [--dry-run] [--out <フォルダ>]
+                                           目・口のシート（61〜64）から、キーを取る（keyshape.py を char.json の key_extract の順に）。
+                                           前のキーは _tries/key_try<k>/ へ。--dry-run: 走らせる指定だけ出す
+  pipeline.py snapshot <キャラ名> [メモ] [--list]
+                                           char.json と確かめの結果を _snap/<日時>/ に写す。前の写しから変わった項目を出し、_log/intervene.md に 1 行足す
+  pipeline.py try     <キャラ名> <番号> [--count N | --from <画像>... | --pick <k>]
+                                           案を描かせて（Codex で N 枚・外部の方式の絵を取り込み）、1 枚の見比べの絵にする（_try/<番号>/compare.png）。
+                                           正式な絵は、--pick で選ぶまで変えない
+  pipeline.py todo    <キャラ名> [done|undo <番号>...]
+                                           やること・決めることの一覧（tools/build/todo.json）の残り。済んだ印は作業フォルダの _todo.json
 
 キャラごとのものは partsgen/chars/<キャラ名>/ に置く:
   char.json   色の条件、目の箱と折れ線、上限などの初期値
@@ -44,7 +54,7 @@ ROOT = os.path.dirname(PARTSGEN)            # Keshin2D
 PY = [sys.executable, "-I"]
 sys.path.insert(0, HERE)
 import kenv, genlib
-from charfmt import with_defaults, unknown_keys
+from charfmt import with_defaults, unknown_keys, style_defaults
 
 # 番号 -> (出力の名前, 入力 {指示文の中での名前: 作業フォルダの絵})
 JOBS = {
@@ -311,14 +321,15 @@ def alpha_report(path, check_dir):
     return "%s  大きさ %s  不透明 %.1f%%  半透明 %.2f%%  範囲 %s" % (os.path.basename(path), im.size, 100.0 * (a > 128).mean(), 100.0 * half / a.size, box)
 
 
-def draw_one(o, exe, n, res):
+def draw_one(o, exe, n, res, dest=None, tag=""):
+    """番号 n の絵を Codex に描かせる。dest: 描けた絵を置く所（try の案。書かなければ、作業フォルダの正式な名前に置き、前の絵は _tries/ へ）"""
     out, ins = JOBS[n]
     pr = prompt_path(o, n)
     if not pr:
         res[n] = "指示文がありません: chars/%s/prompts/prompt_%s.txt" % (o.char, n); return
     # 指示文の中の {OUT} を、保存させる名前に置き換える（共通の指示文を、番号の違う絵に使い回せるように）
     prompt = open(pr, encoding="utf-8").read().replace("{OUT}", out)
-    job = os.path.join(o.work, "_jobs", "j" + n)
+    job = os.path.join(o.work, "_jobs", "j" + n + tag)
     shutil.rmtree(job, ignore_errors=True); os.makedirs(job)
     names = []
     for name, stem in ins.items():
@@ -336,13 +347,14 @@ def draw_one(o, exe, n, res):
     if not os.path.isfile(got):
         # 打ち切られても、描けた絵が Codex 側に残っていることがある
         c = [p for p in glob.glob(os.path.join(os.path.expanduser("~"), ".codex", "generated_images", "**", "*.png"), recursive=True) if os.path.getmtime(p) >= t0]
-        if len(c) == 1 and len(res["_ns"]) == 1:
+        if len(c) == 1 and len(res["_ns"]) == 1 and not dest:
             shutil.copy(c[0], got); note += "（Codex 側に残っていた絵を使った）"
         elif c:
             note += "（Codex 側に %d 枚残っています。見て選んでください: %s）" % (len(c), os.path.dirname(c[0]))
     if os.path.isfile(got):
-        old = os.path.join(o.work, out + ".png")
-        _archive_existing(o, out)
+        old = dest or os.path.join(o.work, out + ".png")
+        if not dest:
+            _archive_existing(o, out)
         shutil.copy(got, old)
         res[n] = "%3d 秒 %s %s" % (time.time() - t0, note, alpha_report(old, os.path.join(o.work, "_check")))
         # 描けた絵を、取り込み（ingest）と同じ目で確かめる（絵は変えない。知らせるだけ）
@@ -352,6 +364,54 @@ def draw_one(o, exe, n, res):
             res[n] += "\n    注意: " + "・".join(warn)
     else:
         res[n] = "%3d 秒 失敗 %s  記録: %s" % (time.time() - t0, note, os.path.join(job, "out.txt"))
+
+
+def try_(o):
+    """案を何枚か描かせて、1 枚の見比べの絵にする（正式な絵は変えない）。作業フォルダの _try/<番号>/。
+      try <キャラ> <番号> [--count N]           Codex に N 枚（同時に）描かせる（--dry-run: 渡す物だけ用意）
+      try <キャラ> <番号> --from <画像>...      外部・内蔵の画像生成で描いた案を取り込む（ingest と同じ透過抜き・サイズ合わせ）
+      try <キャラ> <番号> --pick <k>            案 k を正式な絵にする（前の絵は _tries/ へ。3 倍の絵は消す = PY upscale をやり直す）"""
+    if len(o.args) != 1 or o.args[0] not in JOBS:
+        sys.exit("番号を 1 つ指定してください（例: pipeline.py try mychara 00 --count 3）")
+    n = o.args[0]; out = JOBS[n][0]
+    td = os.path.join(o.work, "_try", n)
+    if o.pick:
+        src = os.path.join(td, "%s.png" % o.pick)
+        if not os.path.isfile(src):
+            sys.exit("案がありません: " + src)
+        _archive_existing(o, out)
+        shutil.copy(src, os.path.join(o.work, out + ".png"))
+        print("案 %s を %s.png にした（前の絵は _tries/）。この絵から先の段階を、やり直す" % (o.pick, out)); return
+    os.makedirs(td, exist_ok=True)
+    k0 = 1 + max([int(f[:-4]) for f in os.listdir(td) if f[:-4].isdigit() and f.endswith(".png")] or [0])
+    need_alpha, expected = _job_spec(o, n)
+    if o.from_:
+        import imgutil
+        try:
+            override_size = imgutil.parse_size(o.size); imgutil.parse_bg(o.bg)
+        except ValueError as e:
+            sys.exit(str(e))
+        for i, f in enumerate(o.from_):
+            dst = os.path.join(td, "%d.png" % (k0 + i))
+            _, note = genlib.ingest_file("%s 案 %d" % (n, k0 + i), f, dst, need_alpha, expected, override_size, o.bg, o.force_key,
+                                         (255, 255, 255), None, lambda: None, "後段の位置合わせや切り出しが崩れる")
+            print("案 %d [%s] %s" % (k0 + i, note, dst))
+    else:
+        _prepare_refs(o, [n])
+        exe = None if o.dry_run else genlib.codex_exe()
+        rs = [{"_ns": [n] * o.count} for i in range(o.count)]
+        th = [threading.Thread(target=draw_one, args=(o, exe, n, rs[i]), kwargs={"dest": os.path.join(td, "%d.png" % (k0 + i)), "tag": "_try%d" % (k0 + i)})
+              for i in range(o.count)]
+        for t in th: t.start()
+        for t in th: t.join()
+        for i, r in enumerate(rs):
+            print("案 %d %s" % (k0 + i, r.get(n)))
+        if o.dry_run:
+            return
+    sheet = genlib.compare_sheet([("now", os.path.join(o.work, out + ".png"))] +
+                                 [(f[:-4], os.path.join(td, f)) for f in sorted(os.listdir(td), key=lambda x: (len(x), x)) if f[:-4].isdigit() and f.endswith(".png")],
+                                 os.path.join(td, "compare.png"), need_alpha)
+    print("見比べの絵: %s（選んだら: PY try %s %s --pick <案の番号>）" % (sheet, o.char, n))
 
 
 def _archive_existing(o, out):
@@ -628,6 +688,82 @@ def verify(o):
     sys.exit(subprocess.run(cmd).returncode)
 
 
+def key_spec(o):
+    """目・口のキーの取り方（char.json の key_extract）。書かない所は、表情のスタイルの初期値（format2_defaults.json・format2_style_<名前>.json）。
+    {"eye": {"options": [全部の段に付ける指定], "steps": [{"sheet": "61", "grid": "3x3", "names": "open,…", "options": [この段だけの指定],
+    "keep_crease": true（この段では二重の線を取り直さない）}, …]}, "mouth": {…}}。eye・mouth の中は、書いた項目だけ入れ替わる"""
+    raw = json.load(open(o.cfg, encoding="utf-8")) if os.path.isfile(o.cfg) else {}
+    base = style_defaults(raw.get("style")).get("key_extract") or {}
+    mine = raw.get("key_extract") or {}
+    out = {}
+    for kind in ("eye", "mouth"):
+        s = dict(base.get(kind) or {}); s.update(mine.get(kind) or {})
+        out[kind] = s
+    return out
+
+
+def key(o):
+    """目・口のシート（61〜64）から、キーを取る（keyshape.py を、char.json の key_extract の順に走らせる）。
+    前のキーは、作業フォルダの _tries/key_try<k>/ へ退ける。--out <フォルダ>: そのフォルダの key/ に取る（今のキーと比べるとき）"""
+    kinds = [a for a in o.args if a in ("eye", "mouth")] or ["eye", "mouth"]
+    spec = key_spec(o)
+    dst = os.path.abspath(o.out) if o.out else o.work
+    kd = os.path.join(dst, "key")
+    nohair = os.path.join(o.work, "01_base_nohair_3x.png")
+    plan = []
+    for kind in kinds:
+        for st in spec[kind].get("steps") or []:
+            n = str(st["sheet"])
+            if n not in JOBS:
+                sys.exit("key_extract.%s の sheet %r が、char.json の extras.jobs にありません" % (kind, n))
+            sheet = os.path.join(o.work, JOBS[n][0] + ".png")
+            cmd = PY + [os.path.join(HERE, "keyshape.py"), kind, dst, sheet, st["grid"], st["names"], os.path.join(o.work, "_ref_%s.json" % n), nohair] \
+                + [str(x) for x in (spec[kind].get("options") or []) + (st.get("options") or [])]
+            plan.append((kind, n, st, cmd))
+    for kind, n, st, cmd in plan:
+        print("%-5s %s %s %s%s" % (kind, n, st["grid"], st["names"], ("  " + " ".join(cmd[10:])) if cmd[10:] else "") + ("  （二重の線は前の段のまま）" if st.get("keep_crease") else ""))
+    if o.dry_run:
+        return
+    miss = sorted({p for c in plan for p in (c[3][5], c[3][8]) if not os.path.isfile(p)} | ({nohair} if not os.path.isfile(nohair) else set()))
+    if miss:
+        sys.exit("ありません: " + "・".join(miss))
+    os.makedirs(kd, exist_ok=True)
+    for kind in kinds:
+        old = [f for f in os.listdir(kd) if f.startswith(kind) or f.startswith("_%s_check" % kind)]
+        if old:
+            k = 1
+            while os.path.exists(os.path.join(dst, "_tries", "key_try%d" % k)) and os.path.exists(os.path.join(o.work, "_tries", "key_try%d" % k, old[0])):
+                k += 1
+            bk = os.path.join(dst, "_tries", "key_try%d" % k)
+            os.makedirs(bk, exist_ok=True)
+            for f in old:
+                shutil.move(os.path.join(kd, f), os.path.join(bk, f))
+            print("前の %s のキー %d 個を退けた: %s" % (kind, len(old), bk))
+    for kind, n, st, cmd in plan:
+        keep = None
+        if st.get("keep_crease") and kind == "eye" and os.path.isfile(os.path.join(kd, "eye_crease.png")):
+            keep = (open(os.path.join(kd, "eye_crease.png"), "rb").read(), json.load(open(os.path.join(kd, "eye.json"), encoding="utf-8")).get("crease"))
+        r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+        sys.stdout.write(r.stdout); sys.stderr.write(r.stderr)
+        if r.returncode:
+            sys.exit("keyshape.py が止まりました（%s %s）" % (kind, n))
+        if keep:
+            open(os.path.join(kd, "eye_crease.png"), "wb").write(keep[0])
+            p = os.path.join(kd, "eye.json"); d = json.load(open(p, encoding="utf-8")); d["crease"] = keep[1]
+            json.dump(d, open(p, "w"))
+    print("キー: %s（次は PY model %s）" % (kd, o.char))
+
+
+def snapshot(o):
+    import snaptodo
+    snaptodo.snapshot(o, o.args)
+
+
+def todo(o):
+    import snaptodo
+    snaptodo.todo(o, o.args)
+
+
 def fidelity(o):
     """元の絵に似ているかを見るための、並べた絵を作る。モデルがまだ無ければ、元の絵と 00_base だけ並べる"""
     name = (o.args[0] if o.args else o.char)
@@ -708,13 +844,13 @@ def install_upscaler(o):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["check", "install-upscaler", "draw", "prep", "ingest", "upscale", "place", "face", "model", "shots", "audit", "calib", "fullfit", "fidelity", "verify", "status"])
+    ap.add_argument("cmd", choices=["check", "install-upscaler", "draw", "prep", "ingest", "upscale", "place", "face", "model", "shots", "audit", "calib", "fullfit", "fidelity", "verify", "status", "key", "snapshot", "todo", "try"])
     ap.add_argument("char", nargs="?")
     ap.add_argument("args", nargs="*")
     ap.add_argument("--work", help="キャラ 1 体の作業フォルダ（英数字だけのパス）。置き場所ごと変えるのは、環境変数 KESHIN2D_WORK")
     ap.add_argument("--timeout", type=int, default=420, help="draw: 1 枚を打ち切るまでの秒数")
     ap.add_argument("--force", action="store_true", help="upscale: 拡大済みでも作り直す")
-    ap.add_argument("--dry-run", action="store_true", help="draw: 渡す指示文と絵だけを _jobs/j<番号>/ に用意し、描かせない（指示文を確かめる）")
+    ap.add_argument("--dry-run", action="store_true", help="draw: 渡す指示文と絵だけを _jobs/j<番号>/ に用意し、描かせない（指示文を確かめる）。key: 走らせる指定だけ出す")
     ap.add_argument("--refs-only", action="store_true", help="draw: 見本の絵（_ref_<番号>.png・目盛りの線・extra_refs）だけを作り、描かせない（描かせる前に見て確かめる）")
     ap.add_argument("--backend", choices=["codex", "external"], default="codex", help="check: 画像生成の方式（external = Antigravity など外部・内蔵の画像生成を prep / ingest で使う）")
     ap.add_argument("--bg", default="auto", help="prep / ingest: 単色背景の指定（auto / green / magenta / blue / #RRGGBB / R,G,B / none）")
@@ -722,6 +858,11 @@ if __name__ == "__main__":
     ap.add_argument("--force-key", action="store_true", help="ingest: 透過 PNG でも透過を捨ててクロマキーで抜き直す")
     ap.add_argument("--full", action="store_true", help="verify: 動きの段・揺れ物・画面の操作も確かめる（1〜2 分 余分にかかる）")
     ap.add_argument("--strict", action="store_true", help="verify: FIX があれば終了コード 1")
+    ap.add_argument("--out", help="key: キーを取るフォルダ（その中の key/。今のキーと比べるとき。書かなければ作業フォルダ）")
+    ap.add_argument("--list", action="store_true", help="snapshot: 写しの一覧")
+    ap.add_argument("--count", type=int, default=3, help="try: Codex に描かせる案の枚数（同時に走る。1 枚ずつ使用量を使う）")
+    ap.add_argument("--from", dest="from_", nargs="+", help="try: 外部・内蔵の画像生成で描いた案の画像")
+    ap.add_argument("--pick", help="try: 正式な絵にする案の番号")
     o = ap.parse_args()
     if o.cmd == "check":
         check(o)
@@ -730,4 +871,4 @@ if __name__ == "__main__":
     if not o.char:
         ap.error("キャラ名を指定してください（例: pipeline.py %s mychara）" % o.cmd)
     setup(o)
-    {"draw": draw, "prep": prep, "ingest": ingest, "upscale": upscale, "place": place, "face": face, "model": model, "shots": shots, "audit": audit, "calib": calib, "fullfit": fullfit, "fidelity": fidelity, "verify": verify, "status": status}[o.cmd](o)
+    {"draw": draw, "prep": prep, "ingest": ingest, "upscale": upscale, "place": place, "face": face, "model": model, "shots": shots, "audit": audit, "calib": calib, "fullfit": fullfit, "fidelity": fidelity, "verify": verify, "status": status, "key": key, "snapshot": snapshot, "todo": todo, "try": try_}[o.cmd](o)
