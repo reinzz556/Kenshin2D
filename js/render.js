@@ -107,7 +107,7 @@ export function setupRender(env) {
     body.breath = (breath * 0.5 + 0.5) * (1 + 0.25 * bm1) * uBody;
     body.sh = ST.idle ? (breath * 0.5 + 0.5) * 3.2 * bm : 0;
     body.hb = ST.idle ? Math.sin(bp - 0.5 * bm1 + 0.45 * bm1 * Math.sin(bp - 0.5 * bm1)) * uBody : 0;   // 頭は、体より少し遅れて上下する
-    // ボディトラッキング（カメラの「体」。input.js の ST.bodyTrack。確認用の ?bt= / __setBodyTrack は ST.bodyTrackTest）。
+    // ボディトラッキング（カメラの「体」。input/camera.js の ST.bodyTrack。確認用の ?bt= / __setBodyTrack は ST.bodyTrackTest）。
     // 重み btW が 0 のとき（体を読んでいない・基準を合わせ中・見失った）は、前とまったく同じ式を使う
     const bt = (ST.mode === 'camera' && ST.track && ST.track.body && ST.bodyTrack) || ST.bodyTrackTest || null, btW = bt ? clamp(bt.w, 0, 1) : 0;
     // 体は、頭の動きに少し遅れてついてくる（ばね。少し行きすぎてから落ち着く）。ひねりの上限は、顔で横を向ききったときと同じ（pose.js の bodyTargets）

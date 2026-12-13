@@ -12,10 +12,10 @@ The code in this repository, other than the items listed below, is under the MIT
 - ライセンス: Apache License 2.0（全文は [LICENSES/Apache-2.0.txt](LICENSES/Apache-2.0.txt)）
 - 使った所:
   - `js/sway.js` の「瞳のぷるん」（まばたきのあとの伸び縮みの時間曲線、左右の目のずれ、うるみのゆらめき）。元の `app.js` の式と定数（`computeBounceXY`・`updateHighlightPulse`・`tearLensWarpPoint` の考え方）を、このエンジン向けに書き直して使っています。
-  - `js/input.js` の自動まばたきの時間と割合（元の `blinkEventSteps`）。
+  - `js/input/auto.js` の自動まばたきの時間と割合（元の `blinkEventSteps`）。
   - 画像は使っていません。
 
-The "iris bounce" in `js/sway.js` (the post-blink squash-and-stretch curve, left/right eye offset and wet shimmer) and the automatic blink timing in `js/input.js` (`blinkEventSteps`) are adapted from the formulas and constants in `app.js` of PuruPuru PNGTuber (Apache License 2.0). The code was rewritten for this engine; no images are used.
+The "iris bounce" in `js/sway.js` (the post-blink squash-and-stretch curve, left/right eye offset and wet shimmer) and the automatic blink timing in `js/input/auto.js` (`blinkEventSteps`) are adapted from the formulas and constants in `app.js` of PuruPuru PNGTuber (Apache License 2.0). The code was rewritten for this engine; no images are used.
 
 ### MediaPipe Tasks Vision（Web カメラの顔・体・手の追跡）
 

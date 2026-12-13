@@ -216,7 +216,7 @@ $PYK mouth "$W" "$W/64_mouth_sheet2.png" 3x3 -,omega,wavy,grin,tri,round,smug,po
 | 眉 | 書かない（困りはハの字） | `browTune {minAngle −0.25, pinchOnNeg 1.0}`。困り・照れは横棒の眉 + 眉間寄せ（`browPinch`）。カメラで眉を上げても、ハの字にならない |
 | カメラの口 | `camMouth {dead 0.04, gain 1.32, max 0.88}`（開きすぎない） | `camMouth {dead 0.015, gain 2.0, max 1.0, gamma 0.72, eyeSmile, overrideOpen}`（大きく開く・笑うと目も笑う） |
 | 動き | ふわふわ（`bodyY`・`headSpring`・`eyeTune` が大きめ） | 落ち着いた動き（`bodyY` の上下・揺れが小さく、`headSpring` の止まりが早く、瞳のぷるん・ゆらぎが控えめ） |
-| おまかせのデモ | 女の子の台本（みてみて！・えへへ…・はねる・目が回る） | クール系の台本（よっ、きてくれたのか。・ジト目・にやり・照れ。はねない・目が回らない。`model.json` の `style` を見て、エンジン `js/input.js` が選ぶ） |
+| おまかせのデモ | 女の子の台本（みてみて！・えへへ…・はねる・目が回る） | クール系の台本（よっ、きてくれたのか。・ジト目・にやり・照れ。はねない・目が回らない。`model.json` の `style` を見て、エンジン `js/input/demo.js` が選ぶ） |
 | `PY calib` の「7 口」 | 開いた口の幅 ÷ 閉じた口 > 1.1 で WARN | 1.65 まで OK（横長が正しい形）。代わりに、`a`・`laugh` の幅 ÷ 縦の開き < 2.2（正三角形 ▽ 寄り）と、`laugh` の縦の開きが `a` × 0.95 より浅いときに WARN |
 | 省いてよい絵 | 21（汗） | 21・22・23・24 |
 

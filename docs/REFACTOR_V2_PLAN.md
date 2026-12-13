@@ -193,13 +193,15 @@ A4 の中身:
 | B1【済み】 | URL の指定を、表（名前・型・初期値・範囲）で読む。確かめ用の窓口（`window.__*`）を 1 か所へ。起動のときの `setMode` の 2 回呼び（2-4 の d）を 1 回に | `js/urlopts.js`・`js/testhooks.js` | URL の表の読み方 |
 | B2【済み】 | 体と頭の姿勢の計算（ばね・ボディトラッキングのまぜ方・ひねりの上限）を、純粋な関数に出す。`USER_M`（倍率を掛けた入れ物）をやめ、倍率をはっきり計算する形にする（数字は今と同じ） | `js/pose.js` | `pose_check.mjs` |
 | B3【済み】 | 揺れ物を、種類ごとのファイルに分ける。どの種類も同じ形（初期値・`init`・`step`・`shift`・決まった姿勢の扱い・付き方の初期値）を持ち、表で呼ぶ。しっぽの `attach` の食いちがい（2-4 の a）を直す | `js/physics/index.js`・`js/physics/<種類>.js` | `physics_check.mjs`（しっぽ・ばね）。`livecap --probe` の揺れの数字も同じ |
-| B4 | `input.js` を、まばたき・カメラ・マイク・デモに分ける | `js/input/*.js` | — |
+| B4【済み】 | `input.js` を、まばたき・カメラ・マイク・デモに分ける | `js/input/*.js` | — |
 | B5 | `ST` の項目に、書く所・読む所の表を付ける。1 つのファイルの中だけで使う項目は、そのファイルへ戻す。使っていない所（2-4 の g）を、確かめてから消す | `js/state.js` | — |
 
 **B1 の結果（2026-12-13）**: `js/urlopts.js`（URL の指定 51 個の表と、読み方 `q.num`・`q.list`）・`js/testhooks.js`（`window.__*` と `?probe=1`）・`partsgen/tools/urlopts_check.mjs`。起動のときの `setMode` は、`ui.js` の 1 回だけにした。3 体の 64 姿勢が画素で同じ・`uicheck.mjs` 全部 ok。
 見つかった物（直していない。3 段目で決める）: `?sway=` は、髪の揺れを決まった量で止める指定と、調整のつまみ「髪の揺れやすさ」（`TUNE.sway`）の、両方に入る。撮影の道具（`regress.py`・`verify_model.py`）は、両方が効いた絵を撮っている。
 **B2 の結果（2026-12-13）**: `js/pose.js`（倍率 `motionScale`・ばね `spring`・体のねらいの値 `bodyTargets`・`hipTarget`・`shoulderTargets`）と `partsgen/tools/pose_check.mjs`（前の式と、ビット単位で同じかを 600 通りで確かめる）。`USER_M` をやめ、使う所で `USER.sway * MSC.sway` と掛ける。3 体の 64 姿勢が画素で同じ・`uicheck.mjs` 全部 ok。
 **B3 の結果（2026-12-13）**: `js/physics.js` を `js/physics/`（`index.js`・`common.js`・種類ごとの 8 ファイル）に分けた。どの種類も `def`・`cell`・`attach`・`shift`（と、あれば `step`・`init`・`force`）を持ち、`index.js` が表で呼ぶ。しっぽの `attach` の食いちがい（2-4 の a）を直した（書かないときは、変形もばねも「体」）。確かめ: 前の `physics.js` と、8 種類・親子・固い板・決まった姿勢を入れた作りの設定で、400 コマの状態と変形が、ビット単位で同じ（ちがうのは、わざと直した「attach を書かないしっぽ」だけ）。`partsgen/tools/physics_check.mjs`（形・しっぽの付き方・はじいて戻る・決まった角度）。3 体の 64 姿勢が画素で同じ・`uicheck.mjs` 全部 ok。
+
+**B4 の結果（2026-12-13）**: `js/input.js` を `js/input/`（`index.js` マウスと、毎コマの目標の決め方・`auto.js` まばたきと視線・`camera.js` Web カメラ・`mic.js` 口パク・`demo.js` おまかせのデモ）に分けた。式は行ごとそのまま写した（変えたのは、読み込む道のり `../` と、カメラが口を閉じるときに、口パクのファイルの関数を呼ぶ所だけ）。作る順（乱数を使う順）も前と同じ。3 体の 64 姿勢が画素で同じ・`uicheck.mjs` 全部 ok（カメラ・マイクの口パク・デモの項目を含む）。
 
 ### C. 道具
 

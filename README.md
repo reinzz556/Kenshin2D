@@ -191,7 +191,7 @@ http://127.0.0.1:8770/index.html?model=usagi&ui=0&bg=transparent
 | `index.html`、`js/avatar.js` | ビューアとエンジン（読み込み・組み立て・メインループ） |
 | `js/presets.js`・`js/gl.js`・`js/rig.js`・`js/rig_leg.js` | パラメータの表、WebGL、頭と体の立体と姿勢、脚の屈伸 |
 | `js/eyes.js`・`js/mouth.js`・`js/sway.js`・`js/hair.js`・`js/physics/`（種類ごとのファイル）・`js/pin_eyes.js`・`js/parts.js` | 目と眉、口の位置、髪の揺れ、髪の房、揺れ物、髪飾りの目、レイヤーごとの動かし方 |
-| `js/render.js`・`js/input.js`・`js/ui.js` | 描画、入力（マウス・カメラ・マイク・デモ）、操作パネル |
+| `js/render.js`・`js/input/`・`js/ui.js` | 描画、入力（`input/` の中は、まばたきと視線 `auto.js`・カメラ `camera.js`・マイクの口パク `mic.js`・デモ `demo.js`、それらをまとめる `index.js`）、操作パネル |
 | `js/bodypose.js` | カメラの「体」の点から、体の向き・肩上げ・傾き・重心の移動を出す（確かめ: `node partsgen/tools/bodypose_check.mjs`） |
 | `js/pose.js` | 体と頭の姿勢の計算のうち、画面に触らない部分（倍率・ばね・体のねらいの値。確かめ: `node partsgen/tools/pose_check.mjs`） |
 | `js/urlopts.js`・`js/testhooks.js` | URL の指定の一覧と読み方（確かめ: `node partsgen/tools/urlopts_check.mjs`）、確かめの道具が読む窓口 |
@@ -230,7 +230,7 @@ http://127.0.0.1:8770/index.html?model=usagi&ui=0&bg=transparent
 
 ## ライセンス
 
-- プログラム（`js/`・`tools/`・`partsgen/` ほか）は [MIT License](LICENSE) です（もとにした Keshin2D の著作権表示「ろてじん」を残し、Kakko の著作権表示を足しています）。Apache License 2.0 の物が 2 つあります: `vendor/mediapipe/` に同梱した MediaPipe と、PuruPuru PNGTuber の式と定数を書き直して使った所（`js/sway.js` の瞳のぷるん・`js/input.js` のまばたきの時間）。
+- プログラム（`js/`・`tools/`・`partsgen/` ほか）は [MIT License](LICENSE) です（もとにした Keshin2D の著作権表示「ろてじん」を残し、Kakko の著作権表示を足しています）。Apache License 2.0 の物が 2 つあります: `vendor/mediapipe/` に同梱した MediaPipe と、PuruPuru PNGTuber の式と定数を書き直して使った所（`js/sway.js` の瞳のぷるん・`js/input/auto.js` のまばたきの時間）。
 - **うさぎとあくまの絵**（`models/usagi/`・`models/akuma/` の絵、`partsgen/chars/usagi/src.png`・`partsgen/chars/akuma/src.png`、`docs/images/` の絵）は、Kakko の作品で、プログラムの MIT とは別の条件です（2 体とも同じ。下の「[うさぎとあくまの絵の利用条件](#うさぎとあくまの絵の利用条件)」）。
 - 使わせてもらっている物と、そのライセンス: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
 

@@ -436,10 +436,10 @@ export function setupUI(env) {
     box.addEventListener('change', () => setPv(box.checked, true));
     $('#campv .cpvx').addEventListener('click', () => setPv(false, true));
   }
-  // カメラで読み取る物（顔・体・手）。値の持ち方と読み込みは input.js（ST.track・ST.setTrack）
+  // カメラで読み取る物（顔・体・手）。値の持ち方と読み込みは input/camera.js（ST.track・ST.setTrack）
   syncTrk();
   for (const c of document.querySelectorAll('#trks input[data-trk]')) c.addEventListener('change', () => ST.setTrack(c.dataset.trk, c.checked));
-  // 「体の正面を合わせ直す」（「体」を入れているときだけ出る。input.js の ST.recalibBody）
+  // 「体の正面を合わせ直す」（「体」を入れているときだけ出る。input/camera.js の ST.recalibBody）
   $('#bodycal').addEventListener('click', () => { ST.recalibBody(); status('体の正面を合わせ直しています…（正面を向いて、少しそのまま）'); });
   const BGS = ['room', 'dark', 'white', 'green', 'transparent'];
   const setBg = (v) => {
