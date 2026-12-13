@@ -5,7 +5,7 @@
 
 - ノウハウ集（確認のしかた・守ること・失敗と直し方）: `KNOWHOW.md`
 - 拡大に使う Real-ESRGAN の用意とライセンス: `UPSCALER.md`
-- 手本のキャラ: `chars/usagi/`（`char.json`・`prompts/`・元の絵 `src.png`。全身・ふわふわ）と `chars/akuma/`（脚を描き足した全身・羽としっぽ・キバ・自動の合わせ `auto_calib`）。できたモデルは `../models/usagi/`・`../models/akuma/`
+- 手本のキャラ: `chars/usagi/`（`char.json`・`prompts/`・元の絵 `src.png`。全身・ふわふわ）と `chars/akuma/`（脚を描き足した全身・羽としっぽ・キバ・自動の合わせ `auto_calib`）、クール系は `chars/kuro/`（`"style": "cool"`・ねこ耳とアホ毛の `"preset"`・ふさふさのしっぽ）。できたモデルは `../models/usagi/`・`../models/akuma/`・`../models/kuro/`
 
 **今の作り方の手本は `usagi`（Unlimited の書き方 `"format": 2`。全身・ふわふわ）。** 新しいキャラは、同じ作り（目と口はキーの形、向きの上限は 左右 30°・上 16°・下 28°・かしげ 25°）で作る。目と口のキーの形の作りは、もとの Keshin2D の `kurage02` で作り込んだ物。
 

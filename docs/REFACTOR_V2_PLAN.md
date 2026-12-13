@@ -170,7 +170,7 @@ flowchart TD
 | A1 | 今の変更を、新しいブランチ `v2-refactor` に、7 つのコミットに分けて入れる | **済み**（2026-12-13。`release_check.py --quick` が全部 ok） |
 | A2 | 乱数を `js/rng.js` の 1 か所から取る。`input.js` と `sway.js` の `Math.random` を全部置き換える。URL に `seed=数` があると決まった並び、無ければ今と同じ。`regress.py shoot` は `seed=1` を付けて撮る | **済み**（`d2c3aa7`。usagi・akuma・kuro で、2 回撮って 64 枚全部が同じ） |
 | A3 | `js/` の下のフォルダも見るようにする: `check_repo.py`・`release_check.py`・`charfmt.py`・`ci.yml`。`ci.yml` に `bodypose_check.mjs` を足す。`check_repo.py` の文書のリンクの確かめに `partsgen/workflow/` を足す | **済み**（試しに `js/_t/` に文法のまちがったファイルを置いて、4 か所とも気づくことを確かめた） |
-| A4 | **kuro を同梱する**（1 段目の終わり）。下の表 | 3 体で `release_check.py` が全部 ok |
+| A4 | **kuro を同梱する**（1 段目の終わり）。下の表 | **済み**（下の A4 の結果） |
 
 A4 の中身:
 
@@ -183,6 +183,8 @@ A4 の中身:
 | README（日本語・英語） | kuro の説明・画面の写真・絵の利用条件 |
 | 確かめ | `release_check.py` の初期のモデル・`check_repo.py`・`cross-platform.yml` に kuro を足す |
 | 大きさ | `models/kuro` は 18 MB。リポジトリが約 50 MB から約 70 MB になる |
+
+**A4 の結果（2026-12-13）**: `.gitignore` で `models/kuro/` と `partsgen/chars/kuro/` を入れた（作業ノート `*.md`・直す前の写し `char_before_*.json`・前の版の指示文 `*_first`・`*_before_*`・`*_v1`・`*_try*` は入れない）。入るのは、モデル 115 ファイル・`char.json`・指示文 22 ファイル（`hair_key.txt` と、今使う `prompt_<番号>.txt`）・元の絵 `src.png`（作業フォルダから写した）。`char.json` の `_todo`（ひな形の前の一覧の写し 49 項目。今は `tools/build/todo.json`）を外した（外す前の写しは `char_before_a4.json`。書き出しが変わらないことは、下の確かめで見た）。`models/index.json` に「くろ」、`check_repo.py`（`char.json` の名前の確かめ）・`release_check.py` の初期のモデル・`cross-platform.yml` に kuro を足した。README（日本語・英語）に、くろの説明と絵（`docs/images/kuro.jpg`。あくまと同じ 3×2 の並び・明るい背景）、絵の利用条件を 3 体に。THIRD_PARTY_NOTICES・AGENTS・partsgen の README・WORKFLOW・MASTER_PROMPT の手本の一覧にも足した。個人の場所（ユーザー名・パス）が、入れるファイルに無いことを確かめた。
 
 ### B. エンジン
 
@@ -335,7 +337,7 @@ shiro は、白い犬耳・しっぽのある男性（絵は Kakko が用意す�
 | 7 | E 初期値（7 章の 2 で「前」にした場合） | 済み（E の結果） | 半日 | 3 体の書き出しが同じ |
 | 8 | B1・B2・B3 エンジン（単体の確かめも） | 済み（B の結果） | 1 日 | |
 | 9 | B4・B5・C5 残りの整理 | 2 段目と並べてよい | 半日〜1 日 | 済み |
-| 10 | A4 kuro を同梱して、3 体で `release_check.py` が全部 ok | 要る（比べる基準を決める） | 2〜3 時間 | README の説明と写真 |
+| 10 | A4 kuro を同梱して、3 体で `release_check.py` が全部 ok | 要る（比べる基準を決める） | 2〜3 時間 | 済み |
 
 - 画像生成は、1 段目では使わない。C1・C2・C3 の確かめで実際に 1 枚描かせるときは、先に枚数を伝えて了解を取る。
 - 順 8・9 は見た目を変えないので、2 段目と並べても、測り方に影響しない。ただし、2 段目で道具を直さない決まりと、ぶつからない所（エンジン）だけにする。

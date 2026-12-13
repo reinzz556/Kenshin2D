@@ -64,6 +64,7 @@ jobs:
           curl -sf -o /dev/null http://127.0.0.1:8790/index.html
           curl -sf -o /dev/null http://127.0.0.1:8790/models/usagi/model.json
           curl -sf -o /dev/null http://127.0.0.1:8790/models/akuma/model.json
+          curl -sf -o /dev/null http://127.0.0.1:8790/models/kuro/model.json
           cat "$RUNNER_TEMP/serve.log"
 
       - name: Drive the viewer in headless Chrome (usagi)
@@ -74,10 +75,14 @@ jobs:
         continue-on-error: true
         run: node partsgen/tools/uicheck.mjs akuma "$RUNNER_TEMP/ui/akuma" 2>&1 | tee "$RUNNER_TEMP/ui_akuma.log"
 
+      - name: Drive the viewer in headless Chrome (kuro)
+        continue-on-error: true
+        run: node partsgen/tools/uicheck.mjs kuro "$RUNNER_TEMP/ui/kuro" 2>&1 | tee "$RUNNER_TEMP/ui_kuro.log"
+
       - name: Essential items
         run: |
           bad=0
-          for m in usagi akuma; do
+          for m in usagi akuma kuro; do
             log="$RUNNER_TEMP/ui_$m.log"
             echo "== $m: $(grep -c '^ok ' "$log") ok / $(grep -c '^NG ' "$log") NG"
             grep '^NG ' "$log" || true

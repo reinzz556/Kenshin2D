@@ -30,6 +30,7 @@ AI で簡単に作れる 60 点ではなく、人が作る 100 点を超える 1
 - partsgen/WORKFLOW.md（手順の本筋。必ず全部読む。部品ごとの作り方・値・確かめ方は partsgen/workflow/ の章にあり、その段階に入る前に読む。どの章かは WORKFLOW.md の「章の一覧」）
 - partsgen/KNOWHOW.md（品質の基準・確認のしかた・守ること・失敗と直し方。必ず全部読む）
 - partsgen/chars/usagi/（char.json と prompts/ と元の絵 src.png。今の作り方の手本。全身・ふわふわ）
+- partsgen/chars/kuro/（クール系・男の子寄りのキャラのときの手本。"style": "cool"・ねこ耳とアホ毛・ふさふさのしっぽ）
 - partsgen/chars/_template/（ひな形。README.txt と char.json）。やることの一覧は PY todo <キャラ名>（partsgen/tools/build/todo.json）
 - partsgen/tools/codex/（どのキャラでも使う指示文）
 

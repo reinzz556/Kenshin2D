@@ -117,7 +117,7 @@ def check_char_keys():
     import charfmt   # 標準ライブラリだけ
     K = charfmt.known_keys()
     unk = []
-    for c in ("usagi", "akuma", "_template"):
+    for c in ("usagi", "akuma", "kuro", "_template"):
         unk += ["%s: %s" % (c, u) for u in charfmt.unknown_keys(load_json(os.path.join(ROOT, "partsgen", "chars", c, "char.json")), K)]
     tools = os.path.join(ROOT, "partsgen", "tools")
     s99 = open(os.path.join(tools, "build", "s99_model.py"), encoding="utf-8").read()
@@ -128,7 +128,7 @@ def check_char_keys():
             read |= set(READS.findall(fh.read()))
     miss = sorted(read - K["top"])
     say(not unk and not miss and m is not None,
-        "char.json の項目の名前: 同梱の 3 つ（usagi・akuma・_template）に、知らない名前が無い・道具が読む %d 個が、一覧（partsgen/tools/build/char_keys.json）に載っている" % len(read)
+        "char.json の項目の名前: 同梱の 4 つ（usagi・akuma・kuro・_template）に、知らない名前が無い・道具が読む %d 個が、一覧（partsgen/tools/build/char_keys.json）に載っている" % len(read)
         + ("（知らない名前: %s）" % " / ".join(unk[:6]) if unk else "") + ("（一覧に無い: %s）" % "・".join(miss[:8]) if miss else "")
         + ("" if m else "（s99_model.py の、そのまま渡す名前の並びが見つからない）"))
 

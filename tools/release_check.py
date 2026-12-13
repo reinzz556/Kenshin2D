@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
 """公開の前の確かめを、順に走らせて、1 つの表にまとめる。
 
-  python tools/release_check.py [--quick] [--models usagi,akuma] [--rebase]
+  python tools/release_check.py [--quick] [--models usagi,akuma,kuro] [--rebase]
 
   --quick   数秒で終わる物だけ（下の 1〜4）。ふだんの変更のあとに。
   （標準）  全部（1〜8）。公開の前に。作業フォルダのある PC で、約 10 分（2 体）。
-  --models  確かめるモデル（標準は usagi,akuma）
+  --models  確かめるモデル（標準は usagi,akuma,kuro）
   --rebase  6 の基準の絵を、撮り直す（エンジンの見た目を、わざと変えたあとに）
 
   1 JS の文法（node --check。GitHub Actions の ci.yml と同じ範囲）と、エンジンの単体の確かめ（ボディトラッキングの値の向き bodypose_check.mjs・URL の指定の表 urlopts_check.mjs・体の姿勢の計算 pose_check.mjs・揺れ物 physics_check.mjs・ST の表 state_check.mjs）
@@ -286,7 +286,7 @@ def uicheck(models, rc_dir, logd):
 def main():
     ap = argparse.ArgumentParser(description="公開の前の確かめを、順に走らせて、1 つの表にまとめる")
     ap.add_argument("--quick", action="store_true", help="数秒で終わる物だけ（1〜4）")
-    ap.add_argument("--models", default="usagi,akuma")
+    ap.add_argument("--models", default="usagi,akuma,kuro")
     ap.add_argument("--rebase", action="store_true", help="64 姿勢の基準を撮り直す")
     o = ap.parse_args()
     models = [m for m in o.models.split(",") if m]
