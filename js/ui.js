@@ -2,6 +2,7 @@
 // env: avatar.js の値と関数（$・EX_KEYS・HAT_SWAY・IRIS_DIFF・KM_SHAPE・KM_SHAPE_INIT・KM_SHAPE_KEY・KM_SHAPE_KEYS・LAYERS・LS・MODEL_NAME・P_OF・ST・URLSET・USER・VIEW・act・actStop・blink・body・clamp・cur・diffW・ex・exFrom・eyeTune・keyMouth・lipNow・lipSet・model・parts・previewMotion・q・restMouth・startCamera・startMic・status・step・stopMic・target・tune・urlNum）、そのときの値（getter）: EXPR・EYE_TUNE・PARAMS・PHYS・PHYS_BY_LAYER・PHYS_SLIDERS・TUNE・USER_ITEMS
 export function setupUI(env) {
   const { $, EX_KEYS, HAT_SWAY, IRIS_DIFF, KM_SHAPE, KM_SHAPE_INIT, KM_SHAPE_KEY, KM_SHAPE_KEYS, LAYERS, LS, MODEL_NAME, P_OF, ST, URLSET, USER, VIEW, act, actStop, blink, body, clamp, cur, diffW, ex, exFrom, eyeTune, keyMouth, lipNow, lipSet, model, parts, previewMotion, q, restMouth, startCamera, startMic, status, step, stopMic, target, tune, urlNum } = env;
+  const LOC = {};   // このファイルの中だけで使う、そのときの値（前は、ほかのファイルと分け合う ST に置いていた。リファクタリング B5）
   // ---- UI --------------------------------------------------------------------
   function setExpr(name) {
     if (!env.EXPR[name]) return;
@@ -21,7 +22,7 @@ export function setupUI(env) {
     ST.mode = m;
     if (m !== 'manual') ST.lastLive = m;
     for (const o of document.querySelectorAll('#dirs button')) o.classList.remove('on');
-    ST.idle = !(m === 'manual' && ST.fixed);
+    ST.idle = !(m === 'manual' && LOC.fixed);
     for (const b of document.querySelectorAll('#modes button')) b.classList.toggle('on', b.dataset.mode === m);
     document.body.classList.toggle('mode-camera', m === 'camera');   // トラッキング・鏡映し・確認の小窓の切り替えは、カメラのときだけ出す
     document.body.classList.toggle('mode-manual', m === 'manual');   // 「止めるのをやめる」は、手で止めているときだけ出す
@@ -49,18 +50,18 @@ export function setupUI(env) {
   const pct = (v) => Math.round(v * 100) + '%';
   // ---- 操作パネルの「折りたたみの項目」（好みに合わせる・キャラを作る人向けと、その中の項目）。ふだんは閉じておき、開閉はブラウザに覚えさせる
   const SEC_KEY = 'keshin2d.ui.sections.v1';
-  ST.secOpen = {};
-  try { ST.secOpen = JSON.parse(localStorage.getItem(SEC_KEY) || '{}'); } catch (e) { /* 保存が使えない環境では全部閉じたまま */ }
+  LOC.secOpen = {};
+  try { LOC.secOpen = JSON.parse(localStorage.getItem(SEC_KEY) || '{}'); } catch (e) { /* 保存が使えない環境では全部閉じたまま */ }
   // （<details> は使わない。全部を閉じた状態で、ヘッドレス Chrome での撮影が固まった）
   function wireSection(d) {
     const set = (on) => d.classList.toggle('open', on);
     const byUrl = (q.get('open') || '').split(',').includes(d.dataset.sec);   // URL の open=prefs,export でも開ける（確認用）
-    set(!!ST.secOpen[d.dataset.sec] || byUrl);
+    set(!!LOC.secOpen[d.dataset.sec] || byUrl);
     if (byUrl) for (let p = d.parentElement.closest('.sec'); p; p = p.parentElement.closest('.sec')) p.classList.add('open');   // 中の項目を開くときは、外側も開く
     d.querySelector('.sechead').addEventListener('click', () => {
       set(!d.classList.contains('open'));
-      ST.secOpen[d.dataset.sec] = d.classList.contains('open');
-      try { localStorage.setItem(SEC_KEY, JSON.stringify(ST.secOpen)); } catch (e) { /* 保存できなくても動作は続ける */ }
+      LOC.secOpen[d.dataset.sec] = d.classList.contains('open');
+      try { localStorage.setItem(SEC_KEY, JSON.stringify(LOC.secOpen)); } catch (e) { /* 保存できなくても動作は続ける */ }
     });
   }
   for (const d of document.querySelectorAll('.sec')) wireSection(d);
@@ -168,8 +169,8 @@ export function setupUI(env) {
   }
   // ---- 揺れ物（model.json の physics があるモデルだけ）。値はモデルごとにブラウザへ保存する（モデルの初期値が変わったら、前に保存した値は使わない。瞳の動きと同じ）。
   // 前は、初期値が変わっても、ブラウザに残った前の値が優先され、モデルを作り直しても、その人の画面では動きが変わらなかった
-  ST.physHash = 0; for (const ch of JSON.stringify(env.PHYS.map((s) => [s.id, s.type, s.def]))) ST.physHash = (ST.physHash * 31 + ch.charCodeAt(0)) >>> 0;
-  const PHYS_KEY = MODEL_NAME + '.phys.v1.' + ST.physHash.toString(36);
+  LOC.physHash = 0; for (const ch of JSON.stringify(env.PHYS.map((s) => [s.id, s.type, s.def]))) LOC.physHash = (LOC.physHash * 31 + ch.charCodeAt(0)) >>> 0;
+  const PHYS_KEY = MODEL_NAME + '.phys.v1.' + LOC.physHash.toString(36);
   if (env.PHYS.length) {
     try {
       const saved = JSON.parse(localStorage.getItem(PHYS_KEY) || '{}');
@@ -216,7 +217,7 @@ export function setupUI(env) {
     root.appendChild(b);
   }
   // ---- 母音の口の大きさ（好みに合わせる）。母音を選ぶと、その形のまま口が止まり、スライダーで形を決められる
-  ST.vowelsOut = null;   // 「OBS 用の URL」に入れる、母音の形（初期値と違う物だけ）
+  LOC.vowelsOut = null;   // 「OBS 用の URL」に入れる、母音の形（初期値と違う物だけ）
   // 口は、キーの形だけ（avatar.js が、keyMouth の無いモデルを開かない）。前は、式で描く口（mouthVector.style 2）のモデルだけに出していて、
   // mouthVector を外したあと、どのモデルにも出なくなっていた
   {
@@ -233,7 +234,7 @@ export function setupUI(env) {
     const saveShapes = () => { try { localStorage.setItem(S_STORE, JSON.stringify(S_VAL)); } catch (e) { /* 保存できなくても動作は続ける */ } };
     const shapesOut = () => { const o = {}; for (const v of LS.VOWELS) { o[v] = {}; for (const k of S_KEYS) o[v][k.key] = Math.round(S_VAL[v][k.key] * 100) / 100; } return o; };
     model.keyMouthShapesOut = shapesOut;
-    ST.vowelsOut = () => { const o = {}; for (const v of LS.VOWELS) for (const k of S_KEYS) if (Math.abs(S_VAL[v][k.key] - S_INIT[v][k.key]) > 1e-6) (o[v] = o[v] || {})[k.key] = Math.round(S_VAL[v][k.key] * 1000) / 1000; return o; };
+    LOC.vowelsOut = () => { const o = {}; for (const v of LS.VOWELS) for (const k of S_KEYS) if (Math.abs(S_VAL[v][k.key] - S_INIT[v][k.key]) > 1e-6) (o[v] = o[v] || {})[k.key] = Math.round(S_VAL[v][k.key] * 1000) / 1000; return o; };
     const groups = {}, btns = {};
     const pick = (v) => {
       ST.shapeEdit = ST.shapeEdit === v ? '' : v;
@@ -479,7 +480,7 @@ export function setupUI(env) {
     for (const t of env.EYE_TUNE) if (Math.abs(eyeTune[t.key] - t.def) > 1e-6) put('eye', t.key, eyeTune[t.key]);
     for (const s of env.PHYS) for (const sl of env.PHYS_SLIDERS) if (Math.abs(s[sl.key] - s.def[sl.key]) > 1e-6) { set.phys = set.phys || {}; (set.phys[s.id] = set.phys[s.id] || {})[sl.key] = r3(s[sl.key]); }
     for (const ph of env.PHYS) if (Math.abs(ph.ug - 1) > 1e-6) put('uphys', ph.id, ph.ug);
-    if (ST.vowelsOut) { const vo = ST.vowelsOut(); if (Object.keys(vo).length) set.vowels = vo; }
+    if (LOC.vowelsOut) { const vo = LOC.vowelsOut(); if (Object.keys(vo).length) set.vowels = vo; }
     const p = new URLSearchParams();
     p.set('model', MODEL_NAME); p.set('ui', '0'); p.set('bg', 'transparent');
     if (!ST.showHair) p.set('hair', '0');
@@ -504,15 +505,15 @@ export function setupUI(env) {
   // URL で初期状態を指定できる。例: ?bg=transparent&ui=0&mode=camera / ?yaw=20&eyeR=0.3&exp=笑顔
   if (q.get('bg')) setBg(q.get('bg'));
   if (q.get('ui') === '0') document.body.classList.add('noui', 'pure');
-  ST.fixed = false;
+  LOC.fixed = false;
   for (const p of env.PARAMS) {
-    if (q.has(p.key)) { target[p.key] = cur[p.key] = clamp(+q.get(p.key), p.min, p.max); ST.fixed = true; }
+    if (q.has(p.key)) { target[p.key] = cur[p.key] = clamp(+q.get(p.key), p.min, p.max); LOC.fixed = true; }
   }
   for (const t of env.TUNE) if (q.has(t.key)) tune[t.key] = +q.get(t.key);
-  if (q.has('exp')) { ST.fixed = true; }
-  setMode(ST.fixed ? 'manual' : ST.mode);
+  if (q.has('exp')) { LOC.fixed = true; }
+  setMode(LOC.fixed ? 'manual' : ST.mode);
   setExpr(q.get('exp') || '通常');
-  if (ST.fixed) {   // 固定表示のときは、表情を最初から掛けきった状態にする（確認用の撮影で使う）
+  if (LOC.fixed) {   // 固定表示のときは、表情を最初から掛けきった状態にする（確認用の撮影で使う）
     const e = env.EXPR[ST.exprName];
     for (const k of EX_KEYS) ex[k] = e[k] || 0;
     ex.eyeMul = e.eyeMul ?? 1; ex.mouthWidth = e.mouthWidth ?? 1; ex.eyeMulR = e.eyeMulR ?? 1; ex.eyeMulL = e.eyeMulL ?? 1;

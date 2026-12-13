@@ -3,6 +3,7 @@
 // 返す物: startCamera・trackCamera（ST.setTrack・ST.resetTrack・ST.recalibBody も、ここで入れる）
 export async function setupCamera(env, I) {
   const { $, DEG, JS_V, ST, TAU, body, clamp, lerp, model, status, target } = env;
+  const LOC = {};   // このファイルの中だけで使う、そのときの値（前は、ほかのファイルと分け合う ST に置いていた。リファクタリング B5）
   // Webカメラ（MediaPipe Face Landmarker）。同梱の vendor/mediapipe/ から、押したときに 1 回だけ読み込む（ネットは使わない。
   // 版を替えるときは、vendor/mediapipe/ の中身と SHASUMS256.txt、THIRD_PARTY_NOTICES.md も替える）
   const MP_VER = '0.10.14';
@@ -10,15 +11,15 @@ export async function setupCamera(env, I) {
   const MP_MODEL = new URL('../../vendor/mediapipe/face_landmarker/float16/1/face_landmarker.task', import.meta.url).href.replace(/\?.*$/, '');
   const MP_POSE = new URL('../../vendor/mediapipe/pose_landmarker_lite/float16/1/pose_landmarker_lite.task', import.meta.url).href.replace(/\?.*$/, '');
   const MP_HAND = new URL('../../vendor/mediapipe/hand_landmarker/float16/1/hand_landmarker.task', import.meta.url).href.replace(/\?.*$/, '');
-  ST.landmarker = null; ST.camReady = false; ST.camStarting = false; ST.lastVideoTime = -1;
+  LOC.landmarker = null; LOC.camReady = false; LOC.camStarting = false; LOC.lastVideoTime = -1;
   // 読み取る物の切り替え（顔・体・手）。パネルの「トラッキング」で切り替える。
   // 「カメラ」を押すたびに、顔だけに戻す（ST.resetTrack。ui.js の setMode が呼ぶ）。体と手は、使う人が入れたときだけ読む（ブラウザには覚えない。使う人の希望）。
   // 体は、上半身の向き・肩上げ・傾き・重心の移動に使う（ST.bodyTrack。点から値を出す所は bodypose.js。体に掛けるのは render.js）。
-  // 手は、今は確認の小窓に描くだけで、アバターの動きには、まだ使わない（読み取った点は ST.hands）。
+  // 手は、今は確認の小窓に描くだけで、アバターの動きには、まだ使わない（読み取った点は LOC.hands）。
   // 体と手のモデルは、入れたときに初めて読み込む（入れていなければ、重さは前と同じ）。顔を外すと、カメラでは顔を読まず、正面でまばたきだけする
   try { localStorage.removeItem('keshin2d.ui.camTrack.v1'); } catch (e) { /* 前の版が覚えていた選び方を消す。消せなくても使わない */ }
   ST.track = { face: true, body: false, hand: false };
-  ST.pose = null; ST.poseWorld = null; ST.hands = null;
+  LOC.pose = null; LOC.poseWorld = null; LOC.hands = null;
   // ボディトラッキングの値（w: 効かせる重み 0〜1。基準を合わせている間と、見失ったときは 0 へ）。「体」を外すと、0 に戻す
   ST.bodyTrack = { w: 0, yaw: 0, shL: 0, shR: 0, roll: 0, shiftX: 0, shiftY: 0, calibrating: false };
   const bodyTracker = (await import('../bodypose.js?v=' + JS_V)).createBodyTracker(ST.bodyTrack);
@@ -49,27 +50,27 @@ export async function setupCamera(env, I) {
     if (kind === 'face' && !on) faceRest();
     if (kind === 'body') {
       if (on) bodyTracker.recalib();
-      else { ST.pose = null; ST.poseWorld = null; bodyTracker.reset(); }
+      else { LOC.pose = null; LOC.poseWorld = null; bodyTracker.reset(); }
       document.body.classList.toggle('track-body', !!on);
     }
-    if (kind === 'hand' && !on) ST.hands = null;
+    if (kind === 'hand' && !on) LOC.hands = null;
     if (on && kind !== 'face') loadTracker(kind);
   };
   ST.resetTrack = () => { ST.setTrack('face', true); ST.setTrack('body', false); ST.setTrack('hand', false); };
   async function startCamera() {
-    if (ST.camReady) { status('カメラで追従中'); return; }
+    if (LOC.camReady) { status('カメラで追従中'); return; }
     status('カメラとモデルを準備中…');
     // 準備の最中に、もう 1 回呼ばれても、2 重に始めない。2 重に始めると、先の再生が打ち切られて（AbortError）、
     // 動かし方がマウスへ戻るのに、あとの準備が終わって「カメラで追従中」と出る（URL の mode=camera で起きた。起動時に setMode が 2 回呼ばれる）
-    if (ST.camStarting) return;
-    ST.camStarting = true;
+    if (LOC.camStarting) return;
+    LOC.camStarting = true;
     try {
       const cam = $('#cam');
       cam.srcObject = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 }, audio: false });
       await cam.play();
       const mp = await import(MP_DIR + 'vision_bundle.mjs');
       const files = await mp.FilesetResolver.forVisionTasks(MP_DIR + 'wasm');
-      ST.landmarker = await mp.FaceLandmarker.createFromOptions(files, {
+      LOC.landmarker = await mp.FaceLandmarker.createFromOptions(files, {
         baseOptions: {
           modelAssetPath: MP_MODEL,
           delegate: 'GPU',
@@ -86,7 +87,7 @@ export async function setupCamera(env, I) {
       pv.handCon = mp.HandLandmarker.HAND_CONNECTIONS || [];
       trk.mp = mp; trk.files = files;
       for (const k of ['body', 'hand']) if (ST.track[k]) loadTracker(k);   // 待たない（顔の追従は、先に始める）
-      ST.camReady = true;
+      LOC.camReady = true;
       document.body.classList.add('cam-live');   // 確認の小窓は、カメラのときだけ出る（CSS の body.mode-camera.cam-live）
       // 準備の間に、ほかの動かし方へ切り替えられていたら、表示は出さない（次に Web カメラを押したとき、すぐ始まる）
       if (ST.mode === 'camera') status('カメラで追従中');
@@ -95,7 +96,7 @@ export async function setupCamera(env, I) {
       if (ST.mode === 'camera') env.setMode('mouse');
       status('カメラを開始できませんでした: ' + err.message);
     } finally {
-      ST.camStarting = false;
+      LOC.camStarting = false;
     }
   }
   // カメラの確認の小窓（右下）。映像そのものは出さず、読み取った点と線だけを描く（配信に、うっかり顔が写らないように）。
@@ -125,9 +126,9 @@ export async function setupCamera(env, I) {
     pv.n++; if (time - pv.t0 >= 1000) { pv.fps = Math.round(pv.n * 1000 / (time - pv.t0)); pv.n = 0; pv.t0 = time; }
     const g = pv.g, T = ST.track;
     g.clearRect(0, 0, pv.cv.width, pv.cv.height);
-    if (T.body && ST.pose) drawMarks(ST.pose, pv.bodyCon, BODY_PTS, COL.body, 4, true);
+    if (T.body && LOC.pose) drawMarks(LOC.pose, pv.bodyCon, BODY_PTS, COL.body, 4, true);
     if (T.face && face) drawMarks(face, pv.con, pv.pts, COL.face, 2.6);
-    if (T.hand && ST.hands) for (const h of ST.hands) drawMarks(h, pv.handCon, HAND_PTS, COL.hand, 3);
+    if (T.hand && LOC.hands) for (const h of LOC.hands) drawMarks(h, pv.handCon, HAND_PTS, COL.hand, 3);
     // 上: 速さと、読み取りにかかった時間（重さの目安）。その下: 見つからない物・準備中の物
     g.font = '22px "Segoe UI", "Yu Gothic UI", sans-serif'; g.textBaseline = 'top';
     g.fillStyle = '#8a90a2';
@@ -135,24 +136,24 @@ export async function setupCamera(env, I) {
     const msg = [];
     if (!T.face && !T.body && !T.hand) msg.push('トラッキングが選ばれていません');
     if (T.face && !face) msg.push('顔が見つかりません');
-    if (T.body) msg.push(!trk.body ? '体を準備中…' : !ST.pose ? '体が見つかりません' : ST.bodyTrack.calibrating ? '体の正面を合わせ中…' : '');
-    if (T.hand) msg.push(!trk.hand ? '手を準備中…' : !ST.hands ? '手が見つかりません' : '');
+    if (T.body) msg.push(!trk.body ? '体を準備中…' : !LOC.pose ? '体が見つかりません' : ST.bodyTrack.calibrating ? '体の正面を合わせ中…' : '');
+    if (T.hand) msg.push(!trk.hand ? '手を準備中…' : !LOC.hands ? '手が見つかりません' : '');
     g.fillStyle = '#c0605a';
     let y = 40; for (const m of msg) if (m) { g.fillText(m, 14, y); y += 27; }
   }
   function trackCamera(time) {
     const cam = $('#cam');
-    if (!ST.camReady || cam.currentTime === ST.lastVideoTime) return;
-    ST.lastVideoTime = cam.currentTime;
+    if (!LOC.camReady || cam.currentTime === LOC.lastVideoTime) return;
+    LOC.lastVideoTime = cam.currentTime;
     const t0 = performance.now();
-    const res = ST.track.face ? ST.landmarker.detectForVideo(cam, time) : null;
+    const res = ST.track.face ? LOC.landmarker.detectForVideo(cam, time) : null;
     if (ST.track.body && trk.body) {
       const r = trk.body.detectForVideo(cam, time);
-      ST.pose = (r.landmarks && r.landmarks[0]) || null;
-      ST.poseWorld = (r.worldLandmarks && r.worldLandmarks[0]) || null;
-      bodyTracker.update(ST.pose, ST.poseWorld, ST.mirror, time);   // 顔を読まないとき・顔が見つからないときも、体は動かす（下の return より前）
+      LOC.pose = (r.landmarks && r.landmarks[0]) || null;
+      LOC.poseWorld = (r.worldLandmarks && r.worldLandmarks[0]) || null;
+      bodyTracker.update(LOC.pose, LOC.poseWorld, ST.mirror, time);   // 顔を読まないとき・顔が見つからないときも、体は動かす（下の return より前）
     }
-    if (ST.track.hand && trk.hand) { const r = trk.hand.detectForVideo(cam, time); ST.hands = r.landmarks && r.landmarks.length ? r.landmarks : null; }
+    if (ST.track.hand && trk.hand) { const r = trk.hand.detectForVideo(cam, time); LOC.hands = r.landmarks && r.landmarks.length ? r.landmarks : null; }
     const ms = performance.now() - t0;
     trk.ms = trk.ms ? lerp(trk.ms, ms, 0.1) : ms;
     drawPreview(res && res.faceLandmarks && res.faceLandmarks[0], time);

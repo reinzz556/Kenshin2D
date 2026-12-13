@@ -3,7 +3,7 @@
 export async function setupMic(env) {
   const { $, JS_V, MODEL_NAME, PARAMS, ST, URLSET, clamp, keyMouth, kmVow, lerp, model, q, sstep, status, target } = env;
   // マイクの音量で口を開ける
-  ST.micOn = false; ST.analyser = null; ST.micBuf = null;
+  ST.micOn = false;
   // ---- 口パク（マイクの音 → 母音 → 口の形）------------------------------------
   // js/lipsync.js が、マイクの音から「あ・い・う・え・お」の重みと声の大きさを出す。
   // ここでは、それを口の形（開き・幅・すぼめ・歯）に直す。口角の上がり下がり（mouthForm）は表情の側が持つので、

@@ -8,7 +8,7 @@
   --models  確かめるモデル（標準は usagi,akuma）
   --rebase  6 の基準の絵を、撮り直す（エンジンの見た目を、わざと変えたあとに）
 
-  1 JS の文法（node --check。GitHub Actions の ci.yml と同じ範囲）と、エンジンの単体の確かめ（ボディトラッキングの値の向き bodypose_check.mjs・URL の指定の表 urlopts_check.mjs・体の姿勢の計算 pose_check.mjs・揺れ物 physics_check.mjs）
+  1 JS の文法（node --check。GitHub Actions の ci.yml と同じ範囲）と、エンジンの単体の確かめ（ボディトラッキングの値の向き bodypose_check.mjs・URL の指定の表 urlopts_check.mjs・体の姿勢の計算 pose_check.mjs・揺れ物 physics_check.mjs・ST の表 state_check.mjs）
   2 tools/check_repo.py
   3 git の衛生: 入れないはずのファイル（.gitignore に当たる物）が追跡されていないか・
     追跡しているファイルに、手元のパス（C:\\Users\\<名前>\\ など）が無いか。
@@ -66,7 +66,7 @@ def run(cmd, log=None, timeout=1800):
 
 # ---- 1〜3: 数秒で終わる物
 
-UNIT_MJS = ["bodypose_check.mjs", "urlopts_check.mjs", "pose_check.mjs", "physics_check.mjs"]   # エンジンの単体の確かめ（partsgen/tools/。ci.yml でも走らせる）
+UNIT_MJS = ["bodypose_check.mjs", "urlopts_check.mjs", "pose_check.mjs", "physics_check.mjs", "state_check.mjs"]   # エンジンの単体の確かめ（partsgen/tools/。ci.yml でも走らせる）
 
 
 def js_syntax():

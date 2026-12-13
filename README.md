@@ -194,6 +194,7 @@ http://127.0.0.1:8770/index.html?model=usagi&ui=0&bg=transparent
 | `js/render.js`・`js/input/`・`js/ui.js` | 描画、入力（`input/` の中は、まばたきと視線 `auto.js`・カメラ `camera.js`・マイクの口パク `mic.js`・デモ `demo.js`、それらをまとめる `index.js`）、操作パネル |
 | `js/bodypose.js` | カメラの「体」の点から、体の向き・肩上げ・傾き・重心の移動を出す（確かめ: `node partsgen/tools/bodypose_check.mjs`） |
 | `js/pose.js` | 体と頭の姿勢の計算のうち、画面に触らない部分（倍率・ばね・体のねらいの値。確かめ: `node partsgen/tools/pose_check.mjs`） |
+| `js/state.js` | ファイルの間で分け合う、そのときの値（`ST`）の表: どのファイルが書き、どのファイルが読むか（確かめ: `node partsgen/tools/state_check.mjs`） |
 | `js/urlopts.js`・`js/testhooks.js` | URL の指定の一覧と読み方（確かめ: `node partsgen/tools/urlopts_check.mjs`）、確かめの道具が読む窓口 |
 | `js/keyshape.js` | 目と口を、描いた絵（キーの形）の変形で動かす |
 | `js/lipsync.js` | マイクの口パク（音の大きさと母音） |

@@ -59,3 +59,7 @@ jobs:
       # The swaying parts (js/physics/): every type has the same shape, settles, and the tail attaches to the body.
       - name: Swaying parts
         run: node partsgen/tools/physics_check.mjs
+
+      # The shared state table (js/state.js): who writes and who reads each ST field matches the engine.
+      - name: Shared state table
+        run: node partsgen/tools/state_check.mjs

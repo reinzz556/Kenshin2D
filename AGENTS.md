@@ -53,7 +53,7 @@
 | 変えた物 | 確かめること |
 |---|---|
 | どれでも | `python tools/check_repo.py` が全部 ok（JSON・モデルの絵のそろい方・チェックサム・文書のリンク・サーバーの起動。ブラウザは使わない） |
-| ビューア・エンジン（`index.html`・`js/`） | `node partsgen/tools/uicheck.mjs usagi <出力フォルダ>` と `akuma` が全部 ok（42 項目。画面の操作を、ヘッドレスの Chrome で実際に動かす。カメラは Chrome のテスト用の偽のカメラなので、カメラの無い PC でも確かめられる）。エンジンの単体の確かめ（ブラウザなし）は `node partsgen/tools/<名前>.mjs`: カメラの「体」の値の向き `bodypose_check`・URL の指定の表 `urlopts_check`・体の姿勢の計算 `pose_check`・揺れ物 `physics_check`（`release_check.py` の 1 段目と `ci.yml` が走らせる）、見た目は URL の `bt=yaw:1,shL:1` などで撮る |
+| ビューア・エンジン（`index.html`・`js/`） | `node partsgen/tools/uicheck.mjs usagi <出力フォルダ>` と `akuma` が全部 ok（42 項目。画面の操作を、ヘッドレスの Chrome で実際に動かす。カメラは Chrome のテスト用の偽のカメラなので、カメラの無い PC でも確かめられる）。エンジンの単体の確かめ（ブラウザなし）は `node partsgen/tools/<名前>.mjs`: カメラの「体」の値の向き `bodypose_check`・URL の指定の表 `urlopts_check`・体の姿勢の計算 `pose_check`・揺れ物 `physics_check`・ファイルの間で分け合う値 `ST` の表（`js/state.js`）`state_check`（`release_check.py` の 1 段目と `ci.yml` が走らせる）、見た目は URL の `bt=yaw:1,shL:1` などで撮る |
 | エンジンの動き | 変える前とあとで、usagi と akuma の決まった姿勢を撮って、画素で比べる（`partsgen/tools/regress.py shoot <モデル> <出力>` → `compare <前> <あと>`。乱数は `seed=1` で決まった並びになるので、`demo_*` の 3 枚も入れて、64 枚全部が同じになるはず） |
 | 道具（`partsgen/tools/`） | usagi と akuma を、別名で書き出し直して（`pipeline.py model usagi usagi_t`・`pipeline.py model akuma akuma_t`）、`models/<名前>/` と、ファイルごとに比べる（作業フォルダがある PC でだけ、できる。試しの `models/<名前>_t/` と `start_<名前>_t.bat` は、あとで消す）。`pipeline.py calib <名前>` で、基準画像との数字の照らし合わせも見る |
 

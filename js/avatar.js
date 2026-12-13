@@ -28,8 +28,8 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const sstep = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const DEG = Math.PI / 180;
 // いくつもの部分（モジュール）が読み書きする、そのときの値（動かし方・表情・待機中か・描いているコマの時刻など）。
-// 前は、ファイルのいちばん外の let だった（モジュールに分けると、別のファイルから書き換えられないので、1 つの入れ物にまとめた）
-const ST = {};
+// どの項目を、どのファイルが書き・読むかの表は state.js（1 つのファイルの中だけで使う値は、そのファイルの LOC に置く）
+const ST = (await import('./state.js?v=' + JS_V)).createState();
 
 // ---- パラメータ ------------------------------------------------------------
 // R / L は PSD の名前どおり「キャラクターから見て」。R が画面の左側に映る
@@ -238,11 +238,9 @@ if (KS && model.keyEye) for (const k of ['R', 'L']) eyes[k].ke = KS.makeKeyEye(k
 const keyMouth = KS && model.keyMouth ? KS.makeKeyMouth(mouth.group) : null;
 // 口のキーの重みの決め方（表情 → 口パク → 手動の「口の開き」の順に重ねる）
 const kmT = {}, exMouth = {};                    // 目標の重み / 表情のぶん（なめらかに追いかけた値）
-ST.kmDirect = null;                             // 台本（決まった動きの再生）が、口のキーの重みを直接決めるとき。null なら、表情と母音から決める
 const kmVow = { a: 0, i: 0, u: 0, e: 0, o: 0, vol: 0 };
 function keyMouthStep(dt) {
   const km = keyMouth, names = km.names;
-  if (ST.kmDirect) { km.step(ST.kmDirect, dt, 60); return; }
   // 表情のぶん
   const em = (EXPR[ST.exprName] && EXPR[ST.exprName].mouth) || { closed: 1 };
   const k = dt > 1e-5 ? 1 - Math.exp(-dt * 13) : 1;

@@ -4,13 +4,14 @@
 // env: avatar.js の値と関数（$・DEG・EXPR・EXPR_TEST・JS_V・MODEL_NAME・PARAMS・ST・TAU・URLSET・USER・YAW_TEST・body・clamp・cur・eyeTune・keyMouth・kmVow・lerp・model・q・random・smoother・sstep・status・target）、そのときの値（getter）: setExpr・setMode
 export async function setupInput(env) {
   const { EXPR_TEST, JS_V, ST, TAU, YAW_TEST, clamp, lerp, model, sstep, target } = env;
+  const LOC = {};   // このファイルの中だけで使う、そのときの値（前は、ほかのファイルと分け合う ST に置いていた。リファクタリング B5）
   // ---- 入力: マウス / デモ / Webカメラ / マイク / 自動まばたき ----------------
   const mouse = { x: 0, y: 0 };
-  ST.previewT0 = -1;   // 「ためしに動かす」を始めた時刻（秒。-1 = していない）
+  LOC.previewT0 = -1;   // 「ためしに動かす」を始めた時刻（秒。-1 = していない）
   // ためしに動かす: 手で止めているときは、前の動かし方へ戻してから。マウスのときだけ動く（カメラ・おまかせでは、もう動いている）
   // 始まりの時刻は、次のコマで、コマの時計（time）から決める（-2 = 次のコマで始める）。押した時刻（performance.now）にすると、
   // コマの時計が、押した時刻より少し前のことがあり（コマの始まりの時刻のため）、始まる前に「終わった」として取り消された（重いモデルで、毎回）
-  function previewMotion() { if (ST.mode === 'manual') env.setMode(ST.lastLive); if (ST.mode === 'mouse') ST.previewT0 = -2; }
+  function previewMotion() { if (ST.mode === 'manual') env.setMode(ST.lastLive); if (ST.mode === 'mouse') LOC.previewT0 = -2; }
   addEventListener('pointermove', (e) => {
     mouse.x = clamp((e.clientX / innerWidth) * 2 - 1, -1, 1);
     mouse.y = clamp((e.clientY / innerHeight) * 2 - 1, -1, 1);
@@ -57,10 +58,10 @@ export async function setupInput(env) {
       target.bodyX = mouse.x * 0.5;
       target.gazeX = clamp(mouse.x * 0.8 + saccade.x, -1, 1);
       target.gazeY = clamp(mouse.y * 0.8 + saccade.y, -1, 1);
-      if (ST.previewT0 === -2) ST.previewT0 = tw;
-      if (ST.previewT0 >= 0) {   // ためしの動き: 約 2.4 秒。左右に 1 往復半 → うなずき → もとの向きへ
-        const u = tw - ST.previewT0, D = 2.4;
-        if (u >= D || u < 0) ST.previewT0 = -1;
+      if (LOC.previewT0 === -2) LOC.previewT0 = tw;
+      if (LOC.previewT0 >= 0) {   // ためしの動き: 約 2.4 秒。左右に 1 往復半 → うなずき → もとの向きへ
+        const u = tw - LOC.previewT0, D = 2.4;
+        if (u >= D || u < 0) LOC.previewT0 = -1;
         else {
           const e = sstep(0, 0.12, u) * (1 - sstep(D - 0.45, D, u));
           target.yaw = lerp(target.yaw, 27 * Math.sin(TAU * u / 1.1) * (1 - sstep(1.3, 1.65, u)), e);

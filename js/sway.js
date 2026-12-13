@@ -2,6 +2,7 @@
 // env: avatar.js の値と関数（R0・ST・USER・MSC（motionScale の倍率。USER に掛けて使う）・clamp・eyes・lerp・model・pose・q・random・tune）、そのときの値（getter）: stepPhys
 export function setupSway(env) {
   const { R0, ST, USER, MSC, clamp, eyes, lerp, model, pose, q, random, tune } = env;
+  const LOC = {};   // このファイルの中だけで使う、そのときの値（前は、ほかのファイルと分け合う ST に置いていた。リファクタリング B5）
   // ---- 髪の揺れ（ばね振り子） -------------------------------------------------
   // phi が根元側の振れ角、phi2 が毛先の遅れ。k ばね、c 減衰、gain 頭の動きの効き、grav 傾けたとき垂れる量
   // z は、その髪が頭の回る軸からどれだけ前（+）・後ろ（-）にあるか（顔の半幅 R0 を 1 として）。
@@ -52,13 +53,13 @@ export function setupSway(env) {
     return CLUMP_SYNC[grp];
   }
   const swayByLayer = {};
-  ST.lastYawS = null;
+  LOC.lastYawS = null;
   const YAW_TEST = q.has('yawTest');
   const EXPR_TEST = q.get('exprTest');
   const forcedSway = q.num('sway');
   // 確認用: sway= で止めるとき、毛束ごとの毛先の遅れを、束ごとに違う向きへ入れる量（束どうしが離れたとき、下から何が見えるかを確かめる）
   const swaySpread = q.num('swaySpread') ?? 0;
-  ST.headVX = 0; ST.lastHeadX = null; ST.headVY = 0; ST.lastHeadY = null;
+  ST.headVX = 0; LOC.lastHeadX = null; LOC.headVY = 0; LOC.lastHeadY = null;
   // ---- 瞳のぷるん ---------------------------------------------------------------
   // まばたきで目が開ききった瞬間を合図に、瞳を「きゅっと縮む → 縦に大きくふくらむ → 縦と横で違う速さで揺れ戻る」と動かす。
   // この時間曲線と定数、うるみのゆらめき、左右の目の少しのずれは、PuruPuru PNGTuber（Apache License 2.0。出典は THIRD_PARTY_NOTICES.md。
@@ -126,22 +127,22 @@ export function setupSway(env) {
   }
   function stepSway(dt, time) {
     const hx = pose.sinY * 150 + pose.ox - pose.sr * 420;   // 頭の横位置の目安
-    const vx = ST.lastHeadX === null ? 0 : (hx - ST.lastHeadX) / dt;
-    ST.lastHeadX = hx;
+    const vx = LOC.lastHeadX === null ? 0 : (hx - LOC.lastHeadX) / dt;
+    LOC.lastHeadX = hx;
     const dv = vx - ST.headVX;
     ST.headVX = vx;
     const hy = pose.oy + pose.sinP * 260 + Math.abs(pose.sr) * 60;   // 頭の縦位置の目安
-    const vy = ST.lastHeadY === null ? 0 : (hy - ST.lastHeadY) / dt;
-    ST.lastHeadY = hy;
-    const dvy = vy - ST.headVY;
-    ST.headVY = vy;
+    const vy = LOC.lastHeadY === null ? 0 : (hy - LOC.lastHeadY) / dt;
+    LOC.lastHeadY = hy;
+    const dvy = vy - LOC.headVY;
+    LOC.headVY = vy;
     stepEyeJig(dt, dv, dvy, time);
     const roll = Math.atan2(pose.sr, pose.cr);
     env.stepPhys(dt, dv, dvy, roll, time);
     const steps = Math.max(1, Math.ceil(dt / 0.008)), h = dt / steps;
     // 振り向きの速さ（頭の回る軸から R0 だけ前にある点の、横の速さ px/秒）
-    const yawS = pose.sinY * R0, yawV = ST.lastYawS === null ? 0 : (yawS - ST.lastYawS) / dt;
-    ST.lastYawS = yawS;
+    const yawS = pose.sinY * R0, yawV = LOC.lastYawS === null ? 0 : (yawS - LOC.lastYawS) / dt;
+    LOC.lastYawS = yawS;
     const one1 = (s, g, K, C, G, seed) => {   // s: ばねの状態、g: 種類ごとの値、K・C・G: 速さ・止まりやすさ・大きさ
       if (forcedSway !== null) { s.phi = s.phi2 = forcedSway; s.by = q.num('swayBy') ?? 0; return; }
       // 振り向きのぶん: 前と同じ「頭の横位置の目安」に入っていた分（150px）を引いて、その髪の前後の位置に応じた分に置き換える

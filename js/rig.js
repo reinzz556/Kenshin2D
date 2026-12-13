@@ -2,6 +2,7 @@
 // env: avatar.js の値と関数（LAYERS・ST・clamp・lerp・model・q・sstep・tune）
 export function setupRig(env) {
   const { LAYERS, ST, clamp, lerp, model, q, sstep, tune } = env;
+  const LOC = {};   // このファイルの中だけで使う、そのときの値（前は、ほかのファイルと分け合う ST に置いていた。リファクタリング B5）
   // ---- 頭の立体と姿勢 --------------------------------------------------------
   // 顔の各点に奥行き z（画面手前が +）を持たせ、首の軸まわりに
   // 本当に 3D 回転させてから正面へ投影する:  x' = x cosθ + z sinθ
@@ -32,12 +33,12 @@ export function setupRig(env) {
   // s: 左右の向きに対する、k・g の立ち上がりの速さ（小さいほど、少し横を向いただけで効く。目は、少し横を向いただけで、奥の輪郭へ寄るので、
   // 向きの sin に比例させると、左右 10〜20°のときに、いちばん余裕が小さくなった）
   const FD = { a: q.num('fdA') ?? 0.5, b: q.num('fdB') ?? 0.72, k: q.num('fdK') ?? 0.8, g: q.num('fdG') ?? 0.14, s: q.num('fdS') ?? 0.25 };
-  ST.z0pFn = null;
+  LOC.z0pFn = null;
   const SKIN = {
     R: (y) => { const f = clamp(y - FACE_ROWS.y0, 0, FACE_ROWS.R.length - 1), i = Math.min(Math.floor(f), FACE_ROWS.R.length - 2); return Math.max(lerp(FACE_ROWS.R[i], FACE_ROWS.R[i + 1], f - i) - EDGE_BAND, 6); },
     Zc: knots([[111, 0], [300, 0.8 * R0], [582, 1.02 * R0], [820, 0.98 * R0], [945, 1.15 * R0], [1020, 1.0 * R0], [1167, 0.8 * R0]]),
     Z0: (y) => 0.8 * R0 * Math.pow(clamp((y - 880) / 287, 0, 1), 1.3),   // 頬の高さから下は、あご先へ向かって前に出る（横を向くと、幅を保ったまま向いた側へずれる）
-    Z0P: (y) => (ST.z0pFn || (ST.z0pFn = knots([[586, 0], [745, -0.6 * R0], [871, -0.75 * R0], [1019, 0], [1167, PITCH.chinUp * R0]])))(y),
+    Z0P: (y) => (LOC.z0pFn || (LOC.z0pFn = knots([[586, 0], [745, -0.6 * R0], [871, -0.75 * R0], [1019, 0], [1167, PITCH.chinUp * R0]])))(y),
     Z0D: knots([[745, 0], [880, 0.1 * R0], [980, 0.85 * R0], [1167, 0.95 * R0]]),
     // tune.faceDown のときの、下向きの端の奥行き: こめかみから下を、なだらかに深くする（ほお骨のあたりで 0.4〜0.6·R0）。
     // 上の Z0D は、ほお（745〜880）がほとんど動かず、その下（880〜980）だけが 2 倍に伸びるので、下を向くと、顔のいちばん広い所が上に残り、
