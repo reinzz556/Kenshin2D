@@ -74,6 +74,7 @@
          目頭の端を削らなくても、まばたきの途中で、目頭が小さく折れるとき（akuma 0.45）。目の絵の目頭の先が、細く二股に描いてある絵柄で効く。
          走らせたあとに出る「目頭の段」の数字が多いとき（注意が出る）に付けて、取り直す（0.45〜0.6）。
   --crease-key <名前>（eye だけ。書かなければ前と同じ = o50・o70・smileNarrow・o20 の順に、取れた最初のコマ）: 二重の線を、このコマから取る。
+  --white-y <0〜1>（eye だけ。--dark-static と一緒に使う。書かなければ前と同じ）: 白い眉の絵柄。見本で、中心がこの高さ（コマの高さに対する割合。上が 0）より上にある白い塊を、白目と見なさない。
   --crease-dark（eye だけ。--dark-static と一緒に使う。書かなければ前と同じ）: 黒い（濃いまつげと同じ色の）二重の線も、二重の線として取る。
          道具は、二重の線を「明るい赤〜ピンクの線」として探す。黒い線で描いた二重は、まつげの帯から 15 画素より離れると、まつげにも、
          赤茶の線にも入らず、取れなかった（kuro: 半目のコマで帯の 27〜30 画素 上。開いた目では、帯に近い左半分だけが、まつげの絵に
@@ -121,6 +122,10 @@ if __name__ == "__main__":
         K.SOFT_LINES = True; sys.argv.remove("--soft-lines")
     if "--static-min" in sys.argv:
         i_ = sys.argv.index("--static-min"); K.STATIC_MIN = int(sys.argv[i_ + 1]); del sys.argv[i_:i_ + 2]
+    if "--static-thick" in sys.argv:
+        i_ = sys.argv.index("--static-thick"); K.STATIC_THICK = int(sys.argv[i_ + 1]); del sys.argv[i_:i_ + 2]
+    if "--mouth-fill" in sys.argv:
+        K.MOUTH_FILL = True; sys.argv.remove("--mouth-fill")
     if "--lash-rb" in sys.argv:
         i_ = sys.argv.index("--lash-rb"); K.LASH_RB = float(sys.argv[i_ + 1]); del sys.argv[i_:i_ + 2]
     if "--lash-lum" in sys.argv:
@@ -133,6 +138,8 @@ if __name__ == "__main__":
         sys.argv.remove("--no-edge-erode")   # 今は初期値（前の手順書のコマンドのため、受け取って何もしない）
     if "--legacy-edge-erode" in sys.argv:
         K.NO_EDGE_ERODE = False; sys.argv.remove("--legacy-edge-erode")
+    if "--white-y" in sys.argv:
+        i_ = sys.argv.index("--white-y"); K.WHITE_Y = float(sys.argv[i_ + 1]); del sys.argv[i_:i_ + 2]
     if "--crease-dark" in sys.argv:
         K.CREASE_DARK = True; sys.argv.remove("--crease-dark")
     if "--crease-key" in sys.argv:

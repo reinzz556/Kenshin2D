@@ -134,11 +134,28 @@ if os.environ.get("BROW"):
     bb_ = {s_: _brow_box(L["13_brow_" + s_][1]) for s_ in "LR"}
     sc_ = float(np.mean([bb_[s_][1] - bb_[s_][0] for s_ in "LR"])) * CHAR.get("brow_scale", 1.0) / float(v_.shape[1])
     nw_, nh_ = int(round(v_.shape[1] * sc_)), int(round(v_.shape[0] * sc_))
+    bsh_ = CHAR.get("brow_shift")
+    bdx_, bdy_ = (float(bsh_[0]), float(bsh_[1])) if bsh_ else (0.0, 0.0)
     for s_ in "LR":
         tx0, tx1, ty0, ty1 = bb_[s_]
+        sdx_ = bdx_ if s_ == "L" else -bdx_
         L["13_brow_" + s_] = _place(pmb[:, ::-1] if s_ == "R" else pmb, nw_, nh_,
-                                    int(round((tx0 + tx1) / 2.0 - nw_ / 2.0)), int(round((ty0 + ty1) / 2.0 - nh_ / 2.0)))
+                                    int(round((tx0 + tx1) / 2.0 - nw_ / 2.0 + sdx_)), int(round((ty0 + ty1) / 2.0 - nh_ / 2.0 + bdy_)))
     print("brow scale %.3f size %dx%d" % (sc_, nw_, nh_))
+elif CHAR.get("brow_shift"):
+    bdx_, bdy_ = float(CHAR["brow_shift"][0]), float(CHAR["brow_shift"][1])
+    for s_ in "LR":
+        sdx_ = bdx_ if s_ == "L" else -bdx_
+        Mt_ = np.float32([[1, 0, sdx_], [0, 1, bdy_]])
+        br_, ba_ = L["13_brow_" + s_]
+        L["13_brow_" + s_] = (cv2.warpAffine(br_, Mt_, (Ww, Hh)), cv2.warpAffine(ba_, Mt_, (Ww, Hh)))
+if CHAR.get("mouth_shift"):
+    mdx_, mdy_ = float(CHAR["mouth_shift"][0]), float(CHAR["mouth_shift"][1])
+    Mt_ = np.float32([[1, 0, mdx_], [0, 1, mdy_]])
+    for mn_ in ("14_mouth_line", "17_lip"):
+        if mn_ in L:
+            mr_, ma_ = L[mn_]
+            L[mn_] = (cv2.warpAffine(mr_, Mt_, (Ww, Hh)), cv2.warpAffine(ma_, Mt_, (Ww, Hh)))
 if os.environ.get("EAR"):
     # 片耳（画面左の耳）を、頭に隠れる付け根の側まで大きく描かせた絵。切り抜いた耳の「外側の端・上端・下端」に合わせて置く。
     # 画面右の耳は左右を返して使う。大きさは左右で同じ（高さの平均）

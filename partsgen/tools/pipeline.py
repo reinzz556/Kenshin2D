@@ -18,6 +18,10 @@
   pipeline.py calib   <キャラ名> [モデル名]    基準画像とモデルを、数字で照らし合わせる（base_calib.py。目の高さ・瞳とまぶた・閉じた目・二重の線・口・おでこ）。
                                            モデルは変えない。作業フォルダの _check/calib.txt
   pipeline.py fidelity <キャラ名> [モデル名]   元の絵・00_base・モデルの顔を同じ大きさで並べる（fidelity.py）。作業フォルダの _check/fidelity.png
+  pipeline.py fidelity <キャラ名> full         元の絵と全身の基準画像（00f）を、同じキャンバスの位置で並べ、頭 1 つごとの線を引く（頭身の見比べ）。
+                                           _check/fidelity_full.png（頭の高さは char.json の src_head_y・full_head_y）
+  pipeline.py review  <キャラ名> <base|eyes|style|final|warn番号> <確認結果>   目視結果を記録する
+  pipeline.py ready   <キャラ名>               新規制作の完了条件と、再確認が必要な項目を出す
   pipeline.py verify  <キャラ名> [モデル名] [--full] [--strict]
                                            動かしたときの破綻を、まとめて確かめる（verify_model.py。止まる所 2 の前に必ず通す）。
                                            止めた絵と数字・15 の姿勢で目と眉のはみ出し・拡大のシート 6 枚（--full で、動きの段・揺れ物・画面の操作も）。
@@ -31,6 +35,10 @@
   pipeline.py try     <キャラ名> <番号> [--count N | --from <画像>... | --pick <k>]
                                            案を描かせて（Codex で N 枚・外部の方式の絵を取り込み）、1 枚の見比べの絵にする（_try/<番号>/compare.png）。
                                            正式な絵は、--pick で選ぶまで変えない
+  （draw・prep・try の 00f・00）            どの絵をもとに描かせるか（元の絵か、前に描いた絵か）を出す。--from-src: 前に描いた絵
+                                           （job_inputs の front1 など。描かせた絵と同じ中身の物）を渡さず、元の絵から描き直す。
+                                           00f は、元の絵が 2:3 でなければ、元の絵を縮めずに 2:3 のまん中に置いた見本（_src_full.png）を
+                                           src.png として渡す（char.json の "full_pad": false で、元の絵をそのまま渡す）
   pipeline.py todo    <キャラ名> [done|undo <番号>...]
                                            やること・決めることの一覧（tools/build/todo.json）の残り。済んだ印は作業フォルダの _todo.json
 
@@ -51,14 +59,14 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 # 中身は、役目ごとのファイル（リファクタリング C5。前は、このファイル 1 つ）: 共通 pipe_common.py・絵を描かせる pipe_draw.py・
 # 組み立てと書き出し pipe_build.py・キー pipe_key.py・確かめと記録 pipe_check.py
 from pipe_common import setup
-from pipe_draw import eye_ref, eyec_ref, brow_ref, ear_ref, head_ref, extra_ref, alpha_report, draw_one, try_, _archive_existing, _job_spec, _prepare_refs, draw, prep, ingest
+from pipe_draw import eye_ref, eyec_ref, brow_ref, ear_ref, head_ref, extra_ref, full_src_ref, alpha_report, draw_one, try_, _archive_existing, _job_spec, _prepare_refs, draw, prep, ingest
 from pipe_build import upscale, place, face, model
 from pipe_key import key_spec, key
 from pipe_check import shots, audit, fullfit, calib, verify, snapshot, todo, fidelity, status, check, install_upscaler
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["check", "install-upscaler", "draw", "prep", "ingest", "upscale", "place", "face", "model", "shots", "audit", "calib", "fullfit", "fidelity", "verify", "status", "key", "snapshot", "todo", "try"])
+    ap.add_argument("cmd", choices=["ready", "review", "check", "install-upscaler", "draw", "prep", "ingest", "upscale", "place", "face", "model", "shots", "audit", "calib", "fullfit", "fidelity", "verify", "status", "key", "snapshot", "todo", "try"])
     ap.add_argument("char", nargs="?")
     ap.add_argument("args", nargs="*")
     ap.add_argument("--work", help="キャラ 1 体の作業フォルダ（英数字だけのパス）。置き場所ごと変えるのは、環境変数 KESHIN2D_WORK")
@@ -77,6 +85,12 @@ if __name__ == "__main__":
     ap.add_argument("--count", type=int, default=3, help="try: Codex に描かせる案の枚数（同時に走る。1 枚ずつ使用量を使う）")
     ap.add_argument("--from", dest="from_", nargs="+", help="try: 外部・内蔵の画像生成で描いた案の画像")
     ap.add_argument("--pick", help="try: 正式な絵にする案の番号")
+    ap.add_argument("--from-src", action="store_true", help="draw・prep・try の 00f・00: job_inputs に前に描いた絵（front1 など）があっても渡さず、元の絵から描き直す")
+    ap.add_argument("--source-only", action="store_true", help="00f・00 を元絵1枚だけから清書")
+    ap.add_argument("--correct", help="00f・00・01 で直す箇所を1つ指定")
+    ap.add_argument("--accept-crop", action="store_true", help="目の見本の警告を目視確認済み")
+    ap.add_argument("--stage", help="todo の段階（6a など）")
+    ap.add_argument("--all", action="store_true", help="todo で済みも表示")
     o = ap.parse_args()
     if o.cmd == "check":
         check(o)
@@ -85,4 +99,7 @@ if __name__ == "__main__":
     if not o.char:
         ap.error("キャラ名を指定してください（例: pipeline.py %s mychara）" % o.cmd)
     setup(o)
+    if o.cmd in ("ready", "review"):
+        import creation_checks
+        sys.exit(creation_checks.command(o))
     {"draw": draw, "prep": prep, "ingest": ingest, "upscale": upscale, "place": place, "face": face, "model": model, "shots": shots, "audit": audit, "calib": calib, "fullfit": fullfit, "fidelity": fidelity, "verify": verify, "status": status, "key": key, "snapshot": snapshot, "todo": todo, "try": try_}[o.cmd](o)

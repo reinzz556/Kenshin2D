@@ -1,6 +1,14 @@
 {
  "_comment": "新しいキャラの出発点。chars/<キャラ名>/ へ写して使う。道具（eye.py・build.py・build2.py）は環境変数 CHARCFG でこのファイルを読む（pipeline.py が渡す）。\"format\": 2 = Unlimited の書き方（書かない項目は初期値。partsgen/tools/charfmt.py）。置き直す項目の一覧は pipeline.py todo <キャラ名>（partsgen/tools/build/todo.json）",
  "format": 2,
+ "creation": {
+  "scope": null,
+  "legs": null,
+  "features": null,
+  "traits": [],
+  "style_review": true,
+  "style_notes": {"common": [], "skin": [], "hair": [], "eye": [], "mouth": [], "body": []}
+ },
  "style": "cute",
  "auto_calib": true,
  "iris_hue": [

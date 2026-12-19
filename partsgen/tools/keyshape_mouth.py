@@ -77,11 +77,22 @@ def do_mouth(work, sheet, grid, names, refjson, nohair):
         U, Lo = smooth1(med1(U, 3), 1.2), smooth1(med1(Lo, 3), 1.2)
         uu = np.linspace(0, len(U) - 1, NM)
         Us, Ls = np.interp(uu, np.arange(len(U)), U), np.interp(uu, np.arange(len(Lo)), Lo)
-        rgba = soft_rgba(c, m, core_erode=1)
-        Image.fromarray(rgba, "RGBA").save(os.path.join(out, "mouth_%s.png" % name))
         is_open = float((Ls - Us).max()) > 34          # 線だけの口は、高さ（線の太さ）が 10〜16
         if name in K.MOUTH_OPEN:
             is_open = True                             # --mouth-open: 浅くても、口の中が見える口（kuro の「う」30・small 33）
+        if K.MOUTH_FILL and is_open:
+            # 肌が白に近く、薄い上下の唇の線に横方向の途切れがあると、floodFill が歯の所へ抜けて欠ける。
+            # 水平に閉じた輪郭で内側を埋め、もとの口マスクと合わせて輪郭のシャープさを保ったまま歯・口内を完全に不透明にする
+            bridged_ = cv2.morphologyEx(m.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((5, 65), np.uint8))
+            ff_ = bridged_.copy(); fm_ = np.zeros((CH + 2, CW + 2), np.uint8); cv2.floodFill(ff_, fm_, (0, 0), 2)
+            m = m | (ff_ != 2)
+            cols = np.arange(xa, xb + 1)
+            U = np.array([np.where(m[:, x])[0].min() for x in cols], np.float32)
+            Lo = np.array([np.where(m[:, x])[0].max() + 1 for x in cols], np.float32)
+            U, Lo = smooth1(med1(U, 3), 1.2), smooth1(med1(Lo, 3), 1.2)
+            Us, Ls = np.interp(uu, np.arange(len(U)), U), np.interp(uu, np.arange(len(Lo)), Lo)
+        rgba = soft_rgba(c, m, core_erode=1)
+        Image.fromarray(rgba, "RGBA").save(os.path.join(out, "mouth_%s.png" % name))
         data["keys"][name] = {"xa": xa, "xb": xb, "U": [round(float(v), 2) for v in Us], "Lo": [round(float(v), 2) for v in Ls], "open": bool(is_open)}
         al = rgba[..., 3:4] / 255.0
         v = (rgba[..., :3] * al + g * (1 - al)).astype(np.uint8).copy()

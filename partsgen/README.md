@@ -11,11 +11,12 @@
 | この文書 | 要るもの・準備・流れ・人が決めること |
 | `MASTER_PROMPT.md` | エージェントに渡す指示文 |
 | `WORKFLOW.md` | 手順の本筋（準備・工程表（段階 0〜8）・止まる所・章の一覧） |
-| `workflow/` | 部品ごとの作り方・値・確かめ方の 7 章（`01_base_fullbody`・`02_hair_layers`・`03_eye_mouth_keys`・`04_physics_props`・`05_char_json`・`06_verify_regression`・`07_external_backend`）。各章の終わりに、症状 → 原因 → 直し方の表 |
+| `workflow/` | 部品ごとの作り方・値・確かめ方の 8 章（`01_base・04b_fullbody`・`02_hair_layers`・`03_eye_mouth_keys`・`04_physics_props`・`05_char_json`・`06_verify_regression`・`07_external_backend`）。各章の終わりに、症状 → 原因 → 直し方の表 |
 | `KNOWHOW.md` | 品質の基準、確認のしかた、失敗と直し方 |
 | `UPSCALER.md` | 拡大に使う Real-ESRGAN の用意 |
 | `chars/usagi/` | 手本のキャラ（全身・ふわふわ）の設定（`char.json`）・画像生成への指示文（`prompts/`）・元の絵（`src.png`） |
-| `chars/akuma/`・`chars/kuro/` | 同梱のほかの 2 体（あくま: 脚を描き足した全身・自動の合わせ。くろ: クール系の表情・ふさふさのしっぽ）の設定・指示文・元の絵 |
+| `chars/akuma/`・`chars/kuro/` | 同梱の 2 体（あくま: 脚を描き足した全身・自動の合わせ。くろ: クール系の表情・ふさふさのしっぽ）の設定・指示文・元の絵 |
+| `chars/shiro/`・`chars/usagi_agy/` | しろは cool の全身モデル。うさぎv2 は `chars/usagi/src.png` を共用する別版 |
 | `chars/_template/` | 新しいキャラの出発点 |
 
 ## 要るもの
@@ -105,11 +106,11 @@ python3 -m venv .venv
 - 自分で作ったモデル・設定・起動用の bat（`models/<キャラ名>/`・`partsgen/chars/<キャラ名>/`・`start_<キャラ名>.bat`）は、`.gitignore` で git に入らないようにしてあります（このリポジトリを fork して公開しても、うっかり入らないように）。入れるときは `git add -f`。
 - 起動: `start_<キャラ名>.bat`（Windows）。どの OS でも `python tools/serve.py --model <キャラ名>`。
 - 設定と指示文: `partsgen/chars/<キャラ名>/`。作業フォルダ（既定 `%LOCALAPPDATA%\keshin2d_work\<キャラ名>`。上の「作業フォルダ」）は、作り直しに使うので消さずに残してください。
-- 同梱の `usagi`・`akuma`・`kuro` は、モデル（`models/<名前>/`）と、設定・指示文・元の絵（`chars/<名前>/`）を入れてあります。描かせた絵（作業フォルダの中身）は入れていないので、このリポジトリだけから作り直すことはできません（設定と指示文の書き方の手本として使います）。
+- 同梱の `usagi`・`usagi_agy`・`akuma`・`kuro`・`shiro` は、モデル（`models/<名前>/`）と、設定・指示文・元の絵（`chars/<名前>/`）を入れてあります。usagi_agy の元の絵は `chars/usagi/src.png` を共用します。描かせた絵（作業フォルダの中身）は入れていないので、このリポジトリだけから作り直すことはできません（設定と指示文の書き方の手本として使います）。
 - 画面の上の「モデルを選ぶ欄」には、`python tools/serve.py`（`start.bat`・`start.sh`）で開いていれば、自分で作ったモデルも、自動で出ます。サーバーを使わない置き方（GitHub Pages など）で出すときは、`models/index.json` に、名前と表示名を 1 行足します。
 
 ## 絵の権利について
 
 - 元にする絵は、自分が権利を持つ絵か、使う許可を得た絵にしてください。
 - 画像生成で描かせた絵の扱いは、使ったサービスの利用規約に従います。
-- 同梱の 3 体の設定・指示文は、手本にしてかまいません。3 体の絵（モデルの絵・元の絵）は、プログラムの MIT とは別の条件です（README の「ライセンス」）。
+- 同梱の 5 体の設定・指示文は、手本にしてかまいません。5 体の絵（モデルの絵・元の絵）は、プログラムの MIT とは別の条件です（README の「ライセンス」）。

@@ -1,10 +1,15 @@
 新しいキャラの出発点。このフォルダを chars/<キャラ名>/ へ写して使う（キャラ名は英数字。モデル名にもなる）。
+
+同梱名 usagi / usagi_agy / akuma / kuro / shiro は新規キャラに使わない。cool の手本は kuro と shiro。
+
+新規作成は WORKFLOW.md 冒頭の「新規作成で抜かさない確認」に従う。生成前に creation で範囲と特徴を決め、原画と照合し、全身なら段階2で脚やしっぽを計画し6aで組み立てる。ノイズが増えたら workflow/01_base.md の --source-only を使い、悪化した案を繰り返し編集しない。base・eyes・final の目視結果を PY review に記録し、止まる所2の前に PY ready を通す。
 置き直す項目と、どの段階で決めるかは、pipeline.py todo <キャラ名> が出す（一覧は partsgen/tools/build/todo.json。前は char.json の _todo に書いていた）。
 
 prompts/（このフォルダには無い。chars/<キャラ名>/prompts/ を作って書く）:
   - 自分で書く物: prompt_00・01・03・03b・04・11（あるキャラは 05・12・13。全身のキャラは 00f）、hair_key.txt。
     chars/usagi/prompts・chars/akuma/prompts の同じ名前の物を手本に、このキャラの髪型・服・飾りの言葉で書く（WORKFLOW.md の「絵の番号」と「髪」の章）。
-  - prompt_00f（元の絵 → 全身の基準画像。頭から足の先まで、元の絵の頭身のまま）の手本は、このフォルダの prompt_example_00f.txt。
+  - prompt_00f（元の絵 → 全身の基準画像。元の絵の最小限の手直し。頭身・ポーズ・服のしわと陰影は元の絵のまま）の手本は、このフォルダの prompt_example_00f.txt。
+    元の絵が 2:3 でなければ、道具が、元の絵を縮めずに 2:3 のまん中に置いた見本を src.png として渡す（char.json の "full_pad": false でやめる）。
   - prompt_00（元の絵 1 枚 → 正面の基準画像）の手本は、このフォルダの prompt_example_00.txt（もとの Keshin2D の kurage02 の物）。
     00f を描かせたときは、その中の「full.png」の段落を足す（00f の上の部分を、比率を変えずに大きく清書させる）。
     usagi の prompt_00.txt は、小物を拡大した見本（items.png）も渡す形（char.json の job_inputs）。小物が小さい全身の絵なら、こちらを手本にする。
@@ -24,3 +29,9 @@ prompts/（このフォルダには無い。chars/<キャラ名>/prompts/ を作
   - extras.jobs の 61〜68（キーの形のシート。範囲 box は kurage02 の値なので、段階 5c で必ず置き直す）
   - hair（重ねる層の方式。akuma の値。back の box・size は段階 2、layers・center_x などは段階 5b で置き直す）
 値は、もとの Keshin2D の kurage02 の char.json から写した（このリポジトリには入っていない）。このひな形と MASTER_PROMPT.md で、開発中に 5 体を通している（確かめてある範囲は、MASTER_PROMPT.md の冒頭）。
+
+段階5cで左右の開き目と閉じ目（open・closed）の線と絵を確認する。閉じ目が欠けると通常のまつげも消える。
+
+style_review は有効。style_notes の common と該当部位に線・色・影の特徴を書き、最後に比較表を見て review style を記録する。設定は workflow/05_char_json.md を参照。
+
+白目の判定に肌や二重の線が混ざる場合は、eye_open_simple.opening に L・R ごとに目の開きを囲む点列を指定できる。各点は eyeL.box・eyeR.box の左上からの整数 [x,y]。R は左右反転後に測る。未指定の側は自動判定。PY face 後に eye/eyeL_mask.png と eye/eyeR_mask.png で原画と領域を見比べる。

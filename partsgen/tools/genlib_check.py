@@ -5,6 +5,8 @@
   ・外部・内蔵の方式の指示文から、Codex だけに向けた言い方（作業フォルダ・報告）が消える。同梱の指示文の全部で、残る行が無い
   ・白い背景の絵を「単色背景」として自動で抜こうとしたら止まる（白い髪・耳まで抜けるため）。--bg で白を明示すれば抜ける。緑の背景は前と同じに抜ける
   ・描けた絵の確かめ（透過が無い・縦横比・内側の穴）・前の絵の退避の名前・白っぽい画素の割合
+  ・全身の基準画像（00f）の見本（fullref.py）: 2:3 でない元の絵を、縮めずに 2:3 のまん中に置く。前に描いた絵の見分けと --from-src。
+    渡す絵の組み立て（pipe_draw._inputs）。頭身の見比べの絵（fidelity.py full）が作れる
 """
 import glob, io, os, sys, tempfile
 import numpy as np
@@ -39,7 +41,8 @@ got, left = genlib.external_prompt(src)
 say("作業フォルダ" not in got and "報告" not in got and "22_x.png という名前で保存" in got and "（eye.png）" in got and not left,
     "指示文: Codex だけに向けた言い方が消え、保存する名前は残る")
 files = (glob.glob(os.path.join(HERE, "codex", "*.txt")) + glob.glob(os.path.join(HERE, "codex", "styles", "*", "*.txt"))
-         + glob.glob(os.path.join(PARTSGEN, "chars", "*", "prompts", "*.txt")))
+         + glob.glob(os.path.join(PARTSGEN, "chars", "*", "prompts", "*.txt"))
+         + glob.glob(os.path.join(PARTSGEN, "chars", "_template", "prompt_example_*.txt")))
 rest = []
 for p in files:
     _, l = genlib.external_prompt(io.open(p, encoding="utf-8").read())
@@ -102,6 +105,60 @@ k4 = np.zeros((10, 10, 4), np.uint8); k4[..., 3] = 255; k4[..., :3] = (30, 30, 3
 say(genlib.light_ratio(w4) > 0.8 and genlib.light_ratio(k4) == 0.0, "白っぽい画素の割合")
 g4 = np.zeros((10, 10, 4), np.uint8); g4[..., 3] = 255; g4[..., :3] = (160, 180, 160)
 say(genlib.near_ratio(g4, (157, 184, 160)) == 1.0 and genlib.near_ratio(w4, (157, 184, 160)) == 0.0 and genlib.near_ratio(k4, (157, 184, 160)) == 0.0, "背景色に近い画素の割合")
+
+# ---- 全身の基準画像（00f）の見本・--from-src・頭身の見比べ
+import fullref
+say(fullref.needs_pad(1552, 3104) and fullref.needs_pad(1000, 2000) and not fullref.needs_pad(1024, 1536) and not fullref.needs_pad(1030, 1536),
+    "00f の見本: 1:2 は余白を足す・2:3（とほぼ 2:3）は足さない")
+tall = Image.new("RGB", (400, 800), (250, 248, 246)); ImageDraw.Draw(tall).rectangle((150, 10, 250, 790), fill=(200, 60, 60))
+out, (ox, oy) = fullref.pad_to(tall)
+o_a = np.asarray(out)
+say(not fullref.needs_pad(*out.size) and out.height > 800 and out.width > 400 and oy > 0
+    and (o_a[oy:oy + 800, ox:ox + 400] == np.asarray(tall)).all() and tuple(o_a[2, 2]) == (250, 248, 246),
+    "00f の見本: 1:2 の絵が、縮まずに 2:3 のまん中に入り、まわりは元の背景の色 (%dx%d)" % out.size)
+wide = Image.new("RGBA", (900, 500), (0, 0, 0, 0)); ImageDraw.Draw(wide).ellipse((100, 50, 800, 450), fill=(10, 200, 10, 255))
+out2, (ox2, oy2) = fullref.pad_to(wide)
+say(out2.mode == "RGBA" and not fullref.needs_pad(*out2.size) and out2.width >= 900 and np.asarray(out2)[1, 1, 3] == 0,
+    "00f の見本: 横長・透過の絵は、上下を透過で足す (%dx%d)" % out2.size)
+
+import pipe_common, pipe_draw, fidelity
+from types import SimpleNamespace
+with tempfile.TemporaryDirectory() as td:
+    os.makedirs(os.path.join(td, "_tries"))
+    tall.save(os.path.join(td, "src.png"))
+    Image.new("RGB", (60, 60), (1, 2, 3)).save(os.path.join(td, "items.png"))
+    fa = np.zeros((1536, 1024, 4), np.uint8); fa[60:1500, 400:620] = (200, 60, 60, 255)
+    Image.fromarray(fa, "RGBA").save(os.path.join(td, "00f_full.png"))
+    Image.fromarray(fa, "RGBA").save(os.path.join(td, "_tries", "00f_full_try1.png"))
+    Image.fromarray(fa, "RGBA").save(os.path.join(td, "front1.png"))          # 前に描いた絵を写した物
+    say(fullref.is_drawn(td, "front1", ["00f_full"]) and not fullref.is_drawn(td, "items", ["00f_full"]) and fullref.is_drawn(td, "00_base", ["00_base"]),
+        "前に描いた絵の見分け: _tries/ の絵と同じ中身の front1 は描いた絵・items は見本")
+    keep = dict(pipe_common.JOBS)
+    try:
+        pipe_common.JOBS["00f"] = ("00f_full", {"src": "src", "items": "items", "front1": "front1"})
+        pipe_common.JOBS["00"] = ("00_base", {"src": "src", "front1": "front1", "full": "00f_full"})
+        o = SimpleNamespace(work=td, conf={}, from_src=False)
+        r0 = pipe_draw._inputs(o, "00f")
+        o.from_src = True
+        r1 = pipe_draw._inputs(o, "00f"); r2 = pipe_draw._inputs(o, "00")
+        o.conf = {"full_pad": False}
+        r3 = pipe_draw._inputs(o, "00f")
+        say([r[1] for r in r0] == ["_src_full", "items", "front1"] and r0[2][2] == "前に描いた絵",
+            "渡す絵: 00f の src は余白つきの見本・前の絵 front1 を「前に描いた絵」と出す")
+        say([r[1] for r in r1] == ["_src_full", "items"] and [r[1] for r in r2] == ["src", "00f_full"],
+            "--from-src: 00f・00 から前の絵を外す（元の絵・見本・00 の full = 00f は渡す）")
+        say([r[1] for r in r3] == ["src", "items"], "\"full_pad\": false なら、元の絵をそのまま渡す")
+    finally:
+        pipe_common.JOBS.clear(); pipe_common.JOBS.update(keep)
+    o = SimpleNamespace(work=td, conf={})
+    pipe_draw.full_src_ref(o)
+    sp = Image.open(os.path.join(td, "_src_full.png")).size
+    say(not fullref.needs_pad(*sp), "00f の見本の絵（_src_full.png）が 2:3 で作られる (%dx%d)" % sp)
+    import contextlib
+    with contextlib.redirect_stdout(io.StringIO()) as buf:
+        fp = fidelity.full_sheet(td, {"src_head_y": [10, 110], "full_head_y": [60, 240]})
+    txt = buf.getvalue()
+    say(os.path.isfile(fp) and "元の絵の頭身: 7.8" in txt and "00f の頭身: 8.0" in txt, "頭身の見比べ（fidelity full）の絵と数が出る")
 
 print("全部 ok" if not bad else "NG %d 個" % bad)
 sys.exit(1 if bad else 0)

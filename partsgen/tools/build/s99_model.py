@@ -120,7 +120,7 @@ if CHAR.get("hat"):
 if [n_ for n_ in HAT_PARTS if n_ in LAYER_NAMES_]:
     MODEL["hatParts"] = [n_ for n_ in HAT_PARTS if n_ in LAYER_NAMES_]   # 帽子から分けたレイヤー（char.json の hat_parts）。エンジンは、帽子のドームの高さを、帽子と、これらを合わせた範囲で決める
 if KEY_EYE and KEY_EYE_IMG:
-    kb_ = KEY_EYE["box"]; kcw_, kch_ = KEY_EYE["canvas"]
+    kb_ = KEY_EYE_BOX; kcw_, kch_ = KEY_EYE["canvas"]
     sxk_, syk_ = (kb_[2] - kb_[0]) / float(kcw_), (kb_[3] - kb_[1]) / float(kch_)
     KE_ = {}
     RNG_ = {}                                          # キーの線が届いている x の範囲（モデルの画素）

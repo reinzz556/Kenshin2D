@@ -10,7 +10,11 @@ OW, OH, YMAX = 3000, 2362, 2360
 # 体の動きの支点（エンジンの bodyPivot）は 2360 のまま（上半身の動きは前と同じ。それより下は、なだらかに動かなくなる）
 if CHAR.get("body_ymax"):
     YMAX = int(CHAR["body_ymax"]); OH = YMAX + 2
+# モデルの絵の右の端（char.json の body_xmax。書かなければ 3000 = 前と同じ）: 大きなしっぽ・羽が、右へはみ出すとき。置く絵は、extras.jobs の canvas_w で広げる
+if CHAR.get("body_xmax"):
+    OW = int(CHAR["body_xmax"])
 PADY = int(CHAR.get('pad_top', 0))      # 頭頂より上へはみ出すパーツ（帽子など）のための余白。レイヤーの y は負になる
+PADX = int(CHAR.get('pad_left', 0))     # x=0 より左へはみ出すパーツ（広げた手など）のための余白。レイヤーの x は負になる
 ox, oy = int(round(1500 - S * cxm)), int(round(111 - S * head_top))
 sw, sh = int(round(Ww * S)), int(round(Hh * S))
 
@@ -18,12 +22,12 @@ sw, sh = int(round(Ww * S)), int(round(Hh * S))
 def place(rgb, a):
     pm = np.dstack([rgb * a[..., None], a * 255]).astype(np.float32)
     # もとの絵と同じ大きさの絵は、前と同じ（sw × sh）。下へはみ出す絵（全身の脚など。幅は同じで、高さだけ大きい）は、同じ倍率で縮める
-    sm = cv2.resize(pm, (sw, sh if pm.shape[0] == Hh else int(round(pm.shape[0] * sh / Hh))), interpolation=cv2.INTER_AREA)
-    c = np.zeros((OH + PADY, OW, 4), np.float32)
-    yo = oy + PADY
-    x0, y0 = max(0, ox), max(0, yo)
-    x1, y1 = min(OW, ox + sw), min(OH + PADY, yo + sm.shape[0])
-    c[y0:y1, x0:x1] = sm[y0 - yo:y1 - yo, x0 - ox:x1 - ox]
+    sm = cv2.resize(pm, (sw if pm.shape[1] == Ww else int(round(pm.shape[1] * sw / Ww)), sh if pm.shape[0] == Hh else int(round(pm.shape[0] * sh / Hh))), interpolation=cv2.INTER_AREA)
+    c = np.zeros((OH + PADY, OW + PADX, 4), np.float32)
+    xo, yo = ox + PADX, oy + PADY
+    x0, y0 = max(0, xo), max(0, yo)
+    x1, y1 = min(OW + PADX, xo + sm.shape[1]), min(OH + PADY, yo + sm.shape[0])
+    c[y0:y1, x0:x1] = sm[y0 - yo:y1 - yo, x0 - xo:x1 - xo]
     al = c[..., 3] / 255
     return np.where(al[..., None] > 1e-4, c[..., :3] / np.maximum(al[..., None], 1e-4), 0), al
 
@@ -265,6 +269,12 @@ if os.environ.get("NECKDOWN"):
     inner_ = cv2.erode(bodym.astype(np.uint8), ell(5)) > 0
     ba[inner_] = D_a[inner_]
     L["41_body"] = cut_neck_slivers(D_rgb, ba, "体")
+    if CHAR.get("creation") and neckm.any():
+        from part_checks import neck_frame
+        yy_, xx_ = np.where(neckm)
+        roi_ = np.s_[yy_.min():(yy_.min() + yy_.max()) // 2, max(0, xx_.min()-25):xx_.max()+26]
+        if neck_frame(np.dstack((D_rgb[roi_], ba[roi_] * 255)).astype(np.uint8)) is not None:
+            print("注意: 胴に首の輪郭線の候補。首と胴を別々に確認してください")
     print("neckdown: neck px", int(neckm.sum()), "body px", int(bodym.sum()))
 # 「首だけ」を描かせた絵があれば、あごに隠れる側まで描いてあるそれを使う（NECK_ONLY）
 if os.environ.get("NECK_ONLY") and not os.environ.get("NECKDOWN"):

@@ -5,7 +5,7 @@
 # このファイルは UTF-8（BOM 付き）。BOM が無いと、Windows PowerShell が日本語を読みまちがえる。
 param([switch]$Prio)
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
-$all = Get-CimInstance Win32_Process
+$all = Get-CimInstance Win32_Process -ErrorAction Stop
 $pat = '_chrome_prof|shoot\.mjs|uicheck\.mjs|perfcheck\.mjs|probe\.mjs|regress\.py|seqshoot\.py|fidscale\.py|fidelity\.py'
 $mine = @{}
 foreach ($p in $all) { if ($p.Name -match '^(chrome|node|python|msedge)' -and $p.CommandLine -match $pat) { $mine[[int]$p.ProcessId] = $p } }

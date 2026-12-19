@@ -17,7 +17,7 @@ jobs:
   viewer:
     name: Viewer on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: 50
     strategy:
       fail-fast: false
       matrix:
@@ -62,27 +62,22 @@ jobs:
           for i in $(seq 1 40); do curl -sf http://127.0.0.1:8790/models/index.json && break; sleep 0.5; done
           echo
           curl -sf -o /dev/null http://127.0.0.1:8790/index.html
-          curl -sf -o /dev/null http://127.0.0.1:8790/models/usagi/model.json
-          curl -sf -o /dev/null http://127.0.0.1:8790/models/akuma/model.json
-          curl -sf -o /dev/null http://127.0.0.1:8790/models/kuro/model.json
+          node -p "require('./models/index.json').models.map(m => m.name).join(' ')" > "$RUNNER_TEMP/models.txt"
+          for m in $(cat "$RUNNER_TEMP/models.txt"); do
+            curl -sf -o /dev/null "http://127.0.0.1:8790/models/$m/model.json"
+          done
           cat "$RUNNER_TEMP/serve.log"
 
-      - name: Drive the viewer in headless Chrome (usagi)
-        continue-on-error: true
-        run: node partsgen/tools/uicheck.mjs usagi "$RUNNER_TEMP/ui/usagi" 2>&1 | tee "$RUNNER_TEMP/ui_usagi.log"
-
-      - name: Drive the viewer in headless Chrome (akuma)
-        continue-on-error: true
-        run: node partsgen/tools/uicheck.mjs akuma "$RUNNER_TEMP/ui/akuma" 2>&1 | tee "$RUNNER_TEMP/ui_akuma.log"
-
-      - name: Drive the viewer in headless Chrome (kuro)
-        continue-on-error: true
-        run: node partsgen/tools/uicheck.mjs kuro "$RUNNER_TEMP/ui/kuro" 2>&1 | tee "$RUNNER_TEMP/ui_kuro.log"
+      - name: Drive all bundled models in headless Chrome
+        run: |
+          for m in $(cat "$RUNNER_TEMP/models.txt"); do
+            node partsgen/tools/uicheck.mjs "$m" "$RUNNER_TEMP/ui/$m" 2>&1 | tee "$RUNNER_TEMP/ui_$m.log" || true
+          done
 
       - name: Essential items
         run: |
           bad=0
-          for m in usagi akuma kuro; do
+          for m in $(cat "$RUNNER_TEMP/models.txt"); do
             log="$RUNNER_TEMP/ui_$m.log"
             echo "== $m: $(grep -c '^ok ' "$log") ok / $(grep -c '^NG ' "$log") NG"
             grep '^NG ' "$log" || true

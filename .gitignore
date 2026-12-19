@@ -24,16 +24,24 @@ desktop.ini
 .idea/
 
 # 自分で作ったモデル・設定・起動用の bat（公開リポジトリへ、うっかり入れない。入れるときは git add -f）
-# 同梱のモデルは usagi・akuma・kuro の 3 体（設定 char.json・指示文 prompts/・元の絵 src.png も入れる）
+# models/index.json に載せる同梱モデルだけを公開する
 models/*/
 !models/usagi/
 !models/akuma/
 !models/kuro/
+!models/shiro/
+!models/usagi_agy/
 partsgen/chars/*/
 !partsgen/chars/_template/
 !partsgen/chars/usagi/
 !partsgen/chars/akuma/
 !partsgen/chars/kuro/
+!partsgen/chars/shiro/
+!partsgen/chars/usagi_agy/
+partsgen/chars/shiro/*.md
+partsgen/chars/shiro/prompts/*_v1.txt
+partsgen/chars/usagi_agy/*.md
+partsgen/chars/*/work/
 # 作業ノート（助言・記録・計画）と、見比べの絵は入れない
 partsgen/chars/usagi/*.md
 partsgen/chars/akuma/*.md
@@ -46,3 +54,6 @@ partsgen/chars/kuro/prompts/*_before_*.txt
 partsgen/chars/kuro/prompts/*_v1.txt
 partsgen/chars/kuro/prompts/*_try*.txt
 start_*.bat
+/.claude/launch.json
+/dist/
+/.local-archive/

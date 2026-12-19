@@ -31,6 +31,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 PY = [sys.executable, "-I"]
 sys.path.insert(0, os.path.join(HERE, "ref"))
+sys.path.insert(0, HERE)
+from pathlib import Path
+import creation_checks as checks
 import eyeedge
 
 # しきい値（モデルの座標の画素）。usagi・akuma が FIX にならず、kuro（直す前）が FIX・WARN になるように決めた
@@ -178,6 +181,20 @@ def hair_cuts(M, mdir, out=None):
 # ---------------------------------------------------------------- 1 止めた絵と数字
 def phase1(o, M, mdir, R, out):
     print("\n== 1 止めた絵と数字")
+    raw = checks.load(Path(ROOT) / "partsgen/chars" / o.char / "char.json")
+    import part_checks
+    part_checks.inspect(M, mdir, out, R)
+    for reason in checks.structure(raw, M, mdir):
+        R.add(1, "FIX", "creation", reason, "制作条件と実際のレイヤーを照合")
+    jobs = (raw.get("extras") or {}).get("jobs") or {}
+    full_ref = "00f" in (raw.get("job_inputs") or {}) or any((j.get("ref") or {}).get("from") == "00f_full" for j in jobs.values())
+    if "creation" not in raw and not M.get("bodyPivot") and (full_ref or any(
+            (Path(o.work) / f).is_file() for f in ("00f_full.png", "_full_fit.json"))):
+        R.add(1, "WARN", "scope", "全身資料がありますが体の支点がありません。段階6aを確認")
+    erase = (raw.get("key_eye_clean") or {}).get("erase") or []
+    keys = {v["key"] for v in erase if isinstance(v, dict) and v.get("key")}
+    if len(keys) >= 5:
+        R.add(1, "WARN", "erase", f"目の消去 {len(keys)} キー・{len(erase)} 件", "_eyec_ref.png の鼻側と eyec_ref_shift を確認")
     # 1a 基準画像との照らし合わせ
     if o.work and os.path.isfile(os.path.join(o.work, "00_base.png")) and os.path.isdir(os.path.join(ROOT, "partsgen", "chars", o.char)):
         rc, txt = run(PY + [os.path.join(HERE, "base_calib.py"), o.char, o.model, o.work], timeout=600)
@@ -186,7 +203,7 @@ def phase1(o, M, mdir, R, out):
         nf, nw = (int(m.group(1)), int(m.group(2))) if m else (None, None)
         lines = [l.strip() for l in txt.splitlines() if l.startswith(("[FIX", "[WARN"))]
         if nf is None:
-            R.add(1, "WARN", "calib", "基準画像との照らし合わせ（base_calib.py）が、最後まで走らなかった（%s）" % os.path.join(out, "calib.txt"), "PY calib を単独で走らせて、出力を見る")
+            R.add(1, "FIX", "calib", "基準画像との照らし合わせ（base_calib.py）が、最後まで走らなかった（%s）" % os.path.join(out, "calib.txt"), "PY calib を単独で走らせて、出力を見る")
         elif nf:
             R.add(1, "FIX", "calib", "基準画像との照らし合わせ: FIX %d・WARN %d（%s）" % (nf, nw, "／".join(lines[:4])), "PY calib の直し方の候補を見る（_verify/calib.txt）")
         elif nw:
@@ -365,6 +382,9 @@ def phase3(o, M, R, out):
     F = "zoom=2.0&cx=%d&cy=%d" % (fcx, ey + 40)
     F0 = "zoom=2.2&cx=%d&cy=%d" % (fcx, ey + 60)
     P = []
+    if getattr(o, "style_review", False):
+        import style_checks
+        P.append(("style_front", style_checks.pose(M)))
     # 名前の数字は、並べる順（上から 上・正面・下、左から 左・正面・右）
     for i, (pn, p) in enumerate((("up", 25), ("mid", 0), ("down", -25))):
         for j, (yn, y) in enumerate((("L", -30), ("C", 0), ("R", 30))):
@@ -450,10 +470,10 @@ def phase3(o, M, R, out):
                             ("s4_", "04_eye_mouth_extreme.png", 4), ("s5_", "05_head_body_motion.png", 4), ("s6_", "06_hair_sway.png", 3)):
         p = os.path.join(shd, name)
         rc2, t2 = run(PY + [os.path.join(HERE, "regress.py"), "sheet", sd, p, "--only", pre, "--cols", str(cols), "--cell", "800"], timeout=300)
-        if os.path.isfile(p):
+        if not rc2 and os.path.isfile(p):
             sheets.append(p)
     fails = re.search(r"failed=(\d+)", txt)
-    if len(sheets) < 6 or (fails and int(fails.group(1))):
+    if rc or len(sheets) < 6 or (fails and int(fails.group(1))):
         R.add(3, "FIX", "sheets", "シートが %d 枚しかできなかった（撮影の失敗 %s）" % (len(sheets), fails.group(1) if fails else "?"), "regress.py shoot の出力を見る")
     else:
         R.add(3, "OK", "sheets", "シート 6 枚（%.0f 秒）: %s" % (time.time() - t0, shd))
@@ -473,8 +493,8 @@ def phase4(o, M, R, out):
         d = os.path.join(out, "seq_" + name)
         rc, txt = run(PY + [os.path.join(HERE, "ref", "seqshoot.py"), o.model, d, "--q", q, "--sweep", sw, "--n", "41"], timeout=900)
         m = re.search(r"段の強さが 2 を超えるコマ: (.*)", txt)
-        if not m:
-            R.add(4, "WARN", "seq_" + name, "動きの段（%s）が測れなかった: %s" % (name, txt.strip()[-200:]), "seqshoot.py を単独で走らせる")
+        if rc or not m:
+            R.add(4, "FIX", "seq_" + name, "動きの段（%s）が測れなかった: %s" % (name, txt.strip()[-200:]), "seqshoot.py を単独で走らせる")
             continue
         bad = [] if m.group(1).strip() == "なし" else [s for s in m.group(1).split(", ") if s.strip()]
         if bad:
@@ -484,7 +504,7 @@ def phase4(o, M, R, out):
             R.add(4, "OK", "seq_" + name, "動きの段（%s）: 段なし" % name)
     if M.get("physics"):
         d = os.path.join(out, "live_mouse")
-        rc, txt = run(["node", os.path.join(HERE, "ref", "livecap.mjs"), o.model, d, "mouse", "--probe"], timeout=900)
+        live_rc, txt = run(["node", os.path.join(HERE, "ref", "livecap.mjs"), o.model, d, "mouse", "--probe"], timeout=900)
         rc, txt = run(PY + [os.path.join(HERE, "ref", "physstat.py"), d], timeout=300)
         open(os.path.join(out, "physstat.txt"), "w", encoding="utf-8", newline="\n").write(txt)
         bad, cur = [], None
@@ -495,8 +515,8 @@ def phase4(o, M, R, out):
             mm = re.match(r"\s*([\d.]+) 秒 move\s*\|.*?\| 先 山 (\d+) 個 \[.*?\] 止まるまで ([\d.]+) 秒", l)
             if mm and cur and (int(mm.group(2)) > PEAKS or float(mm.group(3)) > SETTLE):
                 bad.append("%s（%s 秒: 先の山 %s 個・%s 秒）" % (cur, mm.group(1), mm.group(2), mm.group(3)))
-        if not txt.strip() or "NG" in txt[:200]:
-            R.add(4, "WARN", "physics", "揺れ物の揺れが数えられなかった: " + txt.strip()[:200], "livecap.mjs --probe を単独で走らせる")
+        if live_rc or rc or not txt.strip() or "NG" in txt[:200]:
+            R.add(4, "FIX", "physics", "揺れ物の揺れが数えられなかった: " + txt.strip()[:200], "livecap.mjs --probe を単独で走らせる")
         elif bad:
             R.add(4, "WARN", "physics", "揺れ物が、一気に向きを変えたあと、揺れ続ける・止まらない: %s" % "・".join(bad[:5]),
                   "山が %d 個まで・%.1f 秒以内が目安。extras.physics の k・c（止まりやすさ）を見る。_verify/physstat.txt" % (PEAKS, SETTLE))
@@ -507,7 +527,7 @@ def phase4(o, M, R, out):
     open(os.path.join(out, "uicheck.txt"), "w", encoding="utf-8", newline="\n").write(txt)
     ng = [l for l in txt.splitlines() if l.startswith("NG")]
     oks = sum(1 for l in txt.splitlines() if l.startswith("ok "))
-    if ng:
+    if rc or not oks or ng:
         R.add(4, "FIX", "uicheck", "画面の操作: NG %d 件（%s）" % (len(ng), " ／ ".join(ng[:3])), "_verify/uicheck.txt と uicheck/ の画面を見る")
     else:
         R.add(4, "OK", "uicheck", "画面の操作: %d 項目 ok" % oks)
@@ -529,6 +549,10 @@ def main():
     R = Report()
     t0 = time.time()
     print("verify: モデル %s（キャラ %s）→ %s" % (o.model, o.char, out))
+    cfg = Path(ROOT) / "partsgen/chars" / o.char / "char.json"
+    config = checks.load(cfg)
+    o.style_review = bool((config.get("creation") or {}).get("style_review"))
+    style_hash = None
     eye = sheets = None
     if "1" in only:
         phase1(o, M, mdir, R, out)
@@ -536,6 +560,23 @@ def main():
         eye = phase2(o, M, mdir, R, out)
     if "3" in only:
         sheets = phase3(o, M, R, out)
+    if o.style_review and ("1" in only or "3" in only):
+        import style_checks
+        work = Path(o.work)
+        try:
+            metrics = style_checks.measure(work, config, M, mdir)
+            if "1" in only:
+                checks.save(Path(out)/"style_metrics.json", metrics)
+                for msg in style_checks.warnings(metrics):
+                    R.add(1, "WARN", "style", msg, "承認画と比較し、最初に変化した工程を確認")
+                for kind, values in (("髪", metrics["hair"]), ("頬", metrics["cheek"])):
+                    if values.get("base") is None:
+                        R.add(1, "WARN", "style", kind+"の基準を測定できない。比較シートを目視")
+            if "3" in only:
+                style_hash = style_checks.compare(work, config, Path(out)/"shots/style_front.png", metrics)
+                R.add(3, "OK", "style", "絵柄比較を作成。_check/00_style_compare.png で線幅と塗りを確認")
+        except (ValueError, OSError, KeyError, TypeError, IndexError, ZeroDivisionError) as exc:
+            R.add(3 if "3" in only else 1, "FIX", "style", f"絵柄比較を作成できません {exc}")
     if "4" in only:
         phase4(o, M, R, out)
     # 5 まとめ
@@ -564,7 +605,9 @@ def main():
               "「好みを全部もとに戻す」か、シークレットウィンドウで見てもらう）。"]
     txt = "\n".join(lines) + "\n"
     open(os.path.join(out, "report.txt"), "w", encoding="utf-8", newline="\n").write(txt)
-    json.dump({"model": o.model, "char": o.char, "phases": sorted(only), "FIX": nf, "WARN": nw, "items": R.items, "sheets": sheets or [],
+    json.dump({"style_hash": style_hash, "output": checks.output(Path(mdir)), "sources": checks.sources(Path(o.work), cfg),
+               "sheet_hash": checks.fingerprint([Path(p) for p in sheets or []]),
+               "model": o.model, "char": o.char, "phases": sorted(only), "FIX": nf, "WARN": nw, "items": R.items, "sheets": sheets or [],
                "eye_worst": (eye or {}).get("worst")}, open(os.path.join(out, "report.json"), "w", encoding="utf-8", newline="\n"), ensure_ascii=False, indent=1)
     print("\n" + txt)
     print("まとめ: " + os.path.join(out, "report.txt"))

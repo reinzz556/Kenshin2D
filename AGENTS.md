@@ -21,15 +21,15 @@
 
 - **起動**: `python tools/serve.py`（`start.bat`・`start.sh`）。`--model <名前>`・`--port <番号>`・`--no-browser`。`index.html` を直接開いても、動かない（ファイルからの読み込みを、ブラウザが止める）。
 - **Python** は、仮想環境（`.venv`）で、`-I` を付けて実行する（`./.venv/Scripts/python.exe -I partsgen/tools/pipeline.py …`。Windows 以外は `./.venv/bin/python`）。ビューアと `tools/serve.py`・`tools/check_repo.py` は、標準ライブラリだけで動く。
-- **同梱のモデルは `usagi`・`akuma`・`kuro` の 3 体。** `models/<名前>/` は、道具（`pipeline.py model <名前>`）が、`partsgen/chars/<名前>/char.json` から書き出した物。手で書き換えない（直すのは `char.json`）。書き出しには、描かせた絵のある作業フォルダが要る（リポジトリには入っていない。3 体の元の絵 `src.png` だけは入っている）。**3 体の絵は、プログラムの MIT とは別の条件（README の「ライセンス」）。**
-- **自分で作ったモデル・設定・起動用の bat は、git に入れない**（`.gitignore` で外してある。`models/<名前>/`・`partsgen/chars/<名前>/`・`start_<名前>.bat`）。同梱の 3 体の作業ノート（`partsgen/chars/<名前>/*.md`）と、akuma の見比べの絵（`_redesign/`）、kuro の直す前の写し（`char_before_*.json`）と前の版の指示文も入れない。
+- **同梱のモデルは `usagi`・`usagi_agy`・`akuma`・`kuro`・`shiro` の 5 体。** `models/<名前>/` は、道具（`pipeline.py model <名前>`）が、`partsgen/chars/<名前>/char.json` から書き出した物。手で書き換えない（直すのは `char.json`）。書き出しには、描かせた絵のある作業フォルダが要る（リポジトリには入っていない。元の絵は4枚。usagi_agy は usagi の src.png を共用する）。**5 体の絵は、プログラムの MIT とは別の条件（README の「ライセンス」）。**
+- **自分で作ったモデル・設定・起動用の bat は、git に入れない**（`.gitignore` で外してある。`models/<名前>/`・`partsgen/chars/<名前>/`・`start_<名前>.bat`）。同梱の 5 体の作業ノート（`partsgen/chars/<名前>/*.md`）と、akuma の見比べの絵（`_redesign/`）、kuro の直す前の写し（`char_before_*.json`）と前の版の指示文も入れない。
 - **親のリポジトリ（`origin` = ろてじんさんの `rotejin/Keshin2D`）には、push しない。**
 - **`vendor/` の中は変えない**（同梱した外部の物。チェックサムと合わなくなる）。
 - **書き方の版**: `char.json` には `"format": 2` を書く（無いと、道具が止まる）。書かない項目には、Unlimited の初期値（`partsgen/tools/build/format2_defaults.json`。usagi で決めた全身・ふわふわの動き・顔の仕上げ）が入る（`partsgen/tools/charfmt.py`）。もとの Keshin2D の書き方（互換モード）は外した。
   - **表情のスタイル**: `"style": "cool"` を書くと、その上に `partsgen/tools/build/format2_style_cool.json`（kuro で決めたクール系の表情・口・眉・動き）が重なり、口シートの指示文は `partsgen/tools/codex/styles/cool/`、おまかせのデモはクール系の台本になる。書かない・`"cute"` は前と同じ（usagi・akuma は書いていない）。スタイルを足すときも、書かないキャラの書き出し・描画を変えない。
 - **新しい動きは、モデルの設定に書いたときだけ効く項目にする。** 書かなければ、前と同じ動き・同じ書き出しになるようにする（usagi が変わらないことを、下の方法で確かめる）。標準にする動きは、確かめてから `format2_defaults.json` に入れる。
 - **キャラに依る名前・値は、道具（`partsgen/tools/`）とエンジン（`js/`）に書かない。** `char.json` にだけ書く。レイヤーの後処理は `layer_ops`（1 つの処理 = `partsgen/tools/build/ops/<種類>.py` の関数 1 つ）、揺れ物は `"preset"`（`partsgen/tools/build/physics_presets.json`）。
-- **`char.json` に新しい項目を足したら、その名前を `partsgen/tools/build/char_keys.json` に足す。** 無い名前は、書き出しのときに「知らない項目」と知らせる（つづりのまちがいに気づくため。止めない）。`tools/check_repo.py` が、道具が読む名前の登録もれと、同梱の 3 つの `char.json` の知らない名前を確かめる。`tune`・`eyeTune`・`bodyY` の中の名前と、`layer_ops` の `op` は、エンジン（`js/presets.js` など）と `build/ops/` から読むので、書かなくてよい。
+- **`char.json` に新しい項目を足したら、その名前を `partsgen/tools/build/char_keys.json` に足す。** 無い名前は、書き出しのときに「知らない項目」と知らせる（つづりのまちがいに気づくため。止めない）。`tools/check_repo.py` が、道具が読む名前の登録もれと、同梱の 5 つの `char.json` の知らない名前を確かめる。`tune`・`eyeTune`・`bodyY` の中の名前と、`layer_ops` の `op` は、エンジン（`js/presets.js` など）と `build/ops/` から読むので、書かなくてよい。
 - **文字コードと改行**: UTF-8（BOM なし）・LF。`.bat` は英数字だけ・CRLF（cmd.exe が、ほかの文字を読み違える）。`.ps1` は BOM 付き・CRLF。
 - 文書を変えたら、`README.md` と `README.en.md` をそろえる。作り方や確かめ方を変えたら、`partsgen/WORKFLOW.md`（本筋）・`partsgen/workflow/` のその章・`MASTER_PROMPT.md`・`KNOWHOW.md`・ひな形（`partsgen/chars/_template/`）も直す。
 - コミットは、利用者に頼まれてから行う。
@@ -39,9 +39,9 @@
 
 ## 新しいキャラクターを作る
 
-`partsgen/MASTER_PROMPT.md` が、利用者から渡される指示文です。その「最初に読むもの」のとおりに、`partsgen/WORKFLOW.md`（手順の本筋）と `partsgen/KNOWHOW.md`（品質の基準・確かめ方）を、全部読んでから始めてください。部品ごとの作り方・値・確かめ方・症状と直し方は `partsgen/workflow/` の 7 つの章にあり、その段階・その部品のときに読みます（どの章かは `WORKFLOW.md` の「章の一覧」）。
+`partsgen/MASTER_PROMPT.md` が、利用者から渡される指示文です。その「最初に読むもの」のとおりに、`partsgen/WORKFLOW.md`（手順の本筋）と `partsgen/KNOWHOW.md`（品質の基準・確かめ方）を、全部読んでから始めてください。部品ごとの作り方・値・確かめ方・症状と直し方は `partsgen/workflow/` の 8 つの章にあり、その段階・その部品のときに読みます（どの章かは `WORKFLOW.md` の「章の一覧」）。
 
-- 設定の出発点は `partsgen/chars/_template/`（`"format": 2`）、手本は `partsgen/chars/usagi/`（`char.json`・`prompts/`・元の絵 `src.png`。全身・ふわふわ）と `partsgen/chars/akuma/`（脚を描き足した全身・羽としっぽ・キバ・自動の合わせ `auto_calib`）、クール系（`"style": "cool"`）は `partsgen/chars/kuro/`（ねこ耳・アホ毛の `"preset"`・ふさふさのしっぽ `type: "tail"`）。全身のキャラは `partsgen/workflow/01_base_fullbody.md` の「全身」（脚の描き足し・関節で分ける・`legIK`・揺れ物の初期値）。
+- 設定の出発点は `partsgen/chars/_template/`（`"format": 2`）、手本は `partsgen/chars/usagi/`（`char.json`・`prompts/`・元の絵 `src.png`。全身・ふわふわ）と `partsgen/chars/akuma/`（脚を描き足した全身・羽としっぽ・キバ・自動の合わせ `auto_calib`）、クール系（`"style": "cool"`）は `partsgen/chars/kuro/`（ねこ耳・アホ毛の `"preset"`・ふさふさのしっぽ `type: "tail"`）。全身のキャラは `partsgen/workflow/04b_fullbody.md` の「全身」（脚の描き足し・関節で分ける・`legIK`・揺れ物の初期値）。
 - 手順書の中の `kurage02`・`chiwa` などは、もとの Keshin2D と、開発中に作ったキャラの名前（このリポジトリには入っていない）。そこに書いた値と経緯は、例として読む。
 - やること・決めることの残りは `pipeline.py todo <キャラ名>`（一覧は `partsgen/tools/build/todo.json`）。目と口のキーは `pipeline.py key <キャラ名>` で取り、絵柄で足す `keyshape.py` の指定は `char.json` の `key_extract` に書く（作業フォルダの手書きのスクリプトにしない）。案を見比べるときは `pipeline.py try`、区切りごとに `pipeline.py snapshot <キャラ名> <メモ>`。
 - 準備ができているかは `pipeline.py check`（Antigravity など内蔵画像生成を使う場合は `pipeline.py check --backend external`）で確かめる。道具は Windows でしか確かめていない。
@@ -53,9 +53,9 @@
 | 変えた物 | 確かめること |
 |---|---|
 | どれでも | `python tools/check_repo.py` が全部 ok（JSON・モデルの絵のそろい方・チェックサム・文書のリンク・サーバーの起動。ブラウザは使わない） |
-| ビューア・エンジン（`index.html`・`js/`） | `node partsgen/tools/uicheck.mjs usagi <出力フォルダ>` と `akuma`・`kuro` が全部 ok（42 項目。画面の操作を、ヘッドレスの Chrome で実際に動かす。カメラは Chrome のテスト用の偽のカメラなので、カメラの無い PC でも確かめられる）。エンジンの単体の確かめ（ブラウザなし）は `node partsgen/tools/<名前>.mjs`: カメラの「体」の値の向き `bodypose_check`・URL の指定の表 `urlopts_check`・体の姿勢の計算 `pose_check`・揺れ物 `physics_check`・ファイルの間で分け合う値 `ST` の表（`js/state.js`）`state_check`（`release_check.py` の 1 段目と `ci.yml` が走らせる）、見た目は URL の `bt=yaw:1,shL:1` などで撮る |
-| エンジンの動き | 変える前とあとで、usagi・akuma・kuro の決まった姿勢を撮って、画素で比べる（`partsgen/tools/regress.py shoot <モデル> <出力>` → `compare <前> <あと>`。乱数は `seed=1` で決まった並びになるので、`demo_*` の 3 枚も入れて、64 枚全部が同じになるはず） |
-| 道具（`partsgen/tools/`） | usagi・akuma・kuro を、別名で書き出し直して（`pipeline.py model usagi usagi_t` など）、`models/<名前>/` と、ファイルごとに比べる（作業フォルダがある PC でだけ、できる。試しの `models/<名前>_t/` と `start_<名前>_t.bat` は、あとで消す）。`pipeline.py calib <名前>` で、基準画像との数字の照らし合わせも見る |
+| ビューア・エンジン（`index.html`・`js/`） | `node partsgen/tools/uicheck.mjs usagi <出力フォルダ>` と `akuma`・`kuro`・`shiro`・`usagi_agy` が全部 ok（42 項目。画面の操作を、ヘッドレスの Chrome で実際に動かす。カメラは Chrome のテスト用の偽のカメラなので、カメラの無い PC でも確かめられる）。エンジンの単体の確かめ（ブラウザなし）は `node partsgen/tools/<名前>.mjs`: カメラの「体」の値の向き `bodypose_check`・URL の指定の表 `urlopts_check`・体の姿勢の計算 `pose_check`・揺れ物 `physics_check`・ファイルの間で分け合う値 `ST` の表（`js/state.js`）`state_check`（`release_check.py` の 1 段目と `ci.yml` が走らせる）、見た目は URL の `bt=yaw:1,shL:1` などで撮る |
+| エンジンの動き | 変える前とあとで、同梱5体の決まった姿勢を撮って、画素で比べる（`partsgen/tools/regress.py shoot <モデル> <出力>` → `compare <前> <あと>`。乱数は `seed=1` で決まった並びになるので、`demo_*` の 3 枚も入れて、64 枚全部が同じになるはず） |
+| 道具（`partsgen/tools/`） | 同梱5体を、別名で書き出し直して（`pipeline.py model usagi usagi_t` など）、`models/<名前>/` と、ファイルごとに比べる（作業フォルダがある PC でだけ、できる。試しの `models/<名前>_t/` と `start_<名前>_t.bat` は、あとで消す）。`pipeline.py calib <名前>` で、基準画像との数字の照らし合わせも見る |
 
 くわしくは `partsgen/workflow/06_verify_regression.md` の「回帰テスト」。
 

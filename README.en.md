@@ -1,4 +1,4 @@
-# Keshin2D Unlimited
+# Keshin2D Unlimited v2
 
 <p align="center"><a href="README.md">日本語</a> | <strong>English</strong></p>
 
@@ -13,12 +13,12 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/keyvisual.jpg" width="800" alt="Keshin2D Unlimited ver1 with the bundled akuma and usagi">
+  <img src="docs/images/keyvisual.jpg" width="100%" alt="Keshin2D Unlimited ver2 — Kuro on the left and Shiro on the right">
 </p>
 
 Keshin2D Unlimited ("keshin", 化身, is the Japanese word for avatar) deforms a character's layered artwork with WebGL2 meshes every frame: head turn, gaze, blinks, expressions, mouth shapes, and hair and accessory physics. No dedicated modeling software is needed. All you need to run it is Python and a browser.
 
-Keshin2D Unlimited is based on [Keshin2D](https://github.com/rotejin/Keshin2D) by rotejin (MIT License), with full-body models, soft bouncy motion and face finishing made the standard. The bundled models, usagi, akuma and kuro, are full-body models, each built from one of the author's own pictures with the tools and the workflow in this repository.
+Keshin2D Unlimited is based on [Keshin2D](https://github.com/rotejin/Keshin2D) by rotejin (MIT License), with full-body models, soft bouncy motion and face finishing made the standard. The bundled models, usagi, usagi_agy, akuma, kuro and shiro, are full-body models, each built from one of the author's own pictures with the tools and the workflow in this repository.
 
 The control panel and the character-building documents are in Japanese. This page explains what the controls do.
 
@@ -50,7 +50,7 @@ Get the files with **Code → Download ZIP** on this page and extract them, or `
 A browser opens and shows usagi. Google Chrome is used if it is installed, otherwise your default browser.
 The window that opened (the black console) is a small local server. To stop it, press Ctrl+C in that window or close it.
 
-- **Switching models**: pick one of the bundled models (usagi, akuma, kuro) or any model you made with the selector at the top of the panel. To open a specific model first, run `start.bat --model <name>` (`./start.sh --model <name>`).
+- **Switching models**: pick one of the bundled models (usagi, usagi_agy, akuma, kuro, shiro) or any model you made with the selector at the top of the panel. To open a specific model first, run `start.bat --model <name>` (`./start.sh --model <name>`).
 - Port 8770 is used. If it is taken, the next free port is used (up to 20 ports higher). You can also pass `--port N`.
 - Opening `index.html` by double-clicking it does not work, because browsers block loading from local files. Always start it as described above.
 
@@ -59,7 +59,7 @@ The window that opened (the black console) is a small local server. To stop it, 
 ## What it does
 
 - **Three ways to drive it**: the mouse (the character looks at the pointer), a webcam (follows your face) and a scripted idle act
-- **Expressions** (22 in the engine; each character picks the ones it uses, usagi and kuro have 12; kuro uses the cool-style set) and microphone lip sync (the mouth shape follows the vowel you say)
+- **Expressions** (22 in the engine; each character picks the ones it uses, usagi and kuro have 12; kuro and shiro use the cool-style set) and microphone lip sync (the mouth shape follows the vowel you say)
 - **Full-body, soft bouncy motion**: the body bounces up and down, hips and legs follow, the body twists; hair, bunny ears, the skirt and petticoat, arms and ribbons (on akuma: the wings, the tail and the hoodie strings; on kuro: the cat ears, the ahoge, the fluffy tail and the chains) swing, with adjustable strength
 - A transparent output for an **OBS** browser source
 - **A new character from one picture**, using image generation and the bundled tools ([Make your own character](#make-your-own-character))
@@ -69,6 +69,18 @@ The window that opened (the black console) is a small local server. To stop it, 
 - With 体 (body) switched on, your upper body moves the avatar: turning the body a little, raising your shoulders (one or both), leaning, shifting sideways and sinking down, all kept subtle. The pose you hold for about 0.3 seconds right after switching it on becomes the "front" reference, so face the camera during that time (the check window shows 体の正面を合わせ中…). After you sit differently, 体の正面を合わせ直す (re-set the body front) makes your current pose the reference. When your body leaves the picture, the avatar eases back to the front pose
 
 ## Bundled models
+
+<p align="center">
+  <img src="docs/images/shiro.png" width="31%" alt="Shiro">
+  <img src="docs/images/kuro.png" width="31%" alt="Kuro">
+  <img src="docs/images/usagi_agy.png" width="31%" alt="Usagi v2">
+</p>
+
+**New in v2** — Select **しろ** (shiro) or **くろ** (kuro) and try おまかせ (demo) for the new `cool` style. It changes the expressions, brows, mouth and demo performance. To build your own model in this style, set `"style": "cool"` in `char.json`. Omit this setting for the original `cute` style.
+
+**shiro (しろ)** pairs white hair and upright ears with a long side ponytail. See `models/shiro/` and `partsgen/chars/shiro/`.
+
+**usagi_agy (うさぎv2)** is a second model built from the same illustration as usagi. Switch between them in the panel. See `models/usagi_agy/` and `partsgen/chars/usagi_agy/`. Both versions share `partsgen/chars/usagi/src.png`.
 
 **usagi (うさぎ)** — a full-body model. The bunny ears, the skirt and white petticoat, the arms (shoulders and elbows) and the chest and sleeve ribbons swing, and the body bounces softly. The bunnies on the hair clips look around and blink now and then.
 
@@ -88,10 +100,6 @@ The window that opened (the black console) is a small local server. To stop it, 
 
 **kuro (くろ)** — a full-body model with the cool-style expressions (`"style": "cool"` in `char.json`: 12 expressions such as a faint smile, a smirk, a half-lidded stare and a blush) and the cool-style mouth, brows and demo script. The cat ears, the ahoge, the fluffy tail (three chained springs that wave in an S shape), the neck and trouser chains and the arm band swing. Like akuma, the eye height and similar values are matched to the original picture when the model is exported.
 
-<p align="center">
-  <img src="docs/images/kuro.jpg" width="640" alt="Expressions and head turns of the bundled model kuro">
-</p>
-
 - Model: `models/kuro/`
 - Settings, prompts and the original picture: `partsgen/chars/kuro/` (an example of the `cool` expression style, the fluffy tail `type: "tail"` and the named defaults `"preset"` for standing ears and an ahoge)
 - The kuro artwork is also Kakko's work, under the same terms as the usagi and akuma artwork (separate from the MIT License of the code; [License](#license)).
@@ -104,7 +112,7 @@ The panel on the left has three levels. For everyday use you only need the top o
 
 | Control (label in the panel) | What it does |
 |---|---|
-| Model selector (top) | Switches models: the bundled usagi, akuma and kuro and any you made (with only one model, its name is shown instead) |
+| Model selector (top) | Switches models: the bundled usagi, usagi_agy, akuma, kuro and shiro and any you made (with only one model, its name is shown instead) |
 | 動かし方 (drive mode) | マウス = follow the mouse, カメラ = follow your face with a webcam, おまかせ = repeat a scripted act of about 14 seconds. Pressing マウス also resets the expression |
 | マイクで口パク (mic lip sync) | Moves the mouth with your voice; the shape follows the vowel. The bar on the right shows the volume |
 | 口パクデモ (lip sync demo) | Shows a talking mouth without sound |
@@ -162,6 +170,8 @@ The sliders under キャラを作る人向け can also be set by name (for examp
 
 ## Make your own character
 
+The new template sends part-specific line and color instructions during generation. The final review compares the original, approved reference and rendered model side by side. The new template records full-body or bust framing, legs and required parts before generation. If edits change the face or introduce noise, you can start again from the original image alone. New model checks also flag missing open and closed eye keys needed to render eyelashes. See the [creation checks](partsgen/WORKFLOW.md) and [reference image guide](partsgen/workflow/01_base.md) (Japanese). For narrow eyes, you can trace each eye opening separately when automatic detection includes skin.
+
 From one character picture, an image generator (Codex CLI, or an agent with built-in image generation such as Antigravity) redraws the parts, and the bundled tools cut them out, place them and export a model.
 
 1. **Set up**
@@ -180,7 +190,7 @@ The finished model goes to `models/<name>/` and opens from the selector at the t
 - Use a picture you are allowed to use.
 - A new character's settings (`partsgen/chars/<name>/char.json`) use the Unlimited format (`"format": 2`). Anything left out gets the defaults for full-body, soft bouncy motion and face finishing (see "Unlimited の書き方" in `partsgen/WORKFLOW.md`). Writing `"style": "cool"` switches to the cool-style defaults and mouth prompts (wide mouths, a single fang on one side, brows that never slant into a worried "/ \" shape, calmer motion); leave it out for the cute style. Settings in the original Keshin2D format (without `"format"`) are not read.
 
-The settings and prompts of the bundled usagi (`partsgen/chars/usagi/`) and akuma (`partsgen/chars/akuma/`) are the examples for building a full-body character. akuma has legs drawn in that the original picture did not have, and uses `auto_calib`. For a cool-style (boyish) character, kuro (`partsgen/chars/kuro/`) is the example.
+The settings and prompts of the bundled usagi (`partsgen/chars/usagi/`) and akuma (`partsgen/chars/akuma/`) are the examples for building a full-body character. akuma has legs drawn in that the original picture did not have, and uses `auto_calib`. For the cool style, see `partsgen/chars/kuro/` and `partsgen/chars/shiro/`.
 
 ## Documentation
 
@@ -191,7 +201,7 @@ Everything below except this page is in Japanese.
 | Building your own character (requirements, setup, flow) | [partsgen/README.md](partsgen/README.md) |
 | The prompt to give the agent | [partsgen/MASTER_PROMPT.md](partsgen/MASTER_PROMPT.md) |
 | The main workflow: setup, stages 0–8 and the chapter index (Japanese) | [partsgen/WORKFLOW.md](partsgen/WORKFLOW.md) |
-| How each part is made, settings and checks, in 7 chapters: hair, eyes and mouth, full body, swaying parts, `char.json`, checks, external image generation (Japanese) | [partsgen/workflow/](partsgen/workflow/) |
+| How each part is made, settings and checks, in 8 chapters: reference images, hair, eyes and mouth, full body, swaying parts, `char.json`, checks, external image generation (Japanese) | [partsgen/workflow/](partsgen/workflow/) |
 | Quality bar, how to check, failures and fixes | [partsgen/KNOWHOW.md](partsgen/KNOWHOW.md) |
 | Rules for coding agents | [AGENTS.md](AGENTS.md) |
 | Change history | [CHANGELOG.md](CHANGELOG.md) |
@@ -212,18 +222,20 @@ Folder layout:
 | `js/urlopts.js`, `js/testhooks.js` | The URL options table and how they are read (check: `node partsgen/tools/urlopts_check.mjs`), and the hooks the check tools read |
 | `js/keyshape.js` | Drives the eyes and the mouth by deforming drawn key shapes |
 | `js/lipsync.js` | Microphone lip sync (volume and vowels) |
-| `models/<name>/` | A model (`model.json` and `parts/*.png`). `usagi`, `akuma` and `kuro` are bundled |
+| `models/<name>/` | A model (`model.json` and `parts/*.png`). `usagi`, `usagi_agy`, `akuma`, `kuro` and `shiro` are bundled |
 | `models/index.json` | The list for the model selector (`tools/serve.py` adds your own models automatically) |
 | `tools/serve.py` | The local server used by `start.bat` and `start.sh` |
 | `tools/check_repo.py` | Checks that the repository is complete and consistent |
 | `tools/release_check.py` | Runs the pre-release checks in order and sums them up in one table (`--quick` takes seconds; the full run needs the characters' work folders) |
 | `vendor/mediapipe/` | Webcam face, body and hand tracking (MediaPipe Tasks Vision 0.10.14 and the Face, Pose (lite) and Hand Landmarker models, with checksums in `SHASUMS256.txt`) |
-| `partsgen/` | Tools and documents for building a new character; `partsgen/chars/` holds the template (`_template`) and the settings, prompts and original pictures of usagi, akuma and kuro |
+| `partsgen/` | Tools and documents for building a new character; `partsgen/chars/` holds the template (`_template`) and the settings, prompts and original pictures of usagi, usagi_agy, akuma, kuro and shiro |
 | `docs/images/` | Pictures used on this page |
 
 It also runs from static hosting such as GitHub Pages, without the server. In that case the selector shows the models listed in `models/index.json`.
 
 ## Updating
+
+If you already have a model named `shiro`, `kuro` or `usagi_agy`, back it up before updating. Keep your own models in separate folders to avoid overwriting bundled files.
 
 **If you used git**: stop the server (the black console), run `git pull`, then open `start.bat`.
 
@@ -246,17 +258,17 @@ The original Keshin2D is by rotejin ([rotejin/Keshin2D](https://github.com/rotej
 ## License
 
 - The code (`js/`, `tools/`, `partsgen/` and the rest) is under the [MIT License](LICENSE) (the copyright notice of the original Keshin2D, rotejin, is kept, and Kakko's is added). Two parts are under the Apache License 2.0: the MediaPipe files bundled in `vendor/mediapipe/`, and the code rewritten from PuruPuru PNGTuber's formulas and constants (the iris bounce in `js/sway.js` and the blink timing in `js/input/auto.js`).
-- **The usagi, akuma and kuro artwork** (the images in `models/usagi/`, `models/akuma/` and `models/kuro/`, `partsgen/chars/usagi/src.png`, `partsgen/chars/akuma/src.png` and `partsgen/chars/kuro/src.png`, and the pictures in `docs/images/`) is Kakko's work and is under its own terms, separate from the MIT License (the same terms for all three; see [Terms for the artwork of the bundled characters](#terms-for-the-artwork-of-the-bundled-characters) below).
+- **The usagi, usagi_agy, akuma, kuro and shiro artwork** (the images in `models/usagi/`, `models/usagi_agy/`, `models/akuma/`, `models/kuro/` and `models/shiro/`, `partsgen/chars/usagi/src.png`, `partsgen/chars/akuma/src.png`, `partsgen/chars/kuro/src.png` and `partsgen/chars/shiro/src.png`, and the pictures in `docs/images/`) is Kakko's work and is under its own terms, separate from the MIT License (the same terms for all five; see [Terms for the artwork of the bundled characters](#terms-for-the-artwork-of-the-bundled-characters) below).
 - Third-party notices: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
 
 ### Terms for the artwork of the bundled characters
 
-The bundled usagi, akuma and kuro (the artwork and the models built from it) may be used under these terms.
+The bundled usagi, usagi_agy, akuma, kuro and shiro (the artwork and the models built from it) may be used under these terms.
 
 **You may**
 
-- run the three characters in Keshin2D Unlimited
-- use the three characters in your own personal streams (monetized streams, with ads, tips or members-only content, are fine too)
+- run the five models in Keshin2D Unlimited
+- use the five models in your own personal streams (monetized streams, with ads, tips or members-only content, are fine too)
 - touch them up inside Keshin2D Unlimited, such as adding expressions or improving the models (for your personal use only)
 
 **You may not**
@@ -267,6 +279,6 @@ The bundled usagi, akuma and kuro (the artwork and the models built from it) may
 
 **When you publish videos or screenshots**
 
-If you upload videos or screenshots showing any of the three characters to YouTube, X or elsewhere, you must credit "Keshin2D-Unlimited". A link to the GitHub repository (https://github.com/sa2kiryo/Keshin2D-Unlimited ) would be appreciated.
+If you upload videos or screenshots showing any of the five models to YouTube, X or elsewhere, you must credit "Keshin2D Unlimited". A link to the GitHub repository (https://github.com/sa2kiryo/Keshin2D-Unlimited ) would be appreciated.
 
 A character you build from your own picture is yours (subject to the rights in your source picture and the terms of the image generator you used).

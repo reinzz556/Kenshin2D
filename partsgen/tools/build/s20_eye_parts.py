@@ -74,6 +74,7 @@ def split_eye_frame(path):
     return dict(W=W, white=(w_rgb, np.maximum(soft(Wx, 1.0) * (Wx | W), Ws * a)), upper=(line_rgb, up_a), lower=(line_rgb, lo_a))
 
 
+EYE_DX, EYE_DY = (float(CHAR["eye_shift"][0]), float(CHAR["eye_shift"][1])) if CHAR.get("eye_shift") else (0.0, 0.0)
 CLEAN_EYES = bool(os.environ.get("EYE_FRAME"))
 if CLEAN_EYES:
     fr_ = split_eye_frame(os.environ["EYE_FRAME"])
@@ -94,7 +95,8 @@ if CLEAN_EYES:
             if s_ == "R":                                              # 描かせたのは画面左の目。画面右の目は左右を返して使う
                 pm_ = pm_[:, ::-1]
                 gcx = fw_ - gcx
-            L[nm_ + s_] = _place(pm_, nw_, nh_, int(round(tcx - gcx * sc_)), int(round(ty1 - gy1 * sc_)))
+            sdx_ = EYE_DX if s_ == "L" else -EYE_DX
+            L[nm_ + s_] = _place(pm_, nw_, nh_, int(round(tcx - gcx * sc_ + sdx_)), int(round(ty1 - gy1 * sc_ + EYE_DY)))
         L["24_eyelid_crease_" + s_] = (np.zeros((Hh, Ww, 3), np.float32), np.zeros((Hh, Ww), np.float32))   # 二重の線は上まつげに含める
         print("eye frame %s scale %.3f" % (s_, sc_))
 # ---------- 自動の合わせ（char.json の auto_calib。書かなければ、しない = 前と同じ）
@@ -127,8 +129,8 @@ def key_eye_open3_():
     if "open" not in ke_.get("keys", {}):
         return None
     e_ = json.load(open(mp_, encoding="utf-8"))["notes"]["eye_L"]
-    cxL_, cyL_ = e_["box"][0] + e_["iris_circle_in_box"][0], e_["box"][1] + e_["iris_circle_in_box"][1]
-    kb_ = ke_["box"]; kcw_, kch_ = ke_["canvas"]
+    cxL_, cyL_ = e_["box"][0] + e_["iris_circle_in_box"][0] + EYE_DX, e_["box"][1] + e_["iris_circle_in_box"][1] + EYE_DY
+    kb_ = [ke_["box"][0] + EYE_DX, ke_["box"][1] + EYE_DY, ke_["box"][2] + EYE_DX, ke_["box"][3] + EYE_DY]; kcw_, kch_ = ke_["canvas"]
     sxk_, syk_ = (kb_[2] - kb_[0]) / float(kcw_), (kb_[3] - kb_[1]) / float(kch_)
     ksc_ = CHAR.get("key_eye_scale", 1.0)
     ksx_, ksy_ = (float(ksc_[0]), float(ksc_[1])) if isinstance(ksc_, list) else (float(ksc_), float(ksc_))
@@ -201,7 +203,7 @@ def iris_fit_lid_(circ_, nw0_, nh0_):
     ke_ = json.load(open(jp_))
     if "open" not in ke_.get("keys", {}):
         return None
-    kb_ = ke_["box"]; kcw_, kch_ = ke_["canvas"]
+    kb_ = [ke_["box"][0] + EYE_DX, ke_["box"][1] + EYE_DY, ke_["box"][2] + EYE_DX, ke_["box"][3] + EYE_DY]; kcw_, kch_ = ke_["canvas"]
     sxk_, syk_ = (kb_[2] - kb_[0]) / float(kcw_), (kb_[3] - kb_[1]) / float(kch_)
     ksc_ = CHAR.get("key_eye_scale", 1.0)
     ksx_, ksy_ = (float(ksc_[0]), float(ksc_[1])) if isinstance(ksc_, list) else (float(ksc_), float(ksc_))
@@ -255,10 +257,12 @@ if os.environ.get("IRIS_BASE"):
         e_ = man_.get("eye_" + s_)
         if e_:
             cx_, cy_, r_ = e_["iris_circle_in_box"]; bx_ = e_["box"]
-            circ_[s_] = ((bx_[2] - cx_) if s_ == "R" else (bx_[0] + cx_), bx_[1] + cy_, r_)   # 画面右の目は、左右を返した絵で測ってある
+            sdx_ = EYE_DX if s_ == "L" else -EYE_DX
+            circ_[s_] = (((bx_[2] - cx_) if s_ == "R" else (bx_[0] + cx_)) + sdx_, bx_[1] + cy_ + EYE_DY, r_)   # 画面右の目は、左右を返した絵で測ってある
         else:                                         # 記録が無いとき: 切り抜いた瞳の幅と、いちばん幅の広い行
             tx0, tx1, ty0, ty1 = _bbox(L["21_iris_" + s_][1] > 0.5)
-            circ_[s_] = ((tx0 + tx1) / 2.0, ty0 + int(np.argmax((L["21_iris_" + s_][1][ty0:ty1] > 0.5).sum(1))), (tx1 - tx0) / 2.0)
+            sdx_ = EYE_DX if s_ == "L" else -EYE_DX
+            circ_[s_] = ((tx0 + tx1) / 2.0 + sdx_, ty0 + int(np.argmax((L["21_iris_" + s_][1][ty0:ty1] > 0.5).sum(1))) + EYE_DY, (tx1 - tx0) / 2.0)
     # char.json の iris_scale: 数 1 つなら、縦横とも同じ倍率（前と同じ）。[横, 縦] なら、横と縦を別々の倍率にする
     # （清書した瞳が丸く、基準画像の瞳が縦長の楕円で、上がまつげ・下が下まぶたに隠れる絵柄。usagi）
     isc_ = CHAR.get("iris_scale", 1.0)
@@ -326,8 +330,8 @@ def eye_canvas(env_name):
     cxR, cyR = eR["box"][2] - eR["iris_circle_in_box"][0], eR["box"][1] + eR["iris_circle_in_box"][1]     # 画面右の目は、左右を返した絵で測ってある
     pm = _premult(v[..., :3].astype(np.float32), v[..., 3].astype(np.float32) / 255)
     nw, nh = x1 - x0, y1 - y0
-    out = {"L": _place(pm, nw, nh, x0, y0)}
-    out["R"] = _place(pm[:, ::-1], nw, nh, int(round(cxR - (x1 - cxL))), int(round(y0 + (cyR - cyL))))
+    out = {"L": _place(pm, nw, nh, int(round(x0 + EYE_DX)), int(round(y0 + EYE_DY)))}
+    out["R"] = _place(pm[:, ::-1], nw, nh, int(round(cxR - (x1 - cxL) - EYE_DX)), int(round(y0 + (cyR - cyL) + EYE_DY)))
     for s_ in "LR":                                       # 帯から離れた小さなごみを落とす
         r_, a_ = out[s_]
         n_, lab_, st_, _ = cv2.connectedComponentsWithStats((a_ > 0.1).astype(np.uint8))

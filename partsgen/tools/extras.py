@@ -258,8 +258,11 @@ def full_fit(work, force=False):
     00f の上で範囲を決めて描かせ、この変換で 00 の座標へ写して置く。頭身や脚の長さを、推測で決めない）。
     確認の絵: _check/full_fit.png（左: 00、中: 00 の位置へ写した 00f、右: 交互に重ねた絵。ずれていると、ます目の境で線が食い違う）"""
     jp = os.path.join(work, "_full_fit.json")
+    from pathlib import Path
+    import creation_checks
     if os.path.isfile(jp) and not force:
-        return np.float32(json.load(open(jp))["T"])
+        if not CHAR.get("creation") or creation_checks.fit_current(Path(work)):
+            return np.float32(json.load(open(jp))["T"])
     def load3(stem):
         p3 = os.path.join(work, stem + "_3x.png")
         if os.path.isfile(p3):
@@ -283,7 +286,10 @@ def full_fit(work, force=False):
     Mb2f = S2 @ np.vstack([M.astype(np.float64), [0, 0, 1]]) @ S1
     T = np.linalg.inv(Mb2f)[:2]                            # 00f（3 倍）→ 00（3 倍）
     sc = float(np.hypot(T[0, 0], T[1, 0]))
-    json.dump({"T": T.tolist(), "points": cnt, "scale": sc, "rot_deg": float(np.degrees(np.arctan2(T[1, 0], T[0, 0])))}, open(jp, "w"), indent=1)
+    info = {"T": T.tolist(), "points": cnt, "scale": sc, "rot_deg": float(np.degrees(np.arctan2(T[1, 0], T[0, 0])))}
+    if CHAR.get("creation"):
+        info["inputs"] = creation_checks.full_inputs(Path(work))
+    json.dump(info, open(jp, "w"), indent=1)
     # 確認の絵（縮めて）
     W0, H0 = int(base.width * kb), int(base.height * kb)
     f3 = np.asarray(full.resize((int(full.width * kf), int(full.height * kf)), Image.LANCZOS)) if kf != 1 else np.asarray(full)
@@ -349,6 +355,8 @@ def main():
             H = max(H, int(np.ceil(TF[1, 1] * fh + TF[1, 2])) + 40)
         # canvas_h（3 倍の絵の画素。書かなければ、もとの絵と同じ高さ）: 置く絵の高さ。もとの絵より下へはみ出す物（全身の脚など）を置くとき
         H = max(H, int(JOBS.get(n, {}).get("canvas_h", 0)))
+        # canvas_w（同じ。書かなければ、もとの絵と同じ幅）: もとの絵より右へはみ出す物（大きなしっぽ）を置くとき。モデルの幅は body_xmax で広げる
+        W = max(W, int(JOBS.get(n, {}).get("canvas_w", 0)))
         # 比べる相手（確認の絵と、root の付け根の描き足しに使う）。置く絵と同じ (H, W) にする。00f の絵は、00 の座標へ写して、00 の外を埋める
         #（00 の下の脚・足の先・しっぽも、全身の基準画像と比べられる）。00f でない絵は、下を透明で足す（canvas_h のとき、前は root で落ちた）
         cmp_base = np.zeros((H, W, 4), np.uint8)

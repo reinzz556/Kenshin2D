@@ -24,7 +24,7 @@ def largest_(m):
     return (lab == 1 + np.argmax(st[1:, cv2.CC_STAT_AREA])) if n > 1 else m.astype(bool)
 
 
-def process_eye(roi8, excl, hue=tuple(CHAR.get('iris_hue', (268, 336))), circle0=None):
+def process_eye(roi8, excl, hue=tuple(CHAR.get('iris_hue', (268, 336))), circle0=None, opening=None):
     """roi8: BGR。目尻が左・目頭が右の向き（画面左の目）で渡す。"""
     h, w = roi8.shape[:2]
     roi = roi8.astype(np.float32)
@@ -220,6 +220,13 @@ def process_eye(roi8, excl, hue=tuple(CHAR.get('iris_hue', (268, 336))), circle0
         M = cv2.morphologyEx(M, cv2.MORPH_CLOSE, ell(eo.get('close', 31))) > 0                   # 瞳のふち・瞳孔の輪をまたいでつなぐ
         M |= dark & circ & (yy > cy)                                                             # 瞳の下半分のふち（下まぶたの線の内側）
         M = fill_holes_(largest_(cv2.morphologyEx(M.astype(np.uint8), cv2.MORPH_OPEN, ell(5)) > 0))
+        if opening is not None:
+            points = np.asarray(opening)
+            if (points.ndim != 2 or points.shape[1] != 2 or len(points) < 3
+                    or points.dtype.kind not in 'iu' or (points < 0).any()
+                    or (points >= [w, h]).any() or not cv2.contourArea(points.astype(np.int32))):
+                raise ValueError("eye_open_simple.opening は目の箱内の整数座標で囲む")
+            M = cv2.fillPoly(np.zeros((h, w), np.uint8), [points.astype(np.int32)], 1).astype(bool)
         line_out = core & ~M & ((sd > 6) | (red & (sd > 0) & (V < 0.9)))
         lineD = cv2.dilate(line_out.astype(np.uint8), ell(3)) > 0
         cols = np.where(M.any(0))[0]
@@ -362,12 +369,21 @@ if __name__ == "__main__":
         cv2.fillPoly(m, [np.array(pl, np.int32)], 1)
         excl |= m > 0
     ic_ = (CHAR.get('iris_circle') or {}).get(side)
-    L, info = process_eye(roi8, excl, circle0=[ic_[0] - X0, ic_[1] - Y0, ic_[2]] if ic_ else None)
+    eo = CHAR.get('eye_open_simple')
+    opening = eo.get('opening', {}).get(side) if isinstance(eo, dict) else None
+    L, info = process_eye(roi8, excl, opening=opening, circle0=[ic_[0] - X0, ic_[1] - Y0, ic_[2]] if ic_ else None)
     roi = roi8.astype(np.float32)
     d_ = info.pop('_dbg')
     cv2.imwrite(outdir + '/eye%s_dbg.png' % side, cv2.resize(d_[:, d_.shape[1] // 2:], None, fx=2.5, fy=2.5, interpolation=cv2.INTER_NEAREST))   # 白=目の開き 桃=瞳 赤=線 水色=白目の確かな所
-    cv2.imwrite(outdir + '/eye%s_mask.png' % side, cv2.resize(d_[100:320, 180:540].repeat(1,0), None, fx=1, fy=1))
-    cv2.imwrite(outdir + '/eye%s_mask2.png' % side, cv2.resize(np.hstack([d_[130:310, 200:330], d_[130:310, 580+200:580+330]]), None, fx=4, fy=4, interpolation=cv2.INTER_NEAREST))
+    # 左右のパネルは同じ大きさ。細い目でも同じ範囲を並べる。
+    h, w = roi8.shape[:2]
+    cv2.imwrite(outdir + '/eye%s_mask.png' % side, d_)
+    cx, cy, radius = info["iris_circle"]
+    half = max(1, round(radius * 1.6))
+    x, y = int(np.clip(cx, 0, w-1)), int(np.clip(cy, 0, h-1))
+    detail = np.hstack([d_[max(0, y-half):y+half, offset+max(0, x-half):offset+min(w, x+half)]
+                        for offset in (0, w)])
+    cv2.imwrite(outdir + '/eye%s_mask2.png' % side, cv2.resize(detail, None, fx=4, fy=4, interpolation=cv2.INTER_NEAREST))
     c0 = compose(L)
     diff = np.abs(c0 - roi).max(-1)[~excl]
     info.update(recompose_mean=float(diff.mean()), recompose_over30_pct=float((diff > 30).mean() * 100))

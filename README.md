@@ -1,4 +1,4 @@
-# Keshin2D Unlimited
+# Keshin2D Unlimited v2
 
 <p align="center"><strong>日本語</strong> | <a href="README.en.md">English</a></p>
 
@@ -14,12 +14,12 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/keyvisual.jpg" width="800" alt="Keshin2D Unlimited ver1 と、同梱のあくまとうさぎ">
+  <img src="docs/images/keyvisual.jpg" width="100%" alt="Keshin2D Unlimited ver2 — 左にくろ、右にしろ">
 </p>
 
 パーツに分けた絵を WebGL2 でメッシュ変形して、顔の向き・視線・まばたき・表情・口・髪と飾りの揺れを、毎フレーム描きます。専用のモデリングソフトは要りません。動かすのに要るのは、Python とブラウザだけです。
 
-Keshin2D Unlimited は、ろてじんさんの [Keshin2D](https://github.com/rotejin/Keshin2D)（MIT License）をもとに、全身のモデル・ふわふわの動き・顔の仕上げを標準にした版です。同梱の「うさぎ」「あくま」「くろ」は、作者の絵 1 枚ずつから、このリポジトリの道具と手順で作った、全身のモデルです。
+Keshin2D Unlimited は、ろてじんさんの [Keshin2D](https://github.com/rotejin/Keshin2D)（MIT License）をもとに、全身のモデル・ふわふわの動き・顔の仕上げを標準にした版です。同梱の「うさぎ」「うさぎv2」「あくま」「くろ」「しろ」は、作者の絵 1 枚ずつから、このリポジトリの道具と手順で作った、全身のモデルです。
 
 ## 必要なもの
 
@@ -49,7 +49,7 @@ Keshin2D Unlimited は、ろてじんさんの [Keshin2D](https://github.com/rot
 ブラウザが開いて、うさぎ（`usagi`）が表示されます。Google Chrome があれば Chrome、無ければ既定のブラウザで開きます。
 開いた窓（黒い画面）が、表示用の小さなサーバーです。止めるときは、その窓で Ctrl+C を押すか、窓を閉じます。
 
-- **モデルの切り替え**: パネルのいちばん上の欄で、同梱のうさぎ・あくま・くろや、自分で作ったモデルを切り替えられます。最初から別のモデルで開くときは `start.bat --model <名前>`（`./start.sh --model <名前>`）。
+- **モデルの切り替え**: パネルのいちばん上の欄で、同梱のうさぎ・うさぎv2・あくま・くろ・しろや、自分で作ったモデルを切り替えられます。最初から別のモデルで開くときは `start.bat --model <名前>`（`./start.sh --model <名前>`）。
 - 番号 8770 のポートを使います。使われていれば、空いている番号を探します（最大 20 個先まで）。`--port 番号` でも指定できます。
 - `index.html` をダブルクリックして直接開くと、動きません（ブラウザが、ファイルからの読み込みを止めるため）。必ず上の方法で開いてください。
 
@@ -58,7 +58,7 @@ Keshin2D Unlimited は、ろてじんさんの [Keshin2D](https://github.com/rot
 ## できること
 
 - **動かし方は 3 つ**: マウス（カーソルの方を向く）・Web カメラ（顔の動きに合わせる）・おまかせ（ひとり芝居）
-- **表情**（エンジンには 22 個。キャラごとに使う物を選びます。うさぎ・くろは 12 個。くろは、クール系の表情）と、マイクの口パク（声の母音で、口の形も変わります）
+- **表情**（エンジンには 22 個。キャラごとに使う物を選びます。うさぎ・くろは 12 個。くろとしろは、クール系の表情）と、マイクの口パク（声の母音で、口の形も変わります）
 - **全身とふわふわの動き**: 体の上下の弾み・腰と脚・体のひねり。髪・うさ耳・スカート・ペチコート・腕・リボン（あくまは、羽・しっぽ・パーカーの紐。くろは、ねこ耳・アホ毛・ふさふさのしっぽ・鎖）の揺れを、好みの強さに調整できます
 - **OBS** のブラウザソースに、透過で出せます
 - **絵 1 枚から、新しいキャラを作れます**（画像生成と、同梱の道具で。[自分のキャラクターを作る](#自分のキャラクターを作る)）
@@ -68,6 +68,18 @@ Keshin2D Unlimited は、ろてじんさんの [Keshin2D](https://github.com/rot
 - 「体」を入れると、上半身の動きがアバターに付きます: 体を少し横へ向ける・肩を上げる（片方だけでも、両方でも）・上半身を傾ける・左右へ寄る・沈む。どれも控えめに動きます。入れた直後の 0.3 秒ほどの姿勢を「正面」の基準にするので、そのあいだは正面を向いてください（小窓に「体の正面を合わせ中…」と出ます）。座り直したときは、「体の正面を合わせ直す」で、今の姿勢を基準にし直せます。体が映らなくなると、ゆっくり正面の姿勢へ戻ります
 
 ## 同梱のモデル
+
+<p align="center">
+  <img src="docs/images/shiro.png" width="31%" alt="しろ">
+  <img src="docs/images/kuro.png" width="31%" alt="くろ">
+  <img src="docs/images/usagi_agy.png" width="31%" alt="うさぎv2">
+</p>
+
+**ver2 の新機能**　イケメン系の表情スタイル `cool` を試すには、パネルで「しろ」か「くろ」を選び、「おまかせ」に切り替えます。表情のほか、眉や口の動き、デモの台本も変わります。自分のキャラに使うときは `char.json` に `"style": "cool"` を指定します。省略すると従来の `cute` になります。
+
+**しろ（`shiro`）** — 白髪に立ち耳、横で結んだ長い髪が特徴のクール系モデルです。モデルは `models/shiro/`、設定と指示文は `partsgen/chars/shiro/` にあります。
+
+**うさぎv2（`usagi_agy`）** — うさぎと同じ絵から作った別版です。パネルで初代と切り替えられます。モデルは `models/usagi_agy/`、設定と指示文は `partsgen/chars/usagi_agy/` にあり、元の絵は `partsgen/chars/usagi/src.png` を共用します。
 
 **うさぎ（`usagi`）** — 全身のモデル。うさ耳・スカートと白いペチコート・腕（肩と肘）・胸と袖のリボンが揺れ、体が上下にふわっと弾みます。髪飾りのうさぎは、ときどき、きょろきょろ・まばたきをします。
 
@@ -87,10 +99,6 @@ Keshin2D Unlimited は、ろてじんさんの [Keshin2D](https://github.com/rot
 
 **くろ（`kuro`）** — 全身のモデル。クール系の表情（`char.json` の `"style": "cool"`。微笑・にやり・ジト目・照れなど 12 個）と、クール系の口・眉・おまかせのデモの台本を使います。ねこ耳・アホ毛・ふさふさのしっぽ（3 段のばねで S 字に波打つ）・首とズボンの鎖・腕のバンドが揺れます。目の高さなどは、あくまと同じく、書き出しのとき自動で合わせています。
 
-<p align="center">
-  <img src="docs/images/kuro.jpg" width="640" alt="同梱のくろの、表情と向き">
-</p>
-
 - モデル: `models/kuro/`
 - 設定・指示文・元の絵: `partsgen/chars/kuro/`（表情のスタイル `cool`・ふさふさのしっぽ `type: "tail"`・立った耳とアホ毛の名前つきの初期値 `"preset"` の手本）
 - くろの絵も Kakko の作品で、利用条件は、うさぎ・あくまの絵と同じです（プログラムの MIT とは別。[ライセンス](#ライセンス)）。
@@ -103,7 +111,7 @@ Keshin2D Unlimited は、ろてじんさんの [Keshin2D](https://github.com/rot
 
 | 操作 | 内容 |
 |---|---|
-| モデル | いちばん上の欄で、モデルを切り替えます（同梱のうさぎ・あくま・くろと、自分で作ったモデル。1 体だけのときは、名前が出ます） |
+| モデル | いちばん上の欄で、モデルを切り替えます（同梱のうさぎ・うさぎv2・あくま・くろ・しろと、自分で作ったモデル。1 体だけのときは、名前が出ます） |
 | 動かし方 | マウス（カーソルの方を向く）・カメラ（Web カメラで、顔の動きに合わせる）・おまかせ（約 14 秒のひとり芝居を、くり返す）。「マウス」を押すと、表情も通常に戻ります |
 | マイクで口パク | 声に合わせて口を動かします。声の母音（あいうえお）で口の形も変わります。右に、音の大きさが出ます |
 | 口パクデモ | 音を出さずに、話している口を見せます |
@@ -161,6 +169,8 @@ http://127.0.0.1:8770/index.html?model=usagi&ui=0&bg=transparent
 
 ## 自分のキャラクターを作る
 
+新しいひな形では、生成時に部位ごとに線や色の指示を渡し、最後に元絵・承認した基準画・完成モデルを並べて確認します。 新しいひな形では最初に全身か胸像か、脚と必須パーツを決めます。描き直して顔や画質が崩れたら、元絵だけから再出発できます。新規モデルの検査では、まつげの表示に必要な開き目と閉じ目の欠落も調べます。手順は [作成時の確認](partsgen/WORKFLOW.md) と [基準画像の直し方](partsgen/workflow/01_base.md) にあります。 細い目で白目と肌の区別が難しいときは、まぶたの内側を左右別々に指定できます。
+
 キャラクターの絵 1 枚から、画像生成（Codex CLI、または Antigravity など画像生成を内蔵したエージェント）でパーツを清書した絵を描かせ、同梱の道具で切り出し・配置して、モデルを書き出します。
 
 1. **準備する**
@@ -178,7 +188,7 @@ http://127.0.0.1:8770/index.html?model=usagi&ui=0&bg=transparent
 - 渡す絵は、自分が使ってよい絵にしてください。
 - 新しいキャラの設定（`partsgen/chars/<名前>/char.json`）は、Unlimited の書き方（`"format": 2`）です。書かない項目は、全身・ふわふわの動き・顔の仕上げの初期値になります（くわしくは `partsgen/WORKFLOW.md` の「Unlimited の書き方」）。`"style": "cool"` と書くと、クール系（横長の口・片側の八重歯・ハの字にしない眉・落ち着いた動き）の初期値と口の指示文になります（書かなければ、かわいい系）。もとの Keshin2D の書き方の設定（`"format"` が無い物）は、読めません。
 
-同梱のうさぎ（`partsgen/chars/usagi/`）と、あくま（`partsgen/chars/akuma/`）の設定と指示文が、全身のキャラを作るときの手本です。あくまは、元の絵に無い脚を描き足し、自動の合わせ（`auto_calib`）を使っています。クール系（男の子寄り）のキャラは、くろ（`partsgen/chars/kuro/`）が手本です。
+同梱のうさぎ（`partsgen/chars/usagi/`）と、あくま（`partsgen/chars/akuma/`）の設定と指示文が、全身のキャラを作るときの手本です。あくまは、元の絵に無い脚を描き足し、自動の合わせ（`auto_calib`）を使っています。クール系のキャラは、くろ（`partsgen/chars/kuro/`）としろ（`partsgen/chars/shiro/`）が手本です。
 
 ## ドキュメント
 
@@ -187,7 +197,7 @@ http://127.0.0.1:8770/index.html?model=usagi&ui=0&bg=transparent
 | 自分のキャラクターを作る（要るもの・準備・流れ） | [partsgen/README.md](partsgen/README.md) |
 | エージェントに渡す指示文 | [partsgen/MASTER_PROMPT.md](partsgen/MASTER_PROMPT.md) |
 | 手順の本筋（準備・工程表（段階 0〜8）・章の一覧） | [partsgen/WORKFLOW.md](partsgen/WORKFLOW.md) |
-| 部品ごとの作り方・値・確かめ方（髪・目と口・全身・揺れ物・`char.json`・確かめ・外部の画像生成の 7 章） | [partsgen/workflow/](partsgen/workflow/) |
+| 部品ごとの作り方・値・確かめ方（基準画像・髪・目と口・全身・揺れ物・`char.json`・確かめ・外部の画像生成の 8 章） | [partsgen/workflow/](partsgen/workflow/) |
 | 品質の基準、確かめ方、失敗と直し方 | [partsgen/KNOWHOW.md](partsgen/KNOWHOW.md) |
 | コーディング AI 向けの作業の決まり | [AGENTS.md](AGENTS.md) |
 | 変更の履歴 | [CHANGELOG.md](CHANGELOG.md) |
@@ -208,18 +218,20 @@ http://127.0.0.1:8770/index.html?model=usagi&ui=0&bg=transparent
 | `js/urlopts.js`・`js/testhooks.js` | URL の指定の一覧と読み方（確かめ: `node partsgen/tools/urlopts_check.mjs`）、確かめの道具が読む窓口 |
 | `js/keyshape.js` | 目と口を、描いた絵（キーの形）の変形で動かす |
 | `js/lipsync.js` | マイクの口パク（音の大きさと母音） |
-| `models/<名前>/` | モデル（`model.json` と `parts/*.png`）。同梱は `usagi`・`akuma`・`kuro` |
+| `models/<名前>/` | モデル（`model.json` と `parts/*.png`）。同梱は `usagi`・`usagi_agy`・`akuma`・`kuro`・`shiro` |
 | `models/index.json` | パネルの「モデルを選ぶ欄」に出すモデルの一覧（`tools/serve.py` で開くと、自分で作ったモデルも自動で足されます） |
 | `tools/serve.py` | 表示用のサーバー（`start.bat`・`start.sh` が使う） |
 | `tools/check_repo.py` | リポジトリの中身が、そろっているかの検査 |
 | `tools/release_check.py` | 公開の前の確かめを、まとめて順に走らせる（`--quick` は数秒。全部は、キャラの作業フォルダのある PC で） |
 | `vendor/mediapipe/` | Web カメラの顔・体・手の追跡（MediaPipe Tasks Vision 0.10.14 と、Face・Pose（軽い版）・Hand Landmarker のモデル。`SHASUMS256.txt` に、取ってきたときのチェックサム） |
-| `partsgen/` | 新しいキャラを作る道具と手順書。`partsgen/chars/` に、ひな形（`_template`）と、うさぎ・あくま・くろの設定・指示文・元の絵 |
+| `partsgen/` | 新しいキャラを作る道具と手順書。`partsgen/chars/` に、ひな形（`_template`）と、うさぎ・うさぎv2・あくま・くろ・しろの設定・指示文・元の絵 |
 | `docs/images/` | この説明に使っている絵 |
 
 サーバーを使わずに、ファイルを置くだけの場所（GitHub Pages など）でも動きます。その場合、モデルを選ぶ欄に出るのは、`models/index.json` に書いたモデルです。
 
 ## 新しい版にする
+
+すでに `shiro`・`kuro`・`usagi_agy` という名前のモデルを作っている場合は、更新前に別の場所へ保存してください。コピーするときは同梱版とフォルダ名が重ならないようにします。
 
 **git で入手した場合**: サーバー（黒い画面）を止める → `git pull` → `start.bat` を開く。
 
@@ -242,17 +254,17 @@ http://127.0.0.1:8770/index.html?model=usagi&ui=0&bg=transparent
 ## ライセンス
 
 - プログラム（`js/`・`tools/`・`partsgen/` ほか）は [MIT License](LICENSE) です（もとにした Keshin2D の著作権表示「ろてじん」を残し、Kakko の著作権表示を足しています）。Apache License 2.0 の物が 2 つあります: `vendor/mediapipe/` に同梱した MediaPipe と、PuruPuru PNGTuber の式と定数を書き直して使った所（`js/sway.js` の瞳のぷるん・`js/input/auto.js` のまばたきの時間）。
-- **うさぎ・あくま・くろの絵**（`models/usagi/`・`models/akuma/`・`models/kuro/` の絵、`partsgen/chars/usagi/src.png`・`partsgen/chars/akuma/src.png`・`partsgen/chars/kuro/src.png`、`docs/images/` の絵）は、Kakko の作品で、プログラムの MIT とは別の条件です（3 体とも同じ。下の「[同梱のキャラの絵の利用条件](#同梱のキャラの絵の利用条件)」）。
+- **うさぎ・うさぎv2・あくま・くろ・しろの絵**（`models/usagi/`・`models/akuma/`・`models/kuro/`・`models/shiro/`・`models/usagi_agy/` の絵、`partsgen/chars/usagi/src.png`・`partsgen/chars/akuma/src.png`・`partsgen/chars/kuro/src.png`・`partsgen/chars/shiro/src.png`、`docs/images/` の絵）は、Kakko の作品で、プログラムの MIT とは別の条件です（5 体とも同じ。下の「[同梱のキャラの絵の利用条件](#同梱のキャラの絵の利用条件)」）。
 - 使わせてもらっている物と、そのライセンス: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
 
 ### 同梱のキャラの絵の利用条件
 
-同梱のうさぎ・あくま・くろ（絵と、絵から作ったモデル）は、次の条件で使えます。
+同梱のうさぎ・うさぎv2・あくま・くろ・しろ（絵と、絵から作ったモデル）は、次の条件で使えます。
 
 **してよいこと**
 
-- Keshin2D Unlimited で、3 体を動かすこと
-- 個人の配信で、3 体を使うこと（広告・投げ銭・メンバー限定などで収益化した配信も、してよいです）
+- Keshin2D Unlimited で、5 体を動かすこと
+- 個人の配信で、5 体を使うこと（広告・投げ銭・メンバー限定などで収益化した配信も、してよいです）
 - 表情を足す・モデルを直すなど、Keshin2D Unlimited の中での手直し（個人で使う範囲に限ります）
 
 **してはいけないこと**
@@ -263,7 +275,7 @@ http://127.0.0.1:8770/index.html?model=usagi&ui=0&bg=transparent
 
 **動画・スクリーンショットを公開するとき**
 
-3 体（どれか 1 体でも）が映った動画・スクリーンショットを、YouTube や X などに上げるときは、「Keshin2D Unlimited」と書いてください（必須）。GitHub のリンク（https://github.com/sa2kiryo/Keshin2D-Unlimited ）もあると、うれしいです。
+5 体（どれか 1 体でも）が映った動画・スクリーンショットを、YouTube や X などに上げるときは、「Keshin2D Unlimited」と書いてください（必須）。GitHub のリンク（https://github.com/sa2kiryo/Keshin2D-Unlimited ）もあると、うれしいです。
 
 自分の絵から作ったキャラクターは、あなたのものです（元の絵の権利と、画像生成サービスの規約に従ってください）。
 

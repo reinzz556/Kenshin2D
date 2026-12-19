@@ -84,9 +84,10 @@ def check_json_and_models():
         models = load_json(os.path.join(ROOT, "models", "index.json")).get("models", [])
     except (OSError, ValueError, AttributeError):
         models = []
-    names = [m.get("name", "") for m in models if isinstance(m, dict)]
-    say(bool(names) and all(re.fullmatch(r"[A-Za-z0-9_\-]+", n) for n in names),
-        "models/index.json に、モデルの名前が書いてある（%s）" % "・".join(names))
+    names = [m["name"] for m in models if isinstance(m, dict) and isinstance(m.get("name"), str)
+             and re.fullmatch(r"[A-Za-z0-9_-]+", m["name"])] if isinstance(models, list) else []
+    valid = bool(names) and len(set(names)) == len(names) == len(models)
+    say(valid, "models/index.json のモデル名が有効で重複がない（%s）" % "・".join(names))
     for n in names:
         mj = "models/%s/model.json" % n
         if not exists_exact(mj):
@@ -104,21 +105,31 @@ def check_json_and_models():
         have = sorted(os.listdir(os.path.join(ROOT, "models", n, "parts")))
         extra = [h for h in have if h not in refs]
         say(not extra, "%s: parts/ に、使われていないファイルが無い" % n + ("（%s）" % ", ".join(extra[:5]) if extra else ""))
-        say(exists_exact("partsgen/chars/%s/char.json" % n), "%s: 設定（partsgen/chars/%s/char.json）がある" % (n, n))
+        cfg = "partsgen/chars/%s/char.json" % n
+        say(exists_exact(cfg), "%s: 設定（%s）がある" % (n, cfg))
+        if exists_exact(cfg) and not broken:
+            style = load_json(os.path.join(ROOT, cfg)).get("style", "cute")
+            say(style == model.get("style", "cute"), "%s: 設定とモデルの表情スタイルが一致（%s）" % (n, style))
+    return names
 
 
 # 道具が、char.json の一番上の項目を読む書き方（CHAR.get("名前")・o.conf["名前"] など）。ここで拾った名前は、char_keys.json に載っているはず
 READS = re.compile(r"(?:^|[^.\w])(?:CHAR|o\.conf|self\.conf|conf|RAW|RAW_CHAR|raw_)(?:\.get\(|\[)\s*[\"']([A-Za-z_]\w*)[\"']")
 
 
-def check_char_keys():
+def check_char_keys(names):
     """同梱の char.json に、道具が知らない項目の名前が無い・道具が読む名前が、知っている名前の一覧（char_keys.json）に載っている"""
     sys.path.insert(0, os.path.join(ROOT, "partsgen", "tools"))
     import charfmt   # 標準ライブラリだけ
     K = charfmt.known_keys()
     unk = []
-    for c in ("usagi", "akuma", "kuro", "_template"):
-        unk += ["%s: %s" % (c, u) for u in charfmt.unknown_keys(load_json(os.path.join(ROOT, "partsgen", "chars", c, "char.json")), K)]
+    for c in names + ["_template"]:
+        try:
+            cfg = load_json(os.path.join(ROOT, "partsgen", "chars", c, "char.json"))
+        except (OSError, ValueError) as exc:
+            unk.append("%s: %s" % (c, exc))
+            continue
+        unk += ["%s: %s" % (c, u) for u in charfmt.unknown_keys(cfg, K)]
     tools = os.path.join(ROOT, "partsgen", "tools")
     s99 = open(os.path.join(tools, "build", "s99_model.py"), encoding="utf-8").read()
     m = re.search(r'for k_ in \(("browAmp".*?)\):', s99, re.S)   # model.json へ、そのまま渡す名前
@@ -128,7 +139,7 @@ def check_char_keys():
             read |= set(READS.findall(fh.read()))
     miss = sorted(read - K["top"])
     say(not unk and not miss and m is not None,
-        "char.json の項目の名前: 同梱の 4 つ（usagi・akuma・kuro・_template）に、知らない名前が無い・道具が読む %d 個が、一覧（partsgen/tools/build/char_keys.json）に載っている" % len(read)
+        "char.json の項目の名前: 同梱の %d 体とひな形、道具が読む %d 個を照合" % (len(names), len(read))
         + ("（知らない名前: %s）" % " / ".join(unk[:6]) if unk else "") + ("（一覧に無い: %s）" % "・".join(miss[:8]) if miss else "")
         + ("" if m else "（s99_model.py の、そのまま渡す名前の並びが見つからない）"))
 
@@ -204,12 +215,12 @@ def check_scripts():
     say(not wrong, ".bat は英数字だけ・CRLF、.ps1 は BOM 付き" + ("（%s）" % " / ".join(wrong) if wrong else ""))
 
 
-def check_server():
+def check_server(want):
     s = socket.socket()
     s.bind(("127.0.0.1", 0))
     port = s.getsockname()[1]
     s.close()
-    proc = subprocess.Popen([sys.executable, os.path.join(ROOT, "tools", "serve.py"), "--no-browser", "--port", str(port)],
+    proc = subprocess.Popen([sys.executable, "-I", os.path.join(ROOT, "tools", "serve.py"), "--no-browser", "--port", str(port)],
                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     base = "http://127.0.0.1:%d/" % port
 
@@ -234,7 +245,6 @@ def check_server():
                     err = p
         except (OSError, ValueError, KeyError) as e:
             err = str(e)
-        want = [m["name"] for m in load_json(os.path.join(ROOT, "models", "index.json"))["models"]]
         say(not err and listed[:len(want)] == want, "表示用のサーバーが起動して、ビューアとモデルを配る（一覧: %s）" % "・".join(listed) + ("（失敗: %s）" % err if err else ""))
     finally:
         proc.terminate()
@@ -250,13 +260,13 @@ def main():
             f.reconfigure(encoding="utf-8", line_buffering=True)
         except (AttributeError, ValueError):
             pass
-    check_json_and_models()
-    check_char_keys()
+    names = check_json_and_models()
+    check_char_keys(names)
     check_vendor()
     check_python()
     check_links()
     check_scripts()
-    check_server()
+    check_server(names)
     print("NG %d 件" % bad if bad else "全部 ok")
     sys.exit(1 if bad else 0)
 

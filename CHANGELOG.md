@@ -3,6 +3,14 @@
 このプロジェクトの主な変更を記録します。
 All notable changes to this project are recorded here.
 
+## [2.0.0] - 2026-12-19 — Keshin2D Unlimited ver2
+
+- **イケメン系の表情スタイル `cool`** を追加しました。しろとくろで、眉、口、表情、おまかせの動きを試せます。 / The new `cool` style gives shiro and kuro their own brows, mouth shapes, expressions and demo performances.
+- しろ（`shiro`）、くろ（`kuro`）、うさぎv2（`usagi_agy`）を追加し、従来のうさぎとあくまを含む5体を同梱しました。 / Three new models join usagi and akuma. Choose between five models in the viewer.
+- **Web カメラで、上半身の動きも付けられる**ようにしました。パネルの「トラッキング」で「体」を入れると、体の向き・肩・傾きがアバターに付きます。カメラの映像は画面に出さず、読み取った点だけを右下の小窓に描きます。 / **Upper-body tracking:** with 体 (body) switched on under トラッキング (tracking), your body turn, shoulders and lean move the avatar. The webcam picture is never shown; the small check window draws only the tracked points.
+- 外部の画像生成ツール向けに見本の準備と取り込みを整えました。全身の組み立て、目や口の差分、絵柄を確認する手順を追加しました。 / Updated reference preparation and import for external image generators. Added checks for full-body assembly, eye and mouth shapes, and visual consistency.
+- 書き出し時に各パーツの範囲だけを保持するようにし、公開前の検査を同梱モデル全体に広げました。 / Export keeps cropped alpha masks for subsequent processing. Release checks now cover every model in the bundled list.
+
 ## [1.0.0] - 2026-12-03 — Keshin2D Unlimited ver1
 
 Keshin2D Unlimited の最初の公開版です。もとにした Keshin2D 0.1.0（下）から分けた版です。 / The first public release of Keshin2D Unlimited, split from Keshin2D 0.1.0 (below).
@@ -63,5 +71,6 @@ Keshin2D Unlimited の最初の公開版です。もとにした Keshin2D 0.1.0�
 - Japanese and English READMEs, a guide for coding agents (`AGENTS.md`), security, support and contributing guides, issue and pull request templates.
 - Repository checks (`tools/check_repo.py`) and CI on GitHub Actions.
 
+[2.0.0]: https://github.com/sa2kiryo/Keshin2D-Unlimited/releases/tag/v2.0.0
 [1.0.0]: https://github.com/sa2kiryo/Keshin2D-Unlimited/releases/tag/v1.0.0
 [0.1.0]: https://github.com/rotejin/Keshin2D/releases/tag/v0.1.0

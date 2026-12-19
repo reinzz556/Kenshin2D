@@ -100,6 +100,9 @@ def model(o):
     shutil.rmtree(tmp, ignore_errors=True); os.makedirs(tmp)
     shutil.copytree(os.path.join(outd, "parts"), os.path.join(tmp, "parts")); shutil.copy(os.path.join(outd, "model.json"), tmp)
     shutil.rmtree(dst, ignore_errors=True); os.rename(tmp, dst)
+    from pathlib import Path
+    import creation_checks
+    creation_checks.stamp(o, Path(dst))
     bat = os.path.join(ROOT, "start_%s.bat" % name)
     if not os.path.isfile(bat):
         open(bat, "w", encoding="ascii", newline="").write(START_BAT.replace("{name}", name))

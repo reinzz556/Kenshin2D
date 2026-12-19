@@ -17,6 +17,8 @@ WHITE_MIN = 150            # 白目と見なす明るさの下限（--white-min�
 WHITE_DIFF = 14            # 白目と見なす、肌の色との差の下限（--white-diff。14 なら前と同じ）
 RED_MARGIN = 28            # 赤茶の線と見なす、肌より暗い幅（--red-margin。28 なら前と同じ）
 STATIC_MIN = 0             # 白目から離れた濃い塊のうち、これより小さい物は、動かない線にしない（--static-min。0 なら前と同じ）
+STATIC_THICK = 15          # --dark-static で「細い動かない線（輪郭線・耳の線）」と見なす太さの上限（楕円カーネル径。--static-thick。15 なら前と同じ）
+MOUTH_FILL = False         # 開いた口の、上の線 U と下の線 Lo の間をすべて不透明にする（白い歯が肌色と近く抜ける絵柄向け。--mouth-fill。False なら前と同じ）
 SOFT_LINES = False         # 下まつげ・目尻の絵を、肌より暗いぶんだけ不透明にした、なめらかな絵にする（--soft-lines。False なら前と同じ）
 LASH_RB = 30               # 濃いまつげと見なす、赤みの幅（R − B が、これ未満。--lash-rb。30 なら前と同じ）
 MOUTH_JOIN = 0             # 口の、いちばん大きい塊と、横にこの画素以内で並ぶ塊も、同じ口に入れる（--mouth-join。0 なら前と同じ）
@@ -25,6 +27,7 @@ LASH_LUM = 84              # 濃いまつげと見なす、明るさの上限（
 LASH_TOP = False           # 濃いまつげの塊は、コマの上のふちに触れていても残す（--lash-top。False なら前と同じ）
 EDGE_FLOOR = 0.0          # --edge-floor: 帯の太さの下限（まん中の太さの割合。0 なら前と同じ）
 NO_EDGE_ERODE = True      # 帯の太さのならしで、目頭・目尻の端の細さを内側へ広げない（初期値。--legacy-edge-erode で False = 前の両側 ±22 列の最小）
+WHITE_Y = None            # 見本で、中心がこの高さ（0〜1。上が 0）より上にある白い塊は、白目と見なさない（--white-y。None なら前と同じ）
 CREASE_DARK = False       # 黒い二重の線も取る（--crease-dark。False なら前と同じ）
 CREASE_KEY = None         # 二重の線を取るコマ（--crease-key。None なら前と同じ = o50・o70・smileNarrow・o20 の順に、取れた最初のコマ）
 
@@ -36,7 +39,7 @@ def dark_static(ref):
     r, g, b = ref[..., 0], ref[..., 1], ref[..., 2]
     lum = 0.3 * r + 0.59 * g + 0.11 * b
     dk = ((lum < LASH_LUM) & ((r - b) < LASH_RB)).astype(np.uint8)
-    core = cv2.morphologyEx(dk, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15)))   # 輪郭線は、太さ 8〜10 画素（CW×CH の上で）
+    core = cv2.morphologyEx(dk, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (STATIC_THICK, STATIC_THICK)))   # 輪郭線は、太さ 8〜10 画素（拡大率が高い絵柄は --static-thick）
     thin = dk & (1 - cv2.dilate(core, np.ones((3, 3), np.uint8)))
     n, lab, st, _ = cv2.connectedComponentsWithStats(thin, connectivity=8)
     m = np.zeros((CH, CW), np.uint8)
@@ -52,6 +55,8 @@ def dark_static(ref):
     w0 = ((mn > 150) & ((r - np.minimum(g, b)) < WHITE_WARM)).astype(np.uint8)
     wn_, wl_, ws_, _ = cv2.connectedComponentsWithStats(cv2.morphologyEx(w0, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)), connectivity=8)
     cand_ = [k for k in range(1, wn_) if ws_[k, 4] >= 300 and ws_[k, 0] > 1 and ws_[k, 0] + ws_[k, 2] < CW - 1 and ws_[k, 1] + ws_[k, 3] < CH - 1]
+    if WHITE_Y is not None:                                # 白い眉を、白目と取りちがえない（取りちがえると、まつげの帯が「白目から離れた塊」になって、動かない線にされる）
+        cand_ = [k for k in cand_ if ws_[k, 1] + ws_[k, 3] / 2.0 >= WHITE_Y * CH]
     if cand_:
         main_ = wl_ == max(cand_, key=lambda k: ws_[k, 4])
         near_ = cv2.dilate(main_.astype(np.uint8), np.ones((31, 31), np.uint8)) > 0

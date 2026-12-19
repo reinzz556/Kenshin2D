@@ -28,6 +28,9 @@ for _f in (sys.stdout, sys.stderr):
 HERE = os.path.dirname(os.path.abspath(__file__))
 PARTSGEN = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
+import style_prompt
+import reference_plan
+from pathlib import Path
 import kenv, imgutil, genlib                          # Codex の探し方・起動・退避・取り込みは、pipeline.py と共通（genlib.py）
 CODEX = os.path.join(HERE, 'codex')
 DRY_RUN = False                                      # --dry-run: 渡す指示文と絵だけを hair/jobs/<名前>/ に用意し、描かせない
@@ -93,6 +96,15 @@ class Ctx:
 
 
 
+def record_request(c, name, prompt, inputs, backend):
+    if not (c.conf.get('creation') or {}).get('style_review'):
+        return None
+    job = Path(c.hd)/'jobs'/name
+    rows = [(k, (job/k).relative_to(c.work).as_posix(),
+             {'paint': '承認画の線と色', 'guide': '位置のみ'}.get(k, '形の見本')) for k in inputs]
+    return reference_plan.record(c, name, job, prompt, rows, backend)
+
+
 def run_jobs(c, jobs, par=4, need_alpha=True, sizes=None):
     """jobs: [(出力の名前, 指示文, {渡す名前: PIL の絵})]。同時に par 個まで。出来た絵は hair/src/<名前>.png。
     need_alpha・sizes（{名前: (幅, 高さ)}）は、描けた絵の確かめに使う（genlib.check_drawn。知らせるだけ）"""
@@ -108,6 +120,7 @@ def run_jobs(c, jobs, par=4, need_alpha=True, sizes=None):
             names = []
             for nm, im in ins.items():
                 im.save(os.path.join(job, nm + '.png')); names.append(nm + '.png')
+            request = record_request(c, name, prompt, ins, 'dry' if exe is None else 'codex')
             if exe is None:
                 open(os.path.join(job, 'prompt.txt'), 'w', encoding='utf-8', newline='\n').write(prompt)
                 res[name] = '用意だけ（描かせていない）: ' + job; return
@@ -118,6 +131,7 @@ def run_jobs(c, jobs, par=4, need_alpha=True, sizes=None):
                 dst = c.src(name)
                 genlib.archive_try(dst, os.path.join(c.hd, '_tries'), name)   # やり直しのときは、前の絵を残す（<名前>_try<番号>.png）
                 shutil.copy(got, dst)
+                reference_plan.link_result(request, dst)
                 im = Image.open(dst).convert('RGBA')
                 n = cv2.connectedComponentsWithStats((np.asarray(im)[..., 3] > 128).astype(np.uint8))[0] - 1
                 genlib.save_check(im, os.path.join(c.hd, '_check'), name + '.png')
@@ -155,7 +169,7 @@ def key(c, part):
     kp = os.path.join(c.chardir, 'prompts', 'hair_key.txt')
     if not os.path.isfile(kp):
         sys.exit('指示文がありません: ' + kp)
-    pr = open(kp, encoding='utf-8').read()
+    pr = style_prompt.apply(c.conf, 'hair', open(kp, encoding='utf-8').read())
     if '{OUT}' not in pr:
         sys.exit('hair_key.txt に {OUT} がありません。保存する名前を {OUT}.png と書いてください（同じ指示文で、案を key_1・key_2 … と描かせます）')
     chara = c.crop('00_base', 'back', c.ref_bg)
@@ -233,17 +247,29 @@ def layer_guides(c, part):
     return L, res
 
 
-def layer_draw(c, part):
+def layer_jobs(c, part):
     L, res = layer_guides(c, part)
     jobs = []
     for e in L:
         if e.get('mirror'):
             continue
         chara, guide = res[e['id']]
+        paint = c.hair.get('layer_ref') == 'key' and (c.conf.get('creation') or {}).get('style_review')
         pr = tpl('hair_layer.txt', OUT=e['id'], NAME=e['name'], W=e['size'][0], H=e['size'][1],
+                 COUNT=3 if paint else 2, PAINT="paint" if paint else "chara",
                  ROLE=ROLE_LAYER[(part, 'base' if e['role'] == 'base' else 'clump')], NOTE=e.get('note') or '（とくになし）')
-        jobs.append((e['id'], pr, {'chara': chara, 'guide': guide}))
-    run_jobs(c, jobs, need_alpha=True, sizes={e['id']: tuple(e['size']) for e in L if not e.get('mirror')})
+        inputs = {'chara': chara, 'guide': guide}
+        if paint:
+            import hairlayers
+            with Image.open(os.path.join(c.work, '00_base_3x.png')) as base:
+                inputs['paint'] = hairlayers.crop_base(base.convert('RGBA'), e['ebox'], e['size'], c.ref_bg)
+        jobs.append((e['id'], style_prompt.apply(c.conf, 'hair', pr), inputs))
+    return jobs, {e['id']: tuple(e['size']) for e in L if not e.get('mirror')}
+
+
+def layer_draw(c, part):
+    jobs, sizes = layer_jobs(c, part)
+    run_jobs(c, jobs, need_alpha=True, sizes=sizes)
 
 
 def prep_jobs(c, jobs, need_alpha=True, bg_spec='auto', sizes=None):
@@ -270,6 +296,7 @@ def prep_jobs(c, jobs, need_alpha=True, bg_spec='auto', sizes=None):
             'fallback_bg': bg_arg if need_alpha else 'none',
             'dest': c.src(name),
         })
+        record_request(c, name, pr_out, ins, 'external')
         print('%-16s %s  サイズ:%s  入力:%s' % (
             name, ('透過PNG優先(不可時:%s)' % bg_arg) if need_alpha else '透過不要(key)',
             '%dx%d' % tuple(sz) if sz else '見本どおり',
@@ -279,16 +306,7 @@ def prep_jobs(c, jobs, need_alpha=True, bg_spec='auto', sizes=None):
 
 
 def layer_prep(c, part, bg_spec='auto'):
-    L, res = layer_guides(c, part)
-    jobs, sizes = [], {}
-    for e in L:
-        if e.get('mirror'):
-            continue
-        chara, guide = res[e['id']]
-        pr = tpl('hair_layer.txt', OUT=e['id'], NAME=e['name'], W=e['size'][0], H=e['size'][1],
-                 ROLE=ROLE_LAYER[(part, 'base' if e['role'] == 'base' else 'clump')], NOTE=e.get('note') or '（とくになし）')
-        jobs.append((e['id'], pr, {'chara': chara, 'guide': guide}))
-        sizes[e['id']] = e['size']
+    jobs, sizes = layer_jobs(c, part)
     prep_jobs(c, jobs, need_alpha=True, bg_spec=bg_spec, sizes=sizes)
 
 
@@ -296,7 +314,7 @@ def key_prep(c):
     kp = os.path.join(c.chardir, 'prompts', 'hair_key.txt')
     if not os.path.isfile(kp):
         sys.exit('指示文がありません: ' + kp)
-    pr = open(kp, encoding='utf-8').read()
+    pr = style_prompt.apply(c.conf, 'hair', open(kp, encoding='utf-8').read())
     if '{OUT}' not in pr:
         sys.exit('hair_key.txt に {OUT} がありません。保存する名前を {OUT}.png と書いてください（同じ指示文で、案を key_1・key_2 … と描かせます）')
     chara = c.crop('00_base', 'back', c.ref_bg)
@@ -345,9 +363,11 @@ def ingest_hair(c, items, bg_spec='auto', size_spec=None, force_key=False):
         expected = (tuple(c.hair['back']['size']) if 'back' in c.hair and 'size' in c.hair['back'] else None) if is_key else layer_sizes[name]
         dst = c.src(name)
         fb_bg = genlib.job_recommended_bg(os.path.join(c.hd, 'jobs', name)) if (need_alpha and bg_spec == 'auto') else None
+        request = reference_plan.pending(c, name, hair=True)
         sz, note = genlib.ingest_file(name, src_path, dst, need_alpha, expected, override_size, bg_spec, force_key, tuple(c.ref_bg), fb_bg,
                                       lambda: genlib.archive_try(dst, os.path.join(c.hd, '_tries'), name), 'hairlayers.py の位置合わせが崩れる')
         im = Image.open(dst).convert('RGBA')
+        reference_plan.link_result(request, dst)
         n_cc = cv2.connectedComponentsWithStats((np.asarray(im)[..., 3] > 128).astype(np.uint8))[0] - 1
         genlib.save_check(im, os.path.join(c.hd, '_check'), name + '.png')
         print('%-16s [%s]  大きさ %s  塊 %d' % (name, note, sz, n_cc))

@@ -21,10 +21,11 @@ def key_eye_adj_(nm_):
     return float(a_.get("sx", 1.0)), float(a_.get("sy", 1.0)), float(a_.get("dx", 0.0)), float(a_.get("dy", 0.0))
 if KEY_DIR and os.path.isfile(os.path.join(KEY_DIR, "eye.json")) and os.path.isfile(os.path.join(pdir, "manifest.json")):
     KEY_EYE = json.load(open(os.path.join(KEY_DIR, "eye.json")))
-    kb_ = KEY_EYE["box"]
+    kb_ = [KEY_EYE["box"][0] + EYE_DX, KEY_EYE["box"][1] + EYE_DY, KEY_EYE["box"][2] + EYE_DX, KEY_EYE["box"][3] + EYE_DY]
+    KEY_EYE_BOX = kb_
     nt_ = json.load(open(os.path.join(pdir, "manifest.json"), encoding="utf-8"))["notes"]
-    cxL_, cyL_ = nt_["eye_L"]["box"][0] + nt_["eye_L"]["iris_circle_in_box"][0], nt_["eye_L"]["box"][1] + nt_["eye_L"]["iris_circle_in_box"][1]
-    cxR_, cyR_ = nt_["eye_R"]["box"][2] - nt_["eye_R"]["iris_circle_in_box"][0], nt_["eye_R"]["box"][1] + nt_["eye_R"]["iris_circle_in_box"][1]
+    cxL_, cyL_ = nt_["eye_L"]["box"][0] + nt_["eye_L"]["iris_circle_in_box"][0] + EYE_DX, nt_["eye_L"]["box"][1] + nt_["eye_L"]["iris_circle_in_box"][1] + EYE_DY
+    cxR_, cyR_ = nt_["eye_R"]["box"][2] - nt_["eye_R"]["iris_circle_in_box"][0] - EYE_DX, nt_["eye_R"]["box"][1] + nt_["eye_R"]["iris_circle_in_box"][1] + EYE_DY
     x0R_, dyR_ = int(round(cxR_ - (kb_[2] - cxL_))), int(round(cyR_ - cyL_))
     KEY_EYE_POS = (x0R_, dyR_)
     # キーの絵と線を、上下にずらす（3 倍の絵の画素。char.json の key_eye_dy。＋で下へ）。描かせたシートの目は、基準画像の目と、高さが少しずれる
@@ -231,6 +232,9 @@ if KEY_DIR and os.path.isfile(os.path.join(KEY_DIR, "mouth.json")):
         ad_ = (CHAR.get("key_mouth_adjust") or {}).get(nm_) or {}
         if ad_:
             x0_ += int(round(float(ad_.get("dx", 0)))); y0_ += int(round(float(ad_.get("dy", 0))))
+        msh_ = CHAR.get("mouth_shift")
+        if msh_:
+            x0_ += int(round(float(msh_[0]))); y0_ += int(round(float(msh_[1])))
         return x0_, y0_, nw_, nh_
     KM_CHK_ = {}
     for nm_ in KEY_MOUTH["keys"]:

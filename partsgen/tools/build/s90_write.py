@@ -45,8 +45,8 @@ def imwrite_u_(path_, img_):
     ok_, buf_ = cv2.imencode(".png", img_)
     if ok_:
         buf_.tofile(path_)
-comp = np.zeros((OH + PADY, OW, 3), np.float32)
-ca = np.zeros((OH + PADY, OW), np.float32)
+comp = np.zeros((OH + PADY, OW + PADX, 3), np.float32)
+ca = np.zeros((OH + PADY, OW + PADX), np.float32)
 for i, (name, path, src, hidden, *ex) in enumerate(spec):
     fn = "L%03d.png" % i
     opt = ex[0] if ex else {}
@@ -62,15 +62,15 @@ for i, (name, path, src, hidden, *ex) in enumerate(spec):
         ys_, xs_ = np.where(a_ > 0.004)
         if len(ys_):
             cx0, cy0, cx1, cy1 = xs_.min(), ys_.min(), xs_.max() + 1, ys_.max() + 1
-            # モデルの絵の範囲（左右 0〜OW、上は余白まで、下は YMAX）からはみ出す分は切る
+            # モデルの絵の範囲（左右 0〜OW+PADX、上は余白まで、下は YMAX）からはみ出す分は切る
             gx0, gy0 = max(x0 + cx0, 0), max(y0 + cy0, 0)
-            gx1, gy1 = min(x0 + cx1, OW), min(y0 + cy1, YMAX + PADY)
+            gx1, gy1 = min(x0 + cx1, OW + PADX), min(y0 + cy1, YMAX + PADY)
             if gx1 > gx0 and gy1 > gy0:
                 r_, a_ = r_[gy0 - y0:gy1 - y0, gx0 - x0:gx1 - x0], a_[gy0 - y0:gy1 - y0, gx0 - x0:gx1 - x0]
                 cv2.imwrite(os.path.join(out, "parts", fn), rgba(r_, a_))
-                layers.append(dict(id=i, name=name, path=path, src=fn, x=int(gx0), y=int(gy0) - PADY, w=int(gx1 - gx0), h=int(gy1 - gy0),
+                layers.append(dict(id=i, name=name, path=path, src=fn, x=int(gx0) - PADX, y=int(gy0) - PADY, w=int(gx1 - gx0), h=int(gy1 - gy0),
                                    opacity=OP, blend=BL, clip=False, hidden=hidden))
-                alpha_of[name] = (a_, int(gx0), int(gy0) - PADY)
+                alpha_of[name] = (a_.copy(), int(gx0) - PADX, int(gy0) - PADY)
                 aa = a_ * OP
                 comp[gy0:gy1, gx0:gx1] = comp[gy0:gy1, gx0:gx1] * (1 - aa[..., None]) + r_ * aa[..., None]
                 ca[gy0:gy1, gx0:gx1] = ca[gy0:gy1, gx0:gx1] + aa * (1 - ca[gy0:gy1, gx0:gx1])
@@ -92,7 +92,7 @@ for i, (name, path, src, hidden, *ex) in enumerate(spec):
             ap_ = a * (lab_ == j_)
             ys_, xs_ = np.where(ap_ > 0.004)
             x0, y0 = max(0, xs_.min() - 2), max(0, ys_.min() - 2)
-            x1, y1 = min(OW, xs_.max() + 3), min(YMAX + PADY, ys_.max() + 3)
+            x1, y1 = min(OW + PADX, xs_.max() + 3), min(YMAX + PADY, ys_.max() + 3)
             k_ += 1
             nm_, fn_ = "髪飾り%d" % k_, "L%03d_%d.png" % (i, k_)
             pe_res_ = None
@@ -107,10 +107,10 @@ for i, (name, path, src, hidden, *ex) in enumerate(spec):
                 prgb_, (eb_, ea_), ecs_ = pe_res_
                 rgb = rgb.copy(); rgb[y0:y1, x0:x1] = np.where((ap_[y0:y1, x0:x1] > 0)[..., None], prgb_, rgb[y0:y1, x0:x1])
             cv2.imwrite(os.path.join(out, "parts", fn_), rgba(rgb[y0:y1, x0:x1], ap_[y0:y1, x0:x1]))
-            layers.append(dict(id=10000 + i * 20 + k_, name=nm_, path=path, src=fn_, x=int(x0), y=int(y0) - PADY, w=int(x1 - x0), h=int(y1 - y0),
+            layers.append(dict(id=10000 + i * 20 + k_, name=nm_, path=path, src=fn_, x=int(x0) - PADX, y=int(y0) - PADY, w=int(x1 - x0), h=int(y1 - y0),
                                opacity=OP, blend=BL, clip=False, hidden=hidden))
-            alpha_of[nm_] = (ap_[y0:y1, x0:x1], int(x0), int(y0) - PADY)
-            PIN_PIECES[nm_] = [round((x0 + x1) / 2.0, 1), round((y0 + y1) / 2.0 - PADY, 1)]   # 付いている点 = ピンのまん中
+            alpha_of[nm_] = (ap_[y0:y1, x0:x1].copy(), int(x0) - PADX, int(y0) - PADY)
+            PIN_PIECES[nm_] = [round((x0 + x1) / 2.0 - PADX, 1), round((y0 + y1) / 2.0 - PADY, 1)]   # 付いている点 = ピンのまん中
             if not hidden:
                 comp = comp * (1 - ap_[..., None]) + rgb * ap_[..., None]
                 ca = ca + ap_ * (1 - ca)
@@ -120,15 +120,15 @@ for i, (name, path, src, hidden, *ex) in enumerate(spec):
                 ex1_, ey1_ = min(ea_.shape[1], xs2_.max() + 3), min(ea_.shape[0], ys2_.max() + 3)
                 efn_ = "L%03d_%d_eye.png" % (i, k_)
                 cv2.imwrite(os.path.join(out, "parts", efn_), rgba(eb_[ey0_:ey1_, ex0_:ex1_], ea_[ey0_:ey1_, ex0_:ex1_]))
-                layers.append(dict(id=10500 + i * 20 + k_, name=nm_ + "目", path=path, src=efn_, x=int(x0 + ex0_), y=int(y0 + ey0_) - PADY,
+                layers.append(dict(id=10500 + i * 20 + k_, name=nm_ + "目", path=path, src=efn_, x=int(x0 + ex0_) - PADX, y=int(y0 + ey0_) - PADY,
                                    w=int(ex1_ - ex0_), h=int(ey1_ - ey0_), opacity=OP, blend=BL, clip=False, hidden=hidden))
-                alpha_of[nm_ + "目"] = (ea_[ey0_:ey1_, ex0_:ex1_], int(x0 + ex0_), int(y0 + ey0_) - PADY)
+                alpha_of[nm_ + "目"] = (ea_[ey0_:ey1_, ex0_:ex1_].copy(), int(x0 + ex0_) - PADX, int(y0 + ey0_) - PADY)
                 if not hidden:
                     fa_ = np.zeros_like(ca); fa_[y0:y1, x0:x1] = ea_
                     fc_ = np.zeros_like(comp); fc_[y0:y1, x0:x1] = eb_
                     comp = comp * (1 - fa_[..., None]) + fc_ * fa_[..., None]; ca = ca + fa_ * (1 - ca)
                 (cx0_, cy0_), (cx1_, cy1_) = ecs_
-                PIN_EYES_META.append({"layer": nm_ + "目", "pin": nm_, "center": [round(x0 + (cx0_ + cx1_) / 2, 1), round(y0 - PADY + (cy0_ + cy1_) / 2, 1)],
+                PIN_EYES_META.append({"layer": nm_ + "目", "pin": nm_, "center": [round(x0 - PADX + (cx0_ + cx1_) / 2, 1), round(y0 - PADY + (cy0_ + cy1_) / 2, 1)],
                                       "tilt": round(float(np.arctan2(cy1_ - cy0_, cx1_ - cx0_)), 4), "halfGap": round(float(np.hypot(cx1_ - cx0_, cy1_ - cy0_)) / 2, 1)})
                 print("pin_eyes: %s 目の中心 %s 傾き %.1f° 間 %.1f" % (nm_, PIN_EYES_META[-1]["center"], np.degrees(PIN_EYES_META[-1]["tilt"]), 2 * PIN_EYES_META[-1]["halfGap"]))
                 if os.environ.get("EXTRAS_DIR"):
@@ -162,11 +162,12 @@ for i, (name, path, src, hidden, *ex) in enumerate(spec):
         alpha_of[name] = (np.zeros((4, 4), np.float32), 1498, 1000)
         continue
     x0, y0 = max(0, xs_.min() - 2), max(0, ys_.min() - 2)
-    x1, y1 = min(OW, xs_.max() + 3), min(YMAX + PADY, ys_.max() + 3)
+    x1, y1 = min(OW + PADX, xs_.max() + 3), min(YMAX + PADY, ys_.max() + 3)
     cv2.imwrite(os.path.join(out, "parts", fn), rgba(rgb[y0:y1, x0:x1], a[y0:y1, x0:x1]))
-    layers.append(dict(id=i, name=name, path=path, src=fn, x=int(x0), y=int(y0) - PADY, w=int(x1 - x0), h=int(y1 - y0),
+    layers.append(dict(id=i, name=name, path=path, src=fn, x=int(x0) - PADX, y=int(y0) - PADY, w=int(x1 - x0), h=int(y1 - y0),
                        opacity=OP, blend=BL, clip=False, hidden=hidden))
-    alpha_of[name] = (a[y0:y1, x0:x1], int(x0), int(y0) - PADY)
+    # 切り出した範囲だけ保持する。ビューのままだと各層の全身サイズの配列が残る。
+    alpha_of[name] = (a[y0:y1, x0:x1].copy(), int(x0) - PADX, int(y0) - PADY)
     if not hidden and BL == "normal":
         aa = a * OP
         if name.startswith("瞳ベース"):

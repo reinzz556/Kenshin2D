@@ -20,9 +20,9 @@ class Sparse:
 
 
 def place_sparse(sp):
-    """切り出した絵を、モデルの座標へ縮めて置く。返すのは（色, 不透明度, 左上 x, 左上 y）。y は余白 PADY を足した値"""
+    """切り出した絵を、モデルの座標へ縮めて置く。返すのは（色, 不透明度, 左上 x, 左上 y）。x・y は余白 PADX・PADY を足した値"""
     pm = np.dstack([sp.rgb * sp.a[..., None], sp.a * 255]).astype(np.float32)
-    fx0, fy0 = ox + S * sp.x, oy + PADY + S * sp.y
+    fx0, fy0 = ox + PADX + S * sp.x, oy + PADY + S * sp.y
     ix0, iy0 = int(np.floor(fx0)), int(np.floor(fy0))
     w_, h_ = int(np.ceil(sp.a.shape[1] * S + 2)), int(np.ceil(sp.a.shape[0] * S + 2))
     M_ = np.float32([[S, 0, fx0 - ix0], [0, S, fy0 - iy0]])

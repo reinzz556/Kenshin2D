@@ -7,6 +7,11 @@
  ],
  "items": [
   {
+   "id": "plan",
+   "stage": "0",
+   "text": "段階0: creation に範囲・脚・必須の特徴・配色を記録する"
+  },
+  {
    "id": "t01",
    "stage": "0",
    "text": "段階 0（表情のスタイル）: style を cute（かわいい・女の子寄り。usagi。書かなくても同じ）か cool（かっこいい・男の子やクール系。kuro）にする。指示文に無ければ、ユーザーに聞く。cool は、書かない項目に partsgen/tools/build/format2_style_cool.json の値（12 個の表情・カメラの口・眉 browTune・落ち着いた動き）が入り、口シート 62・64 の指示文は partsgen/tools/codex/styles/cool/ の物が使われ、おまかせのデモもクール系の台本になる。cool は 21・22・23・24 を描かなくてよい（WORKFLOW.md の「表情のスタイル」）"
@@ -84,8 +89,8 @@
   },
   {
    "id": "t13",
-   "stage": "",
-   "text": "全身のキャラ（もとの絵に脚がある・脚を描き足す）: WORKFLOW.md の「全身」のとおり body_ymax・legIK（脚の付け根・ひざ・足首の座標）・tune.bodyTurn・tune.legSway を書く（どれも形に依るので、初期値には入れていない）。胸から上だけのキャラは書かない。腰より下まで 1 枚で続く服（パーカー・コート・ワンピース）のキャラは \"bodyY\": {\"noFade\": true}（書かないと、上下を向いたとき、裾だけ止まって見える。akuma）"
+   "stage": "6a",
+   "text": "全身のキャラ（もとの絵に脚がある・脚を描き足す）: workflow/04b_fullbody.md のとおり body_ymax・legIK（脚の付け根・ひざ・足首の座標）・tune.bodyTurn・tune.legSway を書く（どれも形に依るので、初期値には入れていない）。胸から上だけのキャラは書かない。腰より下まで 1 枚で続く服（パーカー・コート・ワンピース）のキャラは \"bodyY\": {\"noFade\": true}（書かないと、上下を向いたとき、裾だけ止まって見える。akuma）"
   },
   {
    "id": "t14",

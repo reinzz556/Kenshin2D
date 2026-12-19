@@ -1,7 +1,63 @@
 {
  "_comment": "新しいキャラの出発点。chars/<キャラ名>/ へ写して使う。道具（eye.py・build.py・build2.py）は環境変数 CHARCFG でこのファイルを読む（pipeline.py が渡す）。\"format\": 2 = Unlimited の書き方（書かない項目は初期値。partsgen/tools/charfmt.py）",
  "format": 2,
- "key_extract": {"eye": {"options": ["--lower-rim", "8", "--soft-lines", "--dark-static", "--crease-dark"]}},
+ "key_extract": {
+  "eye": {
+   "options": [
+    "--lower-rim",
+    "8",
+    "--soft-lines",
+    "--dark-static",
+    "--crease-dark"
+   ],
+   "steps": [
+    {
+     "sheet": "61",
+     "grid": "3x3",
+     "names": "open,-,o50,o20,closed,smileNarrow,wide,sad,smileClosed"
+    },
+    {
+     "sheet": "63",
+     "grid": "2x2",
+     "names": "-,jito,glare,shut",
+     "keep_crease": true
+    }
+   ]
+  },
+  "mouth": {
+   "options": [],
+   "steps": [
+    {
+     "sheet": "62",
+     "grid": "3x3",
+     "names": "closed,-,-,-,-,-,-,-,he",
+     "options": [
+      "--mouth-join",
+      "40"
+     ]
+    },
+    {
+     "sheet": "62",
+     "grid": "3x3",
+     "names": "-,a,i,u,e,o,small,laugh,-"
+    },
+    {
+     "sheet": "64",
+     "grid": "3x3",
+     "names": "-,smile,wavy,-,-,-,-,-,-",
+     "options": [
+      "--mouth-join",
+      "40"
+     ]
+    },
+    {
+     "sheet": "64",
+     "grid": "3x3",
+     "names": "-,-,-,grin,tri,round,smug,clench,square"
+    }
+   ]
+  }
+ },
  "style": "cool",
  "key_eye_trim": true,
  "job_inputs": {
@@ -227,7 +283,20 @@
       255
      ]
     },
-    "sheet": true
+    "sheet": true,
+    "extra_refs": [
+     {
+      "name": "src_face",
+      "file": "src.png",
+      "box": [
+       360,
+       120,
+       660,
+       380
+      ],
+      "long": 1024
+     }
+    ]
    },
    "65": {
     "out": "65_key_eye1b",
@@ -269,7 +338,20 @@
       255
      ]
     },
-    "sheet": true
+    "sheet": true,
+    "extra_refs": [
+     {
+      "name": "src_face",
+      "file": "src.png",
+      "box": [
+       360,
+       120,
+       660,
+       380
+      ],
+      "long": 1024
+     }
+    ]
    },
    "67": {
     "out": "67_key_eye2b",
@@ -311,7 +393,20 @@
       255
      ]
     },
-    "sheet": true
+    "sheet": true,
+    "extra_refs": [
+     {
+      "name": "src_face",
+      "file": "src.png",
+      "box": [
+       360,
+       120,
+       660,
+       380
+      ],
+      "long": 1024
+     }
+    ]
    },
    "66": {
     "out": "66_mouth_sheetb",
@@ -353,7 +448,20 @@
       255
      ]
     },
-    "sheet": true
+    "sheet": true,
+    "extra_refs": [
+     {
+      "name": "src_face",
+      "file": "src.png",
+      "box": [
+       360,
+       120,
+       660,
+       380
+      ],
+      "long": 1024
+     }
+    ]
    },
    "68": {
     "out": "68_mouth_sheet2b",
@@ -997,9 +1105,28 @@
      "grow": 8,
      "feather": 3
     }
+   },
+   "36b": {
+    "out": "36b_head_soft",
+    "ref": {
+     "name": "head",
+     "from": "01_base_nohair",
+     "box": [
+      1209,
+      302,
+      1921,
+      1289
+     ]
+    },
+    "sheet": true
    }
   },
   "layers": [
+   {
+    "name": "輪郭ベース",
+    "job": "36b",
+    "replace": "輪郭ベース"
+   },
    {
     "name": "シャツ",
     "job": "56",
@@ -4982,126 +5109,148 @@
  "head_tone_gain": true,
  "key_mouth_adjust": {
   "closed": {
-   "dy": -18
-  },
-  "a": {
-   "dy": -18
-  },
-  "i": {
-   "dy": -18
-  },
-  "u": {
-   "dy": -18
-  },
-  "e": {
-   "dy": -18
-  },
-  "o": {
-   "dy": -15
-  },
-  "small": {
-   "dy": -18
-  },
-  "laugh": {
-   "dy": -18
-  },
-  "he": {
-   "dy": -22
-  },
-  "smile": {
-   "dy": -18
-  },
-  "wavy": {
-   "dy": -18
-  },
-  "grin": {
-   "dy": -15
-  },
-  "tri": {
-   "dy": -12
-  },
-  "round": {
    "dy": -10
   },
+  "a": {
+   "dy": -16
+  },
+  "i": {
+   "dy": -16
+  },
+  "u": {
+   "dy": -16
+  },
+  "e": {
+   "dy": -16
+  },
+  "o": {
+   "dy": -16
+  },
+  "small": {
+   "dy": -16
+  },
+  "laugh": {
+   "dy": -16
+  },
+  "he": {
+   "dy": -10
+  },
+  "smile": {
+   "dy": -10
+  },
+  "wavy": {
+   "dy": -10
+  },
+  "grin": {
+   "dy": -16
+  },
+  "tri": {
+   "dy": -16
+  },
+  "round": {
+   "dy": -16
+  },
   "smug": {
-   "dy": -18
+   "dy": -16
   },
   "clench": {
-   "dy": -12
+   "dy": -16
   },
   "square": {
-   "dy": -13
+   "dy": -16
   }
  },
  "key_mouth_scale": {
   "closed": [
-   0.93,
-   0.93
-  ],
-  "a": [
-   0.88,
-   1.16
-  ],
-  "i": [
-   0.88,
-   0.88
-  ],
-  "u": [
-   0.93,
-   0.93
-  ],
-  "e": [
-   0.88,
+   0.96,
    0.96
   ],
+  "a": [
+   0.82,
+   0.82
+  ],
+  "i": [
+   0.82,
+   0.82
+  ],
+  "u": [
+   0.84,
+   0.84
+  ],
+  "e": [
+   0.82,
+   0.82
+  ],
   "o": [
-   0.93,
-   1.16
+   0.84,
+   0.84
   ],
   "small": [
-   0.88,
-   0.88
+   0.86,
+   0.86
   ],
   "laugh": [
-   0.88,
-   1.45
+   0.82,
+   0.82
   ],
   "he": [
-   0.88,
-   0.88
+   0.96,
+   0.96
   ],
   "smile": [
-   0.88,
-   0.88
+   0.92,
+   0.92
   ],
   "wavy": [
-   0.88,
-   0.88
+   0.92,
+   0.92
   ],
   "grin": [
-   0.88,
-   0.88
+   0.82,
+   0.82
   ],
   "tri": [
-   0.88,
-   1.15
+   0.82,
+   0.82
   ],
   "round": [
-   0.88,
-   0.88
+   0.84,
+   0.84
   ],
   "smug": [
-   0.88,
-   0.88
+   0.82,
+   0.82
   ],
   "clench": [
-   0.88,
-   0.88
+   0.82,
+   0.82
   ],
   "square": [
-   0.88,
-   0.88
+   0.82,
+   0.82
   ]
+ },
+ "iris_fit_lid": {
+  "top_overlap": 10,
+  "bot_overlap": -2,
+  "max_aspect": 1.18,
+  "min_scale": 1.0
+ },
+ "key_eye_dy": -5,
+ "tears_shift": [
+  0,
+  -15
+ ],
+ "camMouth": {
+  "dead": 0.015,
+  "gain": 2.0,
+  "max": 1.0,
+  "gamma": 0.72,
+  "eyeSmile": [
+   0.32,
+   0.5
+  ],
+  "overrideOpen": 0.3
  },
  "keyEyeCreaseFollow": 0.85
 }

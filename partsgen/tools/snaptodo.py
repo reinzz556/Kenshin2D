@@ -81,7 +81,7 @@ def snapshot(o, args):
     print("写した: %s（%s）" % (d, "・".join(got)))
     if snaps:
         print("前の写し（%s）から変わった項目: %s" % (os.path.basename(snaps[-1]), "・".join(ch) if ch else "なし"))
-    # 手を入れた記録（2 段目の決まり。docs/REFACTOR_V2_PLAN.md の 4 章）。分類は A〜F を、あとで書き足す
+    # 手を入れた記録（段階・読みに行った章・何を直したか・分類を書く）。分類は A〜F を、あとで書き足す
     lg = os.path.join(o.work, "_log", "intervene.md")
     os.makedirs(os.path.dirname(lg), exist_ok=True)
     new = not os.path.isfile(lg)
@@ -121,13 +121,47 @@ def todo(o, args):
         return
     raw = _load(o.cfg) or {}
     marked = set(st.get("done") or [])
-    rest, auto, hand = [], [], []
+    import creation_checks as checks
+    from pathlib import Path
+    order = "0 1 2 3 4 5 5c 5b 6 6a 6b 6c 7 8".split()
+    def stages(e):
+        return (e["stage"] or "共通").split("・")
+    T.sort(key=lambda e: min(order.index(s) if s in order else len(order) for s in stages(e)))
+    if o.stage == "3":
+        print("段階3: PY upscale。基準画の変更後は拡大をやり直し、全身なら PY fullfit も再実行")
+        return
+    if o.stage:
+        T = [e for e in T if o.stage in stages(e)]
+        if not T:
+            sys.exit("該当する段階がありません: " + o.stage)
+    folder = checks.ROOT / "models" / o.char
+    plan = raw.get("creation") or {}
+    remaining = []
     for e in T:
         di = e.get("done_if") or {}
         ok = bool(di) and all(_has(raw, h) for h in di.get("has", [])) and all(os.path.isfile(os.path.join(o.work, f)) for f in di.get("files", []))
-        (auto if ok else hand if e["id"] in marked else rest).append(e)
-    print("やること・決めることの一覧（%s）。%s: 済み %d（道具が見た %d・印を付けた %d）・残り %d\n" % (
-        os.path.relpath(TODO_PATH, os.path.dirname(HERE)), o.char, len(auto) + len(hand), len(auto), len(hand), len(rest)))
-    for e in rest:
-        print("%s %s" % (e["id"], e["text"][:150] + ("…" if len(e["text"]) > 150 else "")))
-    print("\n全文は %s。済んだ・このキャラには要らない項目は: PY todo %s done <番号>..." % (TODO_PATH, o.char))
+        state = "済み" if ok or e["id"] in marked else "残り"
+        reason = ""
+        if e["id"] == "plan":
+            errors = checks.plan_errors(plan) if "creation" in raw else []
+            state = "残り" if errors else "済み"
+            reason = "・".join(errors)
+        if e["id"] in ("t03", "t13"):
+            if plan.get("scope") == "bust":
+                state = "対象外"
+            elif e["id"] == "t13":
+                model = checks.load(folder / "model.json")
+                if plan:
+                    issues = checks.structure(raw, model, folder)
+                    reason = "・".join(x for x in issues if not x.startswith("6b:"))
+                    ok = bool(model) and not reason
+                else:
+                    ok = bool(raw.get("body_ymax") and model.get("bodyPivot") and model.get("legIK"))
+                state = "済み" if ok else "残り"
+            elif plan:
+                state = "済み" if ok and checks.fit_current(Path(o.work)) else "残り"
+        if state == "残り":
+            remaining.append(e["id"])
+        if o.all or state == "残り":
+            print(f'{e["id"]} [{state}] {e["text"]}', reason)
+    print("残り %d 件" % len(remaining), "次は " + remaining[0] if remaining else "最終確認は PY ready " + o.char)

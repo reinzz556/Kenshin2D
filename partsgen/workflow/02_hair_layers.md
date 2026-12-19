@@ -1,5 +1,7 @@
 # 髪（段階 2・5b）
 
+style_review が有効で layer_ref が key のときは、chara.png で形、guide.png で範囲、承認画から切った paint.png で線・色・陰影を指定する。基準画を直接使う場合は chara.png が形と色を兼ねる。
+
 この章は、`partsgen/WORKFLOW.md`（本筋）から、髪を重ねる層で作る方法・髪のふち・髪と頭の飾りの割り当てを分けた物。本筋の段階の中で「髪」と書いてある所は、ここを読む。
 
 ## まちがえやすい所（`MASTER_PROMPT.md` から移した）

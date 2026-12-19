@@ -4,8 +4,8 @@
   python tools/release_check.py [--quick] [--models usagi,akuma,kuro] [--rebase]
 
   --quick   数秒で終わる物だけ（下の 1〜4）。ふだんの変更のあとに。
-  （標準）  全部（1〜8）。公開の前に。作業フォルダのある PC で、約 10 分（2 体）。
-  --models  確かめるモデル（標準は usagi,akuma,kuro）
+  （標準）  全部（1〜8）。公開の前に。作業フォルダのある PC で、所要時間はモデル数と PC による。
+  --models  確かめるモデル（標準は models/index.json の全モデル）
   --rebase  6 の基準の絵を、撮り直す（エンジンの見た目を、わざと変えたあとに）
 
   1 JS の文法（node --check。GitHub Actions の ci.yml と同じ範囲）と、エンジンの単体の確かめ（ボディトラッキングの値の向き bodypose_check.mjs・URL の指定の表 urlopts_check.mjs・体の姿勢の計算 pose_check.mjs・揺れ物 physics_check.mjs・ST の表 state_check.mjs）
@@ -19,7 +19,7 @@
   7 画面の操作（partsgen/tools/uicheck.mjs）
   8 撮影の処理が残っていないか（partsgen/tools/procs.ps1。Windows だけ）
 
-4〜6 は、作業フォルダ（partsgen/tools/kenv.py。描かせた絵のある所）があるモデルだけ。無ければ「飛ばした」。
+4・5 は、作業フォルダ（partsgen/tools/kenv.py。描かせた絵のある所）があるモデルだけ。無ければ「飛ばした」。
 撮影の道具（6・7）は、1 つずつ順に走らせる。始める前に、ほかの撮影が走っていれば、撮影は飛ばす。
 記録（WARN の数・基準の絵・各段の出力）は、作業フォルダの _release_check/ に置く（リポジトリには入れない）。
 このファイルは標準ライブラリだけで動く（4・5 は .venv の Python を呼ぶ）。
@@ -34,6 +34,8 @@ import kenv  # noqa: E402  作業フォルダの置き場所（標準ライブ�
 
 ENV = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUTF8="1")
 VPY = next((p for p in (os.path.join(ROOT, ".venv", "Scripts", "python.exe"), os.path.join(ROOT, ".venv", "bin", "python")) if os.path.isfile(p)), None)
+if not VPY and sys.prefix != sys.base_prefix:
+    VPY = sys.executable  # 展開した配布版は、起動元の仮想環境でも検査できる
 NODE = shutil.which("node")
 RESULTS = []          # (段, 確かめ, 結果, 一言)
 T0 = time.time()
@@ -104,23 +106,33 @@ PLACEHOLDER = {"public", "default", "runner", "user", "username", "you", "name",
 def git_hygiene():
     if not shutil.which("git") or not os.path.isdir(os.path.join(ROOT, ".git")):
         return say(3, "git の衛生", "飛ばし", "git のリポジトリではありません")
-    _, out = run(["git", "ls-files", "-ci", "--exclude-standard"])
-    ign = [l for l in out.splitlines() if l.strip()]
+    rc, out = run(["git", "ls-files", "-ci", "--exclude-standard"])
+    if rc:
+        return say(3, "git の衛生", "NG", out.strip()[:300])
+    ign = [l for l in out.splitlines() if l.strip() and not l.startswith("warning: ")]
     rc, out = run(["git", "grep", "-n", "-I", "-E", r"[A-Za-z]:[\\/]+Users[\\/]|/(Users|home)/[^/ ]+/", "--", ".", ":!vendor"])
+    if rc not in (0, 1):
+        return say(3, "git の衛生", "NG", out.strip()[:300])
     hits = []
     for l in out.splitlines():
         for m in PERSONAL.finditer(l):
             if (m.group(1) or m.group(2) or "").lower() not in PLACEHOLDER:
                 hits.append(l.split(":", 2)[0] + ":" + l.split(":", 2)[1]); break
-    _, st = run(["git", "status", "--porcelain"])
-    dirty = len([l for l in st.splitlines() if l.strip()])
+    rc, st = run(["git", "status", "--porcelain", "--untracked-files=all"])
+    if rc:
+        return say(3, "git の衛生", "NG", st.strip()[:300])
+    untracked = [l[3:] for l in st.splitlines() if l.startswith("?? ") and
+                 l[3:].startswith(("models/", "partsgen/tools/", "partsgen/chars/", "partsgen/workflow/", "tools/", "js/"))]
+    dirty = len([l for l in st.splitlines() if l.strip() and not l.startswith("warning: ")])
     note = []
+    if untracked:
+        note.append("配布対象の未追跡ファイル: " + "・".join(untracked[:5]))
     if ign:
         note.append("入れないはずのファイルが追跡されている: " + "・".join(ign[:5]))
     if hits:
         note.append("手元のパスがある: " + "・".join(hits[:5]))
     note.append("コミットしていない変更 %d 件" % dirty if dirty else "コミットしていない変更なし")
-    say(3, "git の衛生", "NG" if (ign or hits) else "ok", "。".join(note))
+    say(3, "git の衛生", "NG" if (ign or hits or untracked) else "ok", "。".join(note))
 
 
 def tool_units(logd):
@@ -197,7 +209,7 @@ def export_compare(models, logd):
             say(5, label, "飛ばし", "作業フォルダがありません"); continue
         alias = m + "_rc"
         dst, bat = os.path.join(ROOT, "models", alias), os.path.join(ROOT, "start_%s.bat" % alias)
-        if os.path.exists(dst) or os.path.exists(bat):
+        if any(os.path.lexists(p) for p in (dst, dst + ".new", bat)):
             say(5, label, "NG", "前の試し（models/%s か start_%s.bat）が残っています。中を見て、消してから" % (alias, alias)); continue
         try:
             log = os.path.join(logd, "5_export_%s.txt" % m)
@@ -237,7 +249,7 @@ def procs_count():
         return None
     rc, out = run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", os.path.join(PT, "procs.ps1")], timeout=120)
     g = re.search(r"撮影の処理: (\d+)", out)
-    return int(g.group(1)) if g else -1
+    return int(g.group(1)) if not rc and g else -1
 
 
 def regress(models, rc_dir, logd, rebase):
@@ -252,17 +264,20 @@ def regress(models, rc_dir, logd, rebase):
         shutil.rmtree(out_dir, ignore_errors=True)
         rc, out = run([VPY, "-I", os.path.join(PT, "regress.py"), "shoot", m, out_dir], os.path.join(logd, "6_shoot_%s.txt" % m), timeout=900)
         n = len(glob.glob(os.path.join(out_dir, "*.png")))
-        if rc or n == 0:
-            say(6, label, "NG", "撮れませんでした（記録: %s）" % os.path.join(logd, "6_shoot_%s.txt" % m)); continue
+        if rc or n != 64:
+            say(6, label, "NG", "撮影結果 %d/64 枚（記録: %s）" % (n, os.path.join(logd, "6_shoot_%s.txt" % m))); continue
         if make_base:
             say(6, label, "記録", "基準を %d 枚撮った（比べていない）: %s" % (n, base)); continue
         shutil.rmtree(diffd, ignore_errors=True)
-        _, out = run([VPY, "-I", os.path.join(PT, "regress.py"), "compare", base, now, "--out", diffd], os.path.join(logd, "6_compare_%s.txt" % m), timeout=600)
+        rc, out = run([VPY, "-I", os.path.join(PT, "regress.py"), "compare", base, now, "--out", diffd], os.path.join(logd, "6_compare_%s.txt" % m), timeout=600)
         bad = []
         for l in out.splitlines():
             g = re.match(r"(DIFF|MISSING|SIZE)\s+(\S+)", l)
             if g:
                 bad.append(g.group(2)[:-4] if g.group(2).endswith(".png") else g.group(2))
+        if not bad and (rc or len(re.findall(r"^same\s+", out, re.M)) != n):
+            say(6, label, "NG", "比較が完了しませんでした（記録: %s）" % os.path.join(logd, "6_compare_%s.txt" % m))
+            continue
         # demo_* も比べる（regress.py が seed=1 を付けて撮るので、乱数も毎回同じ。前は乱数のため demo_* を除いていた）。
         # seed を付ける前に撮った基準では demo_* がちがうので、一度 --rebase で撮り直す
         say(6, label, "NG" if bad else "ok",
@@ -286,28 +301,46 @@ def uicheck(models, rc_dir, logd):
 def main():
     ap = argparse.ArgumentParser(description="公開の前の確かめを、順に走らせて、1 つの表にまとめる")
     ap.add_argument("--quick", action="store_true", help="数秒で終わる物だけ（1〜4）")
-    ap.add_argument("--models", default="usagi,akuma,kuro")
+    ap.add_argument("--models", help="対象名をカンマ区切りで指定。省略時は同梱の全モデル")
+    ap.add_argument("--run-name", help="基準と結果を _release_check/<名前>/ に分ける（例 v2-rc1）")
     ap.add_argument("--rebase", action="store_true", help="64 姿勢の基準を撮り直す")
     o = ap.parse_args()
-    models = [m for m in o.models.split(",") if m]
+    try:
+        with open(os.path.join(ROOT, "models", "index.json"), encoding="utf-8") as f:
+            bundled = [item["name"] for item in json.load(f)["models"]]
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        ap.error("models/index.json を確認してください: %s" % exc)
+    models = o.models.split(",") if o.models is not None else bundled
+    if not models or any(not isinstance(m, str) or not re.fullmatch(r"[A-Za-z0-9_-]+", m) for m in models) or len(set(models)) != len(models):
+        ap.error("モデル名には英数字・_・- を使ってください")
     for m in models:
         if not os.path.isfile(os.path.join(ROOT, "models", m, "model.json")):
             sys.exit("models/%s/model.json がありません" % m)
     base, why = kenv.work_base_info()
     rc_dir = os.path.join(base, "_release_check") if base else os.path.join(tempfile.gettempdir(), "keshin2d_release_check")
+    if o.run_name:
+        if not re.fullmatch(r"[A-Za-z0-9_-]+", o.run_name) or o.run_name.lower() in ("logs", "regress", "ui"):
+            ap.error("記録名には英数字・_・- を使い、logs・regress・ui は避けてください")
+        rc_dir = os.path.join(rc_dir, o.run_name)
     logd = os.path.join(rc_dir, "logs")
-    shutil.rmtree(logd, ignore_errors=True)
     print("確かめ（%s）: %s。記録: %s\n" % ("--quick" if o.quick else "全部", "・".join(models), rc_dir), flush=True)
 
     js_syntax()
     check_repo(logd)
     git_hygiene()
     tool_units(logd)
+    if VPY and os.path.isfile(VPY):
+        rc, out = run([VPY, "-I", os.path.join(PT, "verify_check.py")], os.path.join(logd, "3_verify_check.txt"), timeout=120)
+        say(3, "新規制作の検査", "NG" if rc else "ok", out[-300:] if rc else "")
+    else:
+        say(3, "新規制作の検査", "飛ばし", ".venv がありません")
     calib(models, rc_dir, logd)
     if not o.quick:
         export_compare(models, logd)
         n = procs_count()
-        if n:     # None（Windows 以外）と 0 は、撮影してよい
+        if n == -1:
+            say(6, "撮影", "NG", "撮影の処理を確認できません。procs.ps1 の権限を確認してください")
+        elif n:     # None（Windows 以外）と 0 は、撮影してよい
             say(6, "撮影", "NG", "始める前に、ほかの撮影の処理が %s 個走っています。終わってから（partsgen/tools/procs.ps1）" % n)
         else:
             regress(models, rc_dir, logd, o.rebase)
@@ -324,7 +357,10 @@ def main():
     for st, name, state, note in RESULTS:
         print("%2d  %s  %s" % (st, pad(name, 18), state))
     mins = (time.time() - T0) / 60
-    head = "NG %d 件" % len(ng) if ng else "全部 ok" + ("（飛ばした段が %d つ）" % len(skipped) if skipped else "")
+    recorded = sum(r[2] == "記録" for r in RESULTS)
+    head = "NG %d 件" % len(ng) if ng else ("実施分 ok" if skipped or recorded else "全部 ok")
+    if skipped or recorded:
+        head += "（未実施 %d 件・基準作成のみ %d 件）" % (len(skipped), recorded)
     print("\n%s（%.1f 分。各段の出力: %s）" % (head, mins, logd))
     sys.exit(1 if ng else 0)
 
