@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
-# build2.py の段階: レイヤーの絵を書き出す（髪飾りのピン分け・pin_eyes を含む）
-# build2.py が、ほかの段階と同じ名前の場所（globals）で、順に実行する（ここだけで単独には動かない）。
-# もとは build2.py の 2154〜2326 行目（Unlimited のリファクタリングの段階 1 で、書き方を変えずに分けた）
+# tahap build2.py: Ekspor gambar lapisan (termasuk pembagian pin hiasan rambut dan pin_eyes)
+# build2.py dijalankan secara berurutan di lokasi bernama sama (global) dengan tahapan lainnya (tidak berjalan secara independen di sini).
+# Awalnya baris 2154-2326 dari build2.py (dipisahkan pada tahap 1 dari refactoring Tanpa Batas tanpa mengubah gaya penulisan)
 
 layers, alpha_of = [], {}
-PIN_PIECES = {}                          # ピンごとに分けた髪飾りの、付いている点（モデルの座標。pin_split）
-PIN_EYES_META = []                       # ピンの飾りの目（pin_eyes）。エンジンの model.pinEyes.items
+PIN_PIECES = {}                          # Titik tempel hiasan rambut dibagi menjadi pin (koordinat model. pin_split)
+PIN_EYES_META = []                       # Sematkan mata hiasan (pin_eyes). Model mesin.pinEyes.item
 PIN_EYES_CFG = CHAR.get("pin_eyes") or None
 
 
@@ -17,7 +17,7 @@ def pin_eyes_split_(rp_, apc_):
     n_, lab_, st_, cen_ = cv2.connectedComponentsWithStats(dark_, connectivity=4)
     if n_ < 3:
         return None
-    big_ = 1 + int(np.argmax(st_[1:, cv2.CC_STAT_AREA]))              # いちばん大きい塊 = 外の輪郭線
+    big_ = 1 + int(np.argmax(st_[1:, cv2.CC_STAT_AREA]))              # Potongan terbesar = kontur luar
     h_, w_ = dark_.shape
     cands_ = []
     for j_ in range(1, n_):
@@ -51,7 +51,7 @@ for i, (name, path, src, hidden, *ex) in enumerate(spec):
     fn = "L%03d.png" % i
     opt = ex[0] if ex else {}
     OP, BL = opt.get("opacity", 1.0), opt.get("blend", "normal")
-    if src is None:                      # エンジンが名前で探すので、透明の小さな画像を置く
+    if src is None:                      # Mesin mencari berdasarkan nama, jadi masukkan gambar transparan kecil
         cv2.imwrite(os.path.join(out, "parts", fn), np.zeros((4, 4, 4), np.uint8))
         layers.append(dict(id=i, name=name, path=path, src=fn, x=1498, y=1000, w=4, h=4, opacity=OP,
                            blend=BL, clip=False, hidden=hidden))
@@ -62,7 +62,7 @@ for i, (name, path, src, hidden, *ex) in enumerate(spec):
         ys_, xs_ = np.where(a_ > 0.004)
         if len(ys_):
             cx0, cy0, cx1, cy1 = xs_.min(), ys_.min(), xs_.max() + 1, ys_.max() + 1
-            # モデルの絵の範囲（左右 0〜OW+PADX、上は余白まで、下は YMAX）からはみ出す分は切る
+            # Potong bagian yang menonjol dari rentang gambar model (kiri dan kanan 0 ke OW+PADX, atas ke margin, bawah ke YMAX)
             gx0, gy0 = max(x0 + cx0, 0), max(y0 + cy0, 0)
             gx1, gy1 = min(x0 + cx1, OW + PADX), min(y0 + cy1, YMAX + PADY)
             if gx1 > gx0 and gy1 > gy0:
@@ -81,8 +81,8 @@ for i, (name, path, src, hidden, *ex) in enumerate(spec):
         continue
     rgb, a = place(*src)
     if name == LAYER_NAMES["pin"] and CHAR.get("pin_split"):
-        # 髪飾りを、ピンごとの層に分ける（char.json の pin_split: true。書かなければ前と同じ 1 枚）。エンジンが、1 本ずつ、
-        # 留めている房に付いた固い板として動かす（model.json の rigidPins）。1 枚のままだと、左右のピンが 1 つの基準点で動き、髪とずれた
+        # Bagilah hiasan rambut menjadi beberapa lapisan untuk setiap pin (pin_split: true di char.json; jika tidak ditulis akan sama seperti sebelumnya). Satu mesin pada satu waktu,
+        # Bertindak sebagai pelat kaku yang dipasang pada rumbai yang diikat (rigidPins di model.json). Jika Anda membiarkannya, peniti kiri dan kanan akan bergerak pada satu titik acuan sehingga menyebabkan keduanya tidak sejajar dengan rambut Anda.
         m_ = cv2.dilate((a > 0.25).astype(np.uint8), ell(7))
         n_, lab_, st_, _ = cv2.connectedComponentsWithStats(m_, connectivity=8)
         k_ = 0
@@ -97,8 +97,8 @@ for i, (name, path, src, hidden, *ex) in enumerate(spec):
             nm_, fn_ = "髪飾り%d" % k_, "L%03d_%d.png" % (i, k_)
             pe_res_ = None
             if PIN_EYES_CFG and nm_ in (PIN_EYES_CFG.get("pins") or []):
-                # char.json の pin_eyes（書かなければ、しない = 前と同じ）: ピンの飾りの目を、別のレイヤー（<名前>目）に分け、ピンの目の所は白で埋める。
-                # エンジンが、目だけを動かす（きょろきょろ・まばたき。model.pinEyes）
+                # pin_eyes di char.json (jika tidak ditulis jangan = sama seperti sebelumnya): Bagilah mata hiasan pin ke dalam layer lain (mata <名前>) dan isi mata pin dengan warna putih.
+                # Mesin hanya menggerakkan mata (berguling/berkedip. model.pinEyes)
                 pe_res_ = pin_eyes_split_(rgb[y0:y1, x0:x1].astype(np.float32), ap_[y0:y1, x0:x1])
                 if pe_res_ is None:
                     print("pin_eyes: %s の目が見つかりません" % nm_)
@@ -110,7 +110,7 @@ for i, (name, path, src, hidden, *ex) in enumerate(spec):
             layers.append(dict(id=10000 + i * 20 + k_, name=nm_, path=path, src=fn_, x=int(x0) - PADX, y=int(y0) - PADY, w=int(x1 - x0), h=int(y1 - y0),
                                opacity=OP, blend=BL, clip=False, hidden=hidden))
             alpha_of[nm_] = (ap_[y0:y1, x0:x1].copy(), int(x0) - PADX, int(y0) - PADY)
-            PIN_PIECES[nm_] = [round((x0 + x1) / 2.0 - PADX, 1), round((y0 + y1) / 2.0 - PADY, 1)]   # 付いている点 = ピンのまん中
+            PIN_PIECES[nm_] = [round((x0 + x1) / 2.0 - PADX, 1), round((y0 + y1) / 2.0 - PADY, 1)]   # Titik terlampir = bagian tengah pin
             if not hidden:
                 comp = comp * (1 - ap_[..., None]) + rgb * ap_[..., None]
                 ca = ca + ap_ * (1 - ca)
@@ -132,7 +132,7 @@ for i, (name, path, src, hidden, *ex) in enumerate(spec):
                                       "tilt": round(float(np.arctan2(cy1_ - cy0_, cx1_ - cx0_)), 4), "halfGap": round(float(np.hypot(cx1_ - cx0_, cy1_ - cy0_)) / 2, 1)})
                 print("pin_eyes: %s 目の中心 %s 傾き %.1f° 間 %.1f" % (nm_, PIN_EYES_META[-1]["center"], np.degrees(PIN_EYES_META[-1]["tilt"]), 2 * PIN_EYES_META[-1]["halfGap"]))
                 if os.environ.get("EXTRAS_DIR"):
-                    # 確認の絵: もとの絵｜目を白で埋めた絵｜目を横へずらした絵（+12, −5）｜まばたき（目ごとに、縦 0.2 倍・横 1.15 倍）
+                    # Gambar konfirmasi: Gambar asli | Gambar dengan mata penuh warna putih | Gambar dengan mata digeser ke samping (+12, -5) | Berkedip (0,2x vertikal dan 1,15x horizontal untuk setiap mata)
                     apc2_ = ap_[y0:y1, x0:x1][..., None]
                     hh2_, ww2_ = ea_.shape
 
@@ -166,7 +166,7 @@ for i, (name, path, src, hidden, *ex) in enumerate(spec):
     cv2.imwrite(os.path.join(out, "parts", fn), rgba(rgb[y0:y1, x0:x1], a[y0:y1, x0:x1]))
     layers.append(dict(id=i, name=name, path=path, src=fn, x=int(x0) - PADX, y=int(y0) - PADY, w=int(x1 - x0), h=int(y1 - y0),
                        opacity=OP, blend=BL, clip=False, hidden=hidden))
-    # 切り出した範囲だけ保持する。ビューのままだと各層の全身サイズの配列が残る。
+    # Pertahankan hanya rentang potongannya. Jika Anda membiarkannya tetap terlihat, array ukuran keseluruhan setiap lapisan akan tetap ada.
     alpha_of[name] = (a[y0:y1, x0:x1].copy(), int(x0) - PADX, int(y0) - PADY)
     if not hidden and BL == "normal":
         aa = a * OP

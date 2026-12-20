@@ -1,18 +1,17 @@
 # -*- coding: utf-8 -*-
-"""PC ごとに違う場所の決め方（作業フォルダ・一時フォルダ・Codex CLI）。pipeline.py・hairdraw.py ほかが、同じ決め方を使う。
+"""Cara menentukan lokasi berbeda untuk setiap PC (folder kerja, folder sementara, Codex CLI). pipeline.py, hairdraw.py, dan lainnya menggunakan metode keputusan yang sama.
 
-作業フォルダの置き場所（キャラごとのフォルダの親）は、次の順で決める:
-  1. 環境変数 KESHIN2D_WORK（英数字だけのパスにする）
-  2. Windows: %LOCALAPPDATA%\\keshin2d_work    ほかの OS: ~/keshin2d_work
-  3. 2 のパスに日本語などの文字が入るとき（Windows のユーザー名が日本語、など）:
-     Windows: %PUBLIC%\\keshin2d_work（ふつうは C:\\Users\\Public\\keshin2d_work）→ %SystemDrive%\\keshin2d_work
-     ほかの OS: /var/tmp/keshin2d_work
-英数字だけにするのは、OpenCV（cv2.imread・imwrite）と Real-ESRGAN が、日本語のパスを読めないため。
-リポジトリそのものは、日本語や空白を含むパスに置いてよい（道具は、絵を作業フォルダで読み書きする）。
+Lokasi folder kerja (induk folder masing-masing karakter) ditentukan dalam urutan berikut:
+  1. Variabel lingkungan KESHIN2D_WORK (Jadikan jalur hanya karakter alfanumerik)
+  2. Windows: %LOCALAPPDATA%\\keshin2d_work OS lain: ~/keshin2d_work
+  3. Jika jalur pada langkah 2 berisi karakter Jepang (misalnya, nama pengguna Windows adalah bahasa Jepang):
+     Windows: %PUBLIC%\\keshin2d_work (biasanya C:\\Users\\Public\\keshin2d_work) → %SystemDrive%\\keshin2d_work
+     OS lain: /var/tmp/keshin2d_work
+Alasan untuk hanya menggunakan karakter alfanumerik adalah karena OpenCV (cv2.imread/imwrite) dan Real-ESRGAN tidak dapat membaca jalur bahasa Jepang.
+Repositori itu sendiri dapat ditempatkan di jalur yang menyertakan karakter atau spasi Jepang (alat membaca dan menulis gambar di folder kerja).
 
-道具は -I（ほかの設定や、今いるフォルダのファイルを読まない）で動かすので、使う側は
-sys.path.insert(0, <このフォルダ>) をしてから import kenv する。
-"""
+Alat ini berjalan dengan -I (tidak membaca pengaturan atau file lain di folder saat ini), jadi pengguna harus melakukannya
+Lakukan sys.path.insert(0, <このフォルダ>) lalu impor kenv."""
 import glob, os, shutil, sys, tempfile
 
 NAME = "keshin2d_work"
@@ -87,5 +86,5 @@ def codex_exe():
         return os.environ["CODEX_EXE"]
     c = glob.glob(os.path.join(os.environ.get("LOCALAPPDATA", ""), "OpenAI", "Codex", "bin", "*", "codex.exe")) if os.environ.get("LOCALAPPDATA") else []
     if c:
-        return max(c, key=os.path.getmtime)          # 作った時点では、npm で入れた版は画像生成が動かなかった
+        return max(c, key=os.path.getmtime)          # Pada saat pembuatan, pembuatan gambar tidak berfungsi pada versi yang diinstal dengan npm.
     return shutil.which("codex")

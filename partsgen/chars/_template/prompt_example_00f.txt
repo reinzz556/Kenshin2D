@@ -1,31 +1,31 @@
-添付した画像 src.png（作業フォルダにも同じものがあります）は、あるキャラクターの絵です。キャンバスは、描いてほしい絵と同じ縦長 2:3 です（元の絵が 2:3 でないときは、道具が、元の絵を縮めずにキャンバスのまん中に置き、まわりを背景の色で埋めてあります）。
+Gambar terlampir src.png (yang sama juga ada di folder kerja) adalah gambar karakter tertentu. Kanvas memiliki rasio aspek 2:3 yang sama dengan gambar yang ingin Anda gambar (jika gambar aslinya bukan 2:3, alat akan menempatkan gambar asli di tengah kanvas tanpa mengecilkannya dan mengisinya dengan warna latar belakang).
 
-画像生成ツール（image generation）を使って、この絵を、**できるだけそのまま保ち、下に書いた所だけを直した絵**を 1 枚だけ描き、作業フォルダに {OUT}.png という名前で保存してください。描き直しではなく、**元の絵の最小限の手直し**です。
+Gunakan alat pembuat gambar untuk menggambar satu gambar saja dari gambar ini, jaga agar tetap utuh dan koreksi hanya bagian yang tertulis di bawah, dan simpan di folder kerja Anda sebagai {OUT}.png. Ini bukan pengecatan ulang, melainkan **sedikit retouching pada gambar aslinya**.
 
-## そのまま保つもの（元の絵 src.png のとおり）
+## Apa yang harus disimpan apa adanya (sesuai gambar asli src.png)
 
-- **キャンバスの中のキャラの位置と大きさ。** 頭のてっぺん・あご・肩・服のすそ・ひざ・足の先の高さを、src.png と同じにする。頭を大きくしたり、脚を短く・長くしたりしない（頭身を変えない）。まわりの余白は、余白のまま残す（キャラを大きくして、余白を埋めない）。
-- **立ち姿と雰囲気。** 片足に重心をのせた立ち方、肩や腰のわずかな傾き、ポケットに入れた手・腰に添えた手・軽く曲げた腕など、元の絵のポーズは、下の「直すところ」に当たらなければ、そのまま。左右対称や、まっすぐな直立に直さない。
-- **絵の密度。** 服のしわとたるみ、陰影の濃さ、線の強弱と密度、塗りの細かさ、色合い。平らなセル塗りや、簡単な線に描き直さない。
-- **デザイン。** 髪型・髪色・目の形（半目・つり目・まつげの太さも）・瞳の色・口の形（笑い方）・服・飾り・小物・靴。片側だけの飾りは、元の絵と同じ側に保つ。
+- **Posisi dan ukuran karakter dalam kanvas. ** Jadikan tinggi bagian atas kepala, dagu, bahu, ujung baju, lutut, dan jari kaki sama dengan src.png. Jangan memperbesar kepala atau memperpendek atau memanjangkan kaki (jangan mengubah kepala atau badan). Biarkan margin di sekitarnya apa adanya (buat karakternya lebih besar dan jangan mengisi marginnya).
+- **Postur dan suasana berdiri. **Pose-pose pada gambar asli, seperti berdiri dengan pusat gravitasi pada satu kaki, bahu dan pinggul sedikit miring, tangan di saku, tangan di pinggang, dan lengan sedikit ditekuk, harus tetap apa adanya kecuali sesuai dengan "perbaikan" di bawah. Jangan membuatnya simetris atau lurus tegak.
+- **Kepadatan gambar. **Pakaian berkerut dan kendur, gelapnya bayangan, kekuatan dan kepadatan garis, kehalusan isian, dan warna. Jangan menggambar ulang menjadi sel datar atau garis sederhana.
+- **desain. **Gaya rambut, warna rambut, bentuk mata (mata setengah, mata sipit, tebal bulu mata), warna mata, bentuk mulut (gaya tersenyum), pakaian, perhiasan, aksesoris, sepatu. Jika hiasan hanya pada satu sisi saja, simpanlah pada sisi yang sama dengan lukisan aslinya.
 
-## 直すところ（動かすために要る所だけ）
+## Apa yang harus diperbaiki (hanya apa yang diperlukan untuk membuatnya berfungsi)
 
-1. **顔（頭）は、真正面・垂直に起こす。** 首のかしげを起こし、左右の目の高さをそろえ、顔の中心線をまっすぐにする。見上げ・見下ろしの角度がついていれば、正面から見た顔にする。目は開いて正面を見る。口は閉じる（口の形・笑い方は、元の絵に寄せる）。
-2. **顔・髪・首の前に、手や小物を重ねない。** 重なっていれば、手・小物を、顔と首から外れた所へ動かす。
-3. **両脚が大きく交差していたり、くっついて左右を分けられなかったりするときだけ、軽く離す。** 太もも・ふくらはぎ・靴の左右のあいだに、わずかなすき間ができる程度でよい（肩幅に開いた直立にはしない）。
-4. 背景の落ち影・床の影・逆光の強いふちの光・背景のエフェクトだけを消す（服や体の陰影は消さない）。髪は、風になびかせない。
-5. 頭のてっぺん（耳・角・帽子・アホ毛のてっぺん）から足の先までが、キャンバスに入る。元の絵に、脚・足の先が描かれていないときは、元の絵の服・靴のデザインと頭身に合わせて、自然な長さで描き足す。
+1. **Pegang wajah (kepala) lurus ke depan dan vertikal. ** Miringkan leher, sejajarkan mata kiri dan kanan, serta luruskan garis tengah wajah. Jika Anda memiliki sudut melihat ke atas atau ke bawah, buatlah wajah Anda terlihat lurus. Buka matamu dan lihat lurus ke depan. Mulut tertutup (bentuk mulut dan cara tersenyum mirip dengan gambar aslinya).
+2. **Jangan menumpuk tangan atau benda kecil di depan wajah, rambut, atau leher Anda. ** Jika saling tumpang tindih, jauhkan tangan dan benda kecil dari wajah dan leher.
+3. **Hanya jika kedua kaki disilangkan atau berdekatan dan tidak dapat dipisahkan, pisahkan dengan hati-hati. ** Beri jarak kecil saja antara paha, betis, dan sepatu kiri dan kanan (jangan berdiri tegak, dibuka selebar bahu).
+4. Hilangkan hanya bayangan latar belakang, bayangan lantai, tepi cahaya latar yang kuat, dan efek latar belakang (jangan hapus bayangan pakaian atau badan). Jangan biarkan rambutmu tertiup angin.
+5. Kanvas menutupi segala sesuatu mulai dari bagian atas kepala (telinga, tanduk, topi, bagian atas ahoge) hingga ujung kaki. Jika bagian kaki dan jari kaki tidak digambar pada gambar aslinya, gambarlah dengan panjang alami agar sesuai dengan desain pakaian dan sepatu pada gambar asli serta kepala dan badan.
 
-（ここに、このキャラの髪型・服・飾り・脚と靴のくわしい説明を書き足す。キャラごとに直したい所があれば、「直すところ」に足す。
-　腕を別のパーツとして揺らすキャラ（usagi のような腕の揺れ物）では、「両腕は体の横に自然に下ろす」を足す。揺らさないなら、ポケットの手などは、そのまま）
+(Tambahkan penjelasan rinci tentang gaya rambut, pakaian, dekorasi, kaki, dan sepatu karakter ini di sini. Jika ada area yang ingin Anda perbaiki untuk setiap karakter, tambahkan ke bagian ``Penyesuaian''.)
+Untuk karakter yang mengayunkan lengannya sebagai bagian terpisah (menggoyangkan lengan seperti usagi), tambahkan ``kedua lengan jatuh secara alami ke sisi tubuh''. Jika Anda tidak mengocoknya, simpan tangan Anda di saku apa adanya)
 
-## 決まり
+## Aturan
 
-1. 必ず画像生成ツールで描いてください。Python などのコードで切り抜く・貼り合わせる・塗りつぶす・図形を描く・拡大縮小する方法は使わないでください。コードを使ってよいのは、生成された画像ファイルを指定の名前で保存し直すときだけです。
-2. キャンバスは縦長 2:3（1024×1536）です。
-3. 背景は透過にしてください。透過にできないときは単色の緑 #00FF00 で塗ってください（白い髪・服のキャラでは、白や灰色の背景にしない）。影・床・文字は入れないでください。
-4. キャラクターは 1 人だけ、1 つの絵だけを描いてください（設定画のように複数並べない）。
-5. 描くのは 1 回だけです。生成された画像のアルファ（不透明度）が 0 の所は、色が残っていても透過です。
+1. Pastikan untuk menggambar menggunakan alat pembuat gambar. Harap jangan menggunakan metode seperti memotong, menempel, mengisi, menggambar, atau menskalakan menggunakan kode seperti Python. Kode tersebut hanya dapat digunakan untuk menyimpan file gambar yang dihasilkan dengan nama yang ditentukan.
+2. Ukuran kanvas 2:3 (1024 x 1536).
+3. Jadikan latar belakang transparan. Jika Anda tidak bisa membuatnya transparan, catlah dengan satu warna hijau #00FF00 (untuk karakter dengan rambut dan pakaian putih, jangan gunakan latar belakang putih atau abu-abu). Harap jangan menyertakan bayangan, lantai, atau teks.
+4. Harap menggambar hanya satu karakter dan satu gambar (jangan menyusun banyak gambar seperti gambar pengaturan).
+5. Hanya menggambar sekali. Jika alpha (opacity) dari gambar yang dihasilkan adalah 0, gambar akan tetap transparan meskipun ada warna yang tersisa.
 
-最後に、保存したファイルの場所と、画像生成ツールで描いたかどうかを 2〜3 行で報告してください。ほかのファイルは作らないでください。
+Terakhir, dalam beberapa baris, beri tahu kami lokasi file yang Anda simpan dan apakah Anda menggambarnya dengan generator gambar. Tolong jangan membuat file lain.

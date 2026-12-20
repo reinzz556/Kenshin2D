@@ -1,24 +1,24 @@
-添付した 1 枚（nekomimi.png。作業フォルダにも同じものがあります）は、あるキャラクター（頭にネコの耳が生えた、パンクな服の少年。髪は、黒と、明るいクリーム色（金髪）に分かれています）の、頭の右上を拡大した絵です。大きなネコの耳が 1 つ写っています: 外側（裏）は、明るいクリーム色（金髪と同じ色）で、ふちは太い黒の輪郭線。とがった先は、絵の上（少し右）にあります。耳の内側（頭の中心に向いた側。絵の左）には、黒い面が、ふちに沿って帯のように入っています。その内側に、白〜薄い灰色のふわふわの毛（とがった毛束）が、下へ広がっています。絵の下と左には、クリーム色の髪の毛束と、黒い髪、緑のメッシュの一部が写っています。くすんだ青灰色は背景です。
+Gambar terlampir (nekomimi.png, yang juga ada di folder kerja Anda) adalah gambar yang diperbesar dari sudut kanan atas kepala karakter tertentu (anak laki-laki dengan telinga kucing di kepalanya, mengenakan pakaian punk. Rambutnya terbagi menjadi hitam dan krem ​​​​muda (pirang)). Terlihat salah satu telinga kucing besar: bagian luar (punggung) berwarna krem ​​​​muda (warnanya sama dengan rambut pirang), dengan garis hitam tebal di sekeliling tepinya. Ujung runcingnya ada di bagian atas gambar (agak ke kanan). Pada bagian dalam telinga (sisi menghadap tengah kepala, di sebelah kiri gambar), terdapat pita hitam di sepanjang tepinya. Di dalam, rambut halus berwarna putih hingga abu-abu muda (helaian rambut runcing) menyebar ke bawah. Di bagian bawah dan kiri gambar, Anda dapat melihat sehelai rambut berwarna krem, sebagian rambut hitam, dan sebagian jaring berwarna hijau. Warna biru keabu-abuan kusam menjadi latar belakangnya.
 
-画像生成ツール（image generation）を使って、次の絵を 1 枚だけ描き、作業フォルダに 43_nekomimi_r.png という名前で保存してください。
+Gunakan alat pembuat gambar untuk menggambar gambar berikut dan simpan di folder kerja Anda sebagai 43_nekomimi_r.png.
 
-## 描く絵: 43_nekomimi_r（耳 1 つだけを、大きくきれいに描いた絵）
+## Gambar untuk digambar: 43_nekomimi_r (gambar besar dan indah hanya satu telinga)
 
-添付の絵から、耳だけを取り出して、同じ形・同じ色のまま大きく清書したものです。2D アバターのパーツとして使います（付け根を頭に固定して、髪の後ろに重ねます）。
+Saya hanya mengambil bagian telinga dari gambar terlampir dan mencetaknya ulang dalam ukuran besar, dengan bentuk dan warna yang sama. Gunakan itu sebagai bagian dari avatar 2D Anda (pasang alasnya di kepala Anda dan letakkan di belakang rambut Anda).
 
-- 残すもの: 耳 1 つの全部。明るいクリーム色の外側と、その淡いピンクがかった影。太い黒の輪郭線。内側の黒い帯。白〜薄い灰色のふわふわの毛の全部（とがった毛束と、毛の中の薄い灰色の影）。形・大きさ・傾き・毛束の数と向きと長さ・輪郭線・塗りは、添付の絵と同じにします。毛束を、増やさない・減らさない・丸めない。**耳の外形（とがった先の位置、左右のふちの傾き、耳の高さと幅の比）は、添付の絵の耳と、重ねたときにぴったり合う形にします。** 形を整え直しません（細くしない・とがらせない・丸くしない）。
-- 取り除くもの: 髪の全部（耳の下と左に重なる、クリーム色の毛束と、黒い髪。絵の左上の、黒い細い弧の毛束（アホ毛）。緑のメッシュ）、顔、目。
-- 描き足すもの（大事）: 添付の絵では、耳の付け根の側（絵の左下）が、髪に隠れています。このパーツは、添付の絵より**頭のてっぺんが低く丸い髪**の後ろに重ねるので、添付の絵で髪に隠れていた付け根が、かなり見えます。付け根を、次のように、**長く、欠けのない耳の形として**描き足します。(1) 耳の上のふち（とがった先から、絵の左へ下がっていく辺）（太い黒の輪郭線）は、髪に隠れる所で終わらせず、同じ太さ・同じ向き・同じカーブのまま、さらに耳の幅の 5 割ほど先まで延ばします。(2) 耳の外のふち（絵の右の辺）（太い黒の輪郭線）も、いちばん下で終わらせず、同じ向きのまま、さらに下へ、耳の高さの 3 割ほど延ばします。(3) その 2 本の輪郭線の間を、クリーム色の外側と、内側の黒い帯（帯は、同じ幅・同じ向きのまま続けます）で、すき間なく塗ります（内側の白い毛も、付け根の方へ、自然に続けます）。**付け根の端に、まっすぐな切り口・四角い角・丸くすぼめた端を作りません。** 描き足した先の端（絵の左下の端）は、髪の下に隠れるので、ぼかさず、塗りのままで終わってかまいません。
-- 耳の毛の毛先や、耳のふちに重なっていた髪は消して、毛先とふちを、欠けのない形で描きます。
-- 耳のほかは、全部透明にします。
+- Yang tersisa: Satu telinga utuh. Eksterior berwarna krem ​​​​cerah dengan bayangan merah muda pucat. Garis hitam tebal. pita hitam bagian dalam. Semua rambut halus berwarna putih hingga abu-abu muda (helai rambut runcing dan bayangan abu-abu muda di dalam rambut). Bentuk, ukuran, kemiringan, jumlah, arah, dan panjang helai rambut, garis luar, dan pewarnaannya harus sesuai dengan gambar terlampir. Jangan menambah, mengurangi, atau mengeritingkan rambut Anda. **Bentuk luar telinga (posisi ujung lancip, kemiringan tepi kiri dan kanan, perbandingan tinggi dan lebar telinga) harus sedemikian rupa sehingga pas dengan telinga pada gambar terlampir saat ditumpuk. ** Jangan dibentuk ulang (jangan dibuat lebih tipis, lebih tajam, atau lebih bulat).
+- Apa yang harus dihilangkan: Semua rambut (helaian rambut berwarna krem ​​​​yang tumpang tindih di bawah dan kiri telinga, dan rambut hitam. Helaian rambut busur hitam tipis (ahoge) di kiri atas gambar. Jaring hijau), wajah, dan mata.
+- Hal-hal yang perlu ditambahkan (penting): Pada gambar terlampir, pangkal telinga (kiri bawah gambar) disembunyikan oleh rambut. Bagian ini diletakkan di belakang rambut yang bagian atasnya lebih rendah dan bulat dari gambar terlampir, sehingga terlihat akar rambut yang tersembunyi oleh rambut pada gambar terlampir. Gambarlah alasnya sebagai telinga yang panjang dan kokoh, seperti yang ditunjukkan di bawah ini. (1) Tepi di atas telinga (tepi yang turun ke kiri gambar dari ujung runcing) (garis hitam tebal) tidak boleh berakhir di tempat yang tersembunyi oleh rambut, tetapi harus memiliki ketebalan, arah, dan lengkungan yang sama, dan harus diperpanjang hingga sekitar 50% lebar telinga. (2) Jangan akhiri tepi luar telinga (sisi kanan gambar) (garis hitam tebal) di bagian bawah, namun rentangkan lebih jauh ke bawah hingga sekitar 30% dari tinggi telinga, jaga agar tetap pada arah yang sama. (3) Warnai area di antara kedua garis luar dengan pita luar berwarna krem ​​​​dan pita hitam bagian dalam (jaga agar pita memiliki lebar dan arah yang sama) tanpa ada celah (rambut putih bagian dalam juga harus berlanjut secara alami ke arah pangkal). **Jangan membuat potongan lurus, sudut persegi, atau tepi membulat pada ujung alasnya. ** Tepi tambahan (tepi kiri bawah gambar) akan disembunyikan di bawah rambut, sehingga Anda dapat membiarkannya apa adanya tanpa mengaburkannya.
+- Hapus ujung bulu telinga dan rambut yang menutupi tepi telinga, lalu gambar ujung dan tepinya tanpa ada yang terkelupas.
+- Jadikan semuanya transparan kecuali telinga.
 
-## 決まり
+## Aturan
 
-1. 必ず画像生成ツール（image generation）で描いてください。Python などのコードで切り抜く・貼り合わせる・塗りつぶす・図形を描く方法は使わないでください。コードを使ってよいのは、生成された画像ファイルを指定の名前で保存し直すときだけです。
-2. キャンバスは正方形（幅 1024 × 高さ 1024）です。耳を 1 つだけ、添付の絵と同じ向き・同じ傾きのまま、耳の高さ（とがった先から、描き足した付け根の下の端まで）が、キャンバスの高さの約 85% になる大きさで描いてください。描き足す付け根（絵の左下）が、キャンバスの中に全部収まるように、耳の先を、キャンバスの右上寄りに置きます。回したり、形を整え直したりしないでください。
-3. 絵柄（線の太さの比率、塗り方、色、ハイライトの入れ方）は添付の絵と同じにしてください。左右を反転しないでください。
-4. 背景は透過にしてください。添付の絵のくすんだ青灰色は背景なので、描かないでください。影・文字・光のにじみは入れないでください。
-5. 線と塗りは、なめらかできれいにします。ふちのにじみ・ざらつき・ギザギザ・欠け・切れ端を入れないでください。白い毛も、透明にせず、不透明な白〜薄い灰色で、はっきり塗ります。
-6. 描くのは 1 回だけです。生成された画像のアルファ（不透明度）が 0 の所は、色が残っていても透過です。背景に光やもやが見えても、それは透明な画素の色が表示されているだけなので、描き直さないでください。
+1. Pastikan untuk menggambar menggunakan alat pembuat gambar. Harap jangan menggunakan metode seperti memotong, menempel, mengisi, atau menggambar bentuk menggunakan kode seperti Python. Kode tersebut hanya dapat digunakan untuk menyimpan file gambar yang dihasilkan dengan nama yang ditentukan.
+2. Kanvas berbentuk persegi (lebar 1024 x tinggi 1024). Gambarlah satu telinga saja, pertahankan arah dan kemiringan yang sama seperti gambar terlampir, sehingga tinggi telinga (dari ujung runcing ke tepi bawah alas yang Anda tambahkan) kira-kira 85% dari tinggi kanvas. Tempatkan ujung telinga di dekat kanan atas kanvas sehingga alas yang akan ditambahkan (kiri bawah gambar) seluruhnya berada di dalam kanvas. Jangan memutar atau membentuk kembali.
+3. Harap gunakan pola yang sama (rasio ketebalan garis, metode pengisian, warna, metode penyorotan) seperti gambar terlampir. Jangan membalik ke kiri dan ke kanan.
+4. Jadikan latar belakang transparan. Warna biru abu-abu kusam pada gambar terlampir adalah latar belakangnya, jadi mohon jangan digambar. Harap jangan menyertakan bayangan, teks, atau luntur cahaya.
+5. Garis dan isian harus halus dan bersih. Harap jangan menambahkan noda, kekasaran, tepi bergerigi, keripik, atau potongan apa pun pada tepinya. Untuk bulu berwarna putih jangan dibuat transparan, namun cat secara jelas dengan warna putih buram hingga abu-abu muda.
+6. Hanya menggambar sekali. Jika alpha (opacity) dari gambar yang dihasilkan adalah 0, gambar akan tetap transparan meskipun ada warna yang tersisa. Meskipun Anda melihat cahaya atau kabut di latar belakang, itu hanyalah warna piksel transparan, jadi jangan menggambar ulang.
 
-最後に、保存したファイルの場所を 1〜2 行で報告してください。ほかのファイルは作らないでください。
+Terakhir, laporkan lokasi file yang disimpan dalam satu atau dua baris. Tolong jangan membuat file lain.

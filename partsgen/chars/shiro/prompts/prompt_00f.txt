@@ -1,36 +1,36 @@
-添付した画像 src.png（作業フォルダにも同じものがあります）は、白い犬の耳としっぽのある青年のキャラクター「しろ」の絵です。キャンバスは、描いてほしい絵と同じ縦長 2:3 です（道具が、元の絵を縮めずにキャンバスのまん中に置き、まわりを背景の色で埋めてあります）。
+Gambar terlampir src.png (yang sama juga ada di folder kerja) adalah gambar karakter muda "Shiro" dengan telinga dan ekor anjing putih. Kanvas memiliki rasio aspek 2:3 yang sama dengan gambar yang ingin Anda gambar (alat ini menempatkan gambar asli di tengah kanvas tanpa mengecilkannya, dan mengisi sekelilingnya dengan warna latar belakang).
 
-画像生成ツール（image generation）を使って、この絵を、**できるだけそのまま保ち、下に書いた所だけを直した絵**を 1 枚だけ描き、作業フォルダに {OUT}.png という名前で保存してください。描き直しではなく、**元の絵の最小限の手直し**です。
+Gunakan alat pembuat gambar untuk menggambar satu gambar saja dari gambar ini, jaga agar tetap utuh dan koreksi hanya bagian yang tertulis di bawah, dan simpan di folder kerja Anda sebagai {OUT}.png. Ini bukan pengecatan ulang, melainkan **sedikit retouching pada gambar aslinya**.
 
-## そのまま保つもの（元の絵 src.png のとおり）
+## Apa yang harus disimpan apa adanya (sesuai gambar asli src.png)
 
-- **キャンバスの中のキャラの位置と大きさ。** 頭のてっぺん・あご・肩・服のすそ・ひざ・足の先の高さを、src.png と同じにする。頭を大きくしたり、脚を短く・長くしたりしない（頭身を変えない）。まわりの余白は、余白のまま残す（キャラを大きくして、余白を埋めない）。
-- **立ち姿と雰囲気。** 片足に重心をのせた、力の抜けた立ち方。肩と腰のわずかな傾き。画面左の腕は下ろして、太い袖口から指先が少し出て、太ももに触れている。画面右の手は、ジーンズのポケットに入れている。左右対称や、まっすぐな直立に直さない。
-- **絵の密度。** 服のしわとたるみ、陰影の濃さ、線の強弱と密度。簡単な線や、平らな塗りに描き直さない。
-- **線と塗り。** 線は黒に近い濃い灰茶で、外形は太め、内側は細く、強弱がある。塗りは、境目のはっきりしたセル塗り。影は、灰色がかった薄い藤色がほぼ 1 段で、面の中をぼかさない。粒状のざらつき・にじみ・光のもやは入れない。
-- **色。** 髪・耳・しっぽ・パーカーは、ごくわずかに暖かい白（RGB 248,243,242 前後）、影は灰色がかった薄い藤色（RGB 195,188,200 前後）。桃色・黄色・水色に寄せない。肌は明るく血色の薄い色（RGB 246,235,231 前後）で、ほほに赤みを入れない。首の影は、境目のはっきりした、くすんだ桃灰 1 色（RGB 203,170,173 前後）。
-- **顔つき。** 眠そうな半目（上まぶたが、瞳の上を広く隠す）。青紫の瞳に、縦長の黒い瞳孔と、小さな白い光。濃い灰茶の上まつげ、赤茶の目尻。白く細い眉。閉じた口は、細い 1 本の線の、余裕のある笑いで、両はしに小さな点がある。目を大きく見開かせない。幼くしない。
-- **髪。** 外はねの短い白い髪。両目の間へ下りる、先のとがった長い前髪。頭のてっぺんに、画面右へ巻く三日月形のアホ毛が 1 本。画面左の首の横で、くすんだ灰茶のひもを巻いて結んだ髪が 1 房、胸の前へ長く下りる。
-- **耳。** 頭の上に、白い大きな犬の耳が 2 つ。内側は薄い灰藤色で、付け根に白い毛。
-- **服と小物。** 大きめの白いパーカー（フードは背中側、首もとに V 字の切れ込み）。胸の左右に、先に留め具のある、平たい白いひもが 2 本。赤い首輪に、銀の四角いバックルと、小さな丸い穴 3 つ。灰青のジーンズ、すそは太く折り返し、足首が少し見える。白いハイカットのスニーカーに白いひも。
-- **しっぽ。** 白く太い、毛足の長いしっぽが 1 本。画面右の脚の後ろに、腰の下からすねの高さまで大きく見え、画面左の脚の後ろから、毛先だけが少し出る。
+- **Posisi dan ukuran karakter dalam kanvas. ** Jadikan tinggi bagian atas kepala, dagu, bahu, ujung baju, lutut, dan jari kaki sama dengan src.png. Jangan memperbesar kepala atau memperpendek atau memanjangkan kaki (jangan mengubah kepala atau badan). Biarkan margin di sekitarnya apa adanya (buat karakternya lebih besar dan jangan mengisi marginnya).
+- **Postur dan suasana berdiri. ** Cara berdiri santai dengan pusat gravitasi pada satu kaki. Sedikit kemiringan pada bahu dan pinggul. Lengannya di sisi kiri layar diturunkan, dan ujung jarinya sedikit keluar dari manset tebal dan menyentuh pahanya. Tangannya di sisi kanan layar ada di saku celana jeans. Jangan membuatnya simetris atau lurus tegak.
+- **Kepadatan gambar. **Pakaian kusut dan kendur, gelapnya bayangan, kuat dan padatnya garis. Jangan menggambar ulang dengan garis sederhana atau isian datar.
+- **Bariskan dan isi. **Garisnya berwarna coklat tua keabu-abuan, hampir hitam, tebal di bagian luar dan tipis di bagian dalam, dengan tingkat kekuatan yang bervariasi. Pewarnaannya penuh sel dengan batas yang jelas. Bayangannya hampir berupa satu lapisan warna ungu muda pucat dengan sedikit warna abu-abu, dan tidak menutupi bagian dalam permukaan. Jangan sertakan kekasaran kasar, berdarah, atau kabut tipis.
+- **warna. ** Rambut, telinga, ekor, dan hoodie berwarna putih agak hangat (sekitar RGB 248.243.242), dan bayangannya berwarna ungu muda pucat dengan sedikit abu-abu (sekitar RGB 195.188.200). Hindari warna pink, kuning, dan biru muda. Kulitnya cerah dan pucat (sekitar RGB 246.235.231), tanpa ada kemerahan di pipinya. Bayangan di bagian leher berwarna abu-abu peach kusam dengan batas jelas (sekitar RGB 203.170.173).
+- **Menghadapi. ** Setengah mata mengantuk (kelopak mata atas menutupi area luas di atas mata). Mata biru keunguannya memiliki pupil hitam vertikal dan cahaya putih kecil. Bulu mata bagian atas berwarna abu-abu kecokelatan, sudut luar berwarna merah kecokelatan. Alisnya putih dan tipis. Mulut yang tertutup berupa garis tunggal tipis dengan senyuman santai, dan terdapat titik-titik kecil di setiap sisinya. Aku tidak bisa membuka mataku lebar-lebar. Jangan menjadikannya muda.
+- **rambut. ** Rambut putih pendek dengan ikal. Poni panjang dan lancip yang jatuh di antara kedua mata. Ada satu ahoge berbentuk bulan sabit di bagian atas kepala yang melengkung di sebelah kanan layar. Di sisi kiri layar, di samping lehernya, sehelai rambut panjang yang diikat dengan benang abu-abu kecokelatan jatuh di depan dadanya.
+- **Telinga. ** Dua telinga anjing putih besar di kepala. Bagian dalamnya berwarna abu-abu-ungu pucat dengan bulu-bulu putih di bagian dasarnya.
+- **Pakaian dan aksesoris. ** Hoodie putih besar (tudung di bagian belakang, lekukan berbentuk V di leher). Di kedua sisi dada ada dua tali putih datar dengan pengikat di ujungnya. Kerah merah dengan gesper perak persegi dan tiga lubang bundar kecil. Dia mengenakan celana jins abu-abu biru, yang ujungnya dinaikkan tebal, memperlihatkan sedikit bagian pergelangan kakinya. Sepatu kets putih berpotongan tinggi dengan tali putih.
+- **Ekor. **Satu ekor tebal, putih, dan berbulu panjang. Bagian belakang kaki di sisi kanan layar tampak besar, mulai dari bawah pinggang hingga setinggi tulang kering, dan hanya ujung rambut yang sedikit menonjol dari bagian belakang kaki di sisi kiri layar.
 
-## 直すところ（動かすために要る所だけ）
+## Apa yang harus diperbaiki (hanya apa yang diperlukan untuk membuatnya berfungsi)
 
-1. **顔（頭）は、真正面・垂直に起こす。** 今は、約 10 度かしげている。首のかしげを起こし、左右の目の高さをそろえ、顔の中心線をまっすぐにする。耳・髪・アホ毛も、頭と一緒に起こす。目は半目のまま、正面を見る。口は閉じたまま、笑い方は元の絵に寄せる。
-2. **画面左の犬の耳の先**は、元の絵の上のふちで切れている。画面右の耳と同じ大きさ・同じ形の、とがった先まで描き足す（上の余白の中に入る）。
-3. **人の耳は描かない。** 元の絵では、横の髪の下に人の耳が少し見えるが、このキャラの耳は、頭の上の犬の耳だけにする。そこは、まわりの白い髪で埋める。
-4. **両脚の、くっついた所を、軽く離す。** 元の絵では、すねと靴が重なっている。太もも・すね・靴の左右のあいだに、わずかなすき間ができるだけ離す（肩幅に開いた直立にはしない）。左右の靴は、どちらも全体が見える。
-5. **奥の脚（画面左のすねと靴）にかかった、青い影のかぶせ**だけを取る。画面右の脚と同じ明るさの灰青のジーンズと、白い靴にする（しわの影は残す）。
-6. 背景と、床の影は消す。髪は、風になびかせない。
-7. 耳の先から靴の底までが、キャンバスに入る。
+1. **Pegang wajah (kepala) lurus ke depan dan vertikal. **Sekarang suhunya sekitar 10 derajat lebih tinggi. Miringkan leher, sejajarkan mata kiri dan kanan, dan luruskan garis tengah wajah. Angkat telinga, rambut, dan ahoge beserta kepalanya. Jagalah mata Anda setengah tertutup dan lihat lurus ke depan. Tutup mulut Anda dan tersenyumlah lebih dekat ke gambar aslinya.
+2. **Ujung telinga anjing di sisi kiri layar** terpotong di tepi atas gambar aslinya. Gambarlah ujung runcing yang ukuran dan bentuknya sama dengan telinga di sisi kanan layar (di dalam margin atas).
+3. **Jangan menarik perhatian orang. ** Pada gambar aslinya, Anda dapat melihat sedikit telinga manusia di bawah rambut di samping, tetapi telinga karakter ini seharusnya hanya berupa telinga anjing di atas kepalanya. Isi ruang itu dengan rambut putih di sekitarnya.
+4. **Pisahkan secara perlahan bagian kaki yang bersentuhan. ** Pada gambar aslinya, tulang kering dan sepatu saling tumpang tindih. Beri jarak sesedikit mungkin antara paha, tulang kering, dan sepatu kiri dan kanan (jangan berdiri tegak, dibuka selebar bahu). Sepatu kiri dan kanan terlihat sepenuhnya.
+5. **Hilangkan hanya penutup bayangan biru** di kaki belakang (tulang kering dan sepatu di sisi kiri layar). Kenakan jeans abu-abu biru dengan kecerahan yang sama dengan kaki di sebelah kanan layar dan sepatu putih (meninggalkan bayangan kusut).
+6. Hapus bayangan latar belakang dan lantai. Jangan biarkan rambutmu tertiup angin.
+7. Kanvas menutupi segala sesuatu mulai dari ujung telinga hingga sol sepatu.
 
-## 決まり
+## Aturan
 
-1. 必ず画像生成ツールで描いてください。Python などのコードで切り抜く・貼り合わせる・塗りつぶす・図形を描く・拡大縮小する方法は使わないでください。コードを使ってよいのは、生成された画像ファイルを指定の名前で保存し直すときだけです。
-2. キャンバスは縦長 2:3（1024×1536）です。
-3. 背景は透過にしてください。透過にできないときは単色の緑 #00FF00 で塗ってください（白い髪・白い服のキャラなので、白や灰色の背景にしない）。影・床・文字・光のにじみは入れないでください。
-4. キャラクターは 1 人だけ、1 つの絵だけを描いてください（設定画のように複数並べない）。
-5. 描くのは 1 回だけです。生成された画像のアルファ（不透明度）が 0 の所は、色が残っていても透過です。背景に光やもやが見えても、それは透明な画素の色が表示されているだけなので、描き直さないでください。
+1. Pastikan untuk menggambar menggunakan alat pembuat gambar. Harap jangan menggunakan metode seperti memotong, menempel, mengisi, menggambar, atau menskalakan menggunakan kode seperti Python. Kode tersebut hanya dapat digunakan untuk menyimpan file gambar yang dihasilkan dengan nama yang ditentukan.
+2. Ukuran kanvas 2:3 (1024 x 1536).
+3. Jadikan latar belakang transparan. Jika Anda tidak dapat membuatnya transparan, harap cat dengan satu warna hijau #00FF00 (karena karakter memiliki rambut putih dan pakaian putih, jangan gunakan latar belakang putih atau abu-abu). Harap jangan menyertakan bayangan, lantai, teks, atau luntur cahaya.
+4. Harap menggambar hanya satu karakter dan satu gambar (jangan menyusun banyak gambar seperti gambar pengaturan).
+5. Hanya menggambar sekali. Jika alpha (opacity) dari gambar yang dihasilkan adalah 0, gambar akan tetap transparan meskipun ada warna yang tersisa. Meskipun Anda melihat cahaya atau kabut di latar belakang, itu hanyalah warna piksel transparan, jadi jangan menggambar ulang.
 
-最後に、保存したファイルの場所と、画像生成ツールで描いたかどうかを 2〜3 行で報告してください。ほかのファイルは作らないでください。
+Terakhir, dalam beberapa baris, beri tahu kami lokasi file yang Anda simpan dan apakah Anda menggambarnya dengan generator gambar. Tolong jangan membuat file lain.

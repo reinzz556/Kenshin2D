@@ -1,28 +1,28 @@
-添付した画像 src.png（作業フォルダにも同じものがあります）は、クラゲをモチーフにした女の子のキャラクター「クラゲちゃん」の絵です。
+Gambar terlampir src.png (yang sama juga ada di folder kerja) adalah gambar karakter perempuan "Jellyfish-chan" dengan motif ubur-ubur.
 
-画像生成ツール（image generation）を使って、このキャラクターを次の条件で描き直した絵を 1 枚だけ描き、作業フォルダに 00_base.png という名前で保存してください。2D アバター（パーツに分けて動かすモデル）の、パーツ分けの基準になる絵です。
+Gunakan alat pembuatan gambar untuk menggambar satu gambar karakter ini dengan ketentuan berikut, dan simpan di folder kerja Anda sebagai 00_base.png. Ini adalah gambar yang menjadi acuan untuk membagi bagian-bagian avatar 2D (model yang dapat dibagi menjadi beberapa bagian dan dipindahkan).
 
-（全身の基準画像 00f_full を先に描かせたときは、道具が full.png として一緒に渡す。そのときは、次の段落を、この位置に足す）
-> 2 枚目の添付 full.png は、同じキャラクターの、全身の基準画像です。**この絵の、頭のてっぺんから腰（太ももの上）までの部分を、比率を変えずに、キャンバスいっぱいに大きく清書**してください。頭の大きさ・肩幅・胴の長さの比、顔の向きと位置、腕のポーズ（ポケットの手・肩の傾きも）、髪・服の形と、服のしわ・陰影の濃さは、full.png のまま変えません（頭を小さくしたり、体を細くしたり、ポーズを左右対称に直したりしない）。顔は、src.png の細かい描き方（目の形・まつげ・光）に合わせて、細かく描きます。
+(Jika Anda menggambar gambar referensi seluruh tubuh 00f_full terlebih dahulu, alat ini akan menyebarkannya sebagai full.png. Dalam hal ini, tambahkan paragraf berikutnya pada posisi ini)
+> Lampiran kedua, full.png, merupakan gambar referensi seluruh tubuh karakter yang sama. **Silakan membuat salinan besar lukisan ini dari atas kepala hingga pinggang (di atas paha), memenuhi seluruh kanvas** tanpa mengubah proporsinya. Ukuran kepala, lebar bahu, rasio panjang badan, orientasi dan posisi wajah, pose lengan (tangan di saku, kemiringan bahu), bentuk rambut/pakaian, kerutan pakaian, dan kerapatan bayangan tetap tidak berubah saat full.png (jangan membuat kepala lebih kecil, membuat badan lebih kurus, atau memperbaiki pose agar simetris). Gambarlah wajah secara detail sesuai dengan metode menggambar detail (bentuk mata, bulu mata, cahaya) di src.png.
 
-## 描く絵: 00_base（正面の基準画像）
+## Gambar yang akan digambar: 00_base (gambar referensi depan)
 
-- 向き: 顔は真正面。顔の中心線がキャンバスの左右中央にあり、垂直（首をかしげない）。左右の目・耳の高さをそろえる。体の向き・肩の傾きは、full.png（無ければ元の絵）のまま。
-- 範囲: 頭の上のクラゲの傘のてっぺんから腰（ベルトの辺り）まで。上に 4〜6% の余白。クラゲの傘、髪、両肩、ケープが左右で切れないように、左右に 3% 以上の余白を取る。
-- 表情: 目は普通に開いて正面を見る。口は閉じた軽いほほえみ。眉は平常。
-- ポーズ: full.png（無ければ元の絵）のまま。手・小物が顔・髪・首の前に重ならない。（腕を別のパーツとして揺らすキャラだけ、「両腕は体の横に自然に下ろす」と書く）
-- 髪: 風になびかせない。重力で自然に垂れた状態。薄紫のショートボブ、ぱっつんの前髪、毛先は外はねでミントグリーンのグラデーション。
-- 頭の飾り: 半透明のクラゲの傘（四つ葉の模様つき、ふちはフリル）を帽子のようにかぶっている。画面右側の髪に、花の髪飾り（リボンとパールの鎖つき）。どちらも元の絵のまま残す。
-- 服: 濃い紫の立ち襟のワンピース、肩を覆う半透明の虹色のケープ、胸元の花のブローチとリボンとパール、半透明のふくらんだ袖。元の絵のデザインを変えない。ケープから垂れる触手のようなリボンは、なびかせず下へ垂らす。
-- 光と塗り: 服のしわ・陰影の濃さ・線の強弱と密度は、元の絵のまま（平らな塗りに描き直さない）。消すのは、背景の落ち影・逆光の強いふちの光・泡・エフェクトだけ。
-- デザインと絵柄: 髪型・髪色・目の形と色（紫から青緑へのグラデーション、黒く太いまつげ、目尻のはね）・服・飾りを変えない。線の太さ、塗り方、色合いも元の絵に合わせる。片側だけの髪飾りは、元の絵と同じ側に保つ。
+- Orientasi: Menghadap lurus ke depan. Garis tengah wajah berada di tengah sisi kiri dan kanan kanvas, vertikal (jangan memiringkan kepala). Sejajarkan tinggi mata dan telinga kiri dan kanan. Arah badan dan kemiringan bahu tetap full.png (gambar asli bila tidak ada).
+- Kisaran: Dari bagian atas payung ubur-ubur di kepala hingga pinggang (di sekeliling ikat pinggang). Margin 4-6% di atas. Agar payung, rambut, bahu, dan jubah ubur-ubur tidak terpotong di sisi kiri dan kanan, sisakan minimal 3% ruang di sisi kiri dan kanan.
+- Ekspresi wajah: Mata terbuka normal dan pandangan lurus ke depan. Senyum tipis dengan mulut tertutup. Alisnya normal.
+- Pose : Biarkan utuh.png (gambar asli jika tidak tersedia). Jangan menumpuk tangan dan aksesori Anda di depan wajah, rambut, atau leher Anda. (Hanya untuk karakter yang lengannya terayun sebagai bagian terpisah, tulis ``kedua lengan jatuh secara alami ke sisi tubuh.'')
+- Rambut: Jangan biarkan tertiup angin. Secara alami kendur karena gravitasi. Dia memiliki model bob pendek berwarna ungu muda, poni, dan gradasi hijau mint di bagian luar rambutnya.
+- Hiasan kepala: Ia memakai payung ubur-ubur tembus pandang (dengan pola empat daun dan pinggiran berjumbai) seperti topi. Hiasan rambut bunga (dengan pita dan rantai mutiara) di sisi kanan layar. Kedua gambar tersebut akan tetap seperti aslinya.
+- Pakaian: Gaun ungu tua dengan kerah stand-up, jubah tembus pandang berwarna pelangi menutupi bahu, bros bunga, pita dan mutiara di bagian dada, serta lengan bengkak tembus pandang. Jangan mengubah desain asli gambar. Pita seperti tentakel yang tergantung di jubah menggantung ke bawah tanpa melambai.
+- Cahaya dan lukisan: Kerutan pada pakaian, kegelapan bayangan, serta kekuatan dan kepadatan garis tetap seperti pada gambar aslinya (jangan digambar ulang agar rata). Hanya bayangan latar belakang, tepi cahaya latar yang kuat, gelembung, dan efek yang terhapus.
+- Desain dan pola: Jangan mengubah gaya rambut, warna rambut, bentuk atau warna mata (gradasi dari ungu ke biru-hijau, bulu mata hitam tebal, kelopak mata), pakaian, atau dekorasi. Cocokkan ketebalan garis, cara pewarnaan, dan warna dengan gambar aslinya. Jika hiasan rambut hanya ada di satu sisi saja, usahakan tetap pada sisi yang sama dengan lukisan aslinya.
 
-## 決まり
+## Aturan
 
-1. 必ず画像生成ツールで描いてください。Python などのコードで切り抜く・貼り合わせる・塗りつぶす・図形を描く方法は使わないでください。コードを使ってよいのは、生成された画像ファイルを指定の名前で保存し直すときだけです。
-2. キャンバスは縦長 2:3（1024×1536）です。
-3. 背景は透過にしてください。透過にできないときは単色の緑 #00FF00 で塗ってください。影・床・文字・泡は入れないでください。
-4. キャラクターは 1 人だけ、1 つの絵だけを描いてください（設定画のように複数並べない）。
-5. 描くのは 1 回だけです。生成された画像のアルファ（不透明度）が 0 の所は、色が残っていても透過です。背景に光やもやが見えても、それは透明な画素の色が表示されているだけなので、描き直さないでください。
+1. Pastikan untuk menggambar menggunakan alat pembuat gambar. Harap jangan menggunakan metode seperti memotong, menempel, mengisi, atau menggambar bentuk menggunakan kode seperti Python. Kode tersebut hanya dapat digunakan untuk menyimpan file gambar yang dihasilkan dengan nama yang ditentukan.
+2. Ukuran kanvas 2:3 (1024 x 1536).
+3. Jadikan latar belakang transparan. Jika Anda tidak bisa membuatnya transparan, catlah dengan satu warna hijau #00FF00. Harap jangan menyertakan bayangan, lantai, teks, atau gelembung.
+4. Harap menggambar hanya satu karakter dan satu gambar (jangan menyusun banyak gambar seperti gambar pengaturan).
+5. Only draw once. Jika alpha (opacity) dari gambar yang dihasilkan adalah 0, gambar akan tetap transparan meskipun ada warna yang tersisa. Meskipun Anda melihat cahaya atau kabut di latar belakang, itu hanyalah warna piksel transparan, jadi jangan menggambar ulang.
 
-最後に、保存したファイルの場所と、画像生成ツールで描いたかどうかを 2〜3 行で報告してください。ほかのファイルは作らないでください。
+Terakhir, dalam beberapa baris, beri tahu kami lokasi file yang Anda simpan dan apakah Anda menggambarnya dengan generator gambar. Tolong jangan membuat file lain.

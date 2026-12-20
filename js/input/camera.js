@@ -34,7 +34,7 @@ export async function setupCamera(env, I) {
         : await trk.mp.HandLandmarker.createFromOptions(trk.files, { baseOptions: { modelAssetPath: MP_HAND, delegate: 'GPU' }, runningMode: 'VIDEO', numHands: 2 });
     } catch (err) {
       console.error(err);
-      status((kind === 'body' ? '体' : '手') + 'の読み取りを開始できませんでした: ' + err.message);
+      status('Pembacaan ' + (kind === 'body' ? 'tubuh' : 'tangan') + ' tidak bisa dimulai: ' + err.message);
     } finally {
       trk.loading[kind] = false;
     }
@@ -58,8 +58,8 @@ export async function setupCamera(env, I) {
   };
   ST.resetTrack = () => { ST.setTrack('face', true); ST.setTrack('body', false); ST.setTrack('hand', false); };
   async function startCamera() {
-    if (LOC.camReady) { status('カメラで追従中'); return; }
-    status('カメラとモデルを準備中…');
+    if (LOC.camReady) { status('Mengikuti dengan kamera'); return; }
+    status('Menyiapkan kamera dan model…');
     // 準備の最中に、もう 1 回呼ばれても、2 重に始めない。2 重に始めると、先の再生が打ち切られて（AbortError）、
     // 動かし方がマウスへ戻るのに、あとの準備が終わって「カメラで追従中」と出る（URL の mode=camera で起きた。起動時に setMode が 2 回呼ばれる）
     if (LOC.camStarting) return;
@@ -90,11 +90,11 @@ export async function setupCamera(env, I) {
       LOC.camReady = true;
       document.body.classList.add('cam-live');   // 確認の小窓は、カメラのときだけ出る（CSS の body.mode-camera.cam-live）
       // 準備の間に、ほかの動かし方へ切り替えられていたら、表示は出さない（次に Web カメラを押したとき、すぐ始まる）
-      if (ST.mode === 'camera') status('カメラで追従中');
+      if (ST.mode === 'camera') status('Mengikuti dengan kamera');
     } catch (err) {
       console.error(err);
       if (ST.mode === 'camera') env.setMode('mouse');
-      status('カメラを開始できませんでした: ' + err.message);
+      status('Kamera tidak bisa dimulai: ' + err.message);
     } finally {
       LOC.camStarting = false;
     }
@@ -132,12 +132,12 @@ export async function setupCamera(env, I) {
     // 上: 速さと、読み取りにかかった時間（重さの目安）。その下: 見つからない物・準備中の物
     g.font = '22px "Segoe UI", "Yu Gothic UI", sans-serif'; g.textBaseline = 'top';
     g.fillStyle = '#8a90a2';
-    g.fillText(pv.fps + ' FPS・読み取り ' + Math.round(trk.ms) + ' ms', 14, 12);
+    g.fillText(pv.fps + ' FPS · baca ' + Math.round(trk.ms) + ' ms', 14, 12);
     const msg = [];
-    if (!T.face && !T.body && !T.hand) msg.push('トラッキングが選ばれていません');
-    if (T.face && !face) msg.push('顔が見つかりません');
-    if (T.body) msg.push(!trk.body ? '体を準備中…' : !LOC.pose ? '体が見つかりません' : ST.bodyTrack.calibrating ? '体の正面を合わせ中…' : '');
-    if (T.hand) msg.push(!trk.hand ? '手を準備中…' : !LOC.hands ? '手が見つかりません' : '');
+    if (!T.face && !T.body && !T.hand) msg.push('Pelacakan belum dipilih');
+    if (T.face && !face) msg.push('Wajah tidak ditemukan');
+    if (T.body) msg.push(!trk.body ? 'Menyiapkan tubuh…' : !LOC.pose ? 'Tubuh tidak ditemukan' : ST.bodyTrack.calibrating ? 'Menyelaraskan arah depan tubuh…' : '');
+    if (T.hand) msg.push(!trk.hand ? 'Menyiapkan tangan…' : !LOC.hands ? 'Tangan tidak ditemukan' : '');
     g.fillStyle = '#c0605a';
     let y = 40; for (const m of msg) if (m) { g.fillText(m, 14, y); y += 27; }
   }

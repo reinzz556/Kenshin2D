@@ -1,24 +1,23 @@
 # -*- coding: utf-8 -*-
-"""hairlayers.py <hairlayers.json>   髪を「重ねる層（ミルフィーユ）」で作る（char.json の hair.<部分>.layers。書かなければ使わない）
+"""hairlayers.py <hairlayers.json> Buat rambut dengan "lapisan yang tumpang tindih (millefeuille)" (hair.<部分>.layers di char.json. Jika tidak ditulis, tidak akan digunakan)
 
-前の方式（hairdraw.py の design → parts → draw → locks）は、見えている髪を、重ならないように切り分ける（平面のパズル）。
-揺れると穴が開き、すき間を埋める細い束・ふた・切り取りを、あとから足すことになった（usagi: 28 枚の房と 9 種類の手直し）。
-この方式は、Live2D の作り方と同じに、揺れない土台（頭頂・後頭部）の上に、揺れる房を、決めた重ね順で重ねる:
-  1. 層ごとに、基準画像（00_base_3x.png）のその範囲（box）を切り出して、その層 1 つだけを大きく描かせる（hairdraw.py guide・draw）。
-     渡す絵は、切り出した基準画像（chara.png）と、描く層を薄いピンクで示した目印（guide.png）。指示文は codex/hair_layer.txt
-  2. 描かせた絵を 2 倍にして（Real-ESRGAN）、範囲の大きさへ戻し、そのまま置く。形は変えない（倍率・引き伸ばし・すき間を詰める変形をしない）。
-     ずれだけを、基準画像と色が合う所で、±12 画素の中で探して直す（"align": false で、直さない）
-  3. "mirror": {"of": 層の名前, "axis": x} の層は、描かせない。もとの層を、x = axis で左右に返して置く（根元・毛先も返す）
-  4. 重ね順は、"z"（小さいほど奥。同じなら書いた順）。"role": "base" の層は、揺れない土台（前: 頭頂の下地、後ろ: 後頭部）
-  5. 揺れの軸（"root"・"tip"。3 倍の絵の座標）は、書いてあればそのまま。無ければ、絵の上の端・下の端から出す
-出力: <out>/hair_locks.json（前の hairlocks.py・hairclumps.py と同じ形。モデルの書き出し（build2.py）は、そのまま読む）、
-      <out>/<id>.png、<out>/_layers_sheet_<部分>.png（層ごとの絵・名前・z・揺れの軸）、<out>/_layers_overlay.png（左: 基準画像、中: 層を重ねた絵、右: 違い）
+Cara sebelumnya (desain → bagian → gambar → kunci di hairdraw.py) memotong rambut yang terlihat agar tidak tumpang tindih (puzzle bidang).
+Ketika diguncang, lubang akan terbuka, dan bundel tipis, tutup, dan potongan untuk mengisi celah ditambahkan kemudian (usagi: 28 cluster dan 9 jenis ubahan).
+Cara ini sama dengan cara membuat Live2D, yaitu dengan menumpuk jumbai-jumbai yang bergoyang dengan urutan susun yang telah ditentukan di atas alas yang tidak dapat digoyahkan (bagian atas kepala/belakang kepala):
+  1. Untuk setiap lapisan, gunting rentang (kotak) gambar referensi (00_base_3x.png) dan gambar hanya satu lapisan besar tersebut (hairdraw.py guide・draw).
+     Gambar yang akan diserahkan adalah gambar referensi (chara.png) yang telah dipotong, dan tanda berwarna merah muda terang yang menunjukkan lapisan yang akan digambar (guide.png). Petunjuknya adalah codex/hair_layer.txt
+  2. Gandakan gambar yang Anda gambar (Real-ESRGAN), kembalikan ke ukuran rentang, dan biarkan apa adanya. Jangan mengubah bentuk (jangan memperbesar, meregangkan, atau mengubah untuk menutup celah).
+     Temukan dan koreksi hanya penyimpangan dalam ±12 piksel yang warnanya sesuai dengan gambar referensi ("sejajarkan": salah, jangan dikoreksi)
+  3. Layer "mirror": {"of": nama layer, "axis": x} tidak dapat digambar. Balikkan layer asli ke kiri dan kanan menggunakan sumbu x = (kembalikan juga akar dan ujung rambut)
+  4. Urutan susunnya adalah "z" (semakin kecil angkanya, semakin dalam. Jika sama, maka urutan penulisannya). "peran": lapisan "dasar" adalah fondasi yang tidak goyang (depan: pangkal ubun-ubun, belakang: belakang kepala)
+  5. Jika sumbu goyang (“akar” dan “ujung”; koordinat gambar 3x) tertulis, biarkan apa adanya. Jika tidak, keluarkan dari tepi atas dan bawah gambar.
+Output: <out>/hair_locks.json (format yang sama seperti hairlocks.py dan hairclumps.py sebelumnya. Baca ekspor model (build2.py) apa adanya),
+      <out>/<id>.png, <out>/_layers_sheet_<部分>.png (gambar, nama, z, sumbu getar setiap lapisan), <out>/_layers_overlay.png (kiri: gambar referensi, tengah: gambar berlapis, kanan: perbedaan)
 
-層の設定（char.json の hair.<部分>.layers の 1 つ）:
-  {"name": 名前, "id": 作業の名前（英数字。省略で <部分>_lNN）, "role": "base" | "clump", "g": "bangs" | "side" | "back",
-   "z": 重ね順, "box": [x0, y0, x1, y1]（3 倍の絵。描かせる範囲。Codex の絵の縦横比 1:1・2:3・3:2 に合うよう、まわりへ広げて使う）,
-   "guide_poly": [[x, y], ...]（描く層の、おおよその範囲）, "root": [x, y], "tip": [x, y], "note": この層だけの描き方の注文, "align": true}
-"""
+Pengaturan lapisan (salah satu lapisan hair.<部分> di char.json):
+  {"name": name, "id": nama operasi (alfanumerik, disingkat <部分>_lNN), "role": "base" | "rumpun", "g": "poni" | "sisi" | "kembali",
+   "z": Urutan susun, "kotak": [x0, y0, x1, y1] (3 kali ukuran gambar. Rentang yang akan digambar. Sebarkan agar sesuai dengan rasio aspek gambar Codex 1:1, 2:3, 3:2),
+   "guide_poly": [[x, y], ...] (perkiraan rentang lapisan yang akan digambar), "root": [x, y], "tip": [x, y], "note": urutkan cara menggambar lapisan ini saja, "align": true}"""
 import sys, os, json, math, subprocess
 import numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont
@@ -75,7 +74,7 @@ def guide_image(chara, e):
         for k in range(len(pts)):
             (ax, ay), (bx, by) = pts[k], pts[(k + 1) % len(pts)]
             n = max(1, int(math.hypot(bx - ax, by - ay) / 14))
-            for j in range(0, n, 2):                                    # 点線
+            for j in range(0, n, 2):                                    # garis putus-putus
                 t0, t1 = j / float(n), min(1.0, (j + 1) / float(n))
                 d.line([(ax + (bx - ax) * t0, ay + (by - ay) * t0), (ax + (bx - ax) * t1, ay + (by - ay) * t1)], fill=(230, 0, 120, 255), width=3)
     return g.convert('RGB')
@@ -173,10 +172,10 @@ def clip_base_gaps(placed, bn, clump_names, opt, out):
         if hair[y].any():
             xs = np.where(hair[y])[0]; last = (xs.min(), xs.max())
         if last is not None and y >= rows.min():
-            in_span[y, last[0]:last[1] + 1] = True               # 髪の下の余白の行は、すぐ上の行の幅のまま延ばす
+            in_span[y, last[0]:last[1] + 1] = True               # Perpanjang garis margin di bawah rambut hingga lebarnya sama dengan garis tepat di atasnya.
     free = ((clump_a <= 0.5) & in_span).astype(np.uint8)
     n_, lab = cv2.connectedComponents(free, connectivity=4)
-    # 起点: 土台の下の端より下の、髪の幅の中の空き（顔の側）。そこから、前の房の無い所をたどって、つながる所（おでこ・毛先どうしのすき間）
+    # Titik awal: Ruang selebar rambut di bawah tepi bawah alas (di sisi wajah). Dari situ ikuti tempat sebelumnya yang tidak ada jumbainya dan sambungkan ke tempat tersebut (dahi, celah antar ujung rambut)
     yb = int(np.where((base_a > 0.5).any(1))[0].max()) + 1
     low = np.unique(lab[yb:][free[yb:] > 0])
     fore = np.isin(lab, low[low > 0])
@@ -189,10 +188,10 @@ def clip_base_gaps(placed, bn, clump_names, opt, out):
     img[..., 3] = a0 * (1 - cut_b)
     gone = int(((a0 > 128) & (img[..., 3] <= 128)).sum())
     print('  %-12s おでこのくり抜き: 前髪のすき間から、おでこへのぞく所を %d 画素 透明にした（margin %d・feather %.0f）' % (bn, gone, margin, feather))
-    # 確認の絵: 左 = 切る前、中 = 切ったあと、右 = 赤が切った所（背景は緑）
+    # Gambar konfirmasi: Kiri = sebelum dipotong, tengah = setelah dipotong, kanan = merah tempat pemotongan dilakukan (background berwarna hijau)
     def on_bg(a, rgb):
         return rgb * (a[..., None] / 255) + np.array([140, 200, 150], np.float32) * (1 - a[..., None] / 255)
-    rgb = img[..., :3]                                              # 色は、不透明度を掛けていない色
+    rgb = img[..., :3]                                              # Warnanya adalah warna tanpa opacity
     before, after = on_bg(a0, rgb), on_bg(img[..., 3], rgb)
     red = before.copy(); m_ = (a0 > 128) & (img[..., 3] <= 128); red[m_] = red[m_] * 0.4 + np.array([255, 0, 0]) * 0.6
     sheet = np.hstack([before, np.full((img.shape[0], 8, 3), 255.0), after, np.full((img.shape[0], 8, 3), 255.0), red])
@@ -214,7 +213,7 @@ def main():
     baseA = np.asarray(base).astype(np.float32)
     bg = cfg.get('ref_bg', [157, 184, 160])
     man = {}
-    placed = {}                                                  # 名前 → (RGBA float, x, y, root, tip)
+    placed = {}                                                  # Nama → (RGBA float, x, y, root, tip)
     sheet_rows = {}
     for part, layers in cfg['parts'].items():
         print('[%s]' % part)
@@ -237,10 +236,10 @@ def main():
                 print('  %-12s %s  ずれ %+d,%+d（色が合う割合 %.2f）' % (e['name'], e['id'], dx, dy, v))
             if dx or dy:
                 img = cv2.warpAffine(img, np.float32([[1, 0, dx], [0, 1, dy]]), (w, h))
-            # "patch_base": [{"poly": [[x, y], ...], "feather": 画素, "white": 230, "white_grow": 9, "inpaint_r": 9, "shift": [dx, dy], "ring_px": 0}]（3 倍の絵の座標。書かなければしない）:
-            # その範囲を、基準画像（00_base_3x）の絵で置き換える（描かせた絵で、毛束の根元・輪郭線が、薄く消えていた所）。
-            # 範囲に入った、髪でない白い物（髪留めの白い顔とその輪郭線。white より明るい所を white_grow 画素ふくらませた所）は、まわりの髪の色で埋める
-            #（髪留めの裏へ、髪が続く。差し込み代）。mirror の層には、返した形で効く
+            # "patch_base": [{"poly": [[x, y], ...], "feather": pixel, "white": 230, "white_grow": 9, "inpaint_r": 9, "shift": [dx, dy], "ring_px": 0}] (3x koordinat lukisan. Kalau tidak ditulis, tidak akan berfungsi):
+            # Ganti area tersebut dengan gambar gambar referensi (00_base_3x) (pada gambar yang Anda gambar, akar dan garis tepi ikat rambut telah memudar dan hilang).
+            # Objek putih yang bukan rambut (wajah putih dari jepit dan garis luarnya. Area yang lebih terang dari putih digelembungkan oleh piksel white_grow) diisi dengan warna rambut di sekitarnya.
+            #(Rambut berlanjut ke bagian belakang jepit rambut. Biaya pemasangan). Untuk lapisan cermin, ini bekerja dalam bentuk terbalik.
             for pb in e.get('patch_base') or []:
                 mk = np.zeros((h, w), np.uint8)
                 cv2.fillPoly(mk, [np.round(np.array(pb['poly'], np.float32) - [x0, y0]).astype(np.int32)], 255, lineType=cv2.LINE_AA)
@@ -252,15 +251,15 @@ def main():
                 bA = np.asarray(base)[..., 3].astype(np.float32)
                 yy0, xx0 = max(0, y0), max(0, x0)
                 ba[yy0 - y0:min(bA.shape[0], y1) - y0, xx0 - x0:min(bA.shape[1], x1) - x0] = bA[yy0:min(bA.shape[0], y1), xx0:min(bA.shape[1], x1)] / 255
-                # 白い物は、範囲の外も含めて全部を埋める所にする（範囲の中だけにすると、すぐ外の白から、白い色が、埋めた所へ流れ込んだ）。
-                # 背景（基準画像の透明な所）も、埋める色の手がかりにしない
+                # Isikan semua benda berwarna putih, termasuk yang berada di luar area (jika hanya mengisi area saja maka warna putih akan mengalir dari putih tepat di luar area ke area yang Anda isi).
+                # Jangan gunakan latar belakang (bagian transparan dari gambar referensi) sebagai petunjuk warna isian.
                 wht = (bc.min(-1) > float(pb.get('white', 230))) & (ba > 0.5)
-                # 大きな白い面だけ（髪留めの顔）。輪郭線のふちの、細い白い光は、白い物に入れない（入れると、輪郭線がぎざぎざに欠けた）
+                # Hanya wajah putih besar (wajah jepit rambut). Cahaya putih tipis pada tepi outline tidak dapat disisipkan pada benda berwarna putih (jika disisipkan maka outline menjadi bergerigi dan terkelupas)
                 nW, lW, sW, _ = cv2.connectedComponentsWithStats(wht.astype(np.uint8), connectivity=4)
                 wht = np.isin(lW, [k for k in range(1, nW) if sW[k, cv2.CC_STAT_AREA] >= int(pb.get('white_area', 1500))])
                 if int(pb.get('ring_px', 0)) > 0:
-                    # ring_px（書かなければ 0）: 白い面のまわりの、暗い輪郭線（髪留めのふち）も、埋める所に入れる（この画素まで）。
-                    # 入れないと、埋めた所に、ふちの紫が流れ込み、髪留めが少し動くと、そのまわりに紫のかたまりがのぞく
+                    # ring_px (0 jika tidak ditulis): Garis gelap di sekitar permukaan putih (tepi jepit rambut) juga terisi (hingga piksel ini).
+                    # Jika tidak dimasukkan, warna ungu di sekitar tepinya akan mengalir ke tempat Anda menguburnya, dan jika jepit rambut bergerak sedikit, gumpalan ungu akan terlihat di sekitarnya.
                     rk = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * int(pb['ring_px']) + 1,) * 2)
                     lumb = bc @ np.array([0.299, 0.587, 0.114], np.float32)
                     wht = wht | ((cv2.dilate(wht.astype(np.uint8), rk) > 0) & (lumb < float(pb.get('ring_lum', 160))) & (ba > 0.5))
@@ -268,16 +267,16 @@ def main():
                 fill = cv2.inpaint(np.clip(bc, 0, 255).astype(np.uint8), (wht | (ba < 0.5)).astype(np.uint8), int(pb.get('inpaint_r', 9)), cv2.INPAINT_TELEA).astype(np.float32)
                 bc = np.where(wht[..., None], fill, bc); ba = np.where(wht, 1.0, ba)
                 if pb.get('shift'):
-                    # shift: [dx, dy]（書かなければ 0）: 写す基準画像の絵を、ずらす（描かせた絵の線と、つなぎ目で、ぴったり合わせる）
+                    # shift: [dx, dy] (0 jika tidak ditulis): Menggeser gambar dari gambar referensi yang akan disalin (sejajarkan persis dengan garis gambar yang digambar pada sambungannya)
                     Ms = np.float32([[1, 0, float(pb['shift'][0])], [0, 1, float(pb['shift'][1])]])
                     bc = cv2.warpAffine(bc, Ms, (w, h), borderMode=cv2.BORDER_REPLICATE); ba = cv2.warpAffine(ba, Ms, (w, h))
-                # 範囲の中は、描かせた絵を、基準画像の絵に置き換える（重ねるのではない。描かせた絵の、薄く消えかけた根元が残らない）
+                # Dalam rentang tersebut, ganti gambar yang digambar dengan gambar gambar standar (jangan tumpang tindih. Bagian dasar gambar yang sudah pudar tidak akan tersisa)
                 pa = ba * mf
                 na = pa + img[..., 3] / 255 * (1 - mf)
                 img[..., :3] = np.where(na[..., None] > 1e-4, (bc * pa[..., None] + img[..., :3] * (img[..., 3:4] / 255) * (1 - mf[..., None])) / np.maximum(na[..., None], 1e-4), img[..., :3])
                 img[..., 3] = na * 255
-            # "erase": [{"poly": [[x, y], ...], "feather": 画素}]（3 倍の絵の座標。書かなければ消さない）: 描いた層の、その範囲を透明にする
-            #（髪留めの外へのぞく、根元の描き足しなど）。mirror の層には、返した形で効く
+            # "erase": [{"poly": [[x, y], ...], "feather": pixel}] (koordinat gambar 3x. Jangan dihapus kecuali tertulis): Membuat area lapisan yang digambar menjadi transparan
+            #(Mengintip dari jepit rambut, menambahkan akar, dll.) Untuk lapisan cermin, kerjanya dalam bentuk terbalik.
             for er in e.get('erase') or []:
                 mk = np.zeros((h, w), np.uint8)
                 cv2.fillPoly(mk, [np.round(np.array(er['poly'], np.float32) - [x0, y0]).astype(np.int32)], 255, lineType=cv2.LINE_AA)
@@ -285,8 +284,8 @@ def main():
                 if er.get('feather', 8) > 0:
                     mf = cv2.GaussianBlur(mf, (0, 0), float(er.get('feather', 8)))
                 img[..., 3] *= 1 - mf
-            # "trim_top": {"px": 画素, "feather": 画素, "x": [x0, x1]}（書かなければしない）: 列ごとに、上の端を px だけ下げる（形の丸みに沿って、内側へ）。
-            # 上の端の feather 画素は、だんだん透明に。土台（後頭部）の上の端が、下を向いたとき、頭頂の土台の上から、二重の線になってのぞくのを防ぐ
+            # "trim_top": {"px": piksel, "feather": piksel, "x": [x0, x1]} (kecuali tertulis): Untuk setiap kolom, turunkan tepi atas sebesar px (ke dalam sepanjang kebulatan bentuk).
+            # Piksel bulu di tepi atas secara bertahap menjadi transparan. Mencegah tepi atas pangkal (belakang kepala) mengintip keluar dari atas pangkal ubun-ubun kepala dalam garis ganda bila melihat ke bawah.
             tt = e.get('trim_top')
             if tt:
                 a_ = img[..., 3]; px_, fe_ = float(tt.get('px', 50)), max(1.0, float(tt.get('feather', 20)))
@@ -311,13 +310,13 @@ def main():
             img, x0, y0, root, tip, se = src
             ax = float(e['mirror'].get('axis', cfg['center_x']))
             w = img.shape[1]
-            nx0 = int(round(2 * ax - (x0 + w)))                     # 画素 x → 2・axis − x − 1。左の端は 2・axis − (x0 + w)
+            nx0 = int(round(2 * ax - (x0 + w)))                     # Piksel x → 2・sumbu − x − 1. Ujung kiri adalah 2・sumbu − (x0 + w)
             mi = img[:, ::-1].copy()
             mr = [2 * ax - root[0], root[1]]; mt = [2 * ax - tip[0], tip[1]]
             ee = dict(se, **{k: v for k, v in e.items() if k not in ('mirror',)}); ee['id'] = se['id'] + '_m'
             placed[e['name']] = (mi, nx0, y0, e.get('root') or mr, e.get('tip') or mt, ee)
             print('  %-12s %s を、x=%.0f で左右に返した' % (e['name'], e['mirror']['of'], ax))
-        # 重ね順: z、同じなら書いた順
+        # Urutan susun: z, jika sama, urutan penulisannya
         names = [e['name'] for e in sorted(L, key=lambda e: (e['z'], e['order']))]
         bases = [n for n in names if placed[n][5].get('role') == 'base']
         if len(bases) > 1:
@@ -337,17 +336,17 @@ def main():
                 if part == 'front':
                     man['front_base'] = ent
                 else:
-                    man['back_cap'] = dict(ent, name='後頭部')        # 後ろの土台は「後頭部」（モデルの書き出しが、この名前で入れる）
+                    man['back_cap'] = dict(ent, name='後頭部')        # Basis belakang adalah "oksiput" (masukkan model dengan nama ini saat mengekspor)
                 continue
             ent.update({'g': e.get('g', 'back' if part == 'back' else 'side'), 'root': [round(v, 2) for v in root], 'tip': [round(v, 2) for v in tip], 'd': 0.0})
             if isinstance(e.get('wrap'), (int, float)):
-                ent['wrap'] = float(e['wrap'])                       # 房ごとの hairWrap（書かなければ、モデルの hairWrap）
+                ent['wrap'] = float(e['wrap'])                       # HairWrap untuk setiap jumbai (jika tidak ditentukan, hairWrap model)
             ents.append(ent)
         man[part] = ents
         sheet_rows[part] = names
         print('  重ね順（奥 → 手前）: %s' % ' → '.join(names))
     json.dump(man, open(os.path.join(out, 'hair_locks.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-    # 確認の絵: 層ごと（名前・z・g・揺れの軸）
+    # Gambar konfirmasi: Setiap lapisan (nama, z, g, sumbu gemetar)
     f = font(26)
     for part, names in sheet_rows.items():
         tiles = []
@@ -364,7 +363,7 @@ def main():
             ImageDraw.Draw(tile).text((8, 6), '%s\nz %s  %s' % (n, e.get('z'), 'base' if e.get('role') == 'base' else e.get('g')), fill=(0, 0, 0), font=f)
             tiles.append(np.asarray(tile))
         Image.fromarray(np.hstack(tiles)).save(os.path.join(out, '_layers_sheet_%s.png' % part))
-    # 重ねた絵: 後ろ（奥 → 手前）→ 前（奥 → 手前）を、背景色の上に。基準画像の髪のまわりと並べる
+    # Gambar yang tumpang tindih: Belakang (belakang → depan) → depan (belakang → depan) di atas warna latar belakang. Sejajarkan dengan rambut di sekitar gambar referensi
     H, W = baseA.shape[:2]
     comp = np.zeros((H, W, 4), np.float32)
     for part in ('back', 'front'):

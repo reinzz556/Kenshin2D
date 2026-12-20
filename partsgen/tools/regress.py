@@ -1,17 +1,16 @@
 # -*- coding: utf-8 -*-
-"""決まった姿勢を一括で撮り、前回と画素で比べる（回帰テスト）。
+"""Postur yang ditetapkan diambil sekaligus dan dibandingkan berdasarkan piksel dengan waktu sebelumnya (uji regresi).
 
-  regress.py shoot <モデル名> <出力フォルダ> [--only 接頭辞,接頭辞] [--size 1100] [--jobs 2] [--legacy]
-      Keshin2D を自前のサーバーで配り、ヘッドレス Chrome で撮る（shoot.mjs。Chrome を起動したまま姿勢だけ切り替える。64 姿勢で約 30 秒）。
-      --legacy で、以前の撮り方（1 枚ごとに Chrome を起動し直す。64 姿勢で 14〜45 分）。
-      姿勢はすべて URL で固定するので、同じエンジン・同じモデルなら同じ絵になる。
-  regress.py compare <フォルダA> <フォルダB> [--out 比較画像のフォルダ] [--tol 2]
-      同じ名前の絵を画素で比べる。違う絵は「A | B | 差」を並べた画像を書く。
-  regress.py sheet <フォルダ> <出力.png> [--only 接頭辞] [--cols 4] [--cell 800]
-      撮った絵を 1 枚に並べる（目で見る用。1 コマ 800px 以上を保つ）
+  regress.py shoot <モデル名> <出力フォルダ> [--hanya awalan,awalan] [--ukuran 1100] [--pekerjaan 2] [--warisan]
+      Distribusikan Keshin2D di server Anda sendiri dan potret dengan Chrome tanpa kepala (shoot.mjs. Ganti hanya postur saat Chrome berjalan. Sekitar 30 detik pada 64 postur).
+      --warisan untuk menggunakan metode pengambilan gambar lama (mulai ulang Chrome setelah setiap pengambilan gambar, 14-45 menit dengan 64 posisi).
+      Semua postur ditetapkan berdasarkan URL, jadi jika mesin dan model yang digunakan sama, gambarnya akan sama.
+  regress.py bandingkan <フォルダA> <フォルダB> [--out folder gambar perbandingan] [--tol 2]
+      Bandingkan gambar dengan nama yang sama berdasarkan piksel. Untuk gambar yang berbeda, buatlah gambar "A | B | Perbedaan".
+  regress.py sheet <フォルダ> <出力.png> [--hanya awalan] [--cols 4] [--cell 800]
+      Susun gambar yang Anda ambil dalam satu lembar (untuk tampilan visual. Pertahankan setiap bingkai setidaknya 800 piksel)
 
-出力フォルダは英数字のパスにする。
-"""
+Folder keluaran harus berupa jalur alfanumerik."""
 import sys, os, json, glob, shutil, subprocess, tempfile, threading, argparse, functools, socket, time, urllib.parse
 import http.server
 import numpy as np
@@ -34,7 +33,7 @@ def _chromes():
 
 CHROME = _chromes()
 
-EYE = "zoom=4&cx=1320&cy=745"      # 画面左の目（モデルは顔を同じ座標に合わせてある）
+EYE = "zoom=4&cx=1320&cy=745"      # Mata di sisi kiri layar (wajah model sejajar dengan koordinat yang sama)
 MOUTH = "zoom=4&cx=1500&cy=1000"
 FACE = "zoom=1.9&cx=1500&cy=700"
 EXPRS = ["通常", "にこ", "笑顔", "閉じ目", "怒り", "蔑む", "青ざめ", "照れ", "ハート", "キラキラ", "ぐるぐる", "闇", "ω", "てへ"]
@@ -56,17 +55,17 @@ def poses():
     for name, qs in [("o0", "mouthOpen=0"), ("o3", "mouthOpen=0.3"), ("o6", "mouthOpen=0.6"), ("o10", "mouthOpen=1"),
                      ("up", "pitch=25&mouthOpen=0.3"), ("formM", "mouthForm=-1&mouthOpen=0.4"), ("formP", "mouthForm=1&mouthOpen=0.4")]:
         P.append(("mouth_" + name, "hair=0&%s&%s" % (MOUTH, qs)))
-    # マウス追従で実際に出る組み合わせ（横向き + かしげ + 視線の上下、見開き）。目の粗は、ここで初めて見えた
+    # Kombinasi yang benar-benar muncul saat mengikuti mouse (menyamping + miring + garis pandang atas dan bawah, tersebar dua halaman). Di sinilah saya pertama kali melihat mata yang kasar.
     MIX = "zoom=3.4&cx=1500&cy=745"
     for name, qs in [("a", "yaw=-28&roll=7&gazeX=-0.8&gazeY=0.8"), ("b", "yaw=-28&roll=7&gazeX=-0.8&gazeY=-0.8"),
                      ("c", "yaw=28&roll=-7&gazeX=0.8&gazeY=0.8"), ("d", "yaw=-28&roll=7&gazeX=-0.8&gazeY=0.8&eyeR=1.15&eyeL=1.15"),
                      ("e", "yaw=28&pitch=-20&roll=-7&gazeX=0.8&gazeY=-0.8"), ("f", "yaw=-28&pitch=20&roll=7&gazeX=0.8&gazeY=0.3")]:
         P.append(("mix_" + name, "hair=1&%s&%s" % (MIX, qs)))
-    # 首まわり（髪なし）。体の絵を差し替えたとき、首が二重になったのを見落とした
+    # Di sekitar leher (tidak ada rambut). Saat saya mengganti gambar bodinya, saya mengabaikan bahwa lehernya menjadi dua kali lipat.
     NECK = "zoom=3.4&cx=1500&cy=1230"
     for name, qs in [("c", "yaw=0"), ("yawP", "yaw=30"), ("rollP", "roll=25"), ("up", "pitch=25")]:
         P.append(("neck_" + name, "hair=0&%s&%s" % (NECK, qs)))
-    # 姿勢を固定した絵でも、髪と瞳のばねは最初の一瞬だけ動く。4 秒ぶん進めて止まった所を撮る（撮るたびに絵が変わらないように）
+    # Bahkan pada lukisan yang posturnya tetap, pegas pada rambut dan mata hanya bergerak sesaat. Maju selama 4 detik lalu ambil gambar di mana ia berhenti (agar gambar tidak berubah setiap kali Anda mengambil gambar)
     P = [(n, q + "&sim=4") for n, q in P]
     for s in ("3.2", "7.5", "11.3"):
         P.append(("demo_" + s, "hair=1&mode=demo&sim=%s&sway=0.1" % s))
@@ -97,7 +96,7 @@ def shoot_fast(o):
     for name, qs in plist:
         if only and not any(name.startswith(p) for p in only):
             continue
-        q = urllib.parse.quote("model=%s&%s%s&seed=1" % (o.model, "" if o.ui else "ui=0&", qs), safe="=&.-,")   # seed=1: 乱数を決まった並びに（demo_* も毎回同じ。js/rng.js。指定に seed= があれば、そちらが先）
+        q = urllib.parse.quote("model=%s&%s%s&seed=1" % (o.model, "" if o.ui else "ui=0&", qs), safe="=&.-,")   # seed=1: Angka acak dalam urutan tetap (demo_* juga selalu sama. js/rng.js. Jika seed= ditentukan, itu yang didahulukan)
         items.append({"name": name, "url": "%s?%s" % (o.page, q)})
         dst = os.path.join(o.out, name + ".png")
         if os.path.isfile(dst):
@@ -124,17 +123,17 @@ def shoot(o):
     srv, port = serve()
     bad = []
     try:
-        # --poses "名前=URL の指定;名前=URL の指定": 決まった姿勢の代わりに、指定した姿勢だけを撮る（揺れ物の確認など）
+        # --poses "nama=spesifikasi URL;nama=spesifikasi URL": Hanya menangkap postur tertentu, bukan postur tetap (seperti memeriksa objek yang bergetar)
         plist = [tuple(x.split("=", 1)) for x in o.poses.split(";") if x] if o.poses else poses()
         for name, qs in plist:
             if only and not any(name.startswith(p) for p in only):
                 continue
-            q = urllib.parse.quote("model=%s&%s%s&seed=1" % (o.model, "" if o.ui else "ui=0&", qs), safe="=&.-,")   # seed=1: 乱数を決まった並びに（demo_* も毎回同じ。js/rng.js。指定に seed= があれば、そちらが先）
+            q = urllib.parse.quote("model=%s&%s%s&seed=1" % (o.model, "" if o.ui else "ui=0&", qs), safe="=&.-,")   # seed=1: Angka acak dalam urutan tetap (demo_* juga selalu sama. js/rng.js. Jika seed= ditentukan, itu yang didahulukan)
             url = "http://127.0.0.1:%d/%s?%s" % (port, o.page, q)
             dst = os.path.abspath(os.path.join(o.out, name + ".png"))
             ok = False
             for _ in range(3):
-                # 使い回すプロファイル（作っては消さない。シークレットモードなので、前の実行の状態は残らない。経緯は chromeclose.mjs）
+                # Profil yang dapat digunakan kembali (dibuat dan tidak dihapus. Karena dalam mode penyamaran, status eksekusi sebelumnya tidak dipertahankan. Prosesnya adalah chromeclose.mjs)
                 prof = os.path.join(os.environ.get("KESHIN2D_WORK") or os.path.join(os.environ.get("LOCALAPPDATA", tempfile.gettempdir()), "keshin2d_work"), "_chrome_prof", "legacy")
                 os.makedirs(prof, exist_ok=True)
                 if os.path.isfile(dst):
@@ -144,10 +143,10 @@ def shoot(o):
                        "--window-size=%d,%d" % (o.size, o.size), "--virtual-time-budget=6000", "--enable-logging=stderr",
                        "--user-data-dir=" + prof, "--disk-cache-size=1", "--screenshot=" + dst, url]
                 logp = os.path.join(prof, "_stderr.txt")
-                # Chrome の出力はファイルへ書かせる（パイプで受けると、時間切れのあと子プロセスがパイプを握ったままになり、ここで待ち続ける）
+                # Tulis output Chrome ke file (jika diterima melalui pipa, proses anak akan menahan pipa dan terus menunggu di sini setelah waktu habis)
                 with open(logp, "wb") as lf:
                     pr = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=lf)
-                    # Chrome は、絵を書き出したあと終了せずに固まることがある。絵が書き出されて大きさが変わらなくなったら、待たずに先へ進む
+                    # Chrome mungkin terhenti tanpa berhenti setelah mengekspor gambar. Setelah gambar diekspor dan ukurannya tidak berubah, lanjutkan tanpa menunggu.
                     t0, last, stable, err = time.time(), -1, 0, []
                     while pr.poll() is None:
                         time.sleep(0.25)
@@ -157,13 +156,13 @@ def shoot(o):
                         if stable >= 6 or time.time() - t0 > o.timeout:
                             if stable < 6:
                                 err = ["timeout"]
-                            # 自分が起動した Chrome を、子プロセスごと終わらせる（残ると CPU を使い続け、後の撮影も遅くなる）
+                            # Hentikan semua proses turunan Chrome yang Anda mulai (jika tetap ada, proses tersebut akan terus menggunakan CPU dan memperlambat pengambilan gambar berikutnya)
                             subprocess.run(["taskkill", "/F", "/T", "/PID", str(pr.pid)], capture_output=True)
                             pr.wait(); break
                 if not err:
                     with open(logp, "rb") as lf:
                         err = [l for l in lf.read().decode("utf-8", "replace").splitlines() if "Uncaught" in l or " 404 " in l]
-                subprocess.run(["taskkill", "/F", "/T", "/PID", str(pr.pid)], capture_output=True)   # 残っていれば、子プロセスごと落とす（プロファイルは消さない）
+                subprocess.run(["taskkill", "/F", "/T", "/PID", str(pr.pid)], capture_output=True)   # Jika masih ada, batalkan proses anak (jangan hapus profil)
                 if os.path.isfile(dst) and not err:
                     ok = True; break
             print(("ok   " if ok else "FAIL ") + name + ("" if ok else "  " + (err[0][:160] if err else "no image")), flush=True)

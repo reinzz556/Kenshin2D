@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
-# build2.py の段階: 目・眉・口などの線（curves）を測る
-# build2.py が、ほかの段階と同じ名前の場所（globals）で、順に実行する（ここだけで単独には動かない）。
-# もとは build2.py の 2327〜2414 行目（Unlimited のリファクタリングの段階 1 で、書き方を変えずに分けた）
+# tahap build2.py: Ukur lekuk mata, alis, mulut, dll.
+# build2.py dijalankan secara berurutan di lokasi bernama sama (global) dengan tahapan lainnya (tidak berjalan secara independen di sini).
+# Awalnya baris 2327 hingga 2414 dari build2.py (dipisahkan pada tahap 1 dari refactoring Tanpa Batas tanpa mengubah gaya penulisan)
 
-# ---------- 曲線
+# ---------- Kurva
 def smooth(v, sig):
     v = np.asarray(v, np.float32)
     r = max(1, int(sig * 3))
@@ -40,7 +40,7 @@ def center_line(name):
     ys2 = []
     for c in range(xa, xb + 1):
         w = a[:, c]
-        ws = np.where(w > 0.35, w, 0)          # 線のはっきりした画素だけで重心を取る（線の下の淡い色に引っ張られて、曲線が尖るのを防ぐ）
+        ws = np.where(w > 0.35, w, 0)          # Ambil pusat gravitasi hanya dengan menggunakan piksel dengan garis yang jelas (mencegah kurva menjadi tajam karena tertarik oleh warna pucat di bawah garis)
         if ws.sum() > 0.3:
             w = ws
         ys2.append((w * yv).sum() / max(w.sum(), 1e-6) if w.sum() > 0.05 else np.nan)
@@ -86,6 +86,6 @@ curves = {
     "browR": centroid("眉毛R"),
     "browL": centroid("眉毛L"),
 }
-# 調整の初期値（char.json の tune・params で置き換える。無ければ、最初のモデルで動かしながら決めた値）
+# Nilai awal untuk penyesuaian (ganti dengan tune/params di char.json. Jika tidak, nilai ditentukan saat menjalankan model pertama)
 TUNE = CHAR.get("tune", {"yawMax": 10, "upMax": 5, "downMax": 5, "rollMax": 18, "depth": 1.0, "sway": 2.5})
-PARAMS_DEF = CHAR.get("params", {"mouthForm": -0.1, "mouthWidth": 0.85})     # 口の形・口の幅の初期値
+PARAMS_DEF = CHAR.get("params", {"mouthForm": -0.1, "mouthWidth": 0.85})     # Nilai awal bentuk mulut dan lebar mulut

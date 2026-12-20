@@ -15,7 +15,7 @@ def compose(o, n, prompt, rows):
     if n not in ("00f", "00", "01"):
         return style_prompt.apply(getattr(o, "conf", {}), n, prompt)
     if getattr(o, "source_only", False):
-        # 前の絵を外すときに、その絵を編集する指示も残さない。
+        # Saat saya menghapus gambar sebelumnya, saya juga tidak meninggalkan petunjuk apa pun untuk mengedit gambar itu.
         custom = Path(o.chardir) / "prompts" / f"prompt_{n}_source.txt" if hasattr(o, "chardir") else None
         out = "00_base" if n == "00" else "00f_full"
         if custom and custom.is_file():

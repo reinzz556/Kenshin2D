@@ -1,26 +1,26 @@
-添付した 2 枚は、同じキャラクター「あくまちゃん」の基準画像です。作業フォルダにも同じものが base.png と nohair.png として置いてあります。
+Dua gambar terlampir adalah gambar standar dari karakter yang sama "Akuma-chan". File yang sama juga ditempatkan di folder kerja sebagai base.png dan nohair.png.
 
-- 1 枚目 base.png: 完成形（正面・ツノの先からひざのあたりまで）
-- 2 枚目 nohair.png: 髪・頭の黒いツノ・X 字のヘアピン・背中のコウモリの羽を取り除いたもの
+- Base pertama.png: Bentuk lengkap (tampak depan, dari ujung tanduk hingga lutut)
+- nohair.png ke-2: Menghilangkan rambut, tanduk hitam, jepit rambut berbentuk X, dan sayap kelelawar dari belakang.
 
-画像生成ツール（image generation）を使って、次の絵を 1 枚だけ描き、作業フォルダに 12_hat.png という名前で保存してください。
+Gunakan alat pembuat gambar untuk menggambar gambar berikut dan simpan di folder kerja Anda sebagai 12_hat.png.
 
-## 描く絵: 12_hat（頭のツノだけの絵）
+## Gambar yang akan digambar: 12_hat (gambar tanduk di kepala saja)
 
-キャラクター本体も髪も描かず、頭の左右に生えている 2 本のツノだけを描いた絵です。
+Ini adalah gambar yang tidak menggambarkan karakter itu sendiri atau rambutnya, hanya dua tanduk yang tumbuh di sisi kiri dan kanan kepalanya.
 
-- 描くもの: 頭の左右、こめかみの上から生えている、黒っぽい紺色のツノ 2 本（根元から外へ張り出し、外側へ大きく弧を描いてから、先は上へ向いて、とがる。つやのある塗りで、ふちに紫がかった光）。
-- 描かないもの: 顔、髪、X 字のヘアピン、首、チョーカー、体、服、背中の羽。それ以外の所は全部透明です。
-- 位置・大きさ・形・傾き・色・ハイライトは base.png と同じにしてください。拡大したり中央に寄せたりしないでください。2 本のツノは、base.png と同じく、左右に離れたままです。
-- ツノの根元は、base.png では髪に隠れています。根元を、髪の中へ、同じ太さのまま少し長く描き足してください（頭に刺さっている所が、髪の下へ続く形）。根元を丸く閉じたり、細くしたりしないでください。
+- Apa yang harus digambar: Dua tanduk biru tua tumbuh dari sisi kiri dan kanan kepala, di atas pelipis (menonjol keluar dari pangkal, menggambar busur besar ke luar, lalu mengarah ke atas di ujungnya. Mengkilat dan memiliki cahaya keunguan di tepinya).
+- Hal-hal yang tidak boleh digambar: wajah, rambut, jepit rambut berbentuk X, leher, kalung, badan, pakaian, sayap di punggung. Segala sesuatu yang lain transparan.
+- Pastikan posisi, ukuran, bentuk, kemiringan, warna, dan highlight sama dengan base.png. Jangan memperbesar atau memusatkannya. Kedua tanduknya tetap terpisah ke kiri dan kanan, seperti pada base.png.
+- Pangkal tanduk disembunyikan oleh rambut di pangkalan.png. Gambarkan akar ke dalam rambut sedikit lebih panjang, jaga ketebalannya tetap sama (bagian yang menempel di kepala berlanjut di bawah rambut). Jangan membulatkan atau mempersempit akarnya.
 
-## 決まり
+## Aturan
 
-1. 必ず画像生成ツール（image generation）で描いてください。Python などのコードで切り抜く・貼り合わせる・塗りつぶす・図形を描く方法は使わないでください。コードを使ってよいのは、生成された画像ファイルを指定の名前で保存し直すときだけです。
-2. キャンバスは元の絵と同じ縦長 2:3（1024×1536）です。残すもの・描くものの位置・大きさ・形・色・線を、元の絵から動かさないでください。
-3. 絵柄（線の太さ、塗り方、色、ハイライトの入れ方）は元の絵と同じにしてください。
-4. 描き足す部分は、見えている部分と同じ絵柄・同じ密度で描いてください。ぼかしや単色で済ませないでください。
-5. 背景は透過にしてください。影・床・文字・光のにじみは入れないでください。
-6. 描くのは 1 回だけです。生成された画像のアルファ（不透明度）が 0 の所は、色が残っていても透過です。背景に光やもやが見えても、それは透明な画素の色が表示されているだけなので、描き直さないでください。
+1. Pastikan untuk menggambar menggunakan alat pembuat gambar. Harap jangan menggunakan metode seperti memotong, menempel, mengisi, atau menggambar bentuk menggunakan kode seperti Python. Kode tersebut hanya dapat digunakan untuk menyimpan file gambar yang dihasilkan dengan nama yang ditentukan.
+2. Tinggi kanvas sama dengan lukisan aslinya, 2:3 (1024 x 1536). Mohon jangan mengubah posisi, ukuran, bentuk, warna, atau garis yang Anda tinggalkan atau gambar dari gambar aslinya.
+3. Harap menjaga pola (ketebalan garis, metode pengisian, warna, metode penyorotan) sama dengan gambar aslinya.
+4. Silakan gambar area yang akan ditambahkan dengan pola dan kepadatan yang sama dengan area yang terlihat. Jangan puas dengan buram atau satu warna saja.
+5. Jadikan latar belakang transparan. Harap jangan menyertakan bayangan, lantai, teks, atau luntur cahaya.
+6. Hanya menggambar sekali. Jika alpha (opacity) dari gambar yang dihasilkan adalah 0, gambar akan tetap transparan meskipun ada warna yang tersisa. Meskipun Anda melihat cahaya atau kabut di latar belakang, itu hanyalah warna piksel transparan, jadi jangan menggambar ulang.
 
-最後に、保存したファイルの場所を 1〜2 行で報告してください。ほかのファイルは作らないでください。
+Terakhir, laporkan lokasi file yang disimpan dalam satu atau dua baris. Tolong jangan membuat file lain.

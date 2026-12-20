@@ -6,35 +6,35 @@
   "legs": "ik",
   "features": [
    {
-    "label": "画面左の犬の耳",
+    "label": "Telinga anjing sebelah kiri layar",
     "layers": [
      "犬耳左"
     ],
     "motion": "sprout"
    },
    {
-    "label": "画面右の犬の耳",
+    "label": "Telinga anjing sebelah kanan layar",
     "layers": [
      "犬耳右"
     ],
     "motion": "sprout"
    },
    {
-    "label": "アホ毛",
+    "label": "Jambul rambut",
     "layers": [
      "アホ毛"
     ],
     "motion": "sprout"
    },
    {
-    "label": "ふさふさの長いしっぽ",
+    "label": "Ekor panjang berbulu lebat",
     "layers": [
      "しっぽ"
     ],
     "motion": "tail"
    },
    {
-    "label": "結んだ髪（画面左の首の横から胸の前へ下りる房）",
+    "label": "Rambut terikat (jumbai dari samping leher kiri layar turun ke depan dada)",
     "layers": [
      "結んだ髪"
     ],
@@ -894,7 +894,7 @@
   "physics": [
    {
     "id": "ahoge",
-    "label": "アホ毛",
+    "label": "Jambul rambut",
     "type": "sprout",
     "layers": [
      "アホ毛"
@@ -907,7 +907,7 @@
    },
    {
     "id": "earL",
-    "label": "犬耳（画面左）",
+    "label": "Telinga anjing (kiri layar)",
     "layers": [
      "犬耳左"
     ],
@@ -942,7 +942,7 @@
    },
    {
     "id": "earR",
-    "label": "犬耳（画面右）",
+    "label": "Telinga anjing (kanan layar)",
     "layers": [
      "犬耳右"
     ],
@@ -977,7 +977,7 @@
    },
    {
     "id": "tail",
-    "label": "しっぽ",
+    "label": "Ekor",
     "preset": "fluffy_tail",
     "layers": [
      "しっぽ"
@@ -1075,7 +1075,7 @@
    },
    {
     "id": "tiedhair",
-    "label": "結んだ髪",
+    "label": "Rambut terikat",
     "type": "pendulum",
     "attach": "body",
     "layers": [
@@ -1092,7 +1092,7 @@
    },
    {
     "id": "stringL",
-    "label": "パーカーのひも（画面左）",
+    "label": "Tali hoodie (kiri layar)",
     "type": "pendulum",
     "attach": "body",
     "layers": [
@@ -1109,7 +1109,7 @@
    },
    {
     "id": "stringR",
-    "label": "パーカーのひも（画面右）",
+    "label": "Tali hoodie (kanan layar)",
     "type": "pendulum",
     "attach": "body",
     "layers": [
@@ -1152,7 +1152,7 @@
    "width": 0.58
   }
  },
- "talkDemo": "しろ です。きょうも、ゆっくり していってね。ちゃんと しゃべれてるかな。みてくれて、ありがとう。",
+ "talkDemo": "Aku Shiro. Hari ini juga, santai saja ya. Apakah aku bicara dengan baik? Terima kasih.",
  "hair": {
   "_comment": "重ねる層の方式（02_hair_layers.md）。shiro の案 1 の髪型で置いた値。3 倍の絵の座標",
   "center_x": 1560,

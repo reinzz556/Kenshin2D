@@ -23,25 +23,25 @@ export function setupDemo(env, I) {
   const ACT_CUTE = [
     // 1. 気づく → あいさつ（にこ＋うなずき）
     { d: 0, look: [0.45, -0.1], follow: 0.5, dur: 0.01, lag: 0, expr: '通常', eye: 1, smile: 0, tilt: 3, wink: 0, lean: 0, sink: 0, blink: 0 },
-    { d: 0.45, look: [0, 0], follow: 0.95, dur: 0.38, expr: 'にこ', say: 'こんにちはー！', nod: { n: 1, amp: 14, per: 0.45 }, tilt: 6 },
+    { d: 0.45, look: [0, 0], follow: 0.95, dur: 0.38, expr: 'にこ', say: 'Halo!', nod: { n: 1, amp: 14, per: 0.45 }, tilt: 6 },
     // 2. 左右に振って髪・傘の揺れを見せる → キラキラ
     { a: 0.15, expr: '通常', smile: 0.4, look: [0.85, 0.08], follow: 0.95, dur: 0.42, tilt: -8 },
     { d: 0.95, look: [-0.85, 0.05], follow: 0.95, dur: 0.46, tilt: 9 },
-    { d: 1.05, look: [0, 0.05], follow: 0.95, dur: 0.36, expr: 'キラキラ', eye: 1.08, hop: 0.85, tilt: -3, smile: 0.3, say: 'みてみて！' },
+    { d: 1.05, look: [0, 0.05], follow: 0.95, dur: 0.36, expr: 'キラキラ', eye: 1.08, hop: 0.85, tilt: -3, smile: 0.3, say: 'Lihat ini!' },
     // 3. 照れ → てへ（片目ウインク）
-    { a: 0.2, expr: '照れ', eye: 1, look: [-0.45, -0.3], follow: 0.6, dur: 0.42, tilt: -9, smile: 0.2, say: 'えへへ…' },
+    { a: 0.2, expr: '照れ', eye: 1, look: [-0.45, -0.3], follow: 0.6, dur: 0.42, tilt: -9, smile: 0.2, say: 'Hehe…' },
     { a: 0.15, expr: 'てへ', wink: 1, look: [0, 0], head: [-0.1, -0.04], dur: 0.35, tilt: 10 },
     // 4. びっくり（青ざめ）→ すねる（怒り）
-    { d: 1.25, expr: '青ざめ', wink: 0, look: [-0.85, 0.1], follow: 0.8, dur: 0.28, lag: 0.08, eye: 1.12, hop: 0.6, tilt: -4, say: 'わっ！', blink: 0 },
-    { a: 0.25, expr: '怒り', eye: 1, look: [0.75, 0.12], follow: 0.85, dur: 0.38, tilt: 7, say: 'もー！' },
+    { d: 1.25, expr: '青ざめ', wink: 0, look: [-0.85, 0.1], follow: 0.8, dur: 0.28, lag: 0.08, eye: 1.12, hop: 0.6, tilt: -4, say: 'Wah!', blink: 0 },
+    { a: 0.25, expr: '怒り', eye: 1, look: [0.75, 0.12], follow: 0.85, dur: 0.38, tilt: 7, say: 'Yaaah!' },
     // 5. 笑顔 → ハート → ω
-    { a: 0.25, expr: '笑顔', look: [0, 0.04], head: [0.05, 0.06], dur: 0.36, tilt: -5, laugh: 1.1, say: 'あはは！' },
+    { a: 0.25, expr: '笑顔', look: [0, 0.04], head: [0.05, 0.06], dur: 0.36, tilt: -5, laugh: 1.1, say: 'Hahaha!' },
     { a: 0.2, expr: 'ハート', look: [0, 0], head: [0, -0.06], dur: 0.42, tilt: 8, smile: 0.3 },
     { d: 1.2, expr: 'ω', head: [0, 0.03], dur: 0.35, tilt: -6, nod: { n: 1, amp: 10, per: 0.38 } },
     // 6. ぐるぐる → 首振り → おわりのあいさつ（にこ）
     { d: 1.15, expr: 'ぐるぐる', tilt: 0, spin: 1.6 },
     { d: 1.65, expr: '閉じ目', shake: { n: 2, amp: 12, per: 0.24 } },
-    { d: 0.6, expr: 'にこ', eye: 1, look: [0, 0], head: [0, 0], dur: 0.38, tilt: 6, say: 'またねー！', nod: { n: 1, amp: 13, per: 0.42 } },
+    { d: 0.6, expr: 'にこ', eye: 1, look: [0, 0], head: [0, 0], dur: 0.38, tilt: 6, say: 'Sampai jumpa!', nod: { n: 1, amp: 13, per: 0.42 } },
     { a: 0.35, expr: '通常', smile: 0.3, tilt: 0 },
     { d: 0.65 },
   ];
@@ -50,18 +50,18 @@ export function setupDemo(env, I) {
   const ACT_COOL = [
     // 1. 気づく → あいさつ（微笑＋軽いうなずき）
     { d: 0, look: [0.4, -0.1], follow: 0.5, dur: 0.01, lag: 0, expr: '通常', eye: 1, smile: 0, tilt: 2, wink: 0, lean: 0, sink: 0, blink: 0 },
-    { d: 0.45, look: [0, 0], follow: 0.9, dur: 0.5, expr: '微笑', say: 'よっ、きてくれたのか。', nod: { n: 1, amp: 8, per: 0.5 }, tilt: 3 },
+    { d: 0.45, look: [0, 0], follow: 0.9, dur: 0.5, expr: '微笑', say: 'Yo, kamu datang juga.', nod: { n: 1, amp: 8, per: 0.5 }, tilt: 3 },
     // 2. 横目で見る（ジト目）→ 正面へ戻って、にやり
-    { a: 0.25, expr: 'ジト目', look: [0.65, 0.05], follow: 0.75, dur: 0.6, tilt: -4, say: 'なんだよ、じろじろみて。' },
-    { a: 0.2, expr: 'にやり', look: [0, 0], head: [-0.06, 0.03], dur: 0.55, tilt: 5, say: 'ふっ、わるくないだろ？' },
+    { a: 0.25, expr: 'ジト目', look: [0.65, 0.05], follow: 0.75, dur: 0.6, tilt: -4, say: 'Kenapa? Melotot saja.' },
+    { a: 0.2, expr: 'にやり', look: [0, 0], head: [-0.06, 0.03], dur: 0.55, tilt: 5, say: 'Hah, tidak buruk, kan?' },
     // 3. 怒り → 笑い（体が小さくゆれる）
-    { a: 0.2, expr: '怒り', look: [-0.55, 0.05], follow: 0.7, dur: 0.45, tilt: -3, say: 'おい、ちょうしのんなよ。' },
-    { a: 0.25, expr: '笑い', look: [0, 0.04], head: [0.03, 0.05], dur: 0.5, tilt: 4, laugh: 0.8, say: 'ははっ、まあいいけどな。' },
+    { a: 0.2, expr: '怒り', look: [-0.55, 0.05], follow: 0.7, dur: 0.45, tilt: -3, say: 'Hei, jangan sok asyik.' },
+    { a: 0.25, expr: '笑い', look: [0, 0.04], head: [0.03, 0.05], dur: 0.5, tilt: 4, laugh: 0.8, say: 'Haha, yah tidak apa-apa.' },
     // 4. 目をそらして照れる → ウインク
-    { a: 0.2, expr: '照れ', look: [-0.6, -0.25], follow: 0.6, dur: 0.6, tilt: -6, say: '……べつに、てれてないし。' },
+    { a: 0.2, expr: '照れ', look: [-0.6, -0.25], follow: 0.6, dur: 0.6, tilt: -6, say: '…Bukan malu atau apa.' },
     { a: 0.3, expr: 'ウインク', wink: 1, look: [0, 0], head: [0.05, 0], dur: 0.45, tilt: 5 },
     // 5. おわりのあいさつ（微笑＋うなずき）
-    { d: 0.85, expr: '微笑', wink: 0, look: [0, 0], head: [0, 0], dur: 0.5, tilt: 2, say: 'じゃあな、またこんど。', nod: { n: 1, amp: 9, per: 0.5 } },
+    { d: 0.85, expr: '微笑', wink: 0, look: [0, 0], head: [0, 0], dur: 0.5, tilt: 2, say: 'Sampai nanti ya.', nod: { n: 1, amp: 9, per: 0.5 } },
     { a: 0.3, expr: '通常', smile: 0.15, tilt: 0 },
     { d: 0.6 },
   ];

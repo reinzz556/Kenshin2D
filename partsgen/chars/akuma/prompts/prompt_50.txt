@@ -1,22 +1,22 @@
-添付した base.png は、あるキャラクター（淡いピンクとラベンダーのとても長い髪に、黒っぽい紺色のツノの女の子）の全体の絵です。背中に、黒っぽい紺色のコウモリの羽が 2 枚あり、髪と体の後ろから、左右へ広がっています。くすんだ緑は背景です。
+Base.png terlampir adalah keseluruhan gambar karakter (seorang gadis dengan rambut merah muda pucat dan lavender yang sangat panjang dan tanduk biru tua). Di punggungnya, ia memiliki dua sayap kelelawar berwarna biru tua yang memanjang dari rambut dan bagian belakang tubuhnya ke kiri dan kanan. Warna hijau kusam menjadi latar belakangnya.
 
-画像生成ツール（image generation）を使って、次の絵を 1 枚だけ描き、作業フォルダに {OUT}.png という名前で保存してください。
+Gunakan alat pembuat gambar untuk menggambar gambar berikut dan simpan sebagai {OUT}.png di folder kerja Anda.
 
-## 描く絵: {OUT}（base.png と同じキャンバス・同じ位置で、画面の左の羽だけを描いた絵）
+## Gambar: {OUT} (Kanvas yang sama dan posisi yang sama dengan base.png, hanya menggambar sayap di sisi kiri layar)
 
-2D アバターのパーツにします。この絵を、髪と体の後ろに重ねて、付け根を支点に、ゆっくり動かします。もう片方の羽は、この絵を左右に返して作ります。
+Jadikan itu menjadi bagian avatar 2D. Letakkan gambar ini di atas rambut dan bagian belakang tubuh Anda dan gerakkan secara perlahan menggunakan alasnya sebagai titik tumpu. Buat sayap lainnya dengan memutar gambar ini ke kiri dan ke kanan.
 
-- 残すもの: 画面の左の羽 1 枚の全部。上の角の関節から、外へ広がる骨（3 本の、少し明るいすじ）と、そのあいだの膜。下のふちの、内へ反った弧と、とがった先。色（黒っぽい紺色〜暗い灰紫の膜、ふちの明るい紫の光）・輪郭線・塗りは、base.png と同じ。**羽の、見えている所の形・大きさ・位置・角度は、base.png と重ねたときにぴったり合う形にします。** 形を整え直しません。
-- 描き足すもの（大事）: base.png では、羽の付け根の側（絵の右の側）が、長い髪と、パーカーの後ろに隠れています。隠れていた所を、同じ絵柄で描き足して、欠けのない羽にします。**羽の上のふちと下のふちは、髪に隠れる所で終わらせません。隠れる直前と同じ向きのまま、体のまん中の方へ（右へ）、背中の付け根まで（左から約 400 まで）描き足し、付け根は、丸くすぼめて終わらせます。**
-- 取り除くもの: 髪・顔・ツノ・体・パーカー・画面の右の羽。羽のほかは、全部透明にします。
+- Hal-hal yang perlu ditinggalkan: Semua bulu di sisi kiri layar. Dari sendi sudut atas, tulang (tiga garis yang sedikit lebih terang) memanjang ke luar dan selaput di antara keduanya. Tepi bawah memiliki busur melengkung ke dalam dan ujung runcing. Warna (film biru tua kehitaman hingga abu-abu tua ungu, ungu terang di sekitar tepinya), garis luar, dan isiannya sama dengan base.png. **Bentuk, ukuran, posisi, dan sudut bagian sayap yang terlihat harus sedemikian rupa sehingga pas saat tumpang tindih dengan alasnya.png. ** Jangan membentuk kembali.
+- Hal-hal yang perlu ditambahkan (penting): Pada base.png, pangkal sayap (di sisi kanan gambar) tersembunyi di balik rambut panjang dan hoodie. Tambahkan bagian yang tersembunyi menggunakan pola yang sama untuk membuat sayapnya utuh sepenuhnya. **Tepi atas dan bawah sayap tidak boleh berakhir di tempat yang tersembunyi oleh rambut. Pertahankan orientasi yang sama seperti sebelum bersembunyi, tarik ke arah tengah tubuh (ke kanan) dan hingga ke pangkal punggung (kira-kira 400 dari kiri), akhiri dengan membulatkan pangkalnya. **
+- Yang perlu dihilangkan: rambut, wajah, tanduk, badan, hoodie, dan bulu di sisi kanan layar. Jadikan semuanya transparan kecuali sayapnya.
 
-## 決まり
+## Aturan
 
-1. 必ず画像生成ツール（image generation）で描いてください。Python などのコードで切り抜く・貼り合わせる・塗りつぶす・図形を描く方法は使わないでください。コードを使ってよいのは、生成された画像ファイルを指定の名前で保存し直すときだけです。
-2. キャンバスは base.png と同じ（幅 1024 × 高さ 1536）です。**羽の見えている所は、base.png と同じ位置・同じ大きさ・同じ形のまま、1 画素も動かさずに描きます。**（羽は、左から約 10〜273、上から約 460〜673 に見えています）拡大・縮小・回転・ずらしをしないでください。
-3. 絵柄（線の太さ・色・塗り方・影の付け方）は base.png と同じにします。左右を反転しないでください。
-4. 羽のほかは、全部透明にします。くすんだ緑は背景なので、描かないでください。影・文字・光のにじみは入れないでください。
-5. 線と塗りは、なめらかできれいにします。ふちのにじみ・ざらつき・ギザギザ・欠け・切れ端を入れないでください。
-6. 描くのは 1 回だけです。生成された画像のアルファ（不透明度）が 0 の所は、色が残っていても透過です。
+1. Pastikan untuk menggambar menggunakan alat pembuat gambar. Harap jangan menggunakan metode seperti memotong, menempel, mengisi, atau menggambar bentuk menggunakan kode seperti Python. Kode tersebut hanya dapat digunakan untuk menyimpan file gambar yang dihasilkan dengan nama yang ditentukan.
+2. Kanvasnya sama dengan base.png (lebar 1024 x tinggi 1536). **Jika sayap terlihat, gambarlah sayap tersebut dengan posisi, ukuran, dan bentuk yang sama seperti base.png tanpa menggerakkan satu piksel pun. **(Sayap terlihat dari kiri sekitar 10-273 dan dari atas sekitar 460-673) Mohon untuk tidak memperbesar, memperkecil, memutar, atau menggeser.
+3. Buatlah pola (ketebalan garis, warna, cara pengisian, dan cara arsiran) sama seperti base.png. Jangan membalik ke kiri dan ke kanan.
+4. Jadikan semuanya transparan kecuali sayapnya. Jangan menggambar warna hijau kusam karena itu adalah latar belakangnya. Harap jangan menyertakan bayangan, teks, atau luntur cahaya.
+5. Garis dan isian harus halus dan bersih. Harap jangan menambahkan noda, kekasaran, tepi bergerigi, keripik, atau potongan apa pun pada tepinya.
+6. Hanya menggambar sekali. Jika alpha (opacity) dari gambar yang dihasilkan adalah 0, gambar akan tetap transparan meskipun ada warna yang tersisa.
 
-最後に、保存したファイルの場所を 1〜2 行で報告してください。ほかのファイルは作らないでください。
+Terakhir, laporkan lokasi file yang disimpan dalam satu atau dua baris. Tolong jangan membuat file lain.

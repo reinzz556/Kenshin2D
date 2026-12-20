@@ -1,23 +1,23 @@
-添付した 1 枚（usamimi.png。作業フォルダにも同じものがあります）は、あるキャラクター（頭にうさぎの耳が生えた女の子）の、頭の左上を拡大した絵です。白くて長いうさぎの耳が 1 つ写っています: 根元（絵の右下）から上へ立ち上がり、絵の上のほうで、左へ大きく折れ曲がって、先は左へ、ほぼ水平に垂れています。外側は白で、ところどころに淡い青紫の影。立ち上がった所の内側は淡いピンク（細い紫の線で区切られた三角形の面）。ふちは、紫〜藍色の線です。絵の右下には、淡いラベンダーブルーの髪（頭のてっぺんの丸い外形）と、白いうさぎの顔の形の髪留めの一部が写っています。くすんだ緑は背景です。
+Gambar terlampir (usamimi.png, yang juga ada di folder kerja) adalah gambar kiri atas kepala karakter yang diperbesar (seorang gadis dengan telinga kelinci di kepalanya). Terlihat satu telinga kelinci berwarna putih panjang: ia muncul dari pangkalnya (kanan bawah gambar), membengkok tajam ke kiri di bagian atas gambar, dan ujungnya menggantung hampir horizontal ke kiri. Bagian luarnya berwarna putih dengan bayangan biru keunguan pucat di sana-sini. Bagian dalam area yang menonjol berwarna merah muda pucat (permukaan segitiga dipisahkan oleh garis tipis berwarna ungu). Tepinya berwarna ungu hingga garis nila. Di kanan bawah gambar, Anda dapat melihat rambut biru lavender pucatnya (garis bulat di bagian atas kepalanya) dan sebagian jepit rambutnya berbentuk wajah kelinci putih. Warna hijau kusam menjadi latar belakangnya.
 
-画像生成ツール（image generation）を使って、次の絵を 1 枚だけ描き、作業フォルダに 42_usamimi_l.png という名前で保存してください。
+Gunakan alat pembuat gambar untuk menggambar gambar berikut dan simpan di folder kerja Anda sebagai 42_usamimi_l.png.
 
-## 描く絵: 42_usamimi_l（耳 1 つだけを、大きくきれいに描いた絵）
+## Gambar yang akan digambar: 42_usamimi_l (gambar besar dan indah hanya satu telinga)
 
-添付の絵から、耳だけを取り出して、同じ形・同じ色のまま大きく清書したものです。2D アバターのパーツとして使います（付け根を頭に固定して、髪の後ろに重ねます）。
+Saya hanya mengambil bagian telinga dari gambar terlampir dan mencetaknya ulang dalam ukuran besar, dengan bentuk dan warna yang sama. Gunakan itu sebagai bagian dari avatar 2D Anda (pasang alasnya di kepala Anda dan letakkan di belakang rambut Anda).
 
-- 残すもの: 耳 1 つの全部。白い外側と、淡い青紫の影。内側の淡いピンクの面と、それを区切る細い紫の線。ふちの紫〜藍色の線。形・大きさ・傾き・折れ曲がる位置と角度・太さ・輪郭線・塗りは、添付の絵と同じにします。**耳の外形（立ち上がる部分の左右のふち、折れ曲がった所のカーブ、垂れた先の丸み、耳の幅と長さの比）は、添付の絵の耳と、重ねたときにぴったり合う形にします。** 形を整え直しません（細くしない・とがらせない・丸くしない・立てない）。
-- 取り除くもの: 髪の全部（頭のてっぺんの丸い外形と、そのふちの線）、髪留め、顔。
-- 描き足すもの（大事）: 添付の絵では、耳の付け根の側（絵の右下）が、髪の丸い外形に隠れています。隠れていた所を、同じ絵柄で描き足して、欠けのない耳にします。**耳の左右のふち（白い外側と、内側のピンクの面）は、添付の絵で髪に隠れる所で、細くしません・終わらせません。隠れる直前と同じ太さ・同じ向きのまま、まっすぐ、頭の中へ向かって（絵の右下へ）、耳の幅の 3 割ほど先まで、長く描き足します。** 描き足した先の端は、髪の下に隠れるので、形は問いません（丸くすぼめる必要はありません）。
-- 耳のほかは、全部透明にします。
+- Yang tersisa: Satu telinga utuh. Bagian luar berwarna putih dan bayangan biru-ungu pucat. Permukaan bagian dalam berwarna merah muda pucat dan garis tipis ungu memisahkannya. Garis ungu hingga nila di bagian tepinya. Bentuk, ukuran, kemiringan, posisi dan sudut tekuk, ketebalan, garis luar, dan warnanya harus sesuai dengan gambar terlampir. **Bentuk luar telinga (tepi kiri dan kanan bagian meninggi, lekukan bagian bengkok, kebulatan ujung gantung, perbandingan lebar dan panjang telinga) harus sesuai dengan telinga pada gambar terlampir saat ditumpuk. ** Jangan dibentuk ulang (jangan dibuat lebih tipis, lebih tajam, lebih bulat, atau berdiri).
+- Yang harus dihilangkan: Seluruh rambut (bentuk bulat di bagian atas kepala dan garis di sekitar tepinya), jepit rambut, dan wajah Anda.
+- Hal-hal yang perlu ditambahkan (penting): Pada gambar terlampir, pangkal telinga (kanan bawah gambar) disembunyikan oleh garis rambut yang bulat. Tambahkan bagian tersembunyi menggunakan pola yang sama untuk membuat telinga sempurna. **Tepi kiri dan kanan telinga (sisi luar berwarna putih dan sisi dalam berwarna merah muda) disembunyikan oleh rambut pada gambar terlampir, sehingga tidak menipis atau berakhir. Pertahankan ketebalan dan arah yang sama seperti sebelum bersembunyi, tarik garis panjang lurus ke kepala (di kanan bawah gambar) hingga sekitar 30% lebar telinga. ** Ujung tambahan akan disembunyikan di bawah rambut, jadi bentuknya tidak masalah (tidak perlu dibuat bulat).
+- Jadikan semuanya transparan kecuali telinga.
 
-## 決まり
+## Aturan
 
-1. 必ず画像生成ツール（image generation）で描いてください。Python などのコードで切り抜く・貼り合わせる・塗りつぶす・図形を描く方法は使わないでください。コードを使ってよいのは、生成された画像ファイルを指定の名前で保存し直すときだけです。
-2. キャンバスは正方形（幅 1024 × 高さ 1024）です。耳を 1 つだけ、キャンバスの中央に、添付の絵と同じ向き・同じ傾きのまま、耳の幅（垂れた先から、付け根の右のふちまで）が、キャンバスの幅の約 85% になる大きさで描いてください（描き足す付け根が、キャンバスに収まるように）。回したり、形を整え直したりしないでください。
-3. 絵柄（線の太さの比率、塗り方、色、ハイライトの入れ方）は添付の絵と同じにしてください。左右を反転しないでください。
-4. 背景は透過にしてください。添付の絵のくすんだ緑は背景なので、描かないでください。影・文字・光のにじみは入れないでください。
-5. 線と塗りは、なめらかできれいにします。ふちのにじみ・ざらつき・ギザギザ・欠け・切れ端を入れないでください。白い面も、透明にせず、不透明な白で、はっきり塗ります。
-6. 描くのは 1 回だけです。生成された画像のアルファ（不透明度）が 0 の所は、色が残っていても透過です。背景に光やもやが見えても、それは透明な画素の色が表示されているだけなので、描き直さないでください。
+1. Pastikan untuk menggambar menggunakan alat pembuat gambar. Harap jangan menggunakan metode seperti memotong, menempel, mengisi, atau menggambar bentuk menggunakan kode seperti Python. Kode tersebut hanya dapat digunakan untuk menyimpan file gambar yang dihasilkan dengan nama yang ditentukan.
+2. Kanvas berbentuk persegi (lebar 1024 x tinggi 1024). Gambarlah satu telinga di tengah kanvas dengan arah dan kemiringan yang sama dengan gambar terlampir, sehingga lebar telinga (dari ujung telinga hingga tepi kanan alas) kira-kira 85% dari lebar kanvas (sehingga alas yang Anda gambar pas di kanvas). Jangan memutar atau membentuk kembali.
+3. Harap gunakan pola yang sama (rasio ketebalan garis, metode pengisian, warna, metode penyorotan) seperti gambar terlampir. Jangan membalik ke kiri dan ke kanan.
+4. Jadikan latar belakang transparan. Warna hijau kusam pada gambar terlampir adalah latar belakangnya, jadi mohon jangan digambar. Harap jangan menyertakan bayangan, teks, atau luntur cahaya.
+5. Garis dan isian harus halus dan bersih. Harap jangan menambahkan noda, kekasaran, tepi bergerigi, keripik, atau potongan apa pun pada tepinya. Warnai sisi putihnya secara jelas dengan warna putih buram alih-alih membuatnya transparan.
+6. Hanya menggambar sekali. Jika alpha (opacity) dari gambar yang dihasilkan adalah 0, gambar akan tetap transparan meskipun ada warna yang tersisa. Meskipun Anda melihat cahaya atau kabut di latar belakang, itu hanyalah warna piksel transparan, jadi jangan menggambar ulang.
 
-最後に、保存したファイルの場所を 1〜2 行で報告してください。ほかのファイルは作らないでください。
+Terakhir, laporkan lokasi file yang disimpan dalam satu atau dua baris. Tolong jangan membuat file lain.

@@ -1,4 +1,4 @@
-# 基準画像 2 枚（髪あり B・髪なし N）から全パーツを切り出す
+# Gunting semua bagian dari dua gambar referensi (B dengan rambut, N tanpa rambut)
 #   python build.py <base3x.png> <nohair3x.png> <eye の出力フォルダ> <出力フォルダ>
 import sys, os, json, numpy as np, cv2
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -11,8 +11,8 @@ CFG = dict(
     nose=[1484, 1690, 1591, 1830], mouth=[1400, 1890, 1680, 1990],
 )
 
-# キャラごとの値は設定ファイル（環境変数 CHARCFG）で上書きする
-CHAR = with_defaults(json.load(open(os.environ['CHARCFG'], encoding='utf-8')) if os.environ.get('CHARCFG') else {})   # "format": 2 なら初期値を入れる（charfmt.py）
+# Timpa nilai untuk setiap karakter dalam file pengaturan (variabel lingkungan CHARCFG)
+CHAR = with_defaults(json.load(open(os.environ['CHARCFG'], encoding='utf-8')) if os.environ.get('CHARCFG') else {})   # "format": Jika 2, masukkan nilai awal (charfmt.py)
 CFG.update(CHAR.get('build', {}))
 EAR_YMAX = CHAR.get('ear_ymax', 2050)
 
@@ -67,9 +67,9 @@ def feature(Nrgb, box, hue=None):
     roi = roi8.astype(np.float32)
     H, Sa, V = hsv_of(roi8)
     coarse = (~skinlike_mask(roi)).astype(np.uint8) * 255
-    if hue:      # [色相の下限, 上限, 彩度の下限]。肌と色相が違う薄い線（眉尻など）も拾う。拾わないと頭に消し残る
+    if hue:      # [Batas bawah rona, batas atas, batas bawah saturasi]. Ini juga mengambil garis-garis tipis (seperti ujung alis) yang memiliki warna berbeda dari kulit Anda. Jika Anda tidak mengambilnya, itu akan tetap ada di kepala Anda
         coarse[(H > hue[0]) & (H < hue[1]) & (Sa > hue[2])] = 255
-    coarse = cv2.dilate(cv2.morphologyEx(coarse, cv2.MORPH_CLOSE, ell(15)), ell(CHAR.get('feature_grow', 9)))   # 線のふちの、肌と混ざった薄い画素まで消す幅
+    coarse = cv2.dilate(cv2.morphologyEx(coarse, cv2.MORPH_CLOSE, ell(15)), ell(CHAR.get('feature_grow', 9)))   # Lebar untuk menghapus piksel tipis sekalipun bercampur dengan kulit di tepi garis
     coarse[:3] = 0; coarse[-3:] = 0; coarse[:, :3] = 0; coarse[:, -3:] = 0
     skin = skin_estimate(roi8, coarse)
     core = ((V < 0.6) | (Sa > 0.4)) & (coarse > 0)
@@ -91,20 +91,20 @@ def main():
     Brgb = B[..., :3].astype(np.float32)
     aB = B[..., 3].astype(np.float32) / 255
     yy, xx = np.mgrid[0:Hh, 0:Ww]
-    layers = {}          # name -> (rgb float, alpha float)   全キャンバス
+    layers = {}          # nama -> (rgb float, alpha float) seluruh kanvas
     notes = {}
 
-    # ---------- 1. 髪なし画像を 頭 / 耳 / 首 / 体 に分ける
+    # ---------- 1. Bagilah gambar tanpa rambut menjadi kepala/telinga/leher/badan
     b_, g_, r_ = Nrgb[..., 0], Nrgb[..., 1], Nrgb[..., 2]
-    # ゆるい肌の条件（首・耳）。服が白〜クリーム色のキャラは、服が肌に入るので、赤と緑の差の下限を上げる（char.json の tone_rg_min）。
-    # 肌の影が、黄み・赤みの強い濃い色（青が 130 以下。例 226,137,111）のキャラは、あごの下の首と、耳の中の影が肌から外れて、
-    # 首と耳が取れない。青の下限を下げる（char.json の tone_bmin。書かなければ 130）
-    # 肌の影が、赤の少ない、くすんだ色（赤が 200 以下。例: 白い肌の、あごの下の影 182,161,166・耳の中 189,161,165）のキャラは、
-    # 首が、影の所で左右に切れ、耳が欠ける。赤の下限を下げる（char.json の tone_rmin。書かなければ 200）
+    # Kondisi kulit kendur (leher/telinga). Untuk karakter yang bajunya berwarna putih sampai krem, bajunya akan masuk ke dalam kulitnya, jadi naikkan batas bawah selisih merah dan hijau (tone_rg_min di char.json).
+    # Karakter yang kulitnya memiliki bayangan gelap dengan corak kekuningan atau kemerahan yang kuat (biru di bawah 130, misalnya 226.137.111) akan memiliki bayangan di leher di bawah dagu dan di dalam telinga yang tidak bersentuhan dengan kulit.
+    # Saya tidak bisa melepaskan leher dan telinga saya. Turunkan batas bawah warna biru (tone_bmin di char.json. 130 jika tidak ditulis)
+    # Karakter yang kulitnya berwarna kusam dengan sedikit warna merah (merah kurang dari 200, misal kulit putih, bayangan di bawah dagu 182.161.166, di dalam telinga 189.161.165),
+    # Lehernya dipotong ke kiri dan kanan dalam bayangan, dan telinganya hilang. Turunkan batas bawah warna merah (tone_rmin di char.json. 200 jika tidak ditulis)
     toneL = (r_ > CHAR.get('tone_rmin', 200)) & (g_ > 125) & (b_ > CHAR.get('tone_bmin', 130)) & (r_ - g_ > CHAR.get('tone_rg_min', 8)) & (aN > 0.9)
-    # 頭の塗りつぶしだけ、緑の下限を上げられる（輪郭線が薄いキャラは、線が肌の条件を通って耳とつながる）
+    # Batas bawah warna hijau dapat ditingkatkan hanya untuk mengisi kepala (untuk karakter dengan garis tipis, garis melewati kondisi kulit dan menyambung ke telinga)
     tone = toneL & (g_ > CHAR.get('tone_head_gmin', 125))
-    if CHAR.get('tone_head_white'):      # 輪郭線の内側の白いハイライトも頭の肌に含める（含めないと、その外の輪郭線が頭から外れる）
+    if CHAR.get('tone_head_white'):      # Sertakan juga highlight putih di dalam garis kontur pada kulit kepala (jika tidak, garis kontur luar akan lepas dari kepala)
         tone |= (r_ > 240) & (g_ > 228) & (b_ > 228) & (aN > 0.9)
     H0 = flood(tone, CFG["seed_head"])
     dH = cv2.distanceTransform((~H0).astype(np.uint8), cv2.DIST_L2, 5)
@@ -136,13 +136,13 @@ def main():
     ears = fill_holes(ears | (~toneL & (dE <= 7) & ~head & (aN > 0.05) & (yy < EAR_YMAX)))
     ears &= ~head
     body = (aN > 0.02) & ~head & ~ears & ~neck
-    # 体は首より下にあるはず。上に残った切れ端は除く
+    # Tubuh harus berada di bawah leher. Hapus semua sisa yang tersisa di atas
     n, lab, st, _ = cv2.connectedComponentsWithStats(body.astype(np.uint8))
     body = lab == 1 + np.argmax(st[1:, cv2.CC_STAT_AREA])
     notes["regions_px"] = dict(head=int(head.sum()), neck=int(neck.sum()), ears=int(ears.sum()), ear_count=ear_n,
                                body=int(body.sum()))
 
-    # ---------- 2. 顔のパーツ
+    # ---------- 2. Bagian wajah
     head_rgb = Nrgb.copy()
     for side in ("L", "R"):
         info = json.load(open(os.path.join(eyedir, "eye%s.json" % side)))
@@ -167,14 +167,14 @@ def main():
         rgb[y0:y1, x0:x1] = F
         al[y0:y1, x0:x1] = a
         layers[name] = (rgb, al)
-    # 目の箱の中に残った、まつげの先の黒い点を埋める（輪郭線を外す折れ線の中に入ったぶん）
+    # Isi titik hitam di ujung bulu mata yang tersisa di kotak mata (mungkin di dalam garis poligonal yang menghilangkan outline)
     if CHAR.get('head_dark_fix'):
         for side in ("L", "R"):
             x0, y0, x1, y1 = notes["eye_" + side]["box"]
             sub = np.clip(head_rgb[y0:y1, x0:x1], 0, 255).astype(np.uint8)
             dk = cv2.dilate(((sub.max(-1) < 255 * CHAR['head_dark_fix']) & head[y0:y1, x0:x1]).astype(np.uint8), ell(7))
             head_rgb[y0:y1, x0:x1] = cv2.inpaint(sub, dk * 255, 5, cv2.INPAINT_TELEA)
-    # 唇の塗り（口の線の下の淡い色とハイライト）を頭から外して、口と一緒に動くレイヤーにする
+    # Hapus isi bibir (warna terang dan highlight di bawah garis mulut) dari kepala dan buatlah lapisan yang bergerak mengikuti mulut.
     if CHAR.get('lip'):
         x0, y0, x1, y1 = CFG["mouth"]
         y1 = y1 + int(CHAR['lip'].get('down', 40))
@@ -194,12 +194,12 @@ def main():
     head_a[cv2.erode(head.astype(np.uint8), ell(5)) > 0] = 1
     layers["10_head"] = (head_rgb, head_a)
 
-    # ---------- 3. 耳（頭の下へ塗り足す）
+    # ---------- 3. Telinga (tambahkan pada bagian bawah kepala)
     grow = (cv2.dilate(ears.astype(np.uint8), ell(61)) > 0) & head
     ear_rgb = extend_nearest(Nrgb, ears, grow)
     layers["11_ears"] = (ear_rgb, np.maximum(soft(ears, 0.8) * aN, soft(grow, 1.0)))
 
-    # ---------- 4. 首（あごの下と襟の下へ塗り足す）
+    # ---------- 4. Leher (tambahkan di bawah dagu dan di bawah kerah)
     cols = np.where(K0.any(0))[0]
     nx0, nx1 = cols.min() - 10, cols.max() + 10
     ys = np.where(neck.any(1))[0]
@@ -208,7 +208,7 @@ def main():
     dn = (xx >= nx0) & (xx <= nx1) & (yy > ny0) & (yy <= ny1 + 60) & body
     growk = (up | dn) & ~neck
     neck_rgb = Nrgb.copy()
-    # 列ごとに、見えている首の上端・下端の色を縦に延ばす
+    # Untuk setiap baris, perpanjang warna bagian atas dan bawah leher yang terlihat secara vertikal.
     for x in range(max(0, nx0), min(Ww, nx1 + 1)):
         col = np.where(neck[:, x])[0]
         if not len(col):
@@ -223,12 +223,12 @@ def main():
     neck_rgb[growk] = blur[growk]
     layers["40_neck"] = (neck_rgb, np.maximum(soft(neck, 0.8) * aN, soft(growk, 1.0)))
 
-    # ---------- 5. 体
+    # ---------- 5. Badan
     body_a = soft(body, 0.8) * aN
     body_a[cv2.erode(body.astype(np.uint8), ell(5)) > 0] = aN[cv2.erode(body.astype(np.uint8), ell(5)) > 0]
     layers["41_body"] = (Nrgb.copy(), body_a)
 
-    # ---------- 6. 髪（髪あり − 髪なし）
+    # ---------- 6. Rambut (dengan rambut − tanpa rambut)
     if CHAR.get('skip_hair_diff'):
         empty = (np.zeros((Hh, Ww, 3), np.float32), np.zeros((Hh, Ww), np.float32))
         for nm in ('30_hair_front', '31_hair_side', '32_hair_back', '34_ribbons'):
@@ -238,16 +238,16 @@ def main():
         diff = np.abs(Brgb - Nrgb).max(-1)
         hm = (aB > 0.05) & ((aN < 0.5) | (diff > 20))
         hm = cv2.morphologyEx(hm.astype(np.uint8), cv2.MORPH_OPEN, ell(3)) > 0
-        # 髪なし画像の輪郭線が少し違うだけの細い線は髪にしない（太い髪の近くか、ピンク色の所だけ残す）
+        # Jangan menambahkan rambut pada garis tipis yang garis luar gambar tanpa rambut sedikit berbeda (sisakan hanya area di dekat rambut tebal atau area berwarna merah muda)
         Hc_, Sc_, Vc_ = hsv_of(B[..., :3].copy())
         thick = cv2.morphologyEx(hm.astype(np.uint8), cv2.MORPH_OPEN, ell(11))
         near_thick = cv2.dilate(thick, ell(25)) > 0
         pinkish = (Hc_ > 290) & (Hc_ < 355) & (Sc_ > 0.25) & (Vc_ > 0.3)
         darkline = (Vc_ < 0.45) & near_thick
-        # 髪の色（ピンク）か、髪のそばの濃い線だけを髪にする。肌色で上書きしているだけの所は髪にしない
+        # Tambahkan hanya warna rambut (merah muda) atau garis gelap di dekat rambut. Jangan menambahkan rambut pada area yang hanya tertimpa warna kulit.
         hm = hm & (pinkish | darkline | (aN < 0.5))
         hm = cv2.morphologyEx(hm.astype(np.uint8), cv2.MORPH_OPEN, ell(3)) > 0
-        # 髪に囲まれた小さな穴（肌と似た色のハイライトなど）は髪に含める
+        # Sertakan lubang kecil yang dikelilingi rambut (seperti highlight yang warnanya mirip dengan kulit) pada rambut.
         holes = fill_holes(hm) & ~hm & (aB > 0.5)
         n, lab, st, _ = cv2.connectedComponentsWithStats(holes.astype(np.uint8))
         small = np.isin(lab, [i for i in range(1, n) if st[i, cv2.CC_STAT_AREA] < 20000])
@@ -265,7 +265,7 @@ def main():
         hair_rgb[sl] = np.where(inN[..., None], F, Brgb[sl])
         hair_rgb[forced] = Brgb[forced]
         hair_a[forced] = 1
-        # リボン: 上の方にある、黒っぽい大きな塊
+        # Pita: Benjolan besar berwarna gelap di dekat bagian atas
         Hc, Sc, Vc = Hc_, Sc_, Vc_
         blk = (hair_a > 0.5) & (Vc < 0.42) & (Sc < 0.45) & (yy < 1300)
         blk = cv2.morphologyEx(blk.astype(np.uint8), cv2.MORPH_OPEN, ell(9))
@@ -275,7 +275,7 @@ def main():
         for i in range(1, n):
             if st[i, cv2.CC_STAT_AREA] > 6000:
                 rib |= lab == i
-        # 同じリボンの左右の羽と留め具をひとまとめにする
+        # Kumpulkan sayap kiri dan kanan serta jepitan pita yang sama.
         rib = fill_holes(cv2.morphologyEx(rib.astype(np.uint8), cv2.MORPH_CLOSE, ell(141)))
         rib_n = cv2.connectedComponents(rib.astype(np.uint8))[0] - 1
         rib = (cv2.dilate(rib.astype(np.uint8), ell(11)) > 0) & (hair_a > 0)
@@ -289,7 +289,7 @@ def main():
         over_face = head | ears | neck
         over_body = body & ~over_face
         inside = aN > 0.5
-        # 体の輪郭のふち（半透明の帯）に見えている髪は、手前の髪のすぐ近くでなければ後ろ髪
+        # Rambut yang terlihat di tepi garis tubuh (pita semi transparan) adalah rambut bagian belakang, kecuali jika letaknya sangat dekat dengan rambut bagian depan.
         front_solid = cv2.dilate((hm & (aN > 0.98)).astype(np.uint8), ell(9)) > 0
         back_m = (~inside) | ((aN < 0.98) & ~front_solid)
         front_m = ~back_m & ~over_body
@@ -300,7 +300,7 @@ def main():
             return a * (cv2.dilate(keep.astype(np.uint8), ell(5)) > 0)
         layers["30_hair_front"] = (hair_rgb.copy(), drop_small(pink_a * front_m))
         layers["31_hair_side"] = (hair_rgb.copy(), drop_small(pink_a * side_m))
-        # 後ろ髪: 体の輪郭の外に見えている髪 + 頭と体の裏側への塗り足し
+        # Rambut punggung: rambut yang terlihat di luar garis tubuh + tambahan di bagian belakang kepala dan badan
         back_vis = (pink_a > 0.5) & back_m
         back_vis = cv2.morphologyEx(back_vis.astype(np.uint8), cv2.MORPH_OPEN, ell(3)) > 0
         back_vis &= ~(cv2.dilate(rib.astype(np.uint8), ell(9)) > 0)
@@ -309,7 +309,7 @@ def main():
         edgefill = (cv2.dilate(growb.astype(np.uint8), ell(9)) > 0) & (cv2.dilate(back_vis.astype(np.uint8), ell(9)) > 0)
         back_rgb = extend_nearest(back_rgb, back_vis | growb, edgefill, blur=0)
         back_a = np.maximum(pink_a * back_m, soft(growb | edgefill, 1.0))
-        # リボンの下にも髪を塗り足す
+        # Tambahkan rambut di bawah pita
         growr = rib & ~inside
         srcb = (back_vis | growb) & ~(cv2.dilate(rib.astype(np.uint8), ell(31)) > 0)
         growr = (cv2.dilate(rib.astype(np.uint8), ell(31)) > 0) & ~inside & (hair_a > 0.5)
@@ -317,7 +317,7 @@ def main():
         back_a = np.maximum(back_a, soft(growr, 1.0) * (hair_a > 0))
         layers["32_hair_back"] = (back_rgb, back_a)
 
-    # ---------- 7. 口の中・舌（元絵に無いので図形で作った仮のもの）
+    # ---------- 7. Bagian dalam mulut/lidah (tidak sesuai gambar aslinya, jadi dibuat sementara dengan bentuk)
     ma = layers["14_mouth_line"][1]
     ys, xs = np.where(ma > 0.5)
     mcx, mcy, mw = (xs.min() + xs.max()) / 2, (ys.min() + ys.max()) / 2, xs.max() - xs.min()
@@ -333,7 +333,7 @@ def main():
     layers["16_tongue"] = (trgb, ta)
     notes["mouth"] = dict(center=[float(mcx), float(mcy)], width=float(mw))
 
-    # ---------- 書き出し
+    # ---------- Ekspor
     order = ["32_hair_back", "40_neck", "41_body", "11_ears", "10_head",
              "20_eye_white_L", "21_iris_L", "20_eye_white_R", "21_iris_R",
              "24_eyelid_crease_L", "24_eyelid_crease_R", "23_lash_lower_L", "23_lash_lower_R",
@@ -353,18 +353,18 @@ def main():
             continue
         bx = [int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1]
         cv2.imwrite(os.path.join(out, name + ".png"), rgba(rgb, a))
-        # ふちの硬さ: 半透明の画素が、ふちの画素に占める割合
+        # Kekerasan tepi: Persentase piksel semi-transparan terhadap piksel tepi
         edge = (a > 0.004) & (cv2.erode((a > 0.004).astype(np.uint8), np.ones((3, 3), np.uint8)) == 0)
         semi = float(((a[edge] > 0.02) & (a[edge] < 0.98)).mean()) if edge.any() else 1.0
         man["layers"][name] = dict(bbox=bx, area=int((a > 0.5).sum()), edge_semi_ratio=round(semi, 3))
         if name in hidden:
             continue
-        if name in clip:          # 瞳は白目の形で切り抜いて重ねる（PSD ではクリッピング）
+        if name in clip:          # Gunting mata sesuai bentuk bagian putih mata dan tumpang tindih (kliping di PSD)
             a = a * np.clip(layers[clip[name]][1], 0, 1)
         comp = comp * (1 - a[..., None]) + rgb * a[..., None]
         ca = ca + a * (1 - ca)
     cv2.imwrite(os.path.join(out, "_composite.png"), rgba(comp, ca))
-    # 重ね直しの検査（髪ありの基準画像と比べる）
+    # Pemeriksaan pelapisan ulang (dibandingkan dengan gambar referensi dengan rambut)
     both = (aB > 0.5)
     d = np.abs(comp - Brgb).max(-1)
     man["check"] = dict(recompose_mean=float(d[both].mean()), recompose_over30_pct=float((d[both] > 30).mean() * 100),

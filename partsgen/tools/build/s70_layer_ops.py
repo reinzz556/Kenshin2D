@@ -1,22 +1,22 @@
 # -*- coding: utf-8 -*-
-# build2.py の段階: レイヤーの後処理（char.json の layer_ops）の、髪より前の分を行う。髪のあとの分は s85_layer_ops_post.py
-# build2.py が、ほかの段階と同じ名前の場所（globals）で、順に実行する（ここだけで単独には動かない）。
+# tahap build2.py: Lakukan pasca-pemrosesan lapisan (layer_ops dari char.json) sebelum rambut. Bagian setelah rambut adalah s85_layer_ops_post.py
+# build2.py dijalankan secara berurutan di lokasi bernama sama (global) dengan tahapan lainnya (tidak berjalan secara independen di sini).
 #
-# layer_ops: 後処理を、行う順に並べた 1 本のリスト。1 つの処理は、build/ops/<名前>.py の関数 1 つ（op_<名前>(設定, 番号)）。
+# layer_ops: Daftar tunggal operasi pasca-pemrosesan sesuai urutan pelaksanaannya. Satu proses adalah satu fungsi (op_<名前>(pengaturan, nomor)) di build/ops/<名前>.py.
 #   "layer_ops": [
-#     {"op": "underlay", "layer": "胴", "under": ["腕左", "腕右"], ...},
-#     {"op": "joint_split", "from": "腕左", "upper": "上腕左", "lower": "前腕左", "cut": [[x, y], ...]},
-#     {"op": "skin_match", "layers": ["前腕左", "前腕右"]},
-#     {"op": "hair"},                                   ← ここで、髪の房・重ねる層の髪を組み立てる（s80_hair.py）
-#     {"op": "layer_cut_top", "layer": "輪郭ベース", "y": 800}
+# {"op": "underlay", "layer": "torso", "under": ["lengan kiri", "lengan kanan"], ...},
+# {"op": "joint_split", "dari": "lengan kiri", "atas": "lengan kiri atas", "bawah": "lengan bawah kiri", "potong": [[x, y], ...]},
+# {"op": "skin_match", "layers": ["Lengan Bawah Kiri", "Lengan Bawah Kanan"]},
+# {"op": "hair"}, ← Di sini, rangkai helai rambut dan rambut berlapis (s80_hair.py)
+# {"op": "layer_cut_top", "layer": "berbasis kontur", "y": 800}
 #   ]
-#   {"op": "hair"} を書かなければ、処理の種類ごとの、前と同じ所で行う（OPS_PRE_KINDS は髪の前、OPS_POST_KINDS は髪のあと）。
-#   番号（関数の第 2 引数）は、同じ種類の処理の中での順番（0 から）。確認の絵の名前（_check/split_0.png など）に使う。
-# 前の書き方（underlay・split・… を、種類ごとの別の項目に書く）は、もう読まない（書いてあれば、止まって知らせる。layer_ops に書き直す）。
+# Jika {"op": "hair"} tidak ditulis, maka akan dilakukan di tempat yang sama seperti sebelumnya untuk setiap jenis pemrosesan (OPS_PRE_KINDS sebelum rambut, OPS_POST_KINDS setelah rambut).
+# Angka (argumen kedua dari fungsi) adalah urutan (mulai dari 0) di antara proses-proses yang bertipe sama. Gunakan untuk nama gambar konfirmasi (_check/split_0.png, dll.).
+# Cara penulisan yang sebelumnya (menulis underlay, split,... pada item tersendiri untuk tiap tipe) tidak akan terbaca lagi (jika ditulis akan berhenti dan memberitahukan. Tulis ulang menjadi layer_ops).
 
 OPS_PRE_KINDS = ("underlay", "split", "joint_split", "layer_cut_curve", "layer_inpaint", "skin_match", "sclera_soft", "layer_peel")
 OPS_POST_KINDS = ("layer_cut_top", "hat_parts", "layer_order")
-LAYER_OP_FUNCS = {}                 # 種類 → 関数（ops/<種類>.py が登録する）
+LAYER_OP_FUNCS = {}                 # Jenis → Fungsi (didaftarkan oleh ops/<種類>.py)
 
 
 def load_layer_ops_():
@@ -49,8 +49,8 @@ def layer_ops_list_(char):
         n = count.get(k, 0)
         count[k] = n + 1
         (post if (after_hair if n_hair else k in OPS_POST_KINDS) else pre).append((k, o, n))
-    # 白目のふちをなじませる処理の初期値（char.json の sclera_soft_default。"format": 2 の初期値に入っている）。
-    # layer_ops に sclera_soft を自分で書いたキャラ（usagi）は、そちらだけを行う（2 回はしない）。使わないキャラは "sclera_soft_default": null
+    # Nilai awal untuk menghaluskan bagian tepi bagian putih mata (sclera_soft_default di char.json. Termasuk dalam nilai awal "format": 2).
+    # Karakter (usagi) yang menulis sclera_soft di layer_ops hanya melakukan itu (tidak melakukannya dua kali). Karakter yang tidak digunakan adalah "sclera_soft_default": null
     ssd = char.get("sclera_soft_default")
     if isinstance(ssd, dict) and not any(k == "sclera_soft" for k, _, _ in pre + post):
         n = count.get("sclera_soft", 0)

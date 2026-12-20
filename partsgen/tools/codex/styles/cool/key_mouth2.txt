@@ -1,61 +1,61 @@
-添付した 1 枚（mouth.png。作業フォルダにも同じものがあります）は、あるキャラクターの顔の、鼻の下からあご先までを拡大した絵です。閉じた口が写っています。横 3:縦 2 です。
+Gambar terlampir (mulut.png, yang juga ada di folder kerja) adalah gambar wajah karakter yang diperbesar dari bagian bawah hidung hingga ujung dagu. Gambar menunjukkan mulut tertutup. 3 secara horizontal: 2 secara vertikal.
 
-画像生成ツール（image generation）を使って、次の絵を 1 枚だけ描き、作業フォルダに {OUT}.png という名前で保存してください。
+Gunakan alat pembuat gambar untuk menggambar gambar berikut dan simpan sebagai {OUT}.png di folder kerja Anda.
 
-## 描く絵: {OUT}（同じ口の、表情の差分シート。横長 3:2、1536×1024。縦 3 × 横 3 の 9 コマ）
+## Gambar yang akan digambar: {OUT} (Lembar perbedaan ekspresi wajah mulut yang sama. Horizontal 3:2, 1536 x 1024. 9 frame 3 vertikal x 3 horizontal)
 
-アニメの表情の「口の差分」を、同じ絵師が 1 枚のシートに描いたものです。2D アバターの口として、このシートのコマを使って、表情ごとの口を作ります。
-だから、**9 コマとも、同じキャラクターの同じ口に見えること**、そして**このキャラクターらしいこと**（クールでかっこいい少年・青年のアニメ・VTuber の口元。少し生意気で、余裕のある表情）がいちばん大事です。
+Artis yang sama menggambar "perbedaan mulut" dari ekspresi wajah anime dalam satu lembar. Gunakan potongan pada lembar ini sebagai mulut avatar 2D Anda untuk membuat mulut untuk setiap ekspresi wajah.
+Oleh karena itu, yang paling penting adalah bahwa kesembilan bingkai tersebut terlihat seperti mulut yang sama dari karakter yang sama, dan menjadi ciri khas dari karakter tersebut (mulut anak laki-laki keren/anime muda/VTuber. Ekspresi yang sedikit kurang ajar dan santai).
 
-## 全部のコマに共通の「イケメンの口の形」ルール（いちばん大事・絶対厳守）
+## Aturan “Bentuk mulut yang tampan” yang umum untuk semua panel (yang paling penting dan dipatuhi dengan ketat)
 
-1. **横長シルエットの徹底（正三角形 ▽・猫口 ω・チェシャ猫ツノを絶対禁止）**:
-   - **開いた口が、下が 1 点に尖る正三角形・逆三角形（▽）やしずく形にならないようにしてください。** すべての開いた口は、**横幅がしっかり広く、下唇の底が横に広くなだらかな「横長の浅い舟形（横向き D 字・浅い逆台形）」** にします。
-   - **閉じた微笑み（コマ 2）が、波打った猫口（ω）・中央が山なりになるヒゲ線・丸い絵文字の U 字（◡）にならないようにしてください。**
-   - **口角を頬の上へピョンとツノのように跳ね上げないでください（チェシャ猫・ジョーカー風にしない）。** 口角は横方向へスッとシャープに切れる形にします。
-2. **横幅はコマ 1（閉じた口）よりしっかり広く取る**:
-   - コマ 1 の閉じた口はコンパクトな幅なので、表情の口は **コマ 1 の 1.20〜1.48 倍の横幅** まで堂々と横に広く描きます（すぼめ・呆れ系は指定の幅）。
-3. **口の中の見せ方と歯**:
-   - **左右対称に 2 本の大きな牙（吸血鬼・ドラキュラ牙）を絶対に描かないでください。**
-   - すべてのコマで自然な歯並び。八重歯や牙は描かない。
+1. **Pastikan siluet panjang horizontal (segitiga sama sisi ▽, mulut kucing ω, dan tanduk kucing Cheshire dilarang keras)**:
+- **Pastikan mulut yang terbuka tidak membentuk segitiga sama sisi dengan satu titik di bagian bawah, segitiga terbalik (▽), atau bentuk tetesan. **Semua mulut yang terbuka harus lebar dan lebar, dengan bagian bawah bibir bawah lebar dan lembut berbentuk perahu dangkal lonjong (bentuk D menyamping/trapesium terbalik dangkal)**.
+- **Pastikan senyuman yang tertutup (bingkai 2) tidak menjadi mulut kucing yang bergelombang (ω), garis kumis dengan gunung di tengahnya, atau emoji bulat berbentuk U (◡). **
+- **Jangan membalikkan sudut mulut ke pipi seperti gaya Cheshire Cat/Joker. ** Sudut mulut harus dipotong tajam secara horizontal.
+2. **Pastikan lebarnya lebih lebar dari bingkai 1 (mulut tertutup)**:
+- Mulut tertutup di frame 1 memiliki lebar yang kompak, jadi gambarkan ekspresi wajah lebar dan lebar menjadi **1,20 hingga 1,48 kali lebar frame 1** (ekspresi mengerucut dan tertegun menggunakan lebar yang ditentukan).
+3. **Penampilan mulut dan gigi**:
+- **Jangan sekali-kali menggambar dua taring besar (taring vampir/Drakula) secara simetris. **
+- Keselarasan gigi alami di semua bingkai. Jangan menggambar gigi ganda atau taring.
 
-   - 歯は真っ白な板ガム・絆創膏にせず、口内の影になじんだ自然なオフホワイト〜ごく薄いグレーにし、**口角の左右の奥に暗い赤茶の影の隙間** を入れて奥行きを出します。
-   - 口の中は暗い深紅〜ダークボルドーの影をメインにし、舌は底辺に沿って横に細く控えめに見せるだけにします。
-4. **線と上唇の高さ**:
-   - 上唇の線をくっきりシャープに、下唇のふちの線は上唇より細めにします（口から離れて下に浮いた影の点・線は描かない）。
-   - **すべてのコマで、上唇の中央の高さ（閉じた口なら線の中央の高さ）は、コマ 1（閉じた口）の中央とまったく同じ位置にそろえます。**
+- Untuk gigi, daripada menggunakan permen karet atau perban berwarna putih bersih, catlah dengan warna putih alami hingga abu-abu sangat muda yang menyatu dengan bayangan di dalam mulut, dan tambahkan **celah bayangan coklat kemerahan tua di sudut kiri dan kanan mulut** untuk menciptakan kedalaman.
+- Bagian dalam mulut harus berwarna merah tua hingga merah anggur tua, dan lidah harus tipis dan sederhana di sepanjang bagian bawah.
+4. **Tinggi garis dan bibir atas**:
+- Buatlah garis bibir atas jelas dan tajam, dan garis di sekitar tepi bibir bawah lebih tipis dari bibir atas (jangan menggambar titik bayangan atau garis melayang ke bawah menjauhi mulut).
+- **Pada semua frame, tinggi bagian tengah bibir atas (tinggi bagian tengah garis jika mulut tertutup) harus sama persis dengan bagian tengah bingkai 1 (mulut tertutup). **
 
-## コマの並び（左上から右へ、上の段から下の段へ）
+## Susunan bingkai (kiri atas ke kanan, baris atas ke baris bawah)
 
-- コマ 1（上段・左）: 添付の絵そのまま（閉じた口）。何も変えません。
-- コマ 2（上段・中）: **余裕のある、クールで大人っぽい閉じた微笑み（`smile`）。**
-  - **波打った猫口（ω）・中央が山なりになるヒゲ線・丸い絵文字の U 字（◡）をすべて禁止します。**
-  - **なめらかな 1 本の長い横線（横幅はコマ 1 の 1.20〜1.32 倍）** で描きます。線の中央の高さはコマ 1 とまったく同じ位置（下に沈めない）で、中央は波打たずまっすぐ水平に近く、**両端が横にスーッと伸びてごくわずかに上向くだけ** の涼しい薄笑い。中央に切れ目を作らずなめらかな 1 本の線にし、口は開けず歯も描きません。
-- コマ 3（上段・右）: クールな迷い・困りの閉じた口（`wavy`）。横幅はコマ 1 の 1.10〜1.20 倍、高さはコマ 1 と同じ。大げさな波線にせず、横長の閉じた線のまん中付近がほんのわずかに歪んだだけの控えめな線。歯なし。
-- コマ 4（中段・左）: **上下の歯をニッと噛み合わせた、やんちゃでかっこいいイタズラ笑い（`grin`）。**
-  - **横幅はコマ 1 の 1.35〜1.48 倍、縦の高さはコマ 1 の横幅の 28〜35% ほど（横長の浅い舟形）**。
-  - チェシャ猫のように口角を上にツノ跳ねさせず、**横にキリッと長く引いたシャープな浅い舟形** の中で、上下の自然な白い歯を噛み合わせます（上下の歯の合わせ目はごく細い線、口角の左右の奥に暗い影を入れて立体感を出す）。
-- コマ 5（中段・中）: **不敵に楽しく大きく笑う、横長の開き笑い（`tri`）。**
-  - **横幅はコマ 1 の 1.35〜1.48 倍、縦の開きは横幅の約 33〜38%（幅 : 高さ ≈ 2.7〜3.0 : 1 の横長）**。
-  - **絶対に正三角形（▽）にしません。** 上唇の高さはコマ 1 と同じ位置にそろえ（上へ浮かせない）、上唇はほぼ水平〜ごくわずかに口角が上がり、**下唇の底は横に広くなだらかな浅い舟底** にします。口角の奥に暗い影、自然なオフホワイトの上の歯、暗い口内の奥行きと底に沿った控えめな舌。
-- コマ 6（中段・右）: クールな小さい驚き（「おっ」「えっ」）（`round`）。横幅はコマ 1 の 5.0〜5.8 割、縦の開きはコマ 1 の横幅の 30〜36% ほど。しずく形・六角豆にせず、底が丸くなだらかな落ち着いた小楕円。歯は描きません。
-- コマ 7（下段・左）: **色気と余裕のある、生意気な横長ニヤリ口（`smug`）。**
-  - **横幅はコマ 1 の 1.32〜1.45 倍、縦の開きはコマ 1 の横幅の 26〜34% ほど（横長・浅め）**。
-  - **左右非対称**: 画面右側（向かって右）の口角を**横へ長くスッと引きながら斜め上へシャープに上げ**、画面左側はほぼ水平にする。底は尖らせずなだらかな浅い舟底。上唇の下から自然なオフホワイトの上の歯がチラリとのぞき、口角の奥に暗い影と暗い口内が少し見える。
-- コマ 8（下段・中）: **シリアスな睨み・食いしばり口（怒り・本気）（`clench`）。**
-  - **横幅はコマ 1 の 1.15〜1.28 倍、縦の開きはコマ 1 の横幅の 22〜28% ほど**。
-  - 上唇の中央をわずかに引き上げて力みを持たせつつ、両端の口角は水平〜わずかに下へ引き下げ、上下の歯をギュッと噛みしめた横長の緊張感のある口。歯の両端（口角側）に暗い影を入れて奥行きを出し、板ガムや絆創膏にしない（八重歯は描かない）。
-- コマ 9（下段・右）: クールな呆れ・冷めた驚きの控えめな開き（`square`）。横幅はコマ 1 の 9.5〜10.8 割、縦の開きはコマ 1 の横幅の 26〜32% ほど。横長で口角がわずかに下がりぎみ、上唇は浅くすっきり。歯は描きません。
+- Bingkai 1 (baris atas, kiri): Sama seperti gambar terlampir (mulut tertutup). Saya tidak akan mengubah apa pun.
+- Bingkai 2 (atas/tengah): **Senyuman tertutup yang santai, sejuk, dan dewasa (`smile`). **
+- **Mulut kucing bergelombang (ω), garis kumis dengan gunung di tengahnya, dan bentuk U bulat (◡) semuanya dilarang. **
+- **Gambar dengan satu garis horizontal panjang dan halus (lebar 1,20 hingga 1,32 kali lebar bingkai 1)**. Ketinggian bagian tengah garis sama persis seperti pada frame 1 (tidak tenggelam ke bawah), bagian tengahnya lurus hampir mendatar tanpa ada gelombang, dan ujung-ujungnya meregang mendatar dan hanya sedikit ke atas, memberikan senyuman yang sejuk. Buatlah satu garis halus tanpa membuat sayatan di tengahnya, dan jangan membuka mulut atau menarik gigi.
+- Bingkai 3 (atas, kanan): Mulut kebingungan dan masalah yang tertutup rapat (`wavy`). Lebarnya 1,10 hingga 1,20 kali lipat dari bingkai 1, dan tingginya sama dengan bingkai 1. Daripada menjadikannya garis bergelombang yang berlebihan, ini adalah garis sederhana dengan hanya garis tertutup horizontal yang sedikit terdistorsi di tengahnya. Tidak ada gigi.
+- Bingkai 4 (barisan tengah, kiri): **Senyum nakal dan keren dengan gigi atas dan bawah terkatup rapat (`grin`). **
+- **Lebarnya 1,35 hingga 1,48 kali lipat dari rangka 1, dan tinggi vertikal sekitar 28 hingga 35% dari lebar rangka 1 (bentuk perahu dangkal horizontal)**.
+- Daripada membuat sudut mulut memantul ke atas seperti kucing Cheshire, gigi putih alami atas dan bawah harus bertautan dalam bentuk perahu tajam dan dangkal yang panjang dan panjang di bagian samping.
+- Panel 5 (barisan tengah/tengah): **Tawa lebar dan terbuka yang menyenangkan dan nyaring tanpa rasa takut (`tri`). **
+- **Lebarnya 1,35 hingga 1,48 kali lipat dari bingkai 1, dan penyebaran vertikal kira-kira 33 hingga 38% dari lebar (lebar: tinggi ≈ 2,7 hingga 3,0: 1)**.
+- **Jangan pernah menjadikannya segitiga sama sisi (▽). **Tinggi bibir atas harus sama seperti pada frame 1 (jangan sampai melayang ke atas), bibir atas harus hampir horizontal hingga sudut mulut harus sedikit terangkat, dan **bagian bawah bibir bawah harus lebar, lembut, dangkal**. Bayangan gelap di sudut mulut, gigi atas putih pucat alami, kedalaman mulut gelap, dan lidah tersembunyi di sepanjang bagian bawah.
+- Panel 6 (baris tengah, kanan): Kejutan kecil yang keren ("oh", "huh") (`round`). Lebarnya 5,0 hingga 5,80% dari lebar bingkai 1, dan lebar vertikal sekitar 30 hingga 36% dari lebar bingkai 1. Ini bukan kacang berbentuk tetesan air atau heksagonal, melainkan oval kecil yang tenang dengan bagian bawah yang membulat dan lembut. Saya tidak mencabut gigi.
+- Bingkai 7 (baris bawah/kiri): **Seringai horizontal nakal dengan daya tarik seks dan kemudahan (`smug`). **
+- **Lebarnya 1,32 hingga 1,45 kali lipat dari bingkai 1, dan lebar vertikal sekitar 26 hingga 34% dari lebar bingkai 1 (horizontal dan dangkal)**.
+- **Asimetri kiri-kanan**: Tarik sudut mulut di sisi kanan layar (menghadap ke kanan) **panjang dan mulus ke samping lalu angkat tajam secara diagonal ke atas**, sehingga membuat sisi kiri layar hampir horizontal. Perahu ini memiliki dasar yang dangkal dan licin tanpa ujung yang tajam. Sekilas gigi atasnya yang putih pucat menyembul dari bawah bibir atasnya, dan bayangan gelap serta sedikit bagian dalam mulutnya yang gelap dapat dilihat di bagian belakang sudut mulutnya.
+- Panel 8 (bawah/tengah): **Silau serius/mulut terkatup (marah/serius) (`clench`). **
+- **Lebarnya 1,15 hingga 1,28 kali lipat dari bingkai 1, dan penyebaran vertikal sekitar 22 hingga 28% dari lebar bingkai 1**.
+- Bagian tengah bibir atas ditarik sedikit ke atas untuk memberi kekuatan, sedangkan sudut mulut ditarik horizontal hingga sedikit ke bawah, sehingga menghasilkan mulut tegang memanjang horizontal dengan gigi atas dan bawah terkatup rapat. Tambahkan bayangan gelap pada kedua ujung gigi (di sudut mulut) untuk menciptakan kedalaman, dan jangan gunakan permen karet atau plester perekat (jangan menggambar gigi ganda).
+- Panel 9 (bawah/kanan): Pembukaan sederhana dari kejutan keren dan kejutan dingin (`square`). Lebarnya sekitar 9,5-10,8% dari frame 1, dan lebar vertikalnya sekitar 26-32% dari lebar frame 1. Bentuknya lonjong, sudut mulut agak miring, dan bibir atas dangkal serta bersih. Saya tidak mencabut gigi.
 
-変えないもの: 鼻（上のふちに写っている点と光）、あごの輪郭線の位置と形、ほほの赤み、肌の色と影、絵の範囲と大きさ。口だけが、コマごとに違います。
+Hal-hal yang tidak berubah: hidung (titik dan cahaya di tepi atas), posisi dan bentuk garis rahang, kemerahan pada pipi, warna dan bayangan kulit, rentang dan ukuran gambar. Hanya mulutnya yang berbeda untuk setiap frame.
 
-## 決まり
+## Aturan
 
-1. 必ず画像生成ツール（image generation）で描いてください。Python などのコードで切り抜く・貼り合わせる・塗りつぶす・図形を描く方法は使わないでください。コードを使ってよいのは、生成された画像ファイルを指定の名前で保存し直すときだけです。
-2. 絵柄（線の色、塗り方、肌の色、ハイライトの入れ方）は、添付の絵とまったく同じにしてください。9 コマとも、同じ絵師が同じ日に描いた差分に見えること。
-3. コマは、縦 3 × 横 3 の、同じ大きさの 9 コマです。コマとコマの間に、枠線・余白・文字・番号を入れないでください（となりのコマと、すき間なく接します）。
-4. どのコマも、添付の絵と同じ構図・同じ範囲・同じ大きさです。コマの中で、絵を拡大・縮小したり、位置をずらしたりしないでください。「変えるもの」に書いた所だけが、コマごとに違います。
-5. 背景・透過は気にしなくてかまいません（添付の絵のままの地の色でよい）。
-6. 描くのは 1 回だけです。
+1. Pastikan untuk menggambar menggunakan alat pembuat gambar. Harap jangan menggunakan metode seperti memotong, menempel, mengisi, atau menggambar bentuk menggunakan kode seperti Python. Kode tersebut hanya dapat digunakan untuk menyimpan file gambar yang dihasilkan dengan nama yang ditentukan.
+2. Pola (warna garis, cara pewarnaan, warna kulit, cara highlight) harus sama persis dengan gambar terlampir. Kesembilan bingkai tersebut tampak seperti perbedaan yang digambar oleh seniman yang sama pada hari yang sama.
+3. Terdapat 9 bingkai dengan ukuran yang sama, 3 vertikal x 3 horizontal. Jangan menyisipkan bingkai, margin, karakter, atau angka di antara bingkai (mereka akan menyentuh bingkai yang berdekatan tanpa ada celah).
+4. Semua bingkai memiliki komposisi, luas, dan ukuran yang sama seperti gambar terlampir. Mohon untuk tidak memperbesar atau memperkecil gambar atau menggeser posisinya di dalam bingkai. Satu-satunya hal yang berbeda dari satu bingkai ke bingkai lainnya adalah apa yang tertulis di bagian ``hal yang perlu diubah''.
+5. Tidak perlu khawatir dengan background/transparansinya (warna background seperti pada gambar terlampir boleh saja).
+6. Hanya menggambar sekali.
 
-最後に、保存したファイルの場所を 1〜2 行で報告してください。ほかのファイルは作らないでください。
+Terakhir, laporkan lokasi file yang disimpan dalam satu atau dua baris. Tolong jangan membuat file lain.

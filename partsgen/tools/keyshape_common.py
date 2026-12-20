@@ -6,30 +6,30 @@ import sys, os, json
 import numpy as np, cv2
 from PIL import Image
 
-CW, CH = 768, 512          # コマをそろえる大きさ（見本の範囲を、この大きさに置く）
-LASH_FILL = 0              # まつげの帯に囲まれた穴を、帯に入れる面積の上限（--lash-fill。0 なら前と同じ）
-DARK_STATIC = None         # 黒い輪郭線・耳の線（--dark-static。見本から作る。None なら前と同じ）
-WHITE_SHADE = False        # 白目の上の、赤みのある灰色の影も、白目に入れる（--white-shade。False なら前と同じ）
-WHITE_WARM = 16            # 白目と見なす、色味の幅（R と、G・B の小さい方の差が、これ未満。--white-warm。16 なら前と同じ）
-LOWER_RIM = 0              # 白目の下のふちの線（下まぶたの線）の全体を、下まつげの絵（under）に入れる高さ（--lower-rim。0 なら前と同じ）
-WHITE_BY_LASH = False      # 白目は、濃いまつげの帯の近くにある塊だけにする（--white-by-lash。False なら前と同じ）
-WHITE_MIN = 150            # 白目と見なす明るさの下限（--white-min。150 なら前と同じ）
-WHITE_DIFF = 14            # 白目と見なす、肌の色との差の下限（--white-diff。14 なら前と同じ）
-RED_MARGIN = 28            # 赤茶の線と見なす、肌より暗い幅（--red-margin。28 なら前と同じ）
-STATIC_MIN = 0             # 白目から離れた濃い塊のうち、これより小さい物は、動かない線にしない（--static-min。0 なら前と同じ）
-STATIC_THICK = 15          # --dark-static で「細い動かない線（輪郭線・耳の線）」と見なす太さの上限（楕円カーネル径。--static-thick。15 なら前と同じ）
-MOUTH_FILL = False         # 開いた口の、上の線 U と下の線 Lo の間をすべて不透明にする（白い歯が肌色と近く抜ける絵柄向け。--mouth-fill。False なら前と同じ）
-SOFT_LINES = False         # 下まつげ・目尻の絵を、肌より暗いぶんだけ不透明にした、なめらかな絵にする（--soft-lines。False なら前と同じ）
-LASH_RB = 30               # 濃いまつげと見なす、赤みの幅（R − B が、これ未満。--lash-rb。30 なら前と同じ）
-MOUTH_JOIN = 0             # 口の、いちばん大きい塊と、横にこの画素以内で並ぶ塊も、同じ口に入れる（--mouth-join。0 なら前と同じ）
-MOUTH_OPEN = set()         # 高さで決めずに「中が見える口」にするコマの名前（--mouth-open。空なら前と同じ = 高さ 34 より大きい口だけ）
-LASH_LUM = 84              # 濃いまつげと見なす、明るさの上限（--lash-lum。84 なら前と同じ）
-LASH_TOP = False           # 濃いまつげの塊は、コマの上のふちに触れていても残す（--lash-top。False なら前と同じ）
-EDGE_FLOOR = 0.0          # --edge-floor: 帯の太さの下限（まん中の太さの割合。0 なら前と同じ）
-NO_EDGE_ERODE = True      # 帯の太さのならしで、目頭・目尻の端の細さを内側へ広げない（初期値。--legacy-edge-erode で False = 前の両側 ±22 列の最小）
-WHITE_Y = None            # 見本で、中心がこの高さ（0〜1。上が 0）より上にある白い塊は、白目と見なさない（--white-y。None なら前と同じ）
-CREASE_DARK = False       # 黒い二重の線も取る（--crease-dark。False なら前と同じ）
-CREASE_KEY = None         # 二重の線を取るコマ（--crease-key。None なら前と同じ = o50・o70・smileNarrow・o20 の順に、取れた最初のコマ）
+CW, CH = 768, 512          # Ukuran untuk menyelaraskan bingkai (tempatkan rentang sampel pada ukuran ini)
+LASH_FILL = 0              # Batas atas area yang dapat diisi pada lubang yang dikelilingi pita bulu mata (--lash-fill; jika 0, sama seperti sebelumnya)
+DARK_STATIC = None         # Garis hitam/garis telinga (--statis gelap. Buat dari sampel. Jika Tidak Ada, sama seperti sebelumnya)
+WHITE_SHADE = False        # Tambahkan juga bayangan abu-abu kemerahan di atas bagian putih mata (--bayangan putih. Jika Salah, sama seperti sebelumnya)
+WHITE_WARM = 16            # Lebar warna yang dianggap putih mata (selisih antara R dan yang lebih kecil dari G dan B kurang dari ini. --putih-hangat. Kalau 16 sama seperti sebelumnya)
+LOWER_RIM = 0              # Ketinggian seluruh garis tepi bawah bagian putih mata (garis kelopak mata bawah) termasuk dalam gambar bulu mata bagian bawah (bawah) (--pinggir bawah. Jika 0, sama seperti sebelumnya)
+WHITE_BY_LASH = False      # Untuk bagian putih mata, batasi cluster di dekat pita bulu mata yang gelap (--putih demi bulu mata; jika Salah, sama seperti sebelumnya)
+WHITE_MIN = 150            # Batas bawah kecerahan dianggap bagian putih mata (--putih-min. 150 sama seperti sebelumnya)
+WHITE_DIFF = 14            # Batas bawah selisih warna kulit yang dianggap putih mata (--white-diff. 14 sama seperti sebelumnya)
+RED_MARGIN = 28            # Lebarnya lebih gelap dari kulit, dianggap sebagai garis coklat kemerahan (--margin merah; 28 sama seperti sebelumnya)
+STATIC_MIN = 0             # Di antara gumpalan gelap yang jauh dari bagian putih mata, benda yang lebih kecil tidak menjadi garis statis (--statis-min; jika 0, sama seperti sebelumnya)
+STATIC_THICK = 15          # --batas atas ketebalan gelap-statis dianggap sebagai "garis tipis tak bergerak (garis kontur/garis telinga)" (diameter inti elips. --tebal statis; 15 sama seperti sebelumnya)
+MOUTH_FILL = False         # Buat segala sesuatu di antara garis atas U dan garis bawah Lo pada mulut terbuka menjadi buram (untuk desain yang gigi putihnya mendekati warna kulit. --isi mulut. Jika Salah, sama seperti sebelumnya)
+SOFT_LINES = False         # Membuat bulu mata bagian bawah dan sudut luar mata lebih halus dengan membuatnya lebih gelap dari kulit (--garis halus. Jika Salah, sama seperti sebelumnya)
+LASH_RB = 30               # Lebar kemerahan yang dianggap bulu mata gelap (R − B kurang dari ini. --lash-rb; kalau 30 sama seperti sebelumnya)
+MOUTH_JOIN = 0             # Letakkan potongan terbesar dari mulut dan potongan yang sejajar secara horizontal dalam piksel ini ke dalam mulut yang sama (--mouth-join. Jika 0, sama seperti sebelumnya)
+MOUTH_OPEN = set()         # Nama bidak yang mempunyai "mulut yang memperlihatkan bagian dalam" tanpa ditentukan tingginya (--mulut terbuka. Jika kosong, sama seperti sebelumnya = hanya mulutnya yang lebih besar dari tinggi 34)
+LASH_LUM = 84              # Batas atas kecerahan yang dianggap bulu mata gelap (--lash-lum; 84 sama seperti sebelumnya)
+LASH_TOP = False           # Tinggalkan kumpulan bulu mata berwarna gelap meskipun menyentuh tepi atas bingkai (--lash-top; jika Salah, sama seperti sebelumnya)
+EDGE_FLOOR = 0.0          # --edge-floor: Batas bawah ketebalan pita (rasio ketebalan di tengah. Jika 0, sama seperti sebelumnya)
+NO_EDGE_ERODE = True      # Dengan mengatur ketebalan pita, jangan melebarkan ketipisan sudut mata dalam dan luar ke dalam (nilai awal. --legacy-edge-erode = False = minimal ±22 kolom di kedua sisi depan)
+WHITE_Y = None            # Dalam sampel, massa putih yang pusatnya berada di atas ketinggian ini (0 hingga 1, dengan puncaknya adalah 0) tidak dianggap sebagai bagian putih mata (--putih-y; jika Tidak ada, sama seperti sebelumnya)
+CREASE_DARK = False       # Hapus juga garis hitam ganda (--crease-dark. Jika False, sama seperti sebelumnya)
+CREASE_KEY = None         # Bingkai yang mengambil garis ganda (--kunci lipat. Jika Tidak Ada, sama seperti sebelumnya = bingkai pertama diambil dengan urutan o50, o70, smileNarrow, o20)
 
 
 def dark_static(ref):
@@ -39,7 +39,7 @@ def dark_static(ref):
     r, g, b = ref[..., 0], ref[..., 1], ref[..., 2]
     lum = 0.3 * r + 0.59 * g + 0.11 * b
     dk = ((lum < LASH_LUM) & ((r - b) < LASH_RB)).astype(np.uint8)
-    core = cv2.morphologyEx(dk, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (STATIC_THICK, STATIC_THICK)))   # 輪郭線は、太さ 8〜10 画素（拡大率が高い絵柄は --static-thick）
+    core = cv2.morphologyEx(dk, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (STATIC_THICK, STATIC_THICK)))   # Garis besarnya harus setebal 8 hingga 10 piksel (--tebal statis untuk gambar dengan pembesaran tinggi)
     thin = dk & (1 - cv2.dilate(core, np.ones((3, 3), np.uint8)))
     n, lab, st, _ = cv2.connectedComponentsWithStats(thin, connectivity=8)
     m = np.zeros((CH, CW), np.uint8)
@@ -47,32 +47,32 @@ def dark_static(ref):
         x, y, w, h, a_ = st[k]
         if x <= 1 or y <= 1 or x + w >= CW - 1 or y + h >= CH - 1:
             m[lab == k] = 1
-    m = cv2.dilate(m, np.ones((9, 9), np.uint8))           # 描かせたコマの輪郭線は、見本と数画素ずれる。はねの下に、輪郭線の短い切れ端が残った
+    m = cv2.dilate(m, np.ones((9, 9), np.uint8))           # Garis besar bingkai yang digambar berbeda dari sampel beberapa piksel. Sepotong pendek garis besarnya tetap berada di bawah percikan.
     far = np.zeros((CH, CW), np.uint8)
-    # 白目の近くに無い、濃い色の塊（眉・耳の中の線・鼻の影）も、動かない線。目のまわりを広く切り出すと、コマのふちに触れない塊として残り、
-    # まぶたと一緒に動いてしまう（眉が、目のすぐ上にある絵柄）。白目の近くの塊（まつげの帯。輪郭線と交わっていても）は残す
+    # Benjolan berwarna gelap yang tidak berada di dekat bagian putih mata (alis, garis di dalam telinga, bayangan di hidung) juga merupakan garis yang tidak bergerak. Jika Anda memotong area lebar di sekitar mata, itu akan tetap berupa gumpalan yang tidak menyentuh tepi bingkai.
+    # Kelopak mata bergerak menyatu (alis adalah pola tepat di atas mata). Biarkan benjolan di dekat bagian putih mata (pita bulu mata, meskipun bersinggungan dengan garis luarnya)
     mn = ref.min(2)
     w0 = ((mn > 150) & ((r - np.minimum(g, b)) < WHITE_WARM)).astype(np.uint8)
     wn_, wl_, ws_, _ = cv2.connectedComponentsWithStats(cv2.morphologyEx(w0, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)), connectivity=8)
     cand_ = [k for k in range(1, wn_) if ws_[k, 4] >= 300 and ws_[k, 0] > 1 and ws_[k, 0] + ws_[k, 2] < CW - 1 and ws_[k, 1] + ws_[k, 3] < CH - 1]
-    if WHITE_Y is not None:                                # 白い眉を、白目と取りちがえない（取りちがえると、まつげの帯が「白目から離れた塊」になって、動かない線にされる）
+    if WHITE_Y is not None:                                # Alis putih tidak bisa disalahartikan sebagai bagian putih mata (jika salah, pita bulu mata menjadi ``gumpalan'' yang terpisah dari bagian putih mata sehingga menimbulkan garis yang tidak bergerak).
         cand_ = [k for k in cand_ if ws_[k, 1] + ws_[k, 3] / 2.0 >= WHITE_Y * CH]
     if cand_:
         main_ = wl_ == max(cand_, key=lambda k: ws_[k, 4])
         near_ = cv2.dilate(main_.astype(np.uint8), np.ones((31, 31), np.uint8)) > 0
         dn_, dl_, dst_, _ = cv2.connectedComponentsWithStats(dk, connectivity=8)
-        # 目の中（まつげの帯と、瞳のふちに囲まれた所）。見本には瞳が写っているので、瞳孔の黒い輪は「白目から離れた塊」になる。
-        # それを動かない線にすると、閉じかけた目・笑って閉じた目で、下りてきたまつげの帯が、瞳孔のあった所で切れる（シートに瞳は無い）
+        # Di dalam mata (area yang dikelilingi pita bulu mata dan tepi pupil). Sampel menunjukkan pupil, sehingga lingkaran hitam di sekitar pupil akan menjadi ``gumpalan menjauhi bagian putih mata.''
+        # Jika dibuat garis yang tidak bergerak, maka pita bulu mata yang turun saat mata hendak menutup atau menutup saat tersenyum akan putus di tempat pupil berada (tidak ada pupil di sprei).
         eye_ = np.zeros((CH, CW), bool)
         for k in range(1, dn_):
             if ((dl_ == k) & near_).any():
                 eye_ |= dl_ == k
-        eye_ &= ~(m > 0)                                   # 輪郭線・耳の線（はねと交わって、帯とつながっている）は除く
+        eye_ &= ~(m > 0)                                   # Kecualikan garis kontur dan garis telinga (memotong sayap dan menyambung dengan obi)
         ff_ = (eye_ | main_).astype(np.uint8); fm_ = np.zeros((CH + 2, CW + 2), np.uint8); cv2.floodFill(ff_, fm_, (0, 0), 2)
         inside_ = ff_ != 2
         iy_, ix_ = np.where(inside_)
         if len(ix_):
-            # 目の中にある、ほかの白（瞳の向こう側の白目・瞳の光）のそばも、「白目の近く」（目頭側の、まつげの短い線が、帯から離れた塊になる）
+            # Bagian putih mata lainnya (bagian putih mata di sisi lain mata, cahaya dari mata) juga "dekat bagian putih mata" (garis pendek bulu mata di sudut dalam mata menjadi gugusan yang terpisah dari pita).
             for k in cand_:
                 cx_, cy_ = ws_[k, 0] + ws_[k, 2] / 2.0, ws_[k, 1] + ws_[k, 3] / 2.0
                 if ix_.min() - 16 <= cx_ <= ix_.max() + 16 and iy_.min() - 16 <= cy_ <= iy_.max() + 16:
@@ -81,10 +81,10 @@ def dark_static(ref):
             cm_ = dl_ == k
             if not (cm_ & near_).any() and (cm_ & ~inside_).any():
                 if STATIC_MIN and dst_[k, 4] < STATIC_MIN:
-                    continue                               # 小さな塊（はねのそばの短い毛・下まつげの点）は、動かない線にしない（--static-min）
+                    continue                               # Jangan membuat gumpalan kecil (rambut pendek di dekat bulu mata, titik di bulu mata bagian bawah) menjadi garis statis (--static-min)
                 far[cm_] = 1
-    return (m > 0) | (cv2.dilate(far, np.ones((13, 13), np.uint8)) > 0)  # 眉のふちの細い線も残らないように、広めに
-NM = 33                    # 口の線の点の数
+    return (m > 0) | (cv2.dilate(far, np.ones((13, 13), np.uint8)) > 0)  # Sebarkan agar tidak ada garis halus di sekitar tepi alis Anda.
+NM = 33                    # Jumlah titik pada garis mulut
 
 
 def cells(path, rows, cols):
@@ -127,7 +127,7 @@ def static_lines(ref, skin_ref, kind):
     rnon = (np.abs(ref - skin_ref).max(2) > 34)
     lum = 0.3 * ref[..., 0] + 0.59 * ref[..., 1] + 0.11 * ref[..., 2]
     if kind == "eye":
-        # 目尻のはねは、輪郭線や耳に重なる。濃いまつげの色（暗い紫〜黒）は、動かない線に入れない（赤茶の輪郭線・耳の線だけ）
+        # Sudut mata tumpang tindih dengan garis kontur dan telinga. Jangan menggunakan warna bulu mata yang gelap (ungu tua hingga hitam) pada garis yang tidak bergerak (hanya garis luar coklat kemerahan dan garis telinga).
         rnon &= lum > 80
     rn, rlab, rst, _ = cv2.connectedComponentsWithStats(rnon.astype(np.uint8), connectivity=8)
     static = np.zeros((CH, CW), np.uint8)
@@ -135,7 +135,7 @@ def static_lines(ref, skin_ref, kind):
         x, y, w, h, a_ = rst[k]
         if x <= 1 or x + w >= CW - 1 or y + h >= CH - 1 or (kind == "mouth" and y <= 1):
             if kind == "eye" and x > CW * 0.12 and x + w < CW * 0.9 and y + h < CH - 1:
-                continue                                   # コマの上のふちにだけ触れる、まん中の塊（眉など）は、ここでは外さない
+                continue                                   # Sentuh hanya tepi atas bingkai; jangan menghilangkan benjolan di bagian tengah (alis, dll)
             static[rlab == k] = 1
     return cv2.dilate(static, np.ones((9, 9), np.uint8))
 
@@ -165,7 +165,7 @@ def soft_rgba(c, mask, core_erode=2):
     if core.sum() < 20:
         core = m
     rgb = c.copy().astype(np.uint8)
-    # 内側の色を、外へのばす（近い core の色で埋める）
+    # Perluas warna dalam ke luar (isi dengan warna inti terdekat)
     inp = cv2.inpaint(rgb, ((1 - core) * 255).astype(np.uint8), 4, cv2.INPAINT_TELEA) if core.sum() < core.size else rgb
     a = cv2.GaussianBlur(m.astype(np.float32), (0, 0), 0.9)
     a = np.clip((a - 0.25) / 0.5, 0, 1)

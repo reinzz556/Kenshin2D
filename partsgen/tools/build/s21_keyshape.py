@@ -1,19 +1,19 @@
 # -*- coding: utf-8 -*-
-# build2.py の段階: キーの形（目と口のキーの絵。key_eye_clean・key_mouth_no_teeth・key_mouth_alias・key_mouth_lighten・key_mouth_scale・key_mouth_adjust）
-# build2.py が、ほかの段階と同じ名前の場所（globals）で、順に実行する（ここだけで単独には動かない）。
-# もとは build2.py の 285〜479 行目（Unlimited のリファクタリングの段階 1 で、書き方を変えずに分けた）
+# tahap build2.py: Bentuk kunci (gambar kunci mata dan mulut.key_eye_clean・key_mouth_no_teeth・key_mouth_alias・key_mouth_lighten・key_mouth_scale・key_mouth_adjust)
+# build2.py dijalankan secara berurutan di lokasi bernama sama (global) dengan tahapan lainnya (tidak berjalan secara independen di sini).
+# Awalnya baris 285-479 dari build2.py (dipisahkan tanpa mengubah gaya penulisan selama tahap 1 dari pemfaktoran ulang Tanpa Batas)
 
-# ---------- キーの形（keyshape.py の出力。<作業フォルダ>/key）。エンジンが、キーとキーの間を、線の変形でつなぐ
-# 目: key/eye.json と key/eye_<名前>.png（まつげだけ）、key/eye_under.png（下まつげ・目尻の線・二重の線）。画面左の目の見本の範囲へ置き、
-#     画面右の目へは、左右を返して、瞳の中心を合わせて置く。線（T・B・L）は、書き出しの最後に、モデルの座標へ直す
-# 口: key/mouth.json と key/mouth_<名前>.png
+# ---------- Bentuk kunci (output dari keyshape.py. <作業フォルダ>/key). Mesin menghubungkan kunci dengan garis cacat.
+# Mata: key/eye.json dan key/eye_<名前>.png (hanya bulu mata), key/eye_under.png (bulu mata bawah, garis sudut luar, garis ganda). Letakkan di area sampel mata di sisi kiri layar,
+# Untuk mata di sisi kanan layar, putar sisi kiri dan kanan dan sejajarkan bagian tengah pupil. Garis (T, B, L) diubah menjadi koordinat model di akhir ekspor.
+# Mulut: key/mouth.json dan key/mouth_<名前>.png
 KEY_DIR = os.environ.get("KEY_DIR", "")
-KEY_CLEAN_CHK_ = {}                      # key_eye_clean の確認の絵（消す前と、あと）
+KEY_CLEAN_CHK_ = {}                      # Gambar konfirmasi key_eye_clean (sebelum dan sesudah dihapus)
 KEY_EYE, KEY_EYE_IMG, KEY_EYE_POS, KEY_MOUTH, KEY_MOUTH_IMG = None, {}, None, None, {}
-# char.json の key_eye_adjust: {"キーの名前": {"sx": 横の倍率, "sy": 縦の倍率, "dx": 画素, "dy": 画素}}（書かなければ、しない = 前と同じ）。
-# そのキーの絵と線だけを、key_eye_scale・key_eye_dy に重ねて、瞳の中心を軸に縮め・ずらす（3 倍の絵の画素）。dx は、鼻の側（目頭の側）が +、外が −
-#（画面右の目には、左右を返して効く）。dy は + で下。"crease"・"under"・"corner"（二重の線・下まつげ・目尻の線の絵）にも書ける。
-# 描かせたシートの閉じた目（closed・smileClosed）が、開いた目より目頭の側へ寄って・大きく描かれ、目を閉じると、目と目が近く・大きく見えたとき（akuma）
+# key_eye_adjust di char.json: {"key name": {"sx": pembesaran horizontal, "sy": pembesaran vertikal, "dx": piksel, "dy": piksel}} (jika tidak ditulis, tidak = sama seperti sebelumnya).
+# Hamparkan hanya gambar dan garis kunci tersebut pada key_eye_scale dan key_eye_dy, lalu kecilkan dan geser di sekitar bagian tengah pupil (3 kali piksel gambar). dx adalah + di sisi hidung (sisi sudut dalam) dan − di sisi luar.
+#(Untuk mata di sisi kanan layar, belok kiri dan kanan dan itu akan berfungsi). dy adalah + di bawah. Bisa juga ditulis "lipatan", "bawah", dan "sudut" (gambar garis ganda, bulu mata bagian bawah, dan garis di sudut mata).
+# Saat mata tertutup (tertutup/tersenyumTertutup) pada lembar yang digambar digambar lebih dekat ke sudut mata bagian dalam dan lebih besar dari mata terbuka, dan saat mata ditutup, mata tampak lebih dekat dan lebih besar (akuma)
 def key_eye_adj_(nm_):
     a_ = (CHAR.get("key_eye_adjust") or {}).get(nm_)
     if not a_:
@@ -28,11 +28,11 @@ if KEY_DIR and os.path.isfile(os.path.join(KEY_DIR, "eye.json")) and os.path.isf
     cxR_, cyR_ = nt_["eye_R"]["box"][2] - nt_["eye_R"]["iris_circle_in_box"][0] - EYE_DX, nt_["eye_R"]["box"][1] + nt_["eye_R"]["iris_circle_in_box"][1] + EYE_DY
     x0R_, dyR_ = int(round(cxR_ - (kb_[2] - cxL_))), int(round(cyR_ - cyL_))
     KEY_EYE_POS = (x0R_, dyR_)
-    # キーの絵と線を、上下にずらす（3 倍の絵の画素。char.json の key_eye_dy。＋で下へ）。描かせたシートの目は、基準画像の目と、高さが少しずれる
-    # （kurage02: 上まぶた・下まぶたとも、基準より 6〜10 画素高かった）。fidscale.py で、基準画像と同じ縮尺に並べて測って決める
+    # Geser gambar kunci dan sejajarkan ke atas dan ke bawah (3 kali piksel gambar. key_eye_dy di char.json. Tekan + untuk pindah ke bawah). Mata pada lembar yang digambar sedikit berbeda tingginya dengan mata pada gambar referensi.
+    # (kurage02: Kelopak mata atas dan bawah berukuran 6 hingga 10 piksel lebih tinggi dari standar). Gunakan fidscale.py untuk mengukur dan menentukan skala yang sama dengan gambar referensi.
     KDY_ = int(round(float(CHAR.get("key_eye_dy", 0))))
-    # キーの絵と線を、瞳の中心を軸に縮める（char.json の key_eye_scale。数 1 つか [横, 縦]。書かなければ 1 = 前と同じ）。
-    # 描かせたシートの目が、基準画像の目より大きく描かれたとき（例: 横 1.15 倍・縦 1.3 倍）。fidscale.py の目の拡大で測って決める
+    # Kecilkan gambar kunci dan garis di sekeliling tengah pupil (key_eye_scale di char.json. Nomor 1 [horizontal, vertikal]. Jika tidak ditulis, 1 = sama seperti sebelumnya).
+    # Ketika mata pada lembar yang digambar digambar lebih besar dari mata pada gambar standar (misalnya 1,15x secara horizontal dan 1,3x secara vertikal). Tentukan dengan mengukur dengan pembesaran mata fidscale.py
     KSC_ = CHAR.get("key_eye_scale", 1.0)
     KSX_, KSY_ = (float(KSC_[0]), float(KSC_[1])) if isinstance(KSC_, list) else (float(KSC_), float(KSC_))
     kw_, kh_ = kb_[2] - kb_[0], kb_[3] - kb_[1]
@@ -40,8 +40,8 @@ if KEY_DIR and os.path.isfile(os.path.join(KEY_DIR, "eye.json")) and os.path.isf
     kxL_ = int(round(cxL_ - (cxL_ - kb_[0]) * KSX_)); kxR_ = int(round(cxR_ - (cxR_ - x0R_) * KSX_))
     kyL_ = int(round(cyL_ - (cyL_ - kb_[1]) * KSY_))
     if auto_on_("closed"):
-        # auto_calib の closed: 目を閉じた・細めたキーの、まつげの目頭の端が、開いた目より鼻の側へ出ていたら、その分だけ外へずらす（key_eye_adjust の dx）。
-        # 目を閉じたとき・まばたきの途中・照れで、両目が寄って見えた（akuma: 目頭どうしの間が 18〜28 画素 狭かった）。char.json に、そのキーを書いてあれば、しない
+        # auto_calib's close: Jika sudut dalam bulu mata kunci dengan mata tertutup/menyipit lebih menonjol ke arah sisi hidung dibandingkan dengan mata terbuka, geser ke luar sebanyak itu (dx dari key_eye_adjust).
+        # Saat saya memejamkan mata, saat berkedip, atau karena malu, mata saya terlihat saling berdekatan (akuma: jarak antara sudut dalam mata saya lebih sempit 18 hingga 28 piksel). Jika kuncinya ditulis dalam char.json, jangan
         def kxmax_(nm_):
             fp_ = os.path.join(KEY_DIR, "eye_%s.png" % nm_)
             if not os.path.isfile(fp_):
@@ -56,7 +56,7 @@ if KEY_DIR and os.path.isfile(os.path.join(KEY_DIR, "eye.json")) and os.path.isf
             ad_ = (CHAR.get("key_eye_adjust") or {}).get(nm_) or {}
             return cxL_ + (kb_[0] + (xk_ + 0.5) * kw_ / float(KEY_EYE["canvas"][0]) - cxL_) * KSX_ * float(ad_.get("sx", 1.0)) + float(ad_.get("dx", 0.0))
         for nm_ in KEY_EYE["keys"]:
-            # char.json に、そのキーの dx を書いてあれば、しない。sx・sy だけ書いたキー（閉じた目を手で縮めた）は、縮めたあとの目頭で dx を決める
+            # Jika dx kunci tersebut ditulis dalam char.json, jangan lakukan ini. Untuk kunci yang hanya ditulis sx dan sy (mata tertutup ditutup tangan), tentukan dx pada sudut dalam mata setelah ditutup.
             if nm_ == "open" or "dx" in (radj_.get(nm_) or {}) or xo_ is None:
                 continue
             xk_ = kxmax_(nm_)
@@ -75,11 +75,11 @@ if KEY_DIR and os.path.isfile(os.path.join(KEY_DIR, "eye.json")) and os.path.isf
             continue
         v_ = imread_rgba(fp_)
         if nm_ == "crease" and CHAR.get("key_eye_crease_tint"):
-            # char.json の key_eye_crease_tint: [R, G, B]（書かなければ、しない = 前と同じ）。二重の線の、赤い所の色を、この色にする（不透明度は、そのまま）。
-            # 目のシートの二重の線が、基準画像の線（淡いピンク）より、赤く濃く描かれたときに使う（開発中のキャラ kurochiwa: シート 232,48,59・基準 245,171,169。
-            # 目の上に、赤い線が 1 本、はっきり見えた）。色は、probe.py で、基準画像（01_base_nohair）の二重の線を測って書く。
-            # 線の、目頭の側の濃い所（こげ茶・黒）は、変えない: 赤み（R − B）が 40 より大きい画素から寄せはじめ、120 以上で、その色にする
-            tc_ = np.array([float(t_) for t_ in CHAR["key_eye_crease_tint"]][::-1], np.float32)      # 絵は BGR の順
+            # key_eye_crease_tint di char.json: [R, G, B] (jika tidak ditulis jangan = sama seperti sebelumnya). Ubah warna bagian merah pada garis ganda menjadi warna ini (biarkan opacity apa adanya).
+            # Digunakan ketika garis ganda pada lembar mata digambar dengan warna merah yang lebih gelap dibandingkan garis pada gambar standar (merah muda terang) (Karakter dalam pengembangan: kurochiwa: lembar 232,48,59, standar 245,171,169.
+            # Satu garis merah terlihat jelas di atas mata). Penulisan warna dilakukan dengan mengukur garis ganda pada gambar referensi (01_base_nohair) menggunakan probe.py.
+            # Jangan mengubah bagian gelap (coklat tua/hitam) garis di dekat sudut dalam mata: Mulai dari piksel dengan tingkat kemerahan (R - B) lebih besar dari 40, dan ubah ke warna tersebut pada 120 atau lebih besar.
+            tc_ = np.array([float(t_) for t_ in CHAR["key_eye_crease_tint"]][::-1], np.float32)      # Gambar dalam urutan BGR
             c_ = v_[..., :3].astype(np.float32)
             wr_ = np.clip((c_[..., 2] - c_[..., 0] - 40.0) / 80.0, 0, 1)[..., None]
             v_ = v_.copy()
@@ -87,9 +87,9 @@ if KEY_DIR and os.path.isfile(os.path.join(KEY_DIR, "eye.json")) and os.path.isf
             print("key_eye_crease_tint: 二重の線の赤い所（%d 画素）を、RGB %s に" % (int(((wr_[..., 0] > 0.5) & (v_[..., 3] > 127)).sum()), [int(t_) for t_ in CHAR["key_eye_crease_tint"]]))
         kec_ = CHAR.get("key_eye_clean")
         if kec_ and (nm_ in (kec_.get("keys") or []) or any(er_.get("key") == nm_ for er_ in kec_.get("erase") or [])):
-            # char.json の key_eye_clean（書かなければ、しない = 前と同じ）: 目のキーの絵のごみを消す。
-            #   keys: この絵は、いちばん大きい塊（まつげの帯。grow 画素ふくらませてつながる物）のほかを消す（目尻の外の、顔の輪郭線のかすれ・下に浮いた細い線）
-            #   erase: [{"key": 名前, "poly": [[x, y], ...]（シートの絵の座標）}]: その範囲を消す（閉じた目の下にぶら下がった ▽ と赤いとげ）
+            # char.json key_eye_clean (jika tidak ditulis, jangan = sama seperti sebelumnya): Menghapus debu pada gambar kunci mata.
+            # kunci: Dalam gambar ini, hapus semua kecuali massa terbesar (pita bulu mata, yang dihubungkan dengan menggembungkan piksel) (pengaburan garis luar wajah di luar sudut mata, dan garis tipis mengambang di bagian bawah)
+            # hapus: [{"kunci": nama, "poli": [[x, y], ...] (koordinat gambar di lembar)}]: hapus area (▽ dan duri merah yang tergantung di bawah mata tertutup)
             v0_ = v_.copy(); v_ = v_.copy()
             if nm_ in (kec_.get("keys") or []):
                 am_ = (v_[..., 3] > 20).astype(np.uint8)
@@ -121,7 +121,7 @@ if KEY_DIR and os.path.isfile(os.path.join(KEY_DIR, "eye.json")) and os.path.isf
             print("key_eye_adjust: %s を 横 %.3f・縦 %.3f 倍、dx %+.0f・dy %+.0f" % (nm_, asx_, asy_, adx_, ady_))
     print("key eye: box %s, keys %s, R at x %d dy %+d" % (kb_, " ".join(KEY_EYE["keys"]), x0R_, dyR_))
     if KEY_CLEAN_CHK_ and os.environ.get("EXTRAS_DIR"):
-        # 確認の絵: 左が消す前、右が消したあと（背景は緑）
+        # Gambar konfirmasi: Sebelum menghapus di sebelah kiri, setelah menghapus di sebelah kanan (latar belakang berwarna hijau)
         rows_ = []
         for nm_, (b0_, b1_) in KEY_CLEAN_CHK_.items():
             def on_k_(vv):
@@ -144,13 +144,13 @@ def mouth_no_teeth_(v_):
     if not op_.any():
         return v_
     lum_ = 0.114 * b_ + 0.587 * g_ + 0.299 * r_
-    # 唇の輪郭線の芯: 暗い所のうち、口の外のふちから outline_w 画素以内（歯の下の仕切りの線は、内側にあるので、塗りつぶす側）
+    # Garis tengah bibir: Dalam outline_w piksel dari tepi luar mulut pada area gelap (garis pemisah di bawah gigi ada di bagian dalam, jadi sisi yang akan diisi)
     dist_ = cv2.distanceTransform(op_, cv2.DIST_L2, 5)
     line_ = (lum_ < float(cfg_.get("line_lum", 120))) & (op_ > 0) & (dist_ <= float(cfg_.get("outline_w", 10)))
     interior_ = (cv2.erode(op_, ell(5)) > 0) & ~line_
     mx_, mn_ = np.maximum(np.maximum(b_, g_), r_), np.minimum(np.minimum(b_, g_), r_)
     teeth_ = interior_ & (mn_ > 180) & (mx_ - mn_ < 48)
-    # 大きな塊だけを歯にする（舌の明るい光の小さな点まで歯にすると、舌に暗いしみができた）
+    # Tumbuh gigi hanya gumpalan besar (saya mendapat bintik hitam di lidah saya saat melakukannya hingga titik kecil cahaya terang di lidah saya)
     nT_, lT_, sT_, _ = cv2.connectedComponentsWithStats(teeth_.astype(np.uint8), connectivity=8)
     if nT_ < 2:
         return v_
@@ -158,9 +158,9 @@ def mouth_no_teeth_(v_):
     teeth_ = np.isin(lT_, [k for k in range(1, nT_) if sT_[k, cv2.CC_STAT_AREA] >= 0.12 * amax_])
     if teeth_.sum() < 30:
         return v_
-    # 歯を、下へ多めにふくらませる（歯の下の仕切りの線と、そのふちのにじみまで、塗りつぶす）
+    # Buat gigi menonjol agak ke bawah (isikan garis pemisah di bawah gigi dan olesan di pinggirnya)
     gd_ = int(cfg_.get("grow_down", 12))
-    k_ = np.ones((gd_ + 4, 7), np.uint8)                       # 下へ gd_ 画素、上へ 3 画素（cv2.dilate は、基準点の反対側へ広がる）
+    k_ = np.ones((gd_ + 4, 7), np.uint8)                       # gd_ piksel ke bawah, 3 piksel ke atas (cv2.dilate menyebar ke sisi berlawanan dari titik referensi)
     rep_ = fill_holes((cv2.dilate(teeth_.astype(np.uint8), k_, anchor=(3, gd_)) > 0) & interior_) & interior_
     ys_ = np.where(interior_.any(1))[0]
     ytop_, ybot_ = ys_.min(), ys_.max()
@@ -169,13 +169,13 @@ def mouth_no_teeth_(v_):
     tongue_ = np.array(cfg_.get("tongue_rgb", [250, 155, 175])[::-1], np.float32)
     out_ = v_.copy().astype(np.float32)
     if teeth_.sum() / max(1.0, float(interior_.sum())) > 0.45:
-        # ほとんど歯の口: 中の全部を、上の口の奥の色から、下の 35% で舌の色へ
+        # Mulut hampir bergigi: Seluruh bagian dalam berubah dari warna bagian belakang mulut di atas hingga warna lidah di bawah 35%.
         fillm_ = interior_ | rep_
         t_ = np.clip((np.arange(v_.shape[0], dtype=np.float32)[:, None] - (ytop_ + 0.55 * (ybot_ - ytop_))) / max(1.0, 0.35 * (ybot_ - ytop_)), 0, 1)
         col_ = inner_[None, None, :] * (1 - t_[..., None]) + tongue_[None, None, :] * t_[..., None]
     else:
         fillm_ = rep_
-        # 上唇のすぐ下は、少しだけ暗く（奥行き）
+        # Area tepat di bawah bibir atas sedikit lebih gelap (kedalaman)
         t_ = np.clip((np.arange(v_.shape[0], dtype=np.float32)[:, None] - ytop_) / max(1.0, 0.25 * (ybot_ - ytop_)), 0, 1)
         col_ = inner_[None, None, :] * (0.94 + 0.06 * t_[..., None])
     w_ = cv2.GaussianBlur(fillm_.astype(np.float32), (0, 0), 1.5) * interior_
@@ -187,8 +187,8 @@ if KEY_DIR and os.path.isfile(os.path.join(KEY_DIR, "mouth.json")):
     KEY_MOUTH = json.load(open(os.path.join(KEY_DIR, "mouth.json")))
     mb2_ = KEY_MOUTH["box"]
     if auto_on_("mouth") and "key_mouth_scale" not in RAW_CHAR and "closed" in KEY_MOUTH["keys"]:
-        # auto_calib の mouth: 閉じた口の幅を、基準画像の口の幅（face/manifest.json の mouth.width。髪なしの絵から測った物）に合わせる倍率を、
-        # 全部の口のキーに掛ける（縦は 1.05 倍。描かせたシートの口は、基準より 1.2〜1.3 倍 大きく描かれることが多い。usagi・akuma）
+        # auto_calib mulut: Menyesuaikan pembesaran agar sesuai dengan lebar mulut yang tertutup dengan lebar mulut pada gambar referensi (lebar mulut di face/manifest.json, diukur dari gambar tanpa rambut).
+        # Gantung di semua kunci mulut (tingginya 1,05 kali. Mulut lembaran yang digambar sering kali digambar 1,2 hingga 1,3 kali lebih besar dari standar. usagi/akuma)
         try:
             mw_ = float(json.load(open(os.path.join(pdir, "manifest.json"), encoding="utf-8"))["notes"]["mouth"]["width"])
         except Exception:
@@ -203,15 +203,15 @@ if KEY_DIR and os.path.isfile(os.path.join(KEY_DIR, "mouth.json")):
                 CHAR["key_mouth_scale"] = {nm_: list(sc_) for nm_ in KEY_MOUTH["keys"]}
                 AUTO_LOG["key_mouth_scale"] = sc_
                 print("auto_calib: key_mouth_scale = %s（全部の口のキー）" % sc_)
-    # char.json の key_mouth_scale: {"キーの名前": 横の倍率 か [横, 縦]}（書かなければ 1 = 前と同じ）。そのキーの絵と線を、口のまん中を軸に、横へ縮める・広げる。
-    # 描かせたシートの「閉じた口」（closed）が、基準画像の口より幅広く描かれたときに使う（fidscale.py の口の拡大で、幅を比べて決める）。
-    # 数 1 つなら、高さは変えない（口の位置を動かさない）。[横, 縦] の縦は、そのキーの上唇の高さ（U の平均）を軸に縮める（上唇の位置は動かない。
-    # 開いた口が大きすぎるキャラで、口を小さくする）。開いた口の大きさは、画面の「母音の口の大きさ」（keyMouthShapes）でも決められる
-    # char.json の key_mouth_adjust: {"キーの名前": {"dx": 画素, "dy": 画素}}（3 倍の絵の画素。+dy で下。書かなければ 0 = 前と同じ）。そのキーの絵と線を、
-    # まるごと、ずらす（key_mouth_scale のあと）。描かせたシートで、表情の口が、閉じた口より下・上にずれて描かれたとき（kuro の smile: 線のまん中が 13 画素下）。
-    # PY calib の「7 口」が、閉じた系の口の高さのずれと、dy の目安を出す
-    # char.json の key_mouth_alias: {"キーの名前": "使う絵のキーの名前"}（書かなければ、そのキー自身 = 前と同じ）。そのキーの絵と線に、別のキーの絵と線を使う
-    #（口角が外へはねた a・laugh・i の代わりに、口角が丸い e・small を使う。倍率 key_mouth_scale は、もとのキーの名前のものを使う）
+    # key_mouth_scale di char.json: {"key name": faktor skala horizontal atau [lebar, tinggi]} (bila tidak ditulis 1 = sama seperti sebelumnya). Kontraksikan dan perluas gambar kunci dan garis secara horizontal, berpusat pada bagian tengah mulut.
+    # Digunakan ketika "mulut tertutup" dari lembar yang digambar digambar lebih lebar dari mulut gambar referensi (tentukan lebarnya dengan membandingkan lebar dengan memperbesar mulut di fidscale.py).
+    # Jika angkanya 1, jangan diubah tingginya (jangan gerakkan posisi mulut). Tinggi [Horizontal, Vertikal] dikurangi berdasarkan tinggi bibir atas tuts tersebut (rata-rata U) (posisi bibir atas tidak bergerak).
+    # Untuk karakter yang mulutnya terlalu lebar, buatlah lebih kecil). Ukuran mulut yang terbuka juga dapat ditentukan oleh "ukuran mulut vokal" (keyMouthShapes) di layar.
+    # key_mouth_adjust di char.json: {"key name": {"dx": piksel, "dy": piksel}} (3x piksel gambar. +dy ke bawah; jika tidak ditulis, 0 = sama seperti sebelumnya). Gambar dan garis kunci,
+    # Geser semuanya (setelah key_mouth_scale). Ketika mulut ekspresi digambar di bawah atau di atas mulut tertutup pada lembar yang digambar (senyum kuro: bagian tengah garis berada 13 piksel di bawah).
+    # "7 mulut" kalib PY memberikan pedoman untuk deviasi ketinggian mulut sistem tertutup dan dy.
+    # key_mouth_alias di char.json: {"key name": "nama kunci gambar yang akan digunakan"} (jika tidak ditulis, kuncinya sendiri = sama seperti sebelumnya). Gunakan gambar dan garis kunci lain untuk gambar dan garis kunci tersebut.
+    #(Daripada tertawa・i dengan sudut mulut membulat, gunakan e・kecil dengan sudut mulut membulat. Untuk pembesaran key_mouth_scale, gunakan nama kunci aslinya.)
     def km_src(nm_):
         s_ = (CHAR.get("key_mouth_alias") or {}).get(nm_, nm_)
         return s_ if s_ in KEY_MOUTH["keys"] else nm_
@@ -244,8 +244,8 @@ if KEY_DIR and os.path.isfile(os.path.join(KEY_DIR, "mouth.json")):
             v_ = mouth_no_teeth_(v_)
         kl_ = CHAR.get("key_mouth_lighten")
         if kl_ and KEY_MOUTH["keys"][km_src(nm_)].get("open"):
-            # char.json の key_mouth_lighten: {"lift": 0.45, "target": [R, G, B]}（書かなければ、しない = 前と同じ）。開いた口の中の、赤み〜ピンクの塗りだけを、
-            # target の色へ lift だけ寄せて、薄くする（R が 145 より大きく、R − B が 22 より大きい所。唇の紫の輪郭線は、そのまま）
+            # key_mouth_lighten: {"lift": 0.45, "target": [R, G, B]} di char.json (jika tidak menulis, jangan = sama seperti sebelumnya). Hanya warna kemerahan hingga merah jambu di dalam mulut terbuka,
+            # Pindahkan warna target dengan cara mengangkat dan membuatnya lebih tipis (dengan R lebih besar dari 145 dan R − B lebih besar dari 22. Biarkan garis ungu pada bibir apa adanya)
             f_ = v_[..., :3].astype(np.float32)
             w_ = (np.clip((f_[..., 2] - 145.0) / 35.0, 0, 1) * np.clip((f_[..., 2] - f_[..., 0] - 22.0) / 25.0, 0, 1) * float(kl_.get("lift", 0.45)))[..., None]
             tg_ = np.array(kl_.get("target", [255, 224, 232])[::-1], np.float32)[None, None, :]
@@ -256,7 +256,7 @@ if KEY_DIR and os.path.isfile(os.path.join(KEY_DIR, "mouth.json")):
         kx0_, ky0_, kbw_, kbh_ = key_mouth_box(nm_)
         KEY_MOUTH_IMG[nm_] = _place(pm_, kbw_, kbh_, kx0_, ky0_)
     if KM_CHK_ and os.environ.get("EXTRAS_DIR"):
-        # 確認の絵: 左が歯を消す前、右があと（背景は緑。口のまわりだけ）
+        # Gambar konfirmasi: Kiri sebelum gigi dicabut, kanan setelahnya (latar belakang berwarna hijau. Hanya di sekitar mulut)
         rows_ = []
         for nm_, (b0_, b1_) in KM_CHK_.items():
             ys_, xs_ = np.where(b0_[..., 3] > 20)

@@ -1,27 +1,27 @@
-添付した絵は 2 枚です（作業フォルダにも同じものがあります）。
+Ada dua gambar terlampir (yang sama juga ada di folder kerja).
 
-- lower.png: 白い大きなパーカーを着た少年の、腰から下の絵です。灰色がかった水色のズボン（まっすぐで、ゆったり）、白っぽい裏地の見える折り返したすそ、白いひも靴を履いています。パーカーのすそと袖、両手、ズボンの後ろの白いふさふさのしっぽも写っています。
-- src_legs.png: 同じキャラクターの元の絵の、脚の拡大です。ズボンのしわ・影の面・折り返し・靴の描き方の見本にします（足の組み方・位置は lower.png に合わせます）。
+- lower.png: Ini adalah gambar seorang anak laki-laki dari pinggang ke bawah mengenakan hoodie putih besar. Dia mengenakan celana biru muda keabu-abuan (lurus dan longgar), keliman terbalik yang memperlihatkan lapisan keputihan, dan sepatu berenda putih. Bagian ujung dan lengan hoodie, kedua tangan, serta ekor berwarna putih lebat di bagian belakang celana juga terlihat.
+- src_legs.png : Pembesaran kaki-kaki dari gambar asli dengan karakter yang sama. Ini adalah contoh cara menggambar kerutan, sisi bayangan, penutup, dan sepatu celana (cara dan posisi kaki harus sesuai dengan lower.png).
 
-画像生成ツール（image generation）を使って、次の絵を 1 枚だけ描き、作業フォルダに {OUT}.png という名前で保存してください。
+Gunakan alat pembuat gambar untuk menggambar gambar berikut dan simpan sebagai {OUT}.png di folder kerja Anda.
 
-## 描く絵: {OUT}（lower.png と同じ位置で、ズボンと靴だけを描いた絵）
+## Gambar yang akan digambar: {OUT} (Gambar hanya celana dan sepatu yang posisinya sama dengan yang lebih rendah.png)
 
-2D アバターのパーツです。パーカーと手の後ろに重ね、ひざで分けて脚を動かします。
+Bagian avatar 2D. Lapisi di belakang hoodie dan tangan Anda, pisahkan di bagian lutut dan gerakkan kaki Anda.
 
-- 描くもの: ズボンの全部（腰の帯・前の合わせ・ポケットのふち・縫い目・しわ・折り返し）と、足首、両足の白い靴（ひも・靴底）。形・位置・大きさは lower.png と同じ。
-- ズボンの色は、灰色がかった水色（明るい所 RGB 176,188,201 前後、影 RGB 140,152,172 前後）。両脚とも同じ色にします。
-- 描き足すもの（大事）: パーカーのすそ・袖・手に隠れている所も、ズボンの続きとして、欠けなく描きます。ズボンの上の端は、腰の帯まで描き、その全体（画面左の腰も）を、左右対称に近い、閉じた腰の形にします。両脚の間の、向こうが見えるすき間は、透明にします。
-- 描かないもの: パーカー・袖・手・しっぽ・床・影。
+- Hal-hal yang menarik: Seluruh bagian celana (ikat pinggang, lapisan depan, tepi saku, jahitan, kerutan, lipatan), mata kaki, dan sepatu putih di kedua kaki (tali, sol). Bentuk, posisi, dan ukurannya sama dengan lower.png.
+- Warna celana biru muda keabu-abuan (RGB area terang sekitar 176.188.201, RGB bayangan sekitar 140.152.172). Buat kedua kakinya berwarna sama.
+- Hal-hal yang perlu ditambahkan (penting): Gambarlah bagian ujung, lengan, dan bagian hoodie yang disembunyikan di tangan sebagai kelanjutan celana, tanpa ada yang terlewat. Gambarkan tepi atas celana hingga lingkar pinggang, dan buat seluruh area (termasuk pinggang di sisi kiri layar) menjadi bentuk pinggang tertutup yang simetris. Celah di antara kedua kaki tempat Anda dapat melihat sisi lainnya harus transparan.
+- Hal-hal yang tidak boleh digambar: hoodie, lengan, tangan, ekor, lantai, bayangan.
 
-## 決まり
+## Aturan
 
-1. 必ず画像生成ツール（image generation）で描いてください。Python などのコードで切り抜く・貼り合わせる・塗りつぶす・図形を描く方法は使わないでください。コードを使ってよいのは、生成された画像ファイルを指定の名前で保存し直すときだけです。
-2. キャンバスは幅 1024 × 高さ 1536 で、1 枚目の添付の絵と同じ構図です。重ねたときに、ぴったり合う位置・大きさ・傾きで描きます。拡大・縮小・ずらし・回転・左右の反転をしないでください。
-3. 描くのは、ズボンと足首と靴だけです。ほかは全部透明にします。くすんだ灰緑は背景なので、描かないでください。影・文字・光のにじみ・床は入れないでください。
-4. 絵柄（線の太さ・線の色、塗り方、影の付け方）は、1 枚目の添付の絵と同じにします。輪郭線は、黒に近い濃い灰茶。
-5. 白い所も、透明にせず、不透明な白ではっきり塗ります。白は、ごくわずかに暖かい白（RGB 245,240,239 前後）、影は、灰色がかった薄い藤色（RGB 195,190,203 前後）の、はっきりした面にします。ピンク・黄色・青へ寄せません。
-6. 線と塗りは、なめらかできれいにします。ふちのにじみ・ざらつき・ギザギザ・欠け・切れ端を入れないでください。
-7. 描くのは 1 回だけです。生成された画像のアルファ（不透明度）が 0 の所は、色が残っていても透過です。背景に光やもやが見えても、描き直さないでください。
+1. Pastikan untuk menggambar menggunakan alat pembuat gambar. Harap jangan menggunakan metode seperti memotong, menempel, mengisi, atau menggambar bentuk menggunakan kode seperti Python. Kode tersebut hanya dapat digunakan untuk menyimpan file gambar yang dihasilkan dengan nama yang ditentukan.
+2. Kanvas berukuran lebar 1024 x tinggi 1536 dan komposisinya sama dengan lukisan pertama yang dilampirkan. Gambarlah pada posisi, ukuran, dan kemiringan yang pas saat ditumpuk. Mohon jangan memperbesar, memperkecil, menggeser, memutar, atau membalik secara horizontal.
+3. Yang perlu kamu gambar hanyalah celana, pergelangan kaki, dan sepatu. Jadikan semuanya transparan. Jangan menggambar warna abu-abu kehijauan yang kusam karena itu adalah latar belakangnya. Harap jangan menyertakan bayangan, teks, luntur cahaya, atau lantai.
+4. Pola (ketebalan garis, warna garis, cara pengisian, dan cara arsiran) harus sama dengan gambar terlampir pertama. Garis luarnya berwarna coklat keabu-abuan tua, hampir hitam.
+5. Warnai area putih secara jelas dengan warna putih buram alih-alih membuatnya transparan. Warna putihnya harus putih agak hangat (sekitar RGB 245.240.239), dan bayangannya harus berwarna ungu muda keabu-abuan (sekitar RGB 195.190.203). Itu tidak menarik warna merah jambu, kuning, atau biru.
+6. Garis dan isian harus halus dan bersih. Harap jangan menambahkan noda, kekasaran, tepi bergerigi, keripik, atau potongan apa pun pada tepinya.
+7. Hanya menggambar sekali. Jika alpha (opacity) dari gambar yang dihasilkan adalah 0, gambar akan tetap transparan meskipun ada warna yang tersisa. Jika Anda melihat cahaya atau kabut di latar belakang, jangan menggambar ulang.
 
-最後に、保存したファイルの場所を 1〜2 行で報告してください。ほかのファイルは作らないでください。
+Terakhir, laporkan lokasi file yang disimpan dalam satu atau dua baris. Tolong jangan membuat file lain.

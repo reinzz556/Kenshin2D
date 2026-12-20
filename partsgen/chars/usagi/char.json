@@ -801,7 +801,7 @@
   "physics": [
    {
     "id": "earL",
-    "label": "うさぎの耳（画面左）",
+    "label": "Telinga kelinci (kiri layar)",
     "preset": "lop_ear",
     "layers": [
      "うさ耳左"
@@ -846,7 +846,7 @@
    },
    {
     "id": "earR",
-    "label": "うさぎの耳（画面右）",
+    "label": "Telinga kelinci (kanan layar)",
     "preset": "lop_ear",
     "layers": [
      "うさ耳右"
@@ -891,7 +891,7 @@
    },
    {
     "id": "skirt",
-    "label": "スカート",
+    "label": "Rok",
     "preset": "skirt_outer",
     "layers": [
      "スカート"
@@ -899,7 +899,7 @@
    },
    {
     "id": "petticoat",
-    "label": "ペチコート（白いフリル）",
+    "label": "Rok dalam (renda putih)",
     "preset": "skirt_petticoat",
     "layers": [
      "ペチコート"
@@ -909,7 +909,7 @@
    },
    {
     "id": "bunny",
-    "label": "スカートのうさぎ",
+    "label": "Kelinci di rok",
     "preset": "charm",
     "parent": "skirt",
     "layers": [
@@ -922,7 +922,7 @@
    },
    {
     "id": "bowChest",
-    "label": "胸のリボン",
+    "label": "Pita di dada",
     "preset": "ribbon",
     "layers": [
      "胸リボン"
@@ -934,7 +934,7 @@
    },
    {
     "id": "armL",
-    "label": "腕（画面左）",
+    "label": "Lengan (kiri layar)",
     "preset": "arm_upper",
     "layers": [
      "上腕左"
@@ -946,7 +946,7 @@
    },
    {
     "id": "armR",
-    "label": "腕（画面右）",
+    "label": "Lengan (kanan layar)",
     "preset": "arm_upper",
     "layers": [
      "上腕右"
@@ -958,7 +958,7 @@
    },
    {
     "id": "foreArmL",
-    "label": "前腕（画面左）",
+    "label": "Lengan bawah (kiri layar)",
     "preset": "arm_fore",
     "parent": "armL",
     "layers": [
@@ -971,7 +971,7 @@
    },
    {
     "id": "foreArmR",
-    "label": "前腕（画面右）",
+    "label": "Lengan bawah (kanan layar)",
     "preset": "arm_fore",
     "parent": "armR",
     "layers": [
@@ -984,7 +984,7 @@
    },
    {
     "id": "bowL",
-    "label": "袖のリボン（画面左）",
+    "label": "Pita lengan baju (kiri layar)",
     "preset": "ribbon",
     "parent": "armL",
     "layers": [
@@ -997,7 +997,7 @@
    },
    {
     "id": "bowR",
-    "label": "袖のリボン（画面右）",
+    "label": "Pita lengan baju (kanan layar)",
     "preset": "ribbon",
     "parent": "armR",
     "layers": [
@@ -1066,7 +1066,7 @@
    "teeth": 0
   }
  },
- "talkDemo": "こんにちは、うさぎです。きょうも いちにち、よろしくおねがいします。えへへ、うまく しゃべれてるかな。みてくれて、ありがとー。",
+ "talkDemo": "Halo, aku Kelinci. Hari ini pun, senang sekali bisa bersamamu. Hehe, apakah aku bicara dengan baik? Terima kasih sudah menonton.",
  "hair": {
   "center_x": 1525,
   "head_r": 480,

@@ -1,26 +1,26 @@
-添付した 2 枚は、同じキャラクター「うさぎちゃん」の基準画像です。作業フォルダにも同じものが base.png と nohair.png として置いてあります。
+Dua gambar terlampir adalah gambar standar dari karakter yang sama, "Usagi-chan." File yang sama juga ditempatkan di folder kerja sebagai base.png dan nohair.png.
 
-- 1 枚目 base.png: 完成形（正面・耳の先からスカートのすそまで）
-- 2 枚目 nohair.png: 髪・頭の上のうさぎの耳・うさぎの顔の形の髪留めを取り除いたもの
+- Basis pertama.png: Gambar lengkap (tampak depan, dari ujung telinga hingga ujung rok)
+- nohair.png ke-2: Rambut, telinga kelinci di kepala, dan jepit rambut berbentuk wajah kelinci dihilangkan.
 
-画像生成ツール（image generation）を使って、次の絵を 1 枚だけ描き、作業フォルダに 04_back_hair.png という名前で保存してください。
+Gunakan alat pembuat gambar untuk menggambar gambar berikut dan simpan di folder kerja Anda sebagai 04_back_hair.png.
 
-## 描く絵: 04_back_hair（後ろ髪だけの絵）
+## Gambar yang akan digambar: 04_back_hair (gambar hanya rambut bagian belakang)
 
-キャラクター本体を描かず、後ろ髪だけを描いた絵です。
+Ini adalah gambar yang tidak menggambarkan karakter itu sendiri, hanya rambut bagian belakang.
 
-- 描くもの: 頭の後ろを覆う髪と、そこから肩・胸の左右へ広がって下りる、ふわふわした ゆるいウェーブの長い髪（毛先は外へはねる）。
-- 描かないもの: 顔、首、体、服、額にかかる前髪、頭のてっぺんを覆う前の髪、ほおの横を通って下りる顔の左右の前の髪の束、頭の上のうさぎの耳、うさぎの顔の形の髪留め。
-- base.png で、頭・首・体・前の髪・うさぎの耳・髪留めに隠れていた内側も、髪として全部描いてください。頭の後ろは、頭の丸みに沿った、穴のない一続きの髪の面になります。首と肩の後ろも、髪の面が続きます。
-- 外側の毛先・ウェーブ・ふくらみの形と位置と色（淡いラベンダーブルー、藍色の線。奥の髪なので、前の髪より少しだけ暗い）は、base.png と同じにしてください。
+- Apa yang harus digambar: Rambut yang menutupi bagian belakang kepala, dan gelombang panjang, halus, dan longgar yang menyebar dari sana ke bahu dan dada (ujung rambut memantul ke luar).
+- Yang tidak digambar: wajah, leher, badan, pakaian, poni yang jatuh di dahi, rambut yang menutupi bagian atas kepala, helaian rambut di depan sisi kiri dan kanan wajah yang turun ke sisi pipi, telinga kelinci di kepala, dan jepit rambut berbentuk wajah kelinci.
+- Gunakan base.png untuk menggambar kepala, leher, badan, rambut depan, telinga kelinci, dan bagian dalam yang tersembunyi di balik jepit rambut sebagai rambut. Bagian belakang kepala akan berupa bidang rambut yang bersambung tanpa lubang, mengikuti kebulatan kepala. Rambut berlanjut di bagian belakang leher dan bahu.
+- Bentuk, posisi, dan warna ujung, gelombang, dan tonjolan rambut bagian luar (biru lavender muda, garis nila. Karena rambut di belakang, warnanya sedikit lebih gelap daripada rambut depan) harus sama dengan base.png.
 
-## 決まり
+## Aturan
 
-1. 必ず画像生成ツール（image generation）で描いてください。Python などのコードで切り抜く・貼り合わせる・塗りつぶす・図形を描く方法は使わないでください。コードを使ってよいのは、生成された画像ファイルを指定の名前で保存し直すときだけです。
-2. キャンバスは元の絵と同じ縦長 2:3（1024×1536）です。残すもの・描くものの位置・大きさ・形・色・線を、元の絵から動かさないでください。
-3. 絵柄（線の太さ、塗り方、色、ハイライトの入れ方）は元の絵と同じにしてください。
-4. 描き足す部分は、見えている部分と同じ絵柄・同じ密度で描いてください。ぼかしや単色で済ませないでください。
-5. 背景は透過にしてください。影・床・文字・光のにじみは入れないでください。
-6. 描くのは 1 回だけです。生成された画像のアルファ（不透明度）が 0 の所は、色が残っていても透過です。背景に光やもやが見えても、それは透明な画素の色が表示されているだけなので、描き直さないでください。
+1. Pastikan untuk menggambar menggunakan alat pembuat gambar. Harap jangan menggunakan metode seperti memotong, menempel, mengisi, atau menggambar bentuk menggunakan kode seperti Python. Kode tersebut hanya dapat digunakan untuk menyimpan file gambar yang dihasilkan dengan nama yang ditentukan.
+2. Tinggi kanvas sama dengan lukisan aslinya, 2:3 (1024 x 1536). Mohon jangan mengubah posisi, ukuran, bentuk, warna, atau garis yang Anda tinggalkan atau gambar dari gambar aslinya.
+3. Harap menjaga pola (ketebalan garis, metode pengisian, warna, metode penyorotan) sama dengan gambar aslinya.
+4. Silakan gambar area yang akan ditambahkan dengan pola dan kepadatan yang sama dengan area yang terlihat. Jangan puas dengan buram atau satu warna saja.
+5. Jadikan latar belakang transparan. Harap jangan menyertakan bayangan, lantai, teks, atau luntur cahaya.
+6. Hanya menggambar sekali. Jika alpha (opacity) dari gambar yang dihasilkan adalah 0, gambar akan tetap transparan meskipun ada warna yang tersisa. Meskipun Anda melihat cahaya atau kabut di latar belakang, itu hanyalah warna piksel transparan, jadi jangan menggambar ulang.
 
-最後に、保存したファイルの場所を 1〜2 行で報告してください。ほかのファイルは作らないでください。
+Terakhir, laporkan lokasi file yang disimpan dalam satu atau dua baris. Tolong jangan membuat file lain.

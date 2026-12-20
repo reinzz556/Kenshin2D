@@ -1,36 +1,36 @@
-添付した絵は 3 枚です。
-- lower.png: あるキャラクター（黒いネコの耳の、パンクな服の少年）の、腰から下の絵です。黒いオーバーサイズの長袖シャツ（すそが、ぎざぎざ）、ベルトの鎖、黒いズボンが描かれています。画面の右（キャラの左の腰の後ろ）から、**黒くてふさふさのネコのしっぽ**が、下へ垂れています。しっぽの下のほうは、くすんだオリーブ緑です（くすんだ青灰色は背景です）。
-- src_tail.png: このキャラクターの元の絵の、しっぽのまわりの拡大です。しっぽの毛並み（とがった毛束が、外へはねる形）と、黒からオリーブ緑へ変わる色は、この絵を参考にします。
-- src_full.png: このキャラクターの元の絵の全身です（しっぽの位置の参考）。
+Ada 3 gambar terlampir.
+- lower.png : Gambar karakter (anak laki-laki dengan telinga kucing hitam dan baju punk) dari pinggang ke bawah. Gambarnya adalah kemeja hitam lengan panjang berukuran besar (bagian tepinya bergerigi), rantai ikat pinggang, dan celana panjang hitam. **Ekor kucing hitam lebat** menggantung di sisi kanan layar (di belakang pinggang kiri karakter). Bagian bawah ekornya berwarna hijau zaitun kusam (latar belakangnya adalah biru keabu-abuan kusam).
+- src_tail.png: Ini adalah pembesaran gambar asli karakter ini di sekitar ekor. Gambar ini dijadikan referensi untuk bulu ekornya (bentuk helaian rambut runcing yang memantul ke luar) dan warnanya yang berubah dari hitam menjadi hijau zaitun.
+- src_full.png : Ini adalah keseluruhan gambar asli karakter ini (referensi posisi ekor).
 
-画像生成ツール（image generation）を使って、次の絵を 1 枚だけ描き、作業フォルダに 52_tail.png という名前で保存してください。
+Gunakan alat pembuat gambar untuk menggambar gambar berikut dan simpan sebagai 52_tail.png di folder kerja Anda.
 
-## 描く絵: 52_tail（lower.png と同じキャンバス・同じ位置で、しっぽだけを描いた絵）
+## Gambar: 52_tail (Kanvas yang sama dan posisi yang sama dengan lower.png, hanya menggambar ekornya)
 
-2D アバターのパーツにします。この絵を、シャツと脚の後ろに重ねて、根元を支点に揺らします。
+Jadikan itu menjadi bagian avatar 2D. Letakkan gambar ini di atas baju dan bagian belakang kaki Anda dan ayunkan dengan menggunakan alas sebagai titik tumpu.
 
-### しっぽ（lower.png の形と位置のとおり。毛並みは src_tail.png を参考に）
+### Ekor (sesuai bentuk dan posisi lower.png. Untuk bulu lihat src_tail.png)
 
-- ふさふさの、太い 1 本のしっぽ。上の 6 割ほどは、黒に近い濃い灰色（約 RGB 47, 45, 49）。下の 4 割ほどは、くすんだオリーブ緑（約 RGB 95, 98, 74）で、黒から緑へ、毛束ごとに切り替わります。輪郭線は黒の太めの線。
-- 毛並み: 外のふち（画面の右）と先には、とがった毛束が、外へ・下へ、はねています。毛束の数と向きと長さは、lower.png のしっぽと同じにします。中にも、毛の流れを表す、黒い細い線が入っています。
-- 先: 下のほうで、左へ回り込むように細くなり、とがって終わります。
+- Satu ekor lebat dan tebal. 60% teratas berwarna abu-abu tua, hampir hitam (kira-kira RGB 47, 45, 49). 40% bagian bawah berwarna hijau zaitun kusam (kira-kira RGB 95, 98, 74), berubah dari hitam menjadi hijau di setiap helai. Garis luarnya berupa garis hitam tebal.
+- Bulu: Pada tepi luar (sisi kanan layar) dan ujungnya terdapat helaian rambut runcing yang memantul ke luar dan ke bawah. Jumlah, arah, dan panjang helai rambut harus sama dengan ekor di bawah.png. Ada juga garis hitam tipis di dalamnya yang melambangkan aliran rambut.
+- Tip: Di bagian bawah, mengecil ke kiri dan berakhir di satu titik.
 
-### 位置（キャンバスは 1024 × 1536。数字は、左から・上からの画素）
+### Posisi (kanvas berukuran 1024 × 1536. Angka adalah piksel dari kiri dan atas)
 
-- しっぽは、lower.png のしっぽと、重ねたときにぴったり合う形・大きさ・位置に描きます。拡大・縮小・ずらしをしないでください。
-- 根元: シャツのすその右の後ろ（左から約 550、上から約 395）から出てきます。ここから上はシャツの後ろに隠れるので、**根元は、同じ太さのまま、シャツの中まで、左上へ（左から約 495、上から約 200 まで）描き足しておきます。** 描き足した先の端は、シャツの後ろに隠れるので、形は問いません。
-- 右上のとがった毛束の先: 左から約 820、上から約 710。
-- いちばん右へ広がる毛束の先: 左から約 860、上から約 1070。
-- いちばん下の先: 左から約 585、上から約 1370。
-- シャツ・手・鎖・ズボンの後ろに隠れていた所も、しっぽの続きとして、同じ絵柄で描き足します（あとで、それらの後ろに重ねるので、隠れていた所が欠けていると、穴が見えます）。
+- Gambarlah ekor dalam bentuk, ukuran, dan posisi yang sangat cocok dengan ekor di bawah.png saat ditumpuk. Mohon untuk tidak memperbesar, memperkecil, atau menggeser gambar.
+- Akar : Keluar dari bagian belakang ujung kanan baju (sekitar 550 dari kiri, sekitar 395 dari atas). Bagian atas dari sini akan tersembunyi di balik kaus, jadi pertahankan ketebalan alasnya sama dan tarik hingga ke kiri atas (kira-kira 495 dari kiri dan kira-kira 200 dari atas) ke bagian dalam kaus. ** Ujung yang ditambahkan akan disembunyikan di balik baju, jadi bentuknya tidak menjadi masalah.
+- Ujung rambut runcing di kanan atas: sekitar 820 dari kiri, sekitar 710 dari atas.
+- Ujung helai rambut yang menjalar ke paling kanan: sekitar 860 dari kiri, sekitar 1070 dari atas.
+- Dari bawah: kira-kira. 585 dari kiri, kira-kira. 1370 dari atas.
+- Tambahkan bagian-bagian yang tersembunyi di balik baju, tangan, rantai, dan celana dengan pola yang sama dengan kelanjutan ekornya (nanti ditumpangkan di belakangnya, sehingga jika bagian yang tersembunyi itu hilang, akan terlihat lubangnya).
 
-## 決まり
+## Aturan
 
-1. 必ず画像生成ツール（image generation）で描いてください。Python などのコードで切り抜く・貼り合わせる・塗りつぶす・図形を描く方法は使わないでください。コードを使ってよいのは、生成された画像ファイルを指定の名前で保存し直すときだけです。
-2. キャンバスは lower.png と同じ（幅 1024 × 高さ 1536）です。上の位置と大きさを守ってください。拡大・縮小・ずらしをしないでください。
-3. **描くのは、しっぽだけです。** シャツ・ズボン・ベルト・鎖・手・脚・背景・影は描かないでください。それ以外は全部透明にします。くすんだ青灰色は背景なので、描かないでください。
-4. 左右を反転しないでください（しっぽは、画面の右に下がります）。
-5. 線と塗りは、なめらかできれいにします。ふちのにじみ・ざらつき・ギザギザ・欠け・切れ端を入れないでください（とがった毛束は、毛並みの形として描きます）。しっぽが途中で切れないよう、根元から先まで 1 本につなげます。
-6. 描くのは 1 回だけです。生成された画像のアルファ（不透明度）が 0 の所は、色が残っていても透過です。
+1. Pastikan untuk menggambar menggunakan alat pembuat gambar. Harap jangan menggunakan metode seperti memotong, menempel, mengisi, atau menggambar bentuk menggunakan kode seperti Python. Kode tersebut hanya dapat digunakan untuk menyimpan file gambar yang dihasilkan dengan nama yang ditentukan.
+2. Kanvasnya sama dengan lower.png (lebar 1024 x tinggi 1536). Harap menjaga posisi dan ukuran di atas. Mohon untuk tidak memperbesar, memperkecil, atau menggeser gambar.
+3. **Yang perlu Anda gambar hanyalah ekornya. ** Mohon jangan menggambar kemeja, celana, ikat pinggang, rantai, tangan, kaki, latar belakang, atau bayangan. Jadikan semuanya transparan. Jangan menggambar warna biru-abu-abu kusam karena itu adalah latar belakangnya.
+4. Jangan membalik ke kiri dan ke kanan (ekor akan turun ke kanan layar).
+5. Garis dan isian harus halus dan bersih. Harap jangan menyertakan noda, kekasaran, tepi bergerigi, keripik, atau potongan apa pun di tepinya (gambar helai rambut runcing dalam bentuk bulu). Hubungkan ekor dari pangkal hingga ujung agar tidak putus di tengah.
+6. Hanya menggambar sekali. Jika alpha (opacity) dari gambar yang dihasilkan adalah 0, gambar akan tetap transparan meskipun ada warna yang tersisa.
 
-最後に、保存したファイルの場所を 1〜2 行で報告してください。ほかのファイルは作らないでください。
+Terakhir, laporkan lokasi file yang disimpan dalam satu atau dua baris. Tolong jangan membuat file lain.

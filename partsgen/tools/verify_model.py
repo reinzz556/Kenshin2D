@@ -1,26 +1,25 @@
 # -*- coding: utf-8 -*-
-"""verify_model.py <キャラ名> <モデル名> <作業フォルダ> [--full] [--strict] [--only 1,2,3]   （pipeline.py verify <キャラ名> [モデル名] から呼ぶ）
+"""verifikasi_model.py <キャラ名> <モデル名> <作業フォルダ> [--penuh] [--ketat] [--hanya 1,2,3] (panggilan dari pipeline.py verifikasi <キャラ名> [nama model])
 
-新しいモデルが「動かしたときに破綻しないか」を、決まった順に、まとめて確かめる（止まる所 2 の前の、必ず通る確かめ）。
-モデルも char.json も、何も変えない（読むだけ）。結果は <作業フォルダ>/_verify/（モデル名が違えば _verify_<モデル名>/）。
+Periksa sekaligus untuk melihat apakah model baru akan gagal saat dioperasikan (periksa sebelum berhenti poin 2).
+Tidak ada perubahan pada model atau char.json (baca saja). Hasilnya <作業フォルダ>/_verify/ (_verify_<モデル名>/ jika nama modelnya berbeda).
 
-  1 止めた絵と数字（Chrome なし・数秒）
-      基準画像との照らし合わせ（base_calib.py。作業フォルダに基準画像があるときだけ）・顔の輪郭と目鼻口の左右のずれ・
-      輪郭ベースの肌の中の暗いしみ・髪のレイヤーの、まっすぐ切れた端・全身のモデルの体の動き（tune.bodyTurn・legSway）・
-      前髪を揺らしたときの備え（前髪の影が房ごとに分かれているか・前の土台を削ったか。bang_shadow の split・hair_base_trim）
-  2 15 の姿勢で、目と眉が輪郭からはみ出さないか（probe.mjs を 1 回・ref/eyeedge.py）
-      左右 −30・−15・0・15・30 × 上下 25・0・−25。両目の、白目・上まつげ・下まつげ・目尻の線・眉
-  3 破綻を見つけるための、拡大のシート 6 枚（regress.py shoot を 1 回。1 コマ 800 画素）
-      01 顔 9 方向（髪あり）・02 顔 9 方向（髪なし。いちばん大事）・03 斜め下と横の表情・04 視線・まばたき・口・組み合わせ・片目のまばたきの拡大（目頭の折れ）・05 頭・首・全身・
-      06 髪を左右に揺らす（おでこの拡大と頭の全体。揺らしたとき、前の土台が見えた所を赤、前髪の影を青で塗ったコマ。髪の色のすじ・はなれた影を見る）
-  4 （--full）動きの段（seqshoot.py: まばたき・口の開き・左右の向き）・揺れ物の揺れ（livecap.mjs --probe → physstat.py）・画面の操作（uicheck.mjs）
-  5 まとめ: report.txt・report.json（FIX・WARN・OK と、直し方の候補、見るシートのパス）
+  1 Menghentikan gambar dan angka (tanpa Chrome, beberapa detik)
+      Perbandingan dengan gambar referensi (base_calib.py. Hanya jika ada gambar referensi di folder kerja) - Penyimpangan kiri dan kanan antara garis wajah dan mata, hidung dan mulut -
+      Bintik-bintik gelap pada kulit berdasarkan kontur, ujung lapisan rambut yang dipotong lurus, gerakan tubuh model seluruh tubuh (tune.bodyTurn, legSway),
+      Persiapan menggoyangkan poni Anda (Apakah bayangan poni Anda terbagi menjadi beberapa helai? Apakah Anda mencukur habis bagian pangkal depan? Pisahkan bang_shadow / hair_base_trim)
+  2 Pada postur 15, apakah mata dan alis menonjol dari garis luarnya? (probe.mjs sekali/ref/eyeedge.py)
+      Kiri dan kanan −30・−15・0・15・30 × Atas dan bawah 25・0・−25. Bagian putih mata, bulu mata bagian atas, bulu mata bagian bawah, garis di sudut mata, dan alis
+  3 6 lembar yang diperbesar untuk menemukan kegagalan (regress.py memotret sekali, 800 piksel per frame)
+      01 Wajah 9 arah (dengan rambut)・02 Wajah 9 arah (tanpa rambut. Yang paling penting)・03 Ekspresi diagonal ke bawah dan ke samping・04 Menatap, berkedip, mulut, kombinasi・Ekspansi satu mata melebar (lipat di sudut mata bagian dalam)・05 Kepala, leher, seluruh tubuh・
+      06 Menggoyangkan rambut dari sisi ke sisi (memperbesar dahi dan seluruh kepala. Bila rambut diguncang, bagian yang terlihat pangkal depan diberi warna merah, dan bayangan poni diberi warna biru. Lihat coretan warna rambut dan bayangan terpisah)
+  4 (--full) Tahapan gerakan (seqshoot.py: berkedip, membuka mulut, arah kiri/kanan), guncangan benda yang bergetar (livecap.mjs --probe → physstat.py), pengoperasian layar (uicheck.mjs)
+  5 Ringkasan: report.txt/report.json (FIX/WARN/OK, saran untuk perbaikan, dan jalur ke sheet yang akan dilihat)
 
-  判定: FIX（直す）・WARN（見て決める）・OK。--strict: FIX があれば終了コード 1。
-  Chrome を使う段は、1 つずつ順に走らせる（2 つ同時に起動しない）。
+  Putusan: PERBAIKI, PERINGATAN, OKE. --strict: Keluar dari kode 1 jika FIX ada.
+  Saat menggunakan Chrome, jalankan keduanya satu per satu (jangan jalankan keduanya secara bersamaan).
 
-シートは、AI が見落とす（縮小の一覧では、目尻のはみ出しが見えない）ので、1 コマ 800 画素以上で、6 枚とも見る。最後は、利用者に動かしてもらう。
-"""
+AI mengabaikan lembaran (dalam daftar yang diperkecil, sudut mata yang menonjol tidak terlihat), sehingga keenam lembar dilihat pada 800 piksel atau lebih per bingkai. Terakhir, biarkan pengguna memindahkannya."""
 import sys, os, json, re, argparse, subprocess, shutil, time
 
 import numpy as np, cv2
@@ -36,19 +35,19 @@ from pathlib import Path
 import creation_checks as checks
 import eyeedge
 
-# しきい値（モデルの座標の画素）。usagi・akuma が FIX にならず、kuro（直す前）が FIX・WARN になるように決めた
-CENTER_WARN, CENTER_FIX = 8.0, 12.0          # 顔の輪郭のまん中と、目鼻口のまん中のずれ
-SPOT_DARK, SPOT_AREA = 30.0, 120             # 輪郭ベースの肌の中の暗いしみ: 肌の明るさの中央値より、この値だけ暗い・この画素数より大きい塊
-SPOT_BAND = (10, 90)                         # 輪郭の線から内側の、この幅の帯だけを見る（輪郭の線そのものは暗い）
-CUT_RUN = 30                                 # 髪のレイヤーの、輪郭線の無い端: 2 × この長さの区間ごとに、まっすぐ（ずれ 1.5 画素まで）かを見る
-CUT_LEN, CUT_DEV = 120, 3.0                  # その続いた区間が、この長さ以上で、全体がまっすぐ（区間の両端を結ぶ線から、この画素まで）なら、切れた端
-JERK = 2.0                                   # 動きの段（seqshoot.py の段の強さ）
-PEAKS, SETTLE = 5, 1.2                       # 揺れ物: 一気に向きを変えたあとの山の数・止まるまでの秒
+# Ambang batas (piksel dalam koordinat model). Saya memutuskan bahwa usagi/akuma tidak akan menjadi FIX, dan kuro (sebelum diperbaiki) akan menjadi FIX/WARN.
+CENTER_WARN, CENTER_FIX = 8.0, 12.0          # Ketidakselarasan antara bagian tengah kontur wajah dengan bagian tengah mata, hidung, dan mulut
+SPOT_DARK, SPOT_AREA = 30.0, 120             # Bintik hitam berdasarkan kontur pada kulit: gumpalan yang lebih gelap dari median kecerahan kulit berdasarkan nilai ini dan lebih besar dari jumlah piksel ini
+SPOT_BAND = (10, 90)                         # Lihatlah hanya pita selebar ini di dalam garis outline (garis outline itu sendiri gelap)
+CUT_RUN = 30                                 # Tepi lapisan rambut tanpa garis luar: 2 × Periksa apakah setiap bagian sepanjang ini lurus (deviasi hingga 1,5 piksel)
+CUT_LEN, CUT_DEV = 120, 3.0                  # Jika bagian lanjutan lebih panjang dari panjang ini dan seluruhnya lurus (dari garis yang menghubungkan kedua ujung bagian ke piksel ini), ujung potongannya
+JERK = 2.0                                   # Langkah-langkah gerakan (kekuatan langkah di seqshoot.py)
+PEAKS, SETTLE = 5, 1.2                       # Benda yang bergetar : Jumlah gunung setelah berubah arah sekaligus, detik hingga berhenti
 
-EXPRS3 = ["通常", "照れ", "困り", "怒り", "にやり", "ぐるぐる", "ハート", "ウインク"]   # 閉じた目は、シート 04（eyeR=0・eyeL=0）で見る
-HALO_G, HALO_MIN = 0.03, 30                  # パーツのふち（半透明）の緑かぶり: ふちの画素のこの割合より多く・この画素数より多ければ WARN（3 体とも 0）
-HOLE_MIN = 25                                # 肌・胴・髪の土台のパーツの、内側の透明な穴（この画素数より大きい塊）
-HOLE_LAYERS = ("輪郭ベース", "首", "胴", "頭頂ベース", "後頭部")   # 穴があってはならないパーツ（髪の房・鎖・アイラインの輪は、穴があってよい）
+EXPRS3 = ["通常", "照れ", "困り", "怒り", "にやり", "ぐるぐる", "ハート", "ウインク"]   # Mata tertutup dilihat pada lembar 04 (eyeR=0・eyeL=0)
+HALO_G, HALO_MIN = 0.03, 30                  # Warna hijau pada bagian tepi (semi-transparan): Lebih dari persentase piksel tepi ini ・Jika lebih dari jumlah piksel ini, PERINGATAN (0 untuk ketiga bagian)
+HOLE_MIN = 25                                # Lubang transparan di bagian dasar kulit, tubuh, dan rambut (benjolan lebih besar dari jumlah piksel ini)
+HOLE_LAYERS = ("輪郭ベース", "首", "胴", "頭頂ベース", "後頭部")   # Bagian yang tidak boleh berlubang (helaian rambut, rantai, dan cincin eyeliner boleh berlubang)
 
 
 def exprs3(M):
@@ -141,13 +140,13 @@ def hair_cuts(M, mdir, out=None):
                         if w:
                             v.append(f(w))
                     return float(np.median(v)) if v else None
-                e, i = samp(0, 5, min), samp(12, 18, np.mean)       # ふちのいちばん暗い所 と、内側の色
-                # 輪郭線がある（ふちが暗い）。暗い髪は、輪郭線と塗りの差が小さい（kuro の黒い前髪: ふち 27・内側 41）ので、
-                # 内側の明るさの 1/4（6〜15）だけ暗ければ、輪郭線とみなす。切れた端は、塗りの色がふちまで続く（差がほぼ 0）
+                e, i = samp(0, 5, min), samp(12, 18, np.mean)       # Bagian paling gelap dari tepi dan warna di dalamnya
+                # Terdapat outline (tepi gelap). Rambut gelap memiliki perbedaan kecil antara garis luar dan isi (poni hitam kuro: tepi 27, bagian dalam 41), jadi
+                # Jika 1/4 (6 hingga 15) lebih gelap dari kecerahan bagian dalam, itu dianggap sebagai garis luar. Warna cat berlanjut ke tepi tepi potongan (selisih hampir 0)
                 if e is None or i is None or e < i - min(15.0, max(6.0, 0.25 * i)):
                     continue
                 flag[idx] = True
-            # 続いた区間ごとに
+            # untuk setiap bagian yang berurutan
             k = 0
             while k < n:
                 if not flag[k]:
@@ -155,12 +154,12 @@ def hair_cuts(M, mdir, out=None):
                 j = k
                 while j + 1 < n and flag[j + 1]:
                     j += 1
-                # 止めた絵で、上の髪に半分以上隠れている区間は、外す（房の重なりの下の、もとから線の無い ふち）
+                # Pada gambar yang dibekukan, hilangkan bagian yang lebih dari setengahnya tersembunyi oleh rambut bagian atas (tepi yang awalnya tidak memiliki garis, di bawah tumpang tindih rambut)
                 seg = c[k:j + 1]
                 vis_n = sum(1 for q in seg[::4] if not covered(li, l["x"] + q[0], l["y"] + q[1]))
                 dd = seg[-1] - seg[0]
                 ll = float(np.hypot(*dd)) or 1.0
-                straight = float(np.abs((seg - seg[0]) @ np.array([-dd[1] / ll, dd[0] / ll], np.float32)).max()) <= CUT_DEV   # 区間の全体が、まっすぐ（ゆるい弧は外す）
+                straight = float(np.abs((seg - seg[0]) @ np.array([-dd[1] / ll, dd[0] / ll], np.float32)).max()) <= CUT_DEV   # Seluruh bagian lurus (hilangkan busur yang lepas)
                 if j - k + 1 >= CUT_LEN and straight and vis_n >= 0.5 * len(seg[::4]):
                     p0, p1 = c[k], c[j]
                     found.append((l["name"], l["x"] + int(p0[0]), l["y"] + int(p0[1]), l["x"] + int(p1[0]), l["y"] + int(p1[1]), j - k + 1))
@@ -178,7 +177,7 @@ def hair_cuts(M, mdir, out=None):
     return found
 
 
-# ---------------------------------------------------------------- 1 止めた絵と数字
+# ---------------------------------------------------------------- 1 Gambar dan angka terhenti
 def phase1(o, M, mdir, R, out):
     print("\n== 1 止めた絵と数字")
     raw = checks.load(Path(ROOT) / "partsgen/chars" / o.char / "char.json")
@@ -195,7 +194,7 @@ def phase1(o, M, mdir, R, out):
     keys = {v["key"] for v in erase if isinstance(v, dict) and v.get("key")}
     if len(keys) >= 5:
         R.add(1, "WARN", "erase", f"目の消去 {len(keys)} キー・{len(erase)} 件", "_eyec_ref.png の鼻側と eyec_ref_shift を確認")
-    # 1a 基準画像との照らし合わせ
+    # 1a Perbandingan dengan gambar referensi
     if o.work and os.path.isfile(os.path.join(o.work, "00_base.png")) and os.path.isdir(os.path.join(ROOT, "partsgen", "chars", o.char)):
         rc, txt = run(PY + [os.path.join(HERE, "base_calib.py"), o.char, o.model, o.work], timeout=600)
         open(os.path.join(out, "calib.txt"), "w", encoding="utf-8", newline="\n").write(txt)
@@ -214,7 +213,7 @@ def phase1(o, M, mdir, R, out):
         R.add(1, "OK", "calib", "基準画像との照らし合わせ: 作業フォルダに基準画像が無いので、しない")
     C = M["curves"]
     by = {l["name"]: l for l in M["layers"]}
-    # 1b 顔の輪郭のまん中と、目鼻口のまん中
+    # 1b Bagian tengah garis wajah dan bagian tengah mata, hidung, dan mulut
     fcx = C["face"].get("cx")
     if fcx is not None:
         mids = {"両目": (C["eyeR"]["iris"][0] + C["eyeL"]["iris"][0]) / 2.0}
@@ -230,7 +229,7 @@ def phase1(o, M, mdir, R, out):
             R.add(1, "WARN", "center", txt, '横を向いたとき、奥の目と輪郭の余裕が左右で違う。"head_fit_jaw": true を試し、PY calib の 9 で、差が ±5 以内か見る')
         else:
             R.add(1, "OK", "center", txt)
-    # 1c 輪郭ベースの肌の中の暗いしみ
+    # 1c Bintik-bintik gelap pada kulit berdasarkan kontur
     L = by.get("輪郭ベース")
     if L and os.path.isfile(os.path.join(mdir, "parts", L["src"])):
         im = np.asarray(Image.open(os.path.join(mdir, "parts", L["src"])).convert("RGBA")).astype(np.float32)
@@ -253,7 +252,7 @@ def phase1(o, M, mdir, R, out):
                   "髪がずれると、ほおに、あざのように見える。_verify/spots.png（赤）と、シート 02（髪なし）で見る。36_head を直すか、layer_ops の layer_inpaint で消す")
         else:
             R.add(1, "OK", "spots", "輪郭ベースの肌の中に、暗いしみは無い")
-    # 1d 髪のレイヤーの、まっすぐ切れた端（輪郭線の無い、まっすぐな端）
+    # 1d Lapisan rambut tepi lurus (tepi lurus tanpa garis luar)
     cuts = hair_cuts(M, mdir, out)
     if cuts:
         R.add(1, "WARN", "hair_cut", "髪のレイヤーに、輪郭線の無い、まっすぐな端: %s" % "・".join("%s の (%d, %d)〜(%d, %d) %d 画素" % c for c in cuts[:5]),
@@ -261,7 +260,7 @@ def phase1(o, M, mdir, R, out):
               "髪の層の box・guide_poly を広げて描き直すか、上の髪の重なりで隠れるかを確かめる")
     else:
         R.add(1, "OK", "hair_cut", "髪のレイヤー（前髪・横髪）に、輪郭線の無い、まっすぐな端は無い")
-    # 1e 全身のモデルの体の動き
+    # 1e Model gerak tubuh seluruh tubuh
     T = M.get("tune") or {}
     full = isinstance(M.get("bodyPivot"), (int, float)) and (M.get("legIK") or (M.get("yMax") or 0) > M["bodyPivot"] + 600)
     if full:
@@ -271,8 +270,8 @@ def phase1(o, M, mdir, R, out):
                   "意図していなければ、char.json の tune に \"bodyTurn\": 1, \"legSway\": 1（usagi・akuma と同じ）。全身の 9 方向と livecap で見る")
         else:
             R.add(1, "OK", "body_tune", "全身のモデルの体の動き（bodyTurn %s・legSway %s）" % (T.get("bodyTurn"), T.get("legSway")))
-    # 1f 前髪を揺らしたときの備え（房の髪のモデルだけ）。前髪の影が 1 枚だと、房とずれて、房のすき間・毛先の先の肌に、影だけが出る。
-    #    前の土台を削っていないと、房がずれたとき、房の下の土台が、おでこの上の、髪の色のすじに見える（kuro。揺れを 1.5 倍にして目立った）
+    # 1f Persiapkan saat Anda mengayunkan poni (hanya untuk model dengan rambut berumbai). Jika hanya ada satu bayangan dari poni, maka bayangan tersebut akan tidak sejajar dengan rambut, dan hanya bayangan tersebut yang akan muncul di antara rambut dan pada kulit di ujung rambut.
+    # Jika pangkal depan tidak dicukur, saat rambut digeser, pangkal di bawah jumbai akan terlihat seperti coretan warna rambut di dahi (kuro. Hal itu terlihat saat guncangan ditingkatkan menjadi 1,5x)
     if M.get("hairClumps"):
         one = [l["name"] for l in M["layers"] if l["path"] == "頭/顔/輪郭/前髪影" and not l["name"].startswith("前髪影_")]
         ch = None
@@ -292,7 +291,7 @@ def phase1(o, M, mdir, R, out):
         else:
             R.add(1, "OK", "hair_sway", "前髪を揺らしたときの備え（前髪の影は房ごと%s）" % ("・前の土台を削った" if ch is not None else ""))
 
-    # 1g パーツ単体: ふちの緑かぶり（クロマキーの抜き残し）・肌と胴と髪の土台の、内側の穴・目のキーの、下まつげと二重の線
+    # 1g Bagian saja : Corak hijau pada bagian tepinya (sisa dari kromakey), lubang bagian dalam pada pangkal kulit, badan dan rambut, bulu mata bagian bawah dan garis ganda pada kunci mata
     halo, holes = [], []
     for l in M["layers"]:
         p = os.path.join(mdir, "parts", l["src"])
@@ -330,7 +329,7 @@ def phase1(o, M, mdir, R, out):
             R.add(1, "OK", "eye_key_parts", "目のキーの、下まつげと二重の線（%s から）" % (M.get("keyEyeCrease") or "?"))
 
 
-# ---------------------------------------------------------------- 2 15 の姿勢で目と眉
+# ---------------------------------------------------------------- Mata dan alis dalam posisi 2 15
 def phase2(o, M, mdir, R, out):
     print("\n== 2 15 の姿勢で、目と眉が輪郭からはみ出さないか")
     qs = ["yaw=%d&pitch=%d&pgrid=1" % (y, p) for p in (25, 0, -25) for y in (-30, -15, 0, 15, 30)]
@@ -371,7 +370,7 @@ def phase2(o, M, mdir, R, out):
     return res
 
 
-# ---------------------------------------------------------------- 3 拡大のシート 6 枚
+# ---------------------------------------------------------------- 3 6 lembar diperbesar
 def phase3(o, M, R, out):
     print("\n== 3 破綻を見つけるための、拡大のシート 6 枚")
     C = M["curves"]
@@ -385,12 +384,12 @@ def phase3(o, M, R, out):
     if getattr(o, "style_review", False):
         import style_checks
         P.append(("style_front", style_checks.pose(M)))
-    # 名前の数字は、並べる順（上から 上・正面・下、左から 左・正面・右）
+    # Angka pada nama disusun secara berurutan (dari atas, depan, bawah, dari kiri, kiri, depan, kanan)
     for i, (pn, p) in enumerate((("up", 25), ("mid", 0), ("down", -25))):
         for j, (yn, y) in enumerate((("L", -30), ("C", 0), ("R", 30))):
             P.append(("s1_%d%d_%s%s" % (i + 1, j + 1, pn, yn), "hair=1&%s&yaw=%d&pitch=%d" % (F, y, p)))
             P.append(("s2_%d%d_%s%s" % (i + 1, j + 1, pn, yn), "hair=0&%s&yaw=%d&pitch=%d" % (F0, y, p)))
-    for i, e in enumerate(exprs3(M)):     # 表情ごとに 2 コマ（右下・左）。名前は英数字（シートの文字が □ にならない）
+    for i, e in enumerate(exprs3(M)):     # Dua bingkai untuk setiap ekspresi (kanan/kiri bawah). Namanya alfanumerik (huruf di lembar bukan □)
         P.append(("s3_%02da_e%d_downR" % (i, i), "hair=1&%s&yaw=30&pitch=-25&exp=%s" % (F, e)))
         P.append(("s3_%02db_e%d_L" % (i, i), "hair=1&%s&yaw=-30&exp=%s" % (F, e)))
     E4 = "zoom=2.6&cx=%d&cy=%d" % (fcx, ey + 60)
@@ -398,8 +397,8 @@ def phase3(o, M, R, out):
                  ("b0", "eyeR=0&eyeL=0"), ("mo", "mouthOpen=1"), ("mxa", "yaw=-28&roll=7&gazeX=-0.8&gazeY=0.8"), ("mxb", "yaw=28&pitch=-20&roll=-7&gazeX=0.8&gazeY=-0.8"),
                  ("mxc", "yaw=28&roll=-7&gazeX=0.8&gazeY=0.8"), ("mxd", "yaw=-28&pitch=20&roll=7&gazeX=0.8&gazeY=0.3"))):
         P.append(("s4_%02d_%s" % (k4, n), "hair=1&%s&%s" % (E4, q)))
-    # 片目（R = 画面左）のまばたきの途中を、髪なしで大きく。目頭のまつげの折れ（開いた目の帯が目頭だけ細いと、半目で「カクッ」と折れる。kuro）は、
-    # 2.6 倍の両目のコマでは小さくて見落とす。開き 1・0.7・0.5・0.3。まん中は、瞳から、目頭の側（顔のまん中の側）へ 1/4 寄せる
+    # Kedipan tengah salah satu mata (R = sisi kiri layar) membesar tanpa rambut. Bulu mata patah di sudut mata bagian dalam (jika pita mata yang terbuka tipis di sudut mata bagian dalam, maka akan putus di separuh bulu mata).
+    # Terlalu kecil untuk diabaikan bila dilihat dengan kedua mata pada pembesaran 2,6x. Pembukaan: 1, 0,7, 0,5, 0,3. Untuk bagian tengah, pindahkan 1/4 dari pupil ke sudut mata bagian dalam (sisi tengah wajah).
     ixR = C["eyeR"]["iris"][0]; E5 = "zoom=5.5&cx=%d&cy=%d" % (ixR + 0.25 * (fcx - ixR), C["eyeR"]["iris"][1])
     for k5, v in enumerate((1.0, 0.7, 0.5, 0.3)):
         P.append(("s4_%02d_k%02d" % (12 + k5, round(v * 10)), "hair=0&%s&eyeR=%.1f&eyeL=%.1f" % (E5, v, v)))
@@ -408,18 +407,18 @@ def phase3(o, M, R, out):
         P.append(("s5_h%s" % n, "hair=1&%s&%s" % (H, q)))
     NK = "zoom=3.4&cx=%d&cy=%d" % (fcx, chin + 120)
     for n, q in (("a", "hair=0&yaw=0"), ("b", "hair=0&yaw=30"), ("c", "hair=1&yaw=-30"), ("d", "hair=1&pitch=25"), ("e", "hair=1&roll=25"), ("f", "hair=1&roll=-25")):
-        P.append(("s5_n%s" % n, "%s&%s" % (NK, q)))       # e・f: 首をかしげたとき、首の付け根・えりから、首がはみ出さないか
+        P.append(("s5_n%s" % n, "%s&%s" % (NK, q)))       # e・f: Saat kamu memiringkan kepala, apakah lehermu menonjol dari pangkal leher/lehermu?
     full = isinstance(M.get("bodyPivot"), (int, float)) and (M.get("yMax") or 0) > M["bodyPivot"] + 600
     if full:
         yM = M.get("yMax") or 6000
         B = "zoom=%.2f&cx=%d&cy=%d" % (0.3 * 7000.0 / max(yM, 3000), fcx, yM / 2 - 150)
         for n, q in (("a", "yaw=0"), ("b", "yaw=-30"), ("c", "yaw=30"), ("d", "pitch=25"), ("e", "pitch=-25"), ("f", "yaw=-30&pitch=-25")):
             P.append(("s5_f%s" % n, "hair=1&%s&%s" % (B, q)))
-    # 06 髪を左右に揺らす（sway= で、髪の振れ角を止めて撮る）。x6_ は、色付けのための、下地・影を描かない絵（シートには入れない）
+    # 06 Mengayunkan rambut dari sisi ke sisi (gunakan sway= untuk menghentikan rambut berayun). x6_ adalah gambar tanpa alas dan bayangan untuk mewarnai (tidak termasuk dalam lembar)
     cl = M.get("hairClumps") or {}
     base = [l["name"] for l in M["layers"] if l["path"] == "頭/前髪" and l["name"] not in cl]
     shad = [l["name"] for l in M["layers"] if l["path"] == "頭/顔/輪郭/前髪影"]
-    FH = "zoom=2.0&cx=%d&cy=%d&eyeR=1&eyeL=1&gazeX=0&gazeY=0" % (fcx, ey - 40)   # 目は開けて正面（色付けの 2 枚の差に、まばたき・視線が入らないように）
+    FH = "zoom=2.0&cx=%d&cy=%d&eyeR=1&eyeL=1&gazeX=0&gazeY=0" % (fcx, ey - 40)   # Buka mata dan lihat lurus ke depan (agar tidak berkedip atau melihat perbedaan kedua gambar berwarna)
     SW = (("m", -0.12), ("z", 0.0), ("p", 0.12))
     for k6, (sn, sv) in enumerate(SW):
         P.append(("s6_0%d_fore_%s" % (k6, sn), "hair=1&%s&sway=%g" % (FH, sv)))
@@ -439,8 +438,8 @@ def phase3(o, M, R, out):
     rc, txt = run(PY + [os.path.join(HERE, "regress.py"), "shoot", o.model, sd, "--poses", ";".join("%s=%s" % nq for nq in P)], timeout=1800)
     last = [l for l in txt.splitlines() if l.startswith("done")]
     print("  " + (last[-1] if last else txt.strip()[-300:]))
-    # 06 の色付け: 揺らした絵で、前の土台が「揺らして新しく見えてきた所」を赤、前髪の影が見えている所を青で塗る（描いた絵と、描かない絵の差）。
-    # 止まっているときから見えている土台（頭のてっぺんの外まわり・房のすき間）は、赤にしない（細切れの赤が、ちぎれて見えた）
+    # 06 Pewarnaan : Pada gambar yang dikocok, warnai bagian yang pangkal depannya bergetar dan tampak baru dengan warna merah, dan bagian yang terlihat bayangan poni dengan warna biru (perbedaan antara gambar yang digambar dan gambar yang tidak digambar).
+    # Jangan mengecat bagian pangkal yang terlihat pada saat hewan istirahat (sekitar bagian luar ubun-ubun dan di antara jumbai) dengan warna merah (potongan kecil warna merah tampak sobek).
     rest_b = None
     fz, fzb = os.path.join(sd, "s6_01_fore_z.png"), os.path.join(sd, "x6_nb_z.png")
     if os.path.isfile(fz) and os.path.isfile(fzb):
@@ -480,7 +479,7 @@ def phase3(o, M, R, out):
     return sheets
 
 
-# ---------------------------------------------------------------- 4 動きの段・揺れ物・画面の操作（--full）
+# ---------------------------------------------------------------- 4 Tahap gerakan/gemetar objek/operasi layar (--penuh)
 def phase4(o, M, R, out):
     print("\n== 4 動きの段・揺れ物・画面の操作（--full）")
     C = M["curves"]
@@ -579,7 +578,7 @@ def main():
             R.add(3 if "3" in only else 1, "FIX", "style", f"絵柄比較を作成できません {exc}")
     if "4" in only:
         phase4(o, M, R, out)
-    # 5 まとめ
+    # 5 Ringkasan
     nf, nw = R.count("FIX"), R.count("WARN")
     lines = ["verify: モデル %s（キャラ %s）  %s  %.0f 秒" % (o.model, o.char, time.strftime("%Y-%m-%d %H:%M"), time.time() - t0),
              "段: %s" % ",".join(sorted(only)), "", "FIX %d・WARN %d" % (nf, nw), ""]
@@ -594,7 +593,7 @@ def main():
         lab = {"white": "白目", "lash": "上まつげ", "under": "下まつげ", "corner": "目尻の線", "brow": "眉"}
         lt, lc = float(eye.get("lash") or 0), bool(eye.get("eyeLineClip"))
         for k, (v, q, e) in eye["worst"].items():
-            # 白目は、いつも輪郭で切られる。上まつげは tune.lash 0 のとき、下まつげ・目尻の線は tune.lash 0 か eyeLineClip のとき、輪郭で切られる（画面には、外へ出ない）
+            # Bagian putih mata selalu terpotong oleh garis luarnya. Bulu mata bagian atas dipotong sesuai garis luar saat tune.lash 0 digunakan, dan bulu mata bawah serta garis sudut luar dipotong sesuai garis luar saat tune.lash 0 atau eyeLineClip digunakan (tidak meluas ke layar).
             cut = k == "white" or (k == "lash" and lt <= 0) or (k in ("under", "corner") and (lt <= 0 or lc))
             lines.append("  %-6s %+7.1f  （%s の %s）%s" % (lab.get(k, k), v, q, e, "  … 輪郭で切られる（画面では、外へ出ない）" if cut and v < 0 else ""))
         lines.append("  tune: %s" % json.dumps(eye.get("tune"), ensure_ascii=False))

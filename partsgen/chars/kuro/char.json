@@ -1197,7 +1197,7 @@
   "physics": [
    {
     "id": "ahoge",
-    "label": "アホ毛",
+    "label": "Jambul rambut",
     "type": "sprout",
     "layers": [
      "アホ毛"
@@ -1210,7 +1210,7 @@
    },
    {
     "id": "earL",
-    "label": "ネコ耳（画面左）",
+    "label": "Telinga kucing (kiri layar)",
     "layers": [
      "ネコ耳左"
     ],
@@ -1245,7 +1245,7 @@
    },
    {
     "id": "earR",
-    "label": "ネコ耳（画面右）",
+    "label": "Telinga kucing (kanan layar)",
     "layers": [
      "ネコ耳右"
     ],
@@ -1280,7 +1280,7 @@
    },
    {
     "id": "tail",
-    "label": "しっぽ",
+    "label": "Ekor",
     "preset": "fluffy_tail",
     "layers": [
      "しっぽ"
@@ -1378,7 +1378,7 @@
    },
    {
     "id": "chain",
-    "label": "首の鎖",
+    "label": "Rantai leher",
     "type": "cloth",
     "attach": "body",
     "layers": [
@@ -1397,7 +1397,7 @@
    },
    {
     "id": "keychain",
-    "label": "肩ひものキーホルダー",
+    "label": "Gantungan kunci di tali bahu",
     "type": "pendulum",
     "attach": "body",
     "layers": [
@@ -1417,7 +1417,7 @@
    },
    {
     "id": "hipchain",
-    "label": "腰の鎖",
+    "label": "Rantai pinggang",
     "type": "cloth",
     "attach": "body",
     "layers": [
@@ -1437,7 +1437,7 @@
    },
    {
     "id": "armband",
-    "label": "腕の帯",
+    "label": "Pita lengan",
     "type": "rigid",
     "attach": "body",
     "layers": [
@@ -1455,7 +1455,7 @@
    },
    {
     "id": "sleeveribbon",
-    "label": "袖のリボン",
+    "label": "Pita lengan baju",
     "type": "cloth",
     "attach": "body",
     "layers": [
@@ -1501,7 +1501,7 @@
    "width": 0.58
   }
  },
- "talkDemo": "……くろ。きょうも、まあ、よろしく。ちゃんと しゃべれてる？ みてくれて、ありがと。",
+ "talkDemo": "…Aku Kuro. Hari ini juga, ya, salam kenal. Apakah aku bicara dengan jelas? Terima kasih sudah menonton.",
  "hair": {
   "_comment": "重ねる層の方式（WORKFLOW.md の「髪」の章）。くろ用に置き直した値。3 倍の絵の座標。back の box・size は、キービジュアル（HD key）の範囲。layers は奥から書く",
   "center_x": 1565,

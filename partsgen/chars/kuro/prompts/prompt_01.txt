@@ -1,24 +1,24 @@
-添付した画像 base.png（作業フォルダにも同じものがあります）は、キャラクター「くろ」の正面の基準画像です。
+Gambar terlampir base.png (yang sama juga ada di folder kerja) adalah gambar standar bagian depan karakter "Kuro".
 
-画像生成ツール（image generation）を使って、次の絵を 1 枚だけ描き、作業フォルダに 01_base_nohair.png という名前で保存してください。
+Gunakan alat pembuat gambar untuk menggambar gambar berikut dan simpan di folder kerja Anda sebagai 01_base_nohair.png.
 
-## 描く絵: 01_base_nohair（髪とネコ耳を取り除いた絵）
+## Gambar yang akan digambar: 01_base_nohair (gambar dengan rambut dan telinga kucing dihilangkan)
 
-base.png から、次のものを全部取り除いた絵です。
+Ini adalah gambar yang diperoleh dengan menghapus semua hal berikut dari base.png.
 
-- 取り除くもの: 髪の毛の全部（前髪、頭頂の髪とアホ毛、顔の左右の髪の束、黒・クリーム色の金髪・オリーブグリーンの髪、首の後ろから肩へかかる、ローズレッドのえり足の毛先）、頭の上の左右のネコ耳（2 つとも、根元まで全部。画面左のネコ耳の輪のピアスも）。
-- 頭は、髪の生え際より上も肌色でなめらかに丸く描く（丸坊主の頭）。頭の形は自然な丸みにする。**人の耳は描かない**（このキャラクターには、人の耳がありません。頭の左右は、耳の無い、なめらかな肌の丸みのまま）。
-- 髪に隠れていた 額・眉（左右とも端から端まで。まっすぐぎみの細い眉）・こめかみ・ほほ・首の左右・首輪の左右の端・鎖骨・肩（画面右の、ずり落ちたシャツから出た素肌の肩と、黒いタンクトップのひも）・シャツの首まわり を、すべて描き足す。
-- 肌や服に落ちていた髪の影は消す。
-- 顔のパーツ（目・眉・鼻・口）、顔の輪郭、首、あごの下の影、首輪と鎖、体、服（黒い大きな長袖の T シャツ、迷彩柄、肩のストラップとカラビナ、腕のベルト、袖のリボン、指なしの手袋と手、腰のベルトと銀の輪と鎖、ズボン）の位置・大きさ・形・色・線は base.png とまったく同じにする。表情も同じ（すわった目、無表情に近い閉じた口）。
+- Hal-hal yang harus dihilangkan: Semua rambut (poni, rambut di atas kepala dan ahoge, gumpalan rambut di sisi kiri dan kanan wajah, rambut hitam, pirang krem, dan hijau zaitun, ujung poni merah mawar dari belakang leher hingga bahu), telinga kucing kiri dan kanan di atas kepala (keduanya, sampai ke akar. Juga tindik cincin telinga kucing di sisi kiri layar).
+- Gambarlah kepala dalam bentuk bulat halus di atas garis rambut menggunakan warna kulit (kepala yang dicukur). Jagalah kepala Anda dalam bentuk bulat alami. **Jangan menggambar telinga manusia** (Karakter ini tidak memiliki telinga manusia. Kepala sisi kiri dan kanan tetap bulat dengan kulit halus tanpa telinga).
+- Gambarlah semua bagian yang tersembunyi di rambut, seperti dahi, alis (lurus, alis tipis dari ujung ke ujung di kedua sisi), pelipis, pipi, leher kiri dan kanan, ujung kiri dan kanan kerah, tulang selangka, bahu (di sisi kanan layar, kulit bahu yang telanjang terlihat dari kemeja yang jatuh dan tali tank top hitam), dan di sekitar leher kemeja.
+- Hapus bayangan rambut pada kulit dan pakaian Anda.
+- Posisi, ukuran, bentuk, warna, dan garis bagian wajah (mata, alis, hidung, mulut), garis wajah, leher, bayangan di bawah dagu, kerah dan rantai, badan, dan pakaian (kaos lengan panjang hitam besar, pola kamuflase, tali bahu dan carabiner, ikat pinggang, pita lengan, sarung tangan dan tangan tanpa jari, ikat pinggang dan cincin dan rantai perak, serta celana) harus sama persis dengan alas.png. Ekspresi wajahnya sama (mata duduk, mulut tertutup, hampir tanpa ekspresi).
 
-## 決まり
+## Aturan
 
-1. 必ず画像生成ツールで描いてください。Python などのコードで切り抜く・貼り合わせる・塗りつぶす・図形を描く方法は使わないでください。コードを使ってよいのは、生成された画像ファイルを指定の名前で保存し直すときだけです。
-2. キャンバスは base.png と同じ縦長 2:3（1024×1536）です。キャラクターの位置・大きさ・向きを base.png から動かさないでください。
-3. 絵柄（線の太さと色 = 黒い、はっきりした細めの線、影の少ないセル塗り、色、ハイライトの入れ方）は base.png と同じにしてください。
-4. 描き足す部分は、見えている部分と同じ密度で描き込んでください。ぼかしや単色で済ませないでください。
-5. 背景は透過にしてください。透過にできないときは単色の緑 #00FF00 で塗ってください。影・床・文字・光のにじみは入れないでください。
-6. 描くのは 1 回だけです。生成された画像のアルファ（不透明度）が 0 の所は、色が残っていても透過です。背景に光やもやが見えても、それは透明な画素の色が表示されているだけなので、描き直さないでください。
+1. Pastikan untuk menggambar menggunakan alat pembuat gambar. Harap jangan menggunakan metode seperti memotong, menempel, mengisi, atau menggambar bentuk menggunakan kode seperti Python. Kode tersebut hanya dapat digunakan untuk menyimpan file gambar yang dihasilkan dengan nama yang ditentukan.
+2. Kanvas memiliki tinggi yang sama dengan base.png, 2:3 (1024×1536). Mohon jangan mengubah posisi, ukuran, atau orientasi karakter dari base.png.
+3. Pola (ketebalan dan warna garis = hitam, garis tipis bening, isian sel dengan sedikit bayangan, warna, dan cara menambahkan highlight) harus sama dengan base.png.
+4. Silakan gambar area yang ingin Anda tambahkan dengan kepadatan yang sama dengan area yang terlihat. Jangan puas dengan buram atau satu warna saja.
+5. Jadikan latar belakang transparan. Jika Anda tidak bisa membuatnya transparan, catlah dengan satu warna hijau #00FF00. Harap jangan menyertakan bayangan, lantai, teks, atau luntur cahaya.
+6. Hanya menggambar sekali. Jika alpha (opacity) dari gambar yang dihasilkan adalah 0, gambar akan tetap transparan meskipun ada warna yang tersisa. Meskipun Anda melihat cahaya atau kabut di latar belakang, itu hanyalah warna piksel transparan, jadi jangan menggambar ulang.
 
-最後に、保存したファイルの場所と、画像生成ツールで描いたかどうかを 2〜3 行で報告してください。ほかのファイルは作らないでください。
+Terakhir, dalam beberapa baris, beri tahu kami lokasi file yang Anda simpan dan apakah Anda menggambarnya dengan generator gambar. Tolong jangan membuat file lain.

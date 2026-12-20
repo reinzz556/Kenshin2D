@@ -1,9 +1,24 @@
 {
   "models": [
-    { "name": "usagi", "label": "うさぎ" },
-    { "name": "usagi_agy", "label": "うさぎv2" },
-    { "name": "akuma", "label": "あくま" },
-    { "name": "kuro", "label": "くろ" },
-    { "name": "shiro", "label": "しろ" }
+    {
+      "name": "usagi",
+      "label": "Kelinci"
+    },
+    {
+      "name": "usagi_agy",
+      "label": "Kelinci v2"
+    },
+    {
+      "name": "akuma",
+      "label": "Iblis"
+    },
+    {
+      "name": "kuro",
+      "label": "Hitam"
+    },
+    {
+      "name": "shiro",
+      "label": "Putih"
+    }
   ]
 }

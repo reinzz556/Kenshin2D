@@ -1,21 +1,20 @@
 # -*- coding: utf-8 -*-
-"""hairdraw.py <キャラ名> <段階> [部分...]   髪を「重ねる層」（層 1 つ = レイヤー 1 つ）で描かせて組む（手順は WORKFLOW.md の段階 5b）
+"""hairdraw.py <キャラ名> <段階> [Bagian...] Gambar dan susun rambut dalam "lapisan yang tumpang tindih" (1 lapisan = 1 lapisan) (Langkah 5b dari WORKFLOW.md)
 
-段階（この順）:
-  key             髪型を整理した、キャラクターの完成絵（キービジュアル）を描かせる。髪のパーツを作る前に、全体の絵で髪型を決める。
-                  指示文は chars/<キャラ名>/prompts/hair_key.txt。00_base_3x.png（PY upscale の出力）と、char.json の hair.back の box・size が要る
-  guide <部分>    層ごとに、基準画像（00_base_3x.png。hair.layer_ref: "key" ならキービジュアル）の範囲を切り出した見本と、描く層を薄いピンクで示した目印を作る
-                  （描かせない。先に見て確かめる）
-  draw <部分>     層を 1 つずつ描かせる（mirror の層は描かせない）。指示文は codex/hair_layer.txt
-  prep [対象...]  見本・目印・指示文・job.json だけを hair/jobs/<名前>/ へ用意する（Antigravity など外部・内蔵の画像生成向け。対象は key / front / back）
-  ingest <名前>=<画像>...  外部・内蔵の画像生成で作った絵を hair/src/<名前>.png へ取り込む（必要なら単色クロマキー透過抜き・デスピル・サイズ合わせ）
-オプション: --work <フォルダ>（キャラ 1 体の作業フォルダ。pipeline.py と同じ）・--dry-run（key・draw: 渡す指示文と絵だけを hair/jobs/ に用意し、描かせない）・
-  --bg・--size・--force-key（prep・ingest）。やり直しで描いた・取り込んだときは、前の絵を hair/_tries/<名前>_try<番号>.png へ退避する
-  locks           描かせた層を置いて、hair/layers/hair_locks.json にする（hairlayers.py）。前の土台の、おでこへのぞく所も抜く（hair_base_clip_gaps）
-部分は front（前の髪: 頭頂ベース・前髪・横髪）と back（後ろ髪）。層は char.json の hair.<部分>.layers（くわしくは hairlayers.py と、ひな形・usagi・akuma の char.json）。
-房で作る髪の手順（design・parts・map・split・gaps と hairlocks.py・hairclumps.py。前の作り方）は、段階 4 で外した。
-作業フォルダは <キャラの作業フォルダ>/hair（src: 描かせた絵、grp: 目印、layers: 出来上がり）。作業フォルダの置き場所は kenv.py（環境変数 KESHIN2D_WORK で変えられる）。
-"""
+Tahapan (dalam urutan ini):
+  kunci Mintalah siswa menggambar gambar lengkap (key visual) dari karakter dengan gaya rambut yang terorganisir. Sebelum membuat bagian rambut, tentukan gaya rambut berdasarkan gambaran keseluruhan.
+                  Teks instruksinya adalah chars/<キャラ名>/prompts/hair_key.txt. 00_base_3x.png (output kelas atas PY) dan kotak/ukuran rambut.belakang char.json diperlukan.
+  guide <部分> Untuk setiap layer, buat sampel yang memotong rentang gambar referensi (00_base_3x.png.hair.layer_ref: "key" jika itu adalah visual kunci) dan tanda yang menunjukkan layer yang akan digambar dengan warna merah muda terang.
+                  (Saya tidak akan membiarkan Anda menggambarnya. Lihat dulu untuk mengonfirmasi)
+  draw <部分> Menggambar layer satu per satu (tidak menggambar layer cermin). Petunjuknya adalah codex/hair_layer.txt
+  prep [Target...] Siapkan hanya sampel, landmark, instruksi, dan job.json ke hair/jobs/<名前>/ (untuk pembuatan gambar eksternal/bawaan seperti Antigravity. Target adalah kunci / depan / belakang)
+  menyerap <名前>=<画像>... Impor gambar yang dibuat oleh pembuatan gambar eksternal/bawaan ke hair/src/<名前>.png (hapus transparansi kunci kroma satu warna, hapus, dan penyesuaian ukuran jika perlu)
+Pilihan: --work <フォルダ> (folder kerja untuk satu karakter. Sama seperti pipeline.py), --dry-run (key/draw: siapkan hanya instruksi dan gambar yang akan diteruskan di hair/jobs/, jangan menggambar).
+  --bg・--size・--force-key (persiapan・menelan). Saat menggambar ulang/mengimpor, simpan gambar sebelumnya ke hair/_tries/<名前>_try<番号>.png
+  Tempatkan layer yang digambar dengan kunci dan buatlah menjadi hair/layers/hair_locks.json (hairlayers.py). Hapus juga bagian pangkal depan yang terlihat ke dahi (hair_base_clip_gaps)
+Bagian-bagiannya adalah depan (rambut depan: pangkal ubun-ubun, poni, rambut samping) dan belakang (rambut belakang). Lapisan tersebut adalah hair.<部分>.lapisan char.json (untuk detailnya, hairlayers.py dan char.json dari stationery, usagi, dan akuma).
+Langkah-langkah membuat rambut dengan rambut panjang (desain, bagian, peta, belahan, celah, hairlocks.py, hairclumps.py, metode sebelumnya) telah dihilangkan pada langkah 4.
+Folder kerjanya adalah <キャラの作業フォルダ>/hair (src: gambar yang digambar, grp: landmark, lapisan: selesai). Lokasi folder kerja adalah kenv.py (dapat diubah dengan variabel lingkungan KESHIN2D_WORK)."""
 import sys, os, json, glob, shutil, subprocess, threading, time, copy
 import numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont
@@ -31,13 +30,13 @@ sys.path.insert(0, HERE)
 import style_prompt
 import reference_plan
 from pathlib import Path
-import kenv, imgutil, genlib                          # Codex の探し方・起動・退避・取り込みは、pipeline.py と共通（genlib.py）
+import kenv, imgutil, genlib                          # Cara mencari, memulai, menyimpan, dan mengimpor Codex sama dengan pipeline.py (genlib.py)
 CODEX = os.path.join(HERE, 'codex')
-DRY_RUN = False                                      # --dry-run: 渡す指示文と絵だけを hair/jobs/<名前>/ に用意し、描かせない
-WORK = None                                          # --work: キャラ 1 体の作業フォルダ（英数字だけのパス。pipeline.py の --work と同じ）
+DRY_RUN = False                                      # --dry-run: Siapkan hanya instruksi dan gambar untuk diteruskan ke rambut/pekerjaan/<名前>/, jangan digambar.
+WORK = None                                          # --work: Folder kerja untuk satu karakter (jalur hanya dengan karakter alfanumerik. Sama seperti --work di pipeline.py)
 
 
-REF_BG = (157, 184, 160)   # 髪の見本の背景色の初期値（char.json の hair.ref_bg。hairlayers.py の初期値と同じ）
+REF_BG = (157, 184, 160)   # Nilai awal warna latar belakang sampel rambut (hair.ref_bg di char.json. Sama dengan nilai awal di hairlayers.py)
 
 class Ctx:
     def __init__(self, char):
@@ -48,9 +47,9 @@ class Ctx:
             sys.exit('キャラの設定がありません: ' + cfg)
         self.conf = json.load(open(cfg, encoding='utf-8'))
         self.hair = self.conf.get('hair') or sys.exit('char.json に "hair" がありません')
-        # 完成絵の見本（chara.png）の背景色。char.json の hair.ref_bg: [R, G, B]（書かなければ灰緑 [157, 184, 160]。hairlayers.py と同じ）。
-        # 前の初期値の白では、白・白銀の髪の外形（毛先・はねた毛）が背景に溶けて、見本から読み取れなかった（usagi・akuma・kuro は、みな書いていた）。
-        # 髪がこの色に近いキャラは、キャラの絵に無い色（髪より暗く、服より明るい色）を書く（workflow/02_hair_layers.md）
+        # Warna latar belakang sampel gambar yang sudah selesai (chara.png). hair.ref_bg di char.json: [R, G, B] (abu-abu kehijauan jika tidak ditulis [157, 184, 160]. Sama seperti hairlayers.py).
+        # Dengan nilai awal sebelumnya yaitu putih, garis luar rambut putih dan perak (ujung dan rambut terbang) menyatu dengan latar belakang dan tidak dapat dibaca dari sampel (usagi, akuma, dan kuro semuanya tertulis).
+        # Untuk karakter yang rambutnya mendekati warna ini, tuliskan warna yang tidak ada pada gambar karakter tersebut (warna lebih gelap dari rambut dan lebih terang dari pakaian) (workflow/02_hair_layers.md)
         self.ref_bg = tuple(int(v) for v in self.hair.get('ref_bg', REF_BG))
         self.work = WORK or kenv.char_work(char)
         self.hd = os.path.join(self.work, 'hair')
@@ -86,8 +85,8 @@ class Ctx:
         self.check_light_hair()
         im = Image.open(p).convert('RGBA')
         b = Image.new('RGBA', im.size, tuple(bg) + (255,)); b.alpha_composite(im)
-        # 範囲が、絵の外へ出てもよい（外は、背景色で埋める）。髪が、絵の幅いっぱい・絵の上の端まであるキャラ（大きく広がる髪、高いアホ毛）は、
-        # 余白を 1 割取ると、範囲が絵からはみ出す。PIL の crop のままだと、はみ出した所が黒くなり、描かせた絵に黒い帯が入る
+        # Rentangnya mungkin meluas ke luar gambar (isi bagian luarnya dengan warna latar belakang). Karakter yang rambutnya membentang sepanjang lebar gambar atau mencapai tepi atas gambar (rambut tergerai lebar, rambut tumpul tinggi),
+        # Jika Anda mengambil 10% margin, area tersebut akan melampaui gambar. Jika Anda membiarkan pemotongan PIL, bagian yang menonjol akan menjadi hitam dan pita hitam akan muncul pada gambar yang digambar.
         x0, y0, x1, y1 = [int(round(v)) for v in pc['box']]
         out = Image.new('RGBA', (x1 - x0, y1 - y0), tuple(bg) + (255,))
         out.paste(b, (-x0, -y0))
@@ -108,7 +107,7 @@ def record_request(c, name, prompt, inputs, backend):
 def run_jobs(c, jobs, par=4, need_alpha=True, sizes=None):
     """jobs: [(出力の名前, 指示文, {渡す名前: PIL の絵})]。同時に par 個まで。出来た絵は hair/src/<名前>.png。
     need_alpha・sizes（{名前: (幅, 高さ)}）は、描けた絵の確かめに使う（genlib.check_drawn。知らせるだけ）"""
-    if os.environ.get('HAIR_ONLY'):                 # HAIR_ONLY=front_in_1,back_in_0: その絵だけ描き直す
+    if os.environ.get('HAIR_ONLY'):                 # HAIR_ONLY=front_in_1,back_in_0: Gambar ulang gambar itu saja
         jobs = [j_ for j_ in jobs if j_[0] in os.environ['HAIR_ONLY'].split(',')]
     exe = None if DRY_RUN else genlib.codex_exe(); res = {}; sem = threading.Semaphore(par)
     sizes = sizes or {}
@@ -129,7 +128,7 @@ def run_jobs(c, jobs, par=4, need_alpha=True, sizes=None):
             got = os.path.join(job, name + '.png')
             if os.path.isfile(got):
                 dst = c.src(name)
-                genlib.archive_try(dst, os.path.join(c.hd, '_tries'), name)   # やり直しのときは、前の絵を残す（<名前>_try<番号>.png）
+                genlib.archive_try(dst, os.path.join(c.hd, '_tries'), name)   # Saat mengulangi, pertahankan gambar sebelumnya (<名前>_try<番号>.png)
                 shutil.copy(got, dst)
                 reference_plan.link_result(request, dst)
                 im = Image.open(dst).convert('RGBA')
@@ -189,7 +188,7 @@ def key(c, part):
 
 
 
-# ---------------------------------------------------------------- layers（重ねる層の方式。hair.<部分>.layers）
+# ---------------------------------------------------------------- lapisan (metode layering.hair.<部分>.layers)
 ROLE_LAYER = {
     ('front', 'base'): '### このパーツの役目: 頭頂の土台（揺れない）\n頭の上をおおう、髪の面の土台です。この上に、前髪・横の房が重なります。ピンクの範囲いっぱいを、つながった 1 枚の髪の面として描きます。'
                        '角・ケモ耳・帽子・髪飾りなどの小物は描かず、その下に隠れていた髪を、まわりと同じ絵柄で補って描きます。下の端は、前髪の毛先どうしのすき間（おでこが見える高さ）より上で終わらせ、前髪の根元の裏だけで、輪郭線を引かず、透明へやわらかく消します（おでこまで伸ばしません）。輪郭線を描くのは、頭の外側（上・左右）だけです。',
@@ -215,9 +214,9 @@ def layer_guides(c, part):
     c.check_light_hair()
     base = Image.open(p).convert('RGBA')
     if c.hair.get('layer_ref') == 'key':
-        # hair.layer_ref: "key"（書かなければ、基準画像 = 前と同じ）: 層の見本を、選んだキービジュアル（hair/src/key.png）から切り出す。
-        # キービジュアルは、後ろ髪の範囲（hair.back.box）で描いてあるので、3 倍の絵の座標へ置き直してから切り出す。
-        # 選んでもらった髪の描き方（房のまとまり・色）を、層の絵に写させる（akuma）。置くときの位置合わせ（HD locks）は、基準画像のまま
+        # hair.layer_ref: "key" (jika tidak ditulis, gambar referensi = sama seperti sebelumnya): Gunting contoh layer dari visual kunci yang dipilih (hair/src/key.png).
+        # Key visual digambar pada area rambut belakang (hair.back.box), jadi pindahkan ke koordinat tiga kali gambar sebelum dipotong.
+        # Mintalah siswa menyalin gaya rambut yang dipilih (gumpalan, warna) ke dalam gambar berlapis (akuma). Penyelarasan (kunci HD) saat penempatan dilakukan dengan menggunakan gambar referensi.
         if not os.path.isfile(c.src('key')):
             sys.exit('hair.layer_ref が "key" ですが、キービジュアルがありません: ' + c.src('key'))
         kb = c.hair['back']['box']
@@ -279,7 +278,7 @@ def prep_jobs(c, jobs, need_alpha=True, bg_spec='auto', sizes=None):
     bg_arg = genlib.choose_prep_bg(c.work, bg_spec, need_alpha)
     sizes = sizes or {}
     for name, prompt, ins in jobs:
-        # Codex だけに向けた言い方（作業フォルダへの保存・場所の報告）を直す（genlib.external_prompt）
+        # Perbaiki bahasa hanya untuk Codex (simpan ke folder kerja/lokasi laporan) (genlib.external_prompt)
         pr_out, left = genlib.external_prompt(prompt)
         if left:
             print('注意: 指示文に、Codex だけに向けた言い方が残っています（外部・内蔵の画像生成では、読みかえてください）: ' + ' / '.join(x[:50] for x in left))
@@ -333,7 +332,7 @@ def ingest_hair(c, items, bg_spec='auto', size_spec=None, force_key=False):
         imgutil.parse_bg(bg_spec)
     except ValueError as e:
         sys.exit(str(e))
-    # mirror の層には id が付かない（hairlayers.resolve）。名前（name）と、元の層の名前（mirror.of）で覚えておく
+    # Lapisan cermin tidak memiliki id (hairlayers.resolve). Ingat berdasarkan nama (name) dan nama layer asli (mirror.of)
     layer_sizes, mirror_layers, id_of_name = {}, {}, {}
     for part in ('front', 'back'):
         if part in c.hair and c.hair[part].get('layers'):
@@ -379,7 +378,7 @@ def layer_locks(c):
     cfg = {'out': 'layers', 'center_x': h['center_x'], 'ref_bg': list(c.ref_bg),
            'base': os.path.join(c.work, '00_base_3x.png'), 'src': os.path.join(c.hd, 'src'),
            'parts': {part: h[part]['layers'] for part in ('front', 'back') if part in h and h[part].get('layers')}}
-    # 前の土台の、おでこへのぞく所を抜く（char.json の hair_base_clip_gaps。"format": 2 の初期値 {"margin": 24, "feather": 12}。null で、しない）
+    # Tarik keluar bagian alas depan yang terlihat ke dahi (hair_base_clip_gaps di char.json. Nilai awal "format": 2 {"margin": 24, "feather": 12}. Null, belum selesai)
     sys.path.insert(0, HERE)
     from charfmt import with_defaults
     bcg = with_defaults(copy.deepcopy(c.conf)).get('hair_base_clip_gaps')

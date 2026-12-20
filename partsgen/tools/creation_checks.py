@@ -46,7 +46,7 @@ def structure(conf, model, folder):
         return errors
     layers = {v["name"]: v for v in model.get("layers", [])}
     required = set()
-    # js/keyshape.js は片側でも open / closed が欠けると、その側のまつげを描けない。
+    # Jika buka/tutup tidak ada pada salah satu sisi js/keyshape.js, maka bulu mata pada sisi tersebut tidak dapat ditarik.
     if "keyEye" in model or any(name.startswith("目キー_") for name in layers):
         for side in "LR":
             keys = (model.get("keyEye") or {}).get(side) or {}

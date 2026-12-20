@@ -1,51 +1,51 @@
-添付した絵は 4 枚です。
-- lower.png: あるキャラクター（淡いピンクとラベンダーの長い髪に、黒っぽい紺色のツノの女の子）の、胸から下の絵です。黒っぽい灰紺色のオーバーサイズのパーカー（すそに金色の帯）と、すその下に太ももの上の部分が描かれています。太ももより下は、まだ何も描かれていません（くすんだ緑は背景です）。
-- lower_guide.png: lower.png と同じ絵に、長さの目印の線を引いたものです（線は目印です。描かないでください）。
-- src_legs.png: このキャラクターの元の絵の、パーカーのすそから下の拡大です。**脚と靴のデザインは、この絵のとおりに描きます。**（画面の左に見える、先が矢じりの細いしっぽは描きません）
-- src_full.png: このキャラクターの元の絵の全身です（全体の比率の参考）。
+Ada 4 gambar terlampir.
+- lower.png: Ini adalah gambar karakter (seorang gadis dengan rambut panjang berwarna merah muda pucat dan lavender serta tanduk biru tua) dari dada ke bawah. Ia memiliki hoodie oversized abu-abu tua-biru tua (dengan pita emas di ujungnya), dan bagian atas paha ditarik di bawah keliman. Belum ada apa pun yang digambar di bawah paha (latar belakang berwarna hijau kusam).
+- lower_guide.png: Gambar sama dengan lower.png dengan garis sebagai penanda panjangnya (garis tersebut sebagai tanda, mohon jangan digambar).
+- src_legs.png : Pembesaran gambar asli karakter ini dari ujung hoodie ke bawah. **Gambarlah kaki dan sepatu seperti yang ditunjukkan pada gambar ini. **(Jangan menggambar ekor tipis dengan mata panah di sisi kiri layar)
+- src_full.png: Ini adalah keseluruhan gambar asli karakter ini (untuk referensi proporsi keseluruhan).
 
-画像生成ツール（image generation）を使って、次の絵を 1 枚だけ描き、作業フォルダに {OUT}.png という名前で保存してください。
+Gunakan alat pembuat gambar untuk menggambar gambar berikut dan simpan sebagai {OUT}.png di folder kerja Anda.
 
-## 描く絵: {OUT}（lower.png と同じキャンバス・同じ位置で、パーカーのすその下から出ている、両脚と靴だけを描いた絵）
+## Gambar: {OUT} (Kanvas yang sama dan posisi yang sama seperti yang lebih rendah.png, hanya menggambar kaki dan sepatu yang keluar dari bawah ujung hoodie)
 
-2D アバターのパーツにします。この絵を、lower.png のパーカーの後ろに重ねます。
+Jadikan itu menjadi bagian avatar 2D. Hamparkan gambar ini di bagian belakang hoodie di bagian bawah.png.
 
-### 描くもの（src_legs.png のデザインのとおり。左右でデザインが違います）
+### Apa yang harus digambar (sesuai desain src_legs.png. Desain kiri dan kanan berbeda)
 
-1. **画面の左の脚**: 脚の上の端から足首まで、少し透けた黒いタイツ（暗い灰紫。太ももの前に、明るい灰紫のつやが縦に入り、ほんのり肌の色が透ける）。lower.png の、すその下に見えている左の太もものとおりの色と描き方です。
-2. **画面の右の脚**（上から順に）:
-   - すその下に、淡いピンクの肌の太もも（タイツなし）。肌のまん中を、黒い細いガーターのベルトが 1 本、すその下から縦に下りて、ストッキングの履き口に留まっています。
-   - 黒いサイハイのストッキングの履き口: 少し幅のある黒い帯。帯に、金色の細い飾りの線（左右から中央へ向かう、とがった模様）。帯のまん中の下に、小さな水色のひし形の飾りが下がっています。
-   - 履き口から下は、足首まで、透けない黒っぽい紺色のストッキング（ふちに、ほんのり明るい紫のつや）。
-   - lower.png に見えている所（肌・ガーター・帯・ひし形）は、そのままの形と位置で描き、そこから下へ続けます。
-3. **靴（左右とも同じ）**: 黒っぽい紺色の、足首までのハイカットのスニーカー。履き口のふちに、白〜淡いラベンダーの明るい縁取り。甲と横に、金色の小さな飾り（細い線の × の印と、ひし形の印）。つま先の前の底に、金色の太いふちどり（つま先を前から囲む、角ばった金色のパーツ）。底は厚め。
-4. 脚の形: 太ももから、ひざへ少し内へ入り、ふくらはぎの外側がわずかに丸く、足首へきゅっと細くなる、華奢な脚。まっすぐの棒にしないでください。
-5. 輪郭線は、lower.png と同じ、暗い紺色の線。塗り・影の付け方も lower.png と同じ絵柄にします。
+1. **Kaki di sebelah kiri layar**: Celana ketat hitam tipis (abu-abu tua-ungu) dari bagian atas kaki hingga pergelangan kaki. Kilau abu-abu-ungu muda membentang vertikal di bagian depan paha, menunjukkan sedikit warna kulit. Ini adalah warna dan cara menggambar paha kiri yang terlihat di bawah tepi bawah.png.
+2. **Kaki kanan layar** (dari atas ke bawah):
+- Di bawah keliman, paha dengan kulit berwarna merah muda pucat (tanpa celana ketat). Sabuk garter hitam tipis membentang di tengah kulitnya, membentang secara vertikal dari bagian bawah keliman hingga bukaan stokingnya.
+- Bukaan stocking hitam setinggi paha: Pita hitam sedikit lebih lebar. Obi mempunyai hiasan garis tipis berwarna emas (pola runcing memanjang dari kiri dan kanan ke tengah). Hiasan kecil berbentuk berlian berwarna biru muda tergantung di bawah bagian tengah obi.
+- Dari bukaan hingga mata kaki, ia mengenakan stoking berwarna biru laut tua yang tidak tembus pandang (dengan kilau ungu muda di tepinya).
+- Gambarlah bagian yang terlihat di png bawah (skin, garter, obi, diamond) dengan bentuk dan posisi yang sama, dan lanjutkan ke bawah dari sana.
+3. **Sepatu (kiri dan kanan sama)**: Sepatu sneakers berwarna biru navy tua dengan potongan tinggi hingga mata kaki. Batas cerah berwarna putih hingga lavender pucat di tepi bukaan sepatu. Hiasan emas kecil (tanda x garis tipis dan tanda berlian) di punggung kaki dan samping. Pada bagian bawah di depan jari kaki terdapat pinggiran tebal berwarna emas (bagian persegi berwarna emas yang mengelilingi jari kaki dari depan). Bagian bawahnya tebal.
+4. Bentuk kaki : Dari paha, agak ke dalam sampai ke lutut, agak membulat di bagian luar betis, dan meruncing sampai ke mata kaki, sehingga membuat kaki menjadi ramping. Jangan membuatnya menjadi tongkat lurus.
+5. Garis luarnya adalah garis biru tua yang sama seperti di bawah.png. Gunakan pola yang sama untuk mengisi dan mengarsir seperti yang lebih rendah.png.
 
-### 位置と大きさ（キャンバスは 1024 × 1536。数字は、上から・左からの画素）
+### Posisi dan ukuran (kanvas 1024 × 1536. Angka adalah piksel dari atas dan kiri)
 
-lower_guide.png の線に合わせます:
-- **紫の線（上から 592）**: 脚の上の端。両脚とも、ここで水平にまっすぐ切って終わらせます（ここはパーカーの後ろに隠れます。すそ（黄色の線）より上も、脚を描いておきます）。
-- **黄色の線（上から 673）**: パーカーのすその下の端。
-- **水色の線（上から 947）**: ひざの高さ。
-- **オレンジの線（上から 1355）**: 靴の履き口の高さ。
-- **赤い線（上から 1489）**: 靴の底（地面）。両方の靴の底が、ここに乗ります。
-- **青い線（左から 514）**: 両脚のまん中。
+Sejajarkan dengan garis di lower_guide.png:
+- **Garis ungu (592 dari atas)**: Tepi atas kaki. Selesaikan kedua kaki dengan membuat potongan lurus dan horizontal di sini (ini akan disembunyikan di balik hoodie. Gambar juga kaki di atas keliman (garis kuning).
+- **Garis kuning (673 dari atas)**: Tepi bawah keliman hoodie.
+- **Garis biru muda (947 dari atas)**: Tinggi lutut.
+- **Garis oranye (1355 dari atas)**: Tinggi bukaan sepatu.
+- **Garis merah (1489 dari atas)**: Sol sepatu (di tanah). Sol kedua sepatu akan naik ke sini.
+- **Garis biru (514 dari kiri)**: Di tengah kedua kaki.
 
-太さ・間隔（src_legs.png と同じ比率。画面の右の脚は、少し外へ開いて立っています）:
-- 太もも（上から 809 の高さ）: 左の脚は、左から約 330〜494、右の脚は約 532〜686（lower.png の太ももの、そのままの続き）。
-- ひざ（上から 947）: 左の脚は約 367〜483、右の脚は約 588〜720。
-- ふくらはぎ（上から 1158 くらい）: 左の脚は約 370〜476、右の脚は約 621〜725。
-- 足首（上から 1320 くらい）: 左の脚は約 428〜485、右の脚は約 651〜704。
-- 靴: 左の靴は、左から約 386〜512、右の靴は約 600〜728。つま先は、正面〜ほんの少し外向き。
+Ketebalan/jarak (proporsi sama dengan src_legs.png. Kaki kanan pada layar sedikit menonjol ke luar):
+- Paha (tinggi 809 dari atas): Kaki kiri sekitar 330-494 dari kiri, kaki kanan sekitar 532-686 (lanjutan paha dari bawah.png).
+- Lutut (947 dari atas): Kaki kiri kira-kira 367-483, kaki kanan kira-kira 588-720.
+- Betis (sekitar 1158 dari atas): kaki kiri sekitar 370-476, kaki kanan sekitar 621-725.
+- Pergelangan kaki (sekitar 1320 dari atas): Kaki kiri sekitar 428-485, kaki kanan sekitar 651-704.
+- Sepatu: Sepatu kiri berjarak sekitar 386-512 dari kiri, dan sepatu kanan sekitar 600-728. Jari-jari kaki menghadap ke depan ~ agak ke luar.
 
-## 決まり
+## Aturan
 
-1. 必ず画像生成ツール（image generation）で描いてください。Python などのコードで切り抜く・貼り合わせる・塗りつぶす・図形を描く方法は使わないでください。コードを使ってよいのは、生成された画像ファイルを指定の名前で保存し直すときだけです。
-2. キャンバスは lower.png と同じ（幅 1024 × 高さ 1536）です。上の位置と大きさを守ってください。拡大・縮小・ずらしをしないでください。
-3. **描くのは、両脚（タイツ・肌・ガーター・ストッキング）と靴だけです。** パーカー・手・しっぽ・髪・目印の線・背景・床・影は描かないでください。それ以外は全部透明にします。くすんだ緑は背景なので、描かないでください。
-4. 左右を反転しないでください（ガーターとサイハイは、画面の右の脚です）。
-5. 線と塗りは、なめらかできれいにします。ふちのにじみ・ざらつき・ギザギザ・欠け・切れ端を入れないでください。
-6. 描くのは 1 回だけです。生成された画像のアルファ（不透明度）が 0 の所は、色が残っていても透過です。
+1. Pastikan untuk menggambar menggunakan alat pembuat gambar. Harap jangan menggunakan metode seperti memotong, menempel, mengisi, atau menggambar bentuk menggunakan kode seperti Python. Kode tersebut hanya dapat digunakan untuk menyimpan file gambar yang dihasilkan dengan nama yang ditentukan.
+2. Kanvasnya sama dengan lower.png (lebar 1024 x tinggi 1536). Harap menjaga posisi dan ukuran di atas. Mohon untuk tidak memperbesar, memperkecil, atau menggeser gambar.
+3. **Yang perlu Anda gambar hanyalah bagian kaki (celana ketat, kulit, garter, stoking) dan sepatu. ** Mohon jangan menggambar hoodie, tangan, ekor, rambut, garis penanda, latar belakang, lantai, atau bayangan. Jadikan semuanya transparan. Jangan menggambar warna hijau kusam karena itu adalah latar belakangnya.
+4. Jangan membalik ke kiri dan ke kanan (garter dan paha tertinggi adalah kaki kanan di layar).
+5. Garis dan isian harus halus dan bersih. Harap jangan menambahkan noda, kekasaran, tepi bergerigi, keripik, atau potongan apa pun pada tepinya.
+6. Hanya menggambar sekali. Jika alpha (opacity) dari gambar yang dihasilkan adalah 0, gambar akan tetap transparan meskipun ada warna yang tersisa.
 
-最後に、保存したファイルの場所を 1〜2 行で報告してください。ほかのファイルは作らないでください。
+Terakhir, laporkan lokasi file yang disimpan dalam satu atau dua baris. Tolong jangan membuat file lain.

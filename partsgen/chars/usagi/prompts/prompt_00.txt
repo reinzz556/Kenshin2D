@@ -1,27 +1,27 @@
-添付した画像 src.png（作業フォルダにも同じものがあります）は、うさぎをモチーフにした女の子のキャラクター「うさぎちゃん」の全身の絵です。もう 1 枚の items.png は、src.png の小物を拡大して並べた見本です（上の段の左から: 画面左の髪留め、画面右の髪留め、首元のリボンとブローチ。下の段の左から: 画面左の目、画面左の袖のリボン、腰のうさぎのぬいぐるみ。くすんだ緑は背景）。
+Gambar terlampir src.png (yang sama juga ada di folder kerja) adalah gambar seluruh tubuh karakter perempuan "Usagi-chan" dengan motif kelinci. Item.png lainnya adalah contoh aksesori yang diperbesar dari src.png (dari kiri di baris atas: jepit rambut di kiri layar, jepit rambut di kanan layar, pita dan bros di leher; dari kiri di baris bawah: mata di kiri layar, pita di lengan di kiri layar, dan boneka kelinci di pinggang. Hijau kusam adalah latar belakangnya).
 
-画像生成ツール（image generation）を使って、このキャラクターを次の条件で描き直した絵を 1 枚だけ描き、作業フォルダに 00_base.png という名前で保存してください。2D アバター（パーツに分けて動かすモデル）の、パーツ分けの基準になる絵です。
+Gunakan alat pembuatan gambar untuk menggambar satu gambar karakter ini dengan ketentuan berikut, dan simpan di folder kerja Anda sebagai 00_base.png. Ini adalah gambar yang menjadi acuan untuk membagi bagian-bagian avatar 2D (model yang dapat dibagi menjadi beberapa bagian dan dipindahkan).
 
-## 描く絵: 00_base（正面の基準画像）
+## Gambar yang akan digambar: 00_base (gambar referensi depan)
 
-- 向き: 真正面。顔の中心線がキャンバスの左右中央にあり、垂直（首をかしげない）。体も正面で、肩は水平。左右の目の高さをそろえる。それ以外（等身、顔と体の大きさの比、髪の量、目つき、絵柄）は src.png のままにします。
-- 範囲と大きさ: 頭の上の、左右に大きく広がったうさぎの耳が、**左右とも切れずに全部入ること**をいちばん優先します。耳の左の先から右の先までの幅が、キャンバスの幅の約 92%（左右に 4% ずつの余白）になる大きさで、キャラクターを描きます。上は、耳のいちばん高い所の上に 4〜6% の余白。下は、そのまま体を描き続けて、スカートのすそのフリルの少し下まで（下の端で、脚が切れてよい）。
-- 表情: 目は普通に開いて正面を見る。目つきは src.png と同じ（丸くて大きな、たれ目ぎみの目）。口は閉じて、口角が上がった軽いほほえみ（口は開けない。歯は見せない）。眉は平常（前髪に半分隠れる、細い眉）。
-- ポーズ: 両腕は体の横に自然に下ろす（src.png のように、手を左右へ広げない）。手・小物が顔・髪・胴体の前に重ならない。
-- うさぎの耳: 頭のてっぺんの左右から、白くて長いうさぎの耳が 1 本ずつ生えています。根元から上へ立ち上がり、途中で、外側へ大きく折れ曲がって、先は左右の外へ、ほぼ水平に垂れています（画面左の耳は左へ、画面右の耳は右へ）。耳の外側は白、内側（立ち上がった所）は淡いピンク。ふちは藍色の線。**耳の形・長さ・折れ曲がる位置と角度・太さは、src.png のまま**にし、左右の耳の形をそろえる程度にとどめます。耳を立てたり、短くしたりしません。
-- 髪: 風になびかせない。淡いラベンダーブルー（明るい、少し紫がかった水色）の、胸のあたりまでの長さの、ふわふわとした ゆるいウェーブの髪。毛先は外へはねる。前髪は長めで、束に分かれ、まん中の細い束が両目の間へ下りる。顔の左右に、ほほにかかる髪の束。髪の量・ふくらみ・毛先のはね方を、src.png のまま保ちます。
-- 髪留め: 頭の左右、こめかみの上（耳の根元より下）に、白いうさぎの顔の形の髪留めが 1 つずつ（丸い顔に、2 本の短い耳。目は 2 つの小さな黒い点だけ。口は無い）。形は items.png の見本のとおり。左右に 1 つずつ、同じ高さ。
-- 服: 白いブラウス（えりにフリル、肩にフリル。胸に細いタックと、小さなボタンが縦に並ぶ）。首元に、水色の大きなリボン（蝶結び。両端が下へ垂れる）。リボンのまん中に、白いうさぎの顔のブローチ（2 本の耳と、閉じた目と、ほほえんだ口。items.png の見本のとおり）。長袖は、白くて大きくふくらんだ袖で、二の腕に、水色のリボン（まん中に白い丸い玉）。その下に、水色の、胸の下からの高い位置で始まる ジャンパースカート（腰に、水色の太いベルトのような切り替え）。腰の画面右寄りに、白いうさぎのぬいぐるみ（items.png の見本のとおり）。スカートに、白い四つ葉のような花の模様がいくつか。すそに、白いフリル。元の絵のデザインを変えません。
-- 瞳: 紫〜青紫。上が濃い青紫、下へ行くほど明るい淡い紫になる。上に白い光。**瞳の中に、うさぎの顔の形の、細い線の模様**があります（items.png の目の見本のとおり。小さく、薄く）。
-- 光: 正面からの均一な光。強い落ち影、逆光、エフェクトは付けない。
-- デザインと絵柄: 髪型・髪色・目の形と色・耳・服・飾りを変えない。線は、黒ではなく、藍色〜青紫の細めの線。塗りは、淡い色の、やわらかいセル塗り（影は、淡い青紫と、淡いピンク）。首の影は、あごの下の、淡いピンクの V 字の影。ほほに淡い赤み。色合いも元の絵に合わせる（全体に淡い、パステルの青と白と紫）。年齢の印象も、src.png のまま。
+- Arah: Langsung ke depan. Garis tengah wajah berada di tengah sisi kiri dan kanan kanvas, vertikal (jangan memiringkan kepala). Badan di depan, dan bahu horizontal. Sejajarkan mata kiri dan kanan pada ketinggian yang sama. Biarkan sisanya (ukuran hidup, rasio ukuran wajah dan tubuh, jumlah rambut, mata, pola) sebagai src.png.
+- Cakupan dan ukuran: Prioritas utama adalah memastikan telinga kelinci yang tersebar lebar di sisi kiri dan kanan kepala terpasang sempurna tanpa terpotong. Gambarlah karakternya sehingga lebar dari ujung kiri telinga ke ujung kanan kira-kira 92% lebar kanvas (margin 4% di setiap sisi). Di bagian atas terdapat margin 4-6% di atas titik tertinggi telinga. Untuk bagian bawah, lanjutkan menggambar badan hingga tepat di bawah ruffles di ujung rok (Anda bisa memotong bagian kaki di tepi bawah).
+- Ekspresi wajah: Mata terbuka normal dan pandangan lurus ke depan. Matanya sama dengan src.png (mata bulat, besar, murung). Senyum tipis dengan mulut tertutup dan sudut mulut menghadap ke atas (jangan buka mulut, jangan tunjukkan gigi). Alisnya normal (alis tipis setengah tersembunyi oleh poni).
+- Pose: Biarkan lengan jatuh secara alami di samping tubuh (jangan merentangkan tangan ke samping seperti pada src.png). Jangan tumpang tindih tangan atau aksesori Anda di depan wajah, rambut, atau tubuh Anda.
+- Telinga Kelinci: Satu telinga kelinci putih panjang tumbuh dari atas kepala di setiap sisi. Ia naik ke atas dari alasnya, membengkok ke luar di tengah, dan ujungnya menggantung ke luar ke kiri dan kanan, hampir horizontal (telinga di kiri layar mengarah ke kiri, telinga di kanan layar mengarah ke kanan). Bagian luar telinga berwarna putih, dan bagian dalam (tempat berdirinya) berwarna merah muda pucat. Tepinya berupa garis nila. **Biarkan bentuk, panjang, posisi tekukan, sudut, dan ketebalan telinga seperti pada src.png**, dan jaga agar bentuk telinga kiri dan kanan tetap sama. Jangan meninggikan atau memendekkan telinga.
+- Rambut: Jangan biarkan tertiup angin. Rambutnya berwarna biru lavender pucat (cerah, biru muda dengan sedikit semburat ungu), sepanjang dada, dan halus serta bergelombang longgar. Ujung rambut memantul ke luar. Poninya panjang dan terbagi menjadi beberapa helai, dengan helai tipis di tengah jatuh di antara matanya. Helaian rambut di kedua sisi wajah dan di pipi. Pertahankan jumlah, kepenuhan, dan pantulan rambut seperti di src.png.
+- Jepit Rambut: Di tiap sisi kepala, di atas pelipis (di bawah pangkal telinga), terdapat satu jepit rambut berwarna putih berbentuk wajah kelinci (wajah bulat, dua telinga pendek, hanya dua titik hitam kecil untuk mata, tanpa mulut). Bentuknya seperti yang ditunjukkan pada item.png. Satu di setiap sisi, tingginya sama.
+- Pakaian: Blus putih (ruffles di kerah, embel-embel di bahu, lipatan tipis di dada, kancing vertikal kecil). Di sekeliling leher ada pita besar berwarna biru muda (dengan pita; kedua ujungnya menggantung ke bawah). Di tengah pita terdapat bros wajah kelinci berwarna putih (dua telinga, mata tertutup, dan mulut tersenyum, seperti terlihat pada item.png). Lengan panjang berwarna putih dan memiliki lengan bengkak besar, dan di lengan atas terdapat pita biru muda (dengan bola bundar putih di tengahnya). Di bawahnya, ada rok jumper berwarna biru muda yang dimulai tinggi di atas dada (dengan tombol tebal seperti ikat pinggang berwarna biru muda di bagian pinggang). Di sisi kanan layar di pinggang Anda ada boneka kelinci berwarna putih (seperti yang ditunjukkan pada item.png). Roknya memiliki beberapa pola bunga seperti quatrefoil berwarna putih. Jumbai putih di bagian tepinya. Itu tidak mengubah desain asli gambar.
+- Mata: Ungu hingga biru-ungu. Warnanya biru tua keunguan di bagian atas, dan menjadi ungu semakin terang saat turun. Cahaya putih di atas. **Terdapat pola garis tipis pada bagian mata berbentuk wajah kelinci** (seperti terlihat pada contoh mata di item.png, kecil dan tipis).
+- Cahaya: Cahaya seragam dari depan. Tidak ada bayangan, cahaya latar, atau efek yang kuat.
+- Desain dan pola: Jangan mengubah gaya rambut, warna rambut, bentuk dan warna mata, telinga, pakaian, atau dekorasi. Garisnya bukan hitam, melainkan garis nila tipis hingga ungu kebiruan. Pewarnaannya adalah warna sel yang lembut dan pucat (bayangan berwarna biru pucat-ungu dan merah muda pucat). Bayangan di leher adalah bayangan berbentuk V berwarna merah muda pucat di bawah dagu. Kemerahan ringan di pipi. Warnanya juga sesuai dengan lukisan aslinya (pucat semua, biru pastel, putih, dan ungu). Kesan umur juga sama dengan src.png.
 
-## 決まり
+## Aturan
 
-1. 必ず画像生成ツールで描いてください。Python などのコードで切り抜く・貼り合わせる・塗りつぶす・図形を描く方法は使わないでください。コードを使ってよいのは、生成された画像ファイルを指定の名前で保存し直すときだけです。
-2. キャンバスは縦長 2:3（1024×1536）です。
-3. 背景は透過にしてください。透過にできないときは単色の緑 #00FF00 で塗ってください。影・床・文字・エフェクトは入れないでください。items.png のくすんだ緑は、見本の背景なので、描かないでください。
-4. キャラクターは 1 人だけ、1 つの絵だけを描いてください（設定画のように複数並べない。items.png の並びも描かない）。
-5. 描くのは 1 回だけです。生成された画像のアルファ（不透明度）が 0 の所は、色が残っていても透過です。背景に光やもやが見えても、それは透明な画素の色が表示されているだけなので、描き直さないでください。
+1. Pastikan untuk menggambar menggunakan alat pembuat gambar. Harap jangan menggunakan metode seperti memotong, menempel, mengisi, atau menggambar bentuk menggunakan kode seperti Python. Kode tersebut hanya dapat digunakan untuk menyimpan file gambar yang dihasilkan dengan nama yang ditentukan.
+2. Ukuran kanvas 2:3 (1024 x 1536).
+3. Jadikan latar belakang transparan. Jika Anda tidak bisa membuatnya transparan, catlah dengan satu warna hijau #00FF00. Harap jangan menyertakan bayangan, lantai, teks, atau efek. Warna hijau kusam di items.png adalah latar belakang sampel, jadi mohon jangan menggambarnya.
+4. Harap menggambar hanya satu karakter dan hanya satu gambar (jangan menyusun banyak karakter seperti gambar pengaturan, dan jangan menggambar garis item.png).
+5. Hanya menggambar sekali. Jika alpha (opacity) dari gambar yang dihasilkan adalah 0, gambar akan tetap transparan meskipun ada warna yang tersisa. Meskipun Anda melihat cahaya atau kabut di latar belakang, itu hanyalah warna piksel transparan, jadi jangan menggambar ulang.
 
-最後に、保存したファイルの場所と、画像生成ツールで描いたかどうかを 2〜3 行で報告してください。ほかのファイルは作らないでください。
+Terakhir, dalam beberapa baris, beri tahu kami lokasi file yang Anda simpan dan apakah Anda menggambarnya dengan generator gambar. Tolong jangan membuat file lain.

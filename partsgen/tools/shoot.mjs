@@ -1,13 +1,13 @@
-// 決まった姿勢をまとめて撮る（regress.py shoot から呼ばれる）。
+// Ambil gambar postur tetap (disebut dari regress.py shoot).
 //
 //   node partsgen/tools/shoot.mjs <姿勢の一覧.json> <出力フォルダ> [--size 1100] [--jobs 2] [--timeout 60]
 //
-// PC を重くしない撮り方: 描画は GPU、優先度は「通常以下」、Chrome は 2 つ。同じ 9 枚が、前（ソフトウェア描画・4 つ）の
-// 37.6 秒・PC 全体の CPU 96% から、6 秒・38% になった。最後の行に、その間の CPU の使用率が出る。前の描画に戻すのは、環境変数 AVATAR_SHOOT_SW=1（chromeclose.mjs）。
+// Cara memotret tanpa membuat PC berat: Gambar GPU, prioritas "di bawah normal", Chrome ada dua. 9 gambar yang sama adalah yang sebelumnya (4 gambar perangkat lunak)
+// Dari 37,6 detik/96% CPU seluruh PC menjadi 6 detik/38%. Baris terakhir menunjukkan penggunaan CPU selama waktu tersebut. Untuk kembali ke gambar sebelumnya, gunakan variabel lingkungan AVATAR_SHOOT_SW=1 (chromeclose.mjs).
 //
-// 姿勢の一覧は [{"name": "h1_front", "url": "index.html?model=...&..."}, ...]。
-// 以前は 1 枚ごとに Chrome を起動し直していた（1 枚 12〜14 秒）。ここでは Chrome を --jobs 個だけ起動したままにし、
-// それぞれが自分の分の姿勢を順に開いて撮る（1 枚 1〜2 秒）。ページの読み込み完了は window.__ready で待つ。
+// Daftar posturnya adalah [{"name": "h1_front", "url": "index.html?model=...&..."}, ...].
+// Sebelumnya, saya harus me-restart Chrome setelah setiap foto (12 hingga 14 detik per foto). Di sini kita membiarkan Chrome berjalan untuk --jobs,
+// Setiap orang mengambil gambar posisinya secara bergantian (masing-masing 1 hingga 2 detik). Tunggu hingga halaman selesai dimuat dengan window.__ready.
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
 import { readFile, mkdir, writeFile, mkdtemp, rm } from 'node:fs/promises';
@@ -25,11 +25,11 @@ const SIZE = opt('size', 1100), JOBS = Math.max(1, opt('jobs', 2)), TIMEOUT = op
 if (!CHROME) { console.log('Chrome / Edge が見つかりません（環境変数 AVATAR_CHROME で、実行ファイルを指定できます）'); process.exit(1); }
 const poses = JSON.parse(await readFile(listFile, 'utf8'));
 await mkdir(outDir, { recursive: true });
-const NICE = lowPriority();   // PC を重くしない: 優先度を下げてから Chrome を起動する（子へ引き継がれる）。描画は GPU（chromeclose.mjs に経緯）
+const NICE = lowPriority();   // Jangan memperlambat PC Anda: Mulai Chrome dengan prioritas lebih rendah (diteruskan ke anak-anak). Menggambar dilakukan oleh GPU (detailnya ada di chromeclose.mjs)
 const cpuUsed = cpuMeter();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-// ---- Keshin2D を配る
+// ---- Bagikan Keshin2D
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.wasm': 'application/wasm' };
 const server = createServer(async (req, res) => {
   try {
@@ -42,9 +42,9 @@ const server = createServer(async (req, res) => {
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const port = server.address().port;
 
-// ---- Chrome を 1 つ起動して、操作用の接続（CDP）をつなぐ
+// ---- Mulai satu Chrome dan sambungkan koneksi operasi (CDP)
 async function launch(slot) {
-  const prof = profDir('shoot' + slot);   // 使い回すプロファイル（作っては消さない。シークレットモードなので、前の実行の状態は残らない。chromeclose.mjs に経緯）
+  const prof = profDir('shoot' + slot);   // Profil yang dapat digunakan kembali (dibuat dan tidak dihapus. Karena dalam mode penyamaran, status eksekusi sebelumnya tidak dipertahankan. Latar belakang chromeclose.mjs)
   const chrome = spawn(CHROME, ['--headless=new', ...CHROME_FLAGS, ...RENDER_FLAGS, '--hide-scrollbars', `--window-size=${SIZE},${SIZE}`,
     '--disk-cache-size=1', '--remote-debugging-port=0', '--user-data-dir=' + prof, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
   const wsUrl = await new Promise((resolve, reject) => {
@@ -69,8 +69,8 @@ async function launch(slot) {
   });
   b.ev = async (expr) => (await b.cdp('Runtime.evaluate', { expression: expr, returnByValue: true, awaitPromise: true })).result.value;
   b.close = async () => {
-    try { ws.close(); } catch (e) { /* 閉じられなくてもよい */ }
-    // Chrome に自分で終了させ、残っていれば子プロセスごと落とす（プロファイルは使い回すので、消さない。chromeclose.mjs に経緯）
+    try { ws.close(); } catch (e) { /*Tidak harus ditutup*/ }
+    // Biarkan Chrome menghentikannya dengan sendirinya, dan hapus semua proses turunan jika masih ada (profil akan digunakan kembali, jadi jangan hapus. Lihat chromeclose.mjs)
     await closeChrome(chrome, wsUrl);
   };
   await b.cdp('Runtime.enable'); await b.cdp('Page.enable'); await b.cdp('Network.enable');
@@ -84,7 +84,7 @@ async function shootOne(b, p) {
   const t0 = Date.now(); let ready = false;
   while (!ready && Date.now() - t0 < TIMEOUT) { await sleep(60); ready = await b.ev('window.__ready === true').catch(() => false); }
   if (!ready) throw new Error(b.errors[0] || 'timeout');
-  // sim= の早送りは最初のフレームで行われ、その次のフレームから止めた絵を描き続ける。3 フレーム待ってから撮る
+  // sim= maju cepat pada frame pertama dan melanjutkan menggambar dari frame berikutnya. Tunggu 3 frame sebelum memotret
   await b.ev('new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => r(1)))))');
   if (b.errors.length) throw new Error(b.errors[0]);
   const r = await b.cdp('Page.captureScreenshot', { format: 'png' });
@@ -99,7 +99,7 @@ async function worker(_, slot) {
     for (let k = 0; k < 3 && !ok; k++) {
       try { await shootOne(b, p); ok = true; } catch (e) {
         msg = e.message.slice(0, 160);
-        await b.close().catch(() => {}); b = await launch(slot);   // 固まったら、その Chrome を捨てて起動し直す
+        await b.close().catch(() => {}); b = await launch(slot);   // Setelah macet, buang Chrome dan mulai ulang.
       }
     }
     console.log((ok ? 'ok   ' : 'FAIL ') + p.name + (ok ? '' : '  ' + msg));

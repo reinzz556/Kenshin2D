@@ -1,23 +1,23 @@
-添付した 1 枚（ear.png。作業フォルダにも同じものがあります）は、白い髪の少年の、頭の右上を拡大した絵です。大きな白い犬の耳が 1 つ写っています。とがった先は上（少し右）で、内側は灰色がかった薄い藤色、付け根の側に、白いふわふわの毛束があります。絵の左下には頭の髪、くすんだ灰緑は背景です。
+Gambar terlampir (ear.png, yang juga ada di folder kerja Anda) adalah gambar yang diperbesar dari sudut kanan atas kepala seorang anak laki-laki berambut putih. Satu telinga anjing putih besar terlihat di foto. Ujungnya yang lancip ada di atas (agak ke kanan), bagian dalamnya berwarna ungu muda pucat dengan sedikit warna abu-abu, dan terdapat jambul putih mengembang di bagian pangkalnya. Di kiri bawah gambar adalah rambut di kepala, dan latar belakang abu-abu kehijauan kusam adalah latar belakangnya.
 
-画像生成ツール（image generation）を使って、次の絵を 1 枚だけ描き、作業フォルダに {OUT}.png という名前で保存してください。
+Gunakan alat pembuat gambar untuk menggambar gambar berikut dan simpan sebagai {OUT}.png di folder kerja Anda.
 
-## 描く絵: {OUT}（犬の耳 1 つだけを描いた絵）
+## Gambar yang akan digambar: {OUT} (hanya menggambar satu telinga anjing)
 
-2D アバターのパーツです。付け根を頭に固定して、髪の後ろに重ね、ぴくっと動かします。
+Bagian avatar 2D. Amankan alasnya di kepala Anda, letakkan di bagian belakang rambut Anda, dan gerakkan.
 
-- 残すもの: 耳 1 つの全部。外形（とがった先の位置・左右のふちの傾き・高さと幅の比）、内側の色の面、ふわふわの毛束の数と向き、輪郭線は、添付の絵と同じ。細くしない・とがらせない・丸くしない。
-- 取り除くもの: 頭の髪の全部、耳に重なる髪の毛束、アホ毛、顔。
-- 描き足すもの（大事）: 付け根は髪に隠れています。耳の 2 本のふちの輪郭線を、同じ向き・同じカーブのまま、左下の頭の中へ向かって、耳の高さの 3 割ほど延ばし、その間を、白い毛ですき間なく塗ります。付け根の端に、まっすぐな切り口・四角い角を作りません（端は髪の下に隠れます）。
+- Yang tersisa: Satu telinga utuh. Bentuk luar (posisi ujung lancip, kemiringan tepi kiri dan kanan, perbandingan tinggi dan lebar), permukaan warna bagian dalam, jumlah dan arah helaian rambut halus, serta garis tepinya sama dengan gambar terlampir. Jangan membuatnya tipis, tajam, atau bulat.
+- Yang harus dihilangkan: Semua rambut di kepala, helaian rambut yang menutupi telinga, rambut, dan wajah Anda.
+- Hal yang perlu ditambahkan (penting): Alasnya disembunyikan oleh rambut. Perluas garis luar kedua tepi telinga ke arah yang sama dan dengan lengkungan yang sama ke arah kiri bawah kepala, sekitar 30% dari tinggi telinga, dan isi ruang di antara keduanya dengan rambut putih tanpa ada celah. Jangan membuat potongan lurus atau sudut persegi pada ujung pangkalnya (ujungnya akan tersembunyi di bawah rambut).
 
-## 決まり
+## Aturan
 
-1. 必ず画像生成ツール（image generation）で描いてください。Python などのコードで切り抜く・貼り合わせる・塗りつぶす・図形を描く方法は使わないでください。コードを使ってよいのは、生成された画像ファイルを指定の名前で保存し直すときだけです。
-2. キャンバスは幅 1024 × 高さ 1024 で、1 枚目の添付の絵と同じ構図です。重ねたときに、ぴったり合う位置・大きさ・傾きで描きます。拡大・縮小・ずらし・回転・左右の反転をしないでください。
-3. 描くのは、耳 1 つだけです。ほかは全部透明にします。くすんだ灰緑は背景なので、描かないでください。影・文字・光のにじみ・床は入れないでください。
-4. 絵柄（線の太さ・線の色、塗り方、影の付け方）は、1 枚目の添付の絵と同じにします。輪郭線は、黒に近い濃い灰茶。
-5. 白い所も、透明にせず、不透明な白ではっきり塗ります。白は、ごくわずかに暖かい白（RGB 245,240,239 前後）、影は、灰色がかった薄い藤色（RGB 195,190,203 前後）の、はっきりした面にします。ピンク・黄色・青へ寄せません。
-6. 線と塗りは、なめらかできれいにします。ふちのにじみ・ざらつき・ギザギザ・欠け・切れ端を入れないでください。
-7. 描くのは 1 回だけです。生成された画像のアルファ（不透明度）が 0 の所は、色が残っていても透過です。背景に光やもやが見えても、描き直さないでください。
+1. Pastikan untuk menggambar menggunakan alat pembuat gambar. Harap jangan menggunakan metode seperti memotong, menempel, mengisi, atau menggambar bentuk menggunakan kode seperti Python. Kode tersebut hanya dapat digunakan untuk menyimpan file gambar yang dihasilkan dengan nama yang ditentukan.
+2. Kanvas berukuran lebar 1024 x tinggi 1024 dan komposisinya sama dengan lukisan pertama yang ditempel. Gambarlah pada posisi, ukuran, dan kemiringan yang pas saat ditumpuk. Mohon jangan memperbesar, memperkecil, menggeser, memutar, atau membalik secara horizontal.
+3. Gambarlah hanya satu telinga. Jadikan semuanya transparan. Jangan menggambar warna abu-abu kehijauan yang kusam karena itu adalah latar belakangnya. Harap jangan menyertakan bayangan, teks, luntur cahaya, atau lantai.
+4. Pola (ketebalan garis, warna garis, cara pengisian, dan cara arsiran) harus sama dengan gambar terlampir pertama. Garis luarnya berwarna coklat keabu-abuan tua, hampir hitam.
+5. Warnai area putih secara jelas dengan warna putih buram alih-alih membuatnya transparan. Warna putihnya harus putih agak hangat (sekitar RGB 245.240.239), dan bayangannya harus berwarna ungu muda keabu-abuan (sekitar RGB 195.190.203). Itu tidak menarik warna merah jambu, kuning, atau biru.
+6. Garis dan isian harus halus dan bersih. Harap jangan menambahkan noda, kekasaran, tepi bergerigi, keripik, atau potongan apa pun pada tepinya.
+7. Hanya menggambar sekali. Jika alpha (opacity) dari gambar yang dihasilkan adalah 0, gambar akan tetap transparan meskipun ada warna yang tersisa. Jika Anda melihat cahaya atau kabut di latar belakang, jangan menggambar ulang.
 
-最後に、保存したファイルの場所を 1〜2 行で報告してください。ほかのファイルは作らないでください。
+Terakhir, laporkan lokasi file yang disimpan dalam satu atau dua baris. Tolong jangan membuat file lain.

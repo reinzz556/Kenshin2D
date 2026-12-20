@@ -1,87 +1,87 @@
-# AI 向けの作業手引き
+# Panduan kerja untuk AI
 
-このリポジトリ（Keshin2D Unlimited。ろてじんさんの Keshin2D をもとにした版）で作業するコーディング AI のための手引きです。人向けの使い方は `README.md` にあります。
+Panduan ini untuk AI coding yang bekerja di repositori ini (Keshin2D Unlimited, versi yang dibuat dari Keshin2D karya rotejin). Cara memakai untuk orang ada di `README.md`.
 
-このリポジトリの目的は 2 つです。
+Repositori ini punya 2 tujuan.
 
-1. キャラクターの絵を、ブラウザで動かす 2D アバター（`index.html`・`js/`。WebGL2。モデルは `models/<名前>/` の `model.json` と `parts/*.png`）。
-2. **キャラクターの絵 1 枚から、そのモデルを作ること**（`partsgen/`。画像生成に、パーツごとの絵を描かせ、道具で切り出し・配置して、書き出す）。
+1. Menjalankan gambar karakter sebagai avatar 2D di browser (`index.html` · `js/`. WebGL2. Modelnya `model.json` dan `parts/*.png` di `models/<nama>/`).
+2. **Membuat model karakter dari 1 gambar karakter** (`partsgen/`. Gambar tiap bagian dibuat dengan pembuat gambar, lalu dipotong dan ditata dengan alat, lalu diekspor).
 
-利用者は、絵の専門家でもプログラマーでもないかもしれません。報告は、利用者が使っている言語で（日本語なら平易な日本語で）、何を確かめたか・何を確かめていないかを、はっきり書いてください。
+Pengguna mungkin bukan ahli gambar dan bukan programmer. Tulis laporan dalam bahasa yang dipakai pengguna (bahasa Indonesia yang mudah dipahami), dan tulis dengan jelas apa yang sudah dicek dan apa yang belum dicek.
 
-## 目次
+## Daftar isi
 
-- [環境と決まりごと](#環境と決まりごと)
-- [新しいキャラクターを作る](#新しいキャラクターを作る)
-- [変えたあとの確かめ方](#変えたあとの確かめ方)
-- [見た目の確かめ方](#見た目の確かめ方)
-- [落とし穴](#落とし穴)
+- [Lingkungan dan aturan](#lingkungan-dan-aturan)
+- [Membuat karakter baru](#membuat-karakter-baru)
+- [Cara memeriksa setelah mengubah](#cara-memeriksa-setelah-mengubah)
+- [Cara memeriksa tampilan](#cara-memeriksa-tampilan)
+- [Jebakan](#jebakan)
 
-## 環境と決まりごと
+## Lingkungan dan aturan
 
-- **起動**: `python tools/serve.py`（`start.bat`・`start.sh`）。`--model <名前>`・`--port <番号>`・`--no-browser`。`index.html` を直接開いても、動かない（ファイルからの読み込みを、ブラウザが止める）。
-- **Python** は、仮想環境（`.venv`）で、`-I` を付けて実行する（`./.venv/Scripts/python.exe -I partsgen/tools/pipeline.py …`。Windows 以外は `./.venv/bin/python`）。ビューアと `tools/serve.py`・`tools/check_repo.py` は、標準ライブラリだけで動く。
-- **同梱のモデルは `usagi`・`usagi_agy`・`akuma`・`kuro`・`shiro` の 5 体。** `models/<名前>/` は、道具（`pipeline.py model <名前>`）が、`partsgen/chars/<名前>/char.json` から書き出した物。手で書き換えない（直すのは `char.json`）。書き出しには、描かせた絵のある作業フォルダが要る（リポジトリには入っていない。元の絵は4枚。usagi_agy は usagi の src.png を共用する）。**5 体の絵は、プログラムの MIT とは別の条件（README の「ライセンス」）。**
-- **自分で作ったモデル・設定・起動用の bat は、git に入れない**（`.gitignore` で外してある。`models/<名前>/`・`partsgen/chars/<名前>/`・`start_<名前>.bat`）。同梱の 5 体の作業ノート（`partsgen/chars/<名前>/*.md`）と、akuma の見比べの絵（`_redesign/`）、kuro の直す前の写し（`char_before_*.json`）と前の版の指示文も入れない。
-- **親のリポジトリ（`origin` = ろてじんさんの `rotejin/Keshin2D`）には、push しない。**
-- **`vendor/` の中は変えない**（同梱した外部の物。チェックサムと合わなくなる）。
-- **書き方の版**: `char.json` には `"format": 2` を書く（無いと、道具が止まる）。書かない項目には、Unlimited の初期値（`partsgen/tools/build/format2_defaults.json`。usagi で決めた全身・ふわふわの動き・顔の仕上げ）が入る（`partsgen/tools/charfmt.py`）。もとの Keshin2D の書き方（互換モード）は外した。
-  - **表情のスタイル**: `"style": "cool"` を書くと、その上に `partsgen/tools/build/format2_style_cool.json`（kuro で決めたクール系の表情・口・眉・動き）が重なり、口シートの指示文は `partsgen/tools/codex/styles/cool/`、おまかせのデモはクール系の台本になる。書かない・`"cute"` は前と同じ（usagi・akuma は書いていない）。スタイルを足すときも、書かないキャラの書き出し・描画を変えない。
-- **新しい動きは、モデルの設定に書いたときだけ効く項目にする。** 書かなければ、前と同じ動き・同じ書き出しになるようにする（usagi が変わらないことを、下の方法で確かめる）。標準にする動きは、確かめてから `format2_defaults.json` に入れる。
-- **キャラに依る名前・値は、道具（`partsgen/tools/`）とエンジン（`js/`）に書かない。** `char.json` にだけ書く。レイヤーの後処理は `layer_ops`（1 つの処理 = `partsgen/tools/build/ops/<種類>.py` の関数 1 つ）、揺れ物は `"preset"`（`partsgen/tools/build/physics_presets.json`）。
-- **`char.json` に新しい項目を足したら、その名前を `partsgen/tools/build/char_keys.json` に足す。** 無い名前は、書き出しのときに「知らない項目」と知らせる（つづりのまちがいに気づくため。止めない）。`tools/check_repo.py` が、道具が読む名前の登録もれと、同梱の 5 つの `char.json` の知らない名前を確かめる。`tune`・`eyeTune`・`bodyY` の中の名前と、`layer_ops` の `op` は、エンジン（`js/presets.js` など）と `build/ops/` から読むので、書かなくてよい。
-- **文字コードと改行**: UTF-8（BOM なし）・LF。`.bat` は英数字だけ・CRLF（cmd.exe が、ほかの文字を読み違える）。`.ps1` は BOM 付き・CRLF。
-- 文書を変えたら、`README.md` と `README.en.md` をそろえる。作り方や確かめ方を変えたら、`partsgen/WORKFLOW.md`（本筋）・`partsgen/workflow/` のその章・`MASTER_PROMPT.md`・`KNOWHOW.md`・ひな形（`partsgen/chars/_template/`）も直す。
-- コミットは、利用者に頼まれてから行う。
-- 撮影の道具（Chrome を使う物）は、**2 つ同時に走らせない**。終わったら、起動した処理が残っていないことを確かめる（`partsgen/tools/procs.ps1`）。**利用者がふだん使っているブラウザは、終了させない。**
-- 画像生成（Codex・Antigravity 内蔵画像生成など）は、利用者の使用量・クォータを使う。描かせる前に、枚数と時間の見込みを伝える。
-- 画像生成は 2 系統に対応している: ① **Codex CLI 方式**（`pipeline.py draw`・`hairdraw.py key` / `draw`）、② **外部・内蔵画像生成方式**（Antigravity など。`pipeline.py check --backend external`・`pipeline.py prep` → 画像生成 → `pipeline.py ingest`、髪は `hairdraw.py <名前> prep` → 画像生成 → `ingest`。本物の透過 PNG を優先してそのまま使い、JPEG など透過なし出力のツールだけ単色背景から `partsgen/tools/imgutil.py` がクロマキー透過抜き・デスピル・サイズ合わせを行う。白・明るい灰色の背景は、白い髪まで抜けるので、自動では抜かずに止める）。2 つの方式の共通の処理は `partsgen/tools/genlib.py` にまとめてある。指示文のファイルは Codex 向けに書き、`prep` が外部・内蔵の方式向けに言い方を直す（`genlib.external_prompt`）。
+- **Menjalankan**: `python tools/serve.py` (`start.bat` · `start.sh`). Ada opsi `--model <nama>` · `--port <nomor>` · `--no-browser`. `index.html` yang dibuka langsung tidak jalan (browser memblokir pemuatan dari file).
+- **Python** dijalankan di lingkungan virtual (`.venv`) dengan opsi `-I` (`./.venv/Scripts/python.exe -I partsgen/tools/pipeline.py …`. Di luar Windows pakai `./.venv/bin/python`). Viewer, `tools/serve.py`, dan `tools/check_repo.py` cukup memakai pustaka standar.
+- **Model bawaan ada 5: `usagi` · `usagi_agy` · `akuma` · `kuro` · `shiro`.** `models/<nama>/` diekspor oleh alat (`pipeline.py model <nama>`) dari `partsgen/chars/<nama>/char.json`. Jangan diubah dengan tangan (perbaikannya di `char.json`). Ekspor butuh folder kerja yang berisi gambar hasil pembuatan gambar (tidak ada di repositori. Gambar aslinya 4 buah. `usagi_agy` memakai bersama `src.png` milik `usagi`). **Gambar kelima model punya syarat sendiri, terpisah dari MIT program (bagian "Lisensi" di README).**
+- **Model, pengaturan, dan bat startup buatan sendiri jangan dimasukkan ke git** (dikecualikan di `.gitignore`: `models/<nama>/` · `partsgen/chars/<nama>/` · `start_<nama>.bat`). Catatan kerja 5 model bawaan (`partsgen/chars/<nama>/*.md`), gambar perbandingan akuma (`_redesign/`), salinan kuro sebelum diperbaiki (`char_before_*.json`), dan prompt versi sebelumnya juga jangan dimasukkan.
+- **Jangan push ke repositori induk (`origin` = `rotejin/Keshin2D` milik rotejin).**
+- **Isi `vendor/` jangan diubah** (barang luar yang dibundel. Checksum-nya tidak cocok lagi).
+- **Versi format**: tulis `"format": 2` di `char.json` (tanpa itu alat berhenti). Item yang tidak ditulis mendapat nilai awal Unlimited (`partsgen/tools/build/format2_defaults.json`. Seluruh tubuh, gerakan lembut, dan finishing wajah yang ditetapkan dengan usagi) lewat `partsgen/tools/charfmt.py`. Format Keshin2D asli (mode kompatibel) sudah dihapus.
+  - **Gaya ekspresi**: kalau ditulis `"style": "cool"`, di atasnya ditumpuk `partsgen/tools/build/format2_style_cool.json` (ekspresi, mulut, alis, dan gerakan bergaya cool yang ditetapkan dengan kuro), prompt lembar mulut memakai `partsgen/tools/codex/styles/cool/`, dan demo acak memakai naskah gaya cool. Kalau tidak ditulis atau `"cute"`, hasilnya sama seperti sebelumnya (`usagi` dan `akuma` tidak menulisnya). Saat menambah gaya, ekspor dan gambar karakter yang tidak menulis gaya jangan berubah.
+- **Gerakan baru baru berlaku kalau ditulis di pengaturan model.** Kalau tidak ditulis, gerakan dan hasil ekspor harus sama seperti sebelumnya (pastikan `usagi` tidak berubah dengan cara di bawah). Gerakan yang dijadikan standar baru dimasukkan ke `format2_defaults.json` setelah dicek.
+- **Nama dan nilai khusus karakter jangan ditulis di alat (`partsgen/tools/`) atau mesin (`js/`).** Tulis hanya di `char.json`. Pasca-proses layer adalah `layer_ops` (1 proses = 1 fungsi di `partsgen/tools/build/ops/<jenis>.py`), benda berayun adalah `"preset"` (`partsgen/tools/build/physics_presets.json`).
+- **Kalau menambah item baru di `char.json`, tambahkan namanya ke `partsgen/tools/build/char_keys.json`.** Nama yang tidak ada diberitahukan sebagai "item tidak dikenal" saat ekspor (supaya salah tulis ketahuan. Tidak menghentikan proses). `tools/check_repo.py` memeriksa nama yang dibaca alat belum didaftarkan, dan nama tidak dikenal di 5 `char.json` bawaan. Nama di dalam `tune` · `eyeTune` · `bodyY` dan `op` di `layer_ops` dibaca dari mesin (`js/presets.js` dll.) dan `build/ops/`, jadi tidak perlu ditulis.
+- **Encoding dan akhir baris**: UTF-8 (tanpa BOM) · LF. `.bat` hanya huruf dan angka · CRLF (cmd.exe bisa salah membaca karakter lain). `.ps1` dengan BOM · CRLF.
+- Kalau mengubah dokumen, samakan `README.md` dan `README.en.md`. Kalau mengubah cara membuat atau cara memeriksa, perbaiki juga `partsgen/WORKFLOW.md` (alur utama) · bab terkait di `partsgen/workflow/` · `MASTER_PROMPT.md` · `KNOWHOW.md` · templat (`partsgen/chars/_template/`).
+- Commit dilakukan setelah diminta pengguna.
+- Alat pengambilan gambar (yang memakai Chrome) **jangan dijalankan 2 sekaligus**. Setelah selesai, pastikan tidak ada proses yang tersisa (`partsgen/tools/procs.ps1`). **Jangan menutup browser yang biasa dipakai pengguna.**
+- Pembuatan gambar (Codex, pembuat gambar bawaan Antigravity, dll.) memakai kuota dan pemakaian pengguna. Sebelum membuat gambar, sampaikan perkiraan jumlah dan waktu.
+- Pembuatan gambar mendukung 2 jalur: ① **cara Codex CLI** (`pipeline.py draw` · `hairdraw.py key` / `draw`), ② **cara pembuat gambar eksternal/bawaan** (Antigravity dll. `pipeline.py check --backend external` · `pipeline.py prep` → pembuatan gambar → `pipeline.py ingest`, untuk rambut `hairdraw.py <nama> prep` → pembuatan gambar → `ingest`. PNG transparan asli dipakai langsung; untuk alat yang hasilnya tanpa transparansi seperti JPEG, `partsgen/tools/imgutil.py` menghapus latar satu warna dengan chroma key, menghapus sisa warna, dan menyesuaikan ukuran. Latar putih atau abu-abu terang bisa ikut menghapus rambut putih, jadi tidak dihapus otomatis dan proses berhenti). Proses bersama kedua cara ada di `partsgen/tools/genlib.py`. File prompt ditulis untuk Codex, lalu `prep` menyesuaikan kalimatnya untuk cara eksternal/bawaan (`genlib.external_prompt`).
 
-## 新しいキャラクターを作る
+## Membuat karakter baru
 
-`partsgen/MASTER_PROMPT.md` が、利用者から渡される指示文です。その「最初に読むもの」のとおりに、`partsgen/WORKFLOW.md`（手順の本筋）と `partsgen/KNOWHOW.md`（品質の基準・確かめ方）を、全部読んでから始めてください。部品ごとの作り方・値・確かめ方・症状と直し方は `partsgen/workflow/` の 8 つの章にあり、その段階・その部品のときに読みます（どの章かは `WORKFLOW.md` の「章の一覧」）。
+`partsgen/MASTER_PROMPT.md` adalah prompt yang diberikan pengguna. Baca dulu semuanya sesuai bagian "Yang dibaca pertama" di sana: `partsgen/WORKFLOW.md` (alur utama) dan `partsgen/KNOWHOW.md` (standar kualitas dan cara memeriksa). Cara membuat, nilai, cara memeriksa, gejala, dan perbaikan per bagian ada di 8 bab `partsgen/workflow/`, dibaca saat tahap dan bagian itu tiba (bab mana yang dibaca ada di "Daftar bab" pada `WORKFLOW.md`).
 
-- 設定の出発点は `partsgen/chars/_template/`（`"format": 2`）、手本は `partsgen/chars/usagi/`（`char.json`・`prompts/`・元の絵 `src.png`。全身・ふわふわ）と `partsgen/chars/akuma/`（脚を描き足した全身・羽としっぽ・キバ・自動の合わせ `auto_calib`）、クール系（`"style": "cool"`）は `partsgen/chars/kuro/`（ねこ耳・アホ毛の `"preset"`・ふさふさのしっぽ `type: "tail"`）。全身のキャラは `partsgen/workflow/04b_fullbody.md` の「全身」（脚の描き足し・関節で分ける・`legIK`・揺れ物の初期値）。
-- 手順書の中の `kurage02`・`chiwa` などは、もとの Keshin2D と、開発中に作ったキャラの名前（このリポジトリには入っていない）。そこに書いた値と経緯は、例として読む。
-- やること・決めることの残りは `pipeline.py todo <キャラ名>`（一覧は `partsgen/tools/build/todo.json`）。目と口のキーは `pipeline.py key <キャラ名>` で取り、絵柄で足す `keyshape.py` の指定は `char.json` の `key_extract` に書く（作業フォルダの手書きのスクリプトにしない）。案を見比べるときは `pipeline.py try`、区切りごとに `pipeline.py snapshot <キャラ名> <メモ>`。
-- 準備ができているかは `pipeline.py check`（Antigravity など内蔵画像生成を使う場合は `pipeline.py check --backend external`）で確かめる。道具は Windows でしか確かめていない。
-- 止まる所 2 の前に、`pipeline.py verify <キャラ名> --full` を通し、`_verify/report.txt` の FIX を 0 にして、`_verify/sheets/` の 6 枚を全部見る（06 は、髪を左右に揺らした絵）（`partsgen/WORKFLOW.md` の段階 7）。
-- 人が見て決める所（基準の絵が、そのキャラに見えるか。髪のデザインの案。動かしたときの感触）では、止まって、絵を見せて、選んでもらう。
+- Titik awal pengaturan adalah `partsgen/chars/_template/` (`"format": 2`). Contohnya `partsgen/chars/usagi/` (`char.json` · `prompts/` · gambar asli `src.png`. Seluruh tubuh dan lembut) dan `partsgen/chars/akuma/` (seluruh tubuh dengan kaki ditambahkan · sayap dan ekor · taring · penyelarasan otomatis `auto_calib`). Untuk gaya cool (`"style": "cool"`), contohnya `partsgen/chars/kuro/` (telinga kucing · `"preset"` untuk ahoge · ekor tebal `type: "tail"`). Karakter seluruh tubuh mengikuti bagian "Seluruh tubuh" di `partsgen/workflow/04b_fullbody.md` (kaki ditambahkan · dibagi per sendi · `legIK` · nilai awal benda berayun).
+- Nama seperti `kurage02` dan `chiwa` di panduan adalah nama dari Keshin2D asli dan karakter yang dibuat saat pengembangan (tidak ada di repositori ini). Nilai dan riwayat di sana dibaca sebagai contoh.
+- Sisa yang harus dikerjakan dan diputuskan ada di `pipeline.py todo <nama karakter>` (daftarnya di `partsgen/tools/build/todo.json`). Kunci mata dan mulut diambil dengan `pipeline.py key <nama karakter>`, dan tambahan `keyshape.py` sesuai gambar ditulis di `key_extract` pada `char.json` (bukan skrip tulisan tangan di folder kerja). Untuk membandingkan usulan pakai `pipeline.py try`, dan setiap bagian pakai `pipeline.py snapshot <nama karakter> <catatan>`.
+- Kesiapan dicek dengan `pipeline.py check` (kalau memakai pembuat gambar bawaan seperti Antigravity, pakai `pipeline.py check --backend external`). Alatnya hanya sudah dicek di Windows.
+- Sebelum titik henti 2, jalankan `pipeline.py verify <nama karakter> --full`, buat FIX di `_verify/report.txt` menjadi 0, dan lihat semua 6 lembar di `_verify/sheets/` (06 adalah gambar rambut digoyang kiri-kanan) (tahap 7 di `partsgen/WORKFLOW.md`).
+- Di titik yang diputuskan manusia (apakah gambar acuan terlihat seperti karakter itu. Usulan desain rambut. Rasa saat digerakkan), berhenti, tunjukkan gambar, dan minta dipilihkan.
 
-## 変えたあとの確かめ方
+## Cara memeriksa setelah mengubah
 
-| 変えた物 | 確かめること |
+| Yang diubah | Yang diperiksa |
 |---|---|
-| どれでも | `python tools/check_repo.py` が全部 ok（JSON・モデルの絵のそろい方・チェックサム・文書のリンク・サーバーの起動。ブラウザは使わない） |
-| ビューア・エンジン（`index.html`・`js/`） | `node partsgen/tools/uicheck.mjs usagi <出力フォルダ>` と `akuma`・`kuro`・`shiro`・`usagi_agy` が全部 ok（42 項目。画面の操作を、ヘッドレスの Chrome で実際に動かす。カメラは Chrome のテスト用の偽のカメラなので、カメラの無い PC でも確かめられる）。エンジンの単体の確かめ（ブラウザなし）は `node partsgen/tools/<名前>.mjs`: カメラの「体」の値の向き `bodypose_check`・URL の指定の表 `urlopts_check`・体の姿勢の計算 `pose_check`・揺れ物 `physics_check`・ファイルの間で分け合う値 `ST` の表（`js/state.js`）`state_check`（`release_check.py` の 1 段目と `ci.yml` が走らせる）、見た目は URL の `bt=yaw:1,shL:1` などで撮る |
-| エンジンの動き | 変える前とあとで、同梱5体の決まった姿勢を撮って、画素で比べる（`partsgen/tools/regress.py shoot <モデル> <出力>` → `compare <前> <あと>`。乱数は `seed=1` で決まった並びになるので、`demo_*` の 3 枚も入れて、64 枚全部が同じになるはず） |
-| 道具（`partsgen/tools/`） | 同梱5体を、別名で書き出し直して（`pipeline.py model usagi usagi_t` など）、`models/<名前>/` と、ファイルごとに比べる（作業フォルダがある PC でだけ、できる。試しの `models/<名前>_t/` と `start_<名前>_t.bat` は、あとで消す）。`pipeline.py calib <名前>` で、基準画像との数字の照らし合わせも見る |
+| Apa saja | `python tools/check_repo.py` semuanya ok (JSON · kelengkapan gambar model · checksum · tautan dokumen · startup server. Tidak memakai browser) |
+| Viewer dan mesin (`index.html` · `js/`) | `node partsgen/tools/uicheck.mjs usagi <folder output>` dan `akuma` · `kuro` · `shiro` · `usagi_agy` semuanya ok (42 item. Operasi layar dijalankan sungguhan di Chrome headless. Kameranya kamera palsu untuk uji Chrome, jadi bisa dicek di PC tanpa kamera). Uji unit mesin (tanpa browser) ada di `node partsgen/tools/<nama>.mjs`: arah nilai "tubuh" kamera `bodypose_check` · tabel opsi URL `urlopts_check` · hitungan pose tubuh `pose_check` · benda berayun `physics_check` · tabel `ST` yang dibagi antar file (`js/state.js`) `state_check` (dijalankan tahap 1 `release_check.py` dan `ci.yml`), tampilan diambil dengan `bt=yaw:1,shL:1` dll. di URL |
+| Gerakan mesin | Sebelum dan sesudah diubah, ambil pose tetap 5 model bawaan, lalu bandingkan pikselnya (`partsgen/tools/regress.py shoot <model> <output>` → `compare <sebelum> <sesudah>`. Acak memakai `seed=1` jadi urutannya tetap; 3 gambar `demo_*` juga ikut, jadi semua 64 gambar harus sama) |
+| Alat (`partsgen/tools/`) | Ekspor ulang 5 model bawaan dengan nama lain (`pipeline.py model usagi usagi_t` dll.), lalu bandingkan per file dengan `models/<nama>/` (hanya bisa di PC yang punya folder kerja. `models/<nama>_t/` dan `start_<nama>_t.bat` percobaan dihapus setelahnya). `pipeline.py calib <nama>` juga untuk mencocokkan angka dengan gambar acuan |
 
-くわしくは `partsgen/workflow/06_verify_regression.md` の「回帰テスト」。
+Rinciannya di "Tes regresi" pada `partsgen/workflow/06_verify_regression.md`.
 
-上の確かめは、`python tools/release_check.py` で、まとめて順に走らせられる（結果を 1 つの表にする。撮影は 1 つずつ。試しの書き出しは、失敗しても消す）。`--quick` は数秒で終わる物だけ（JS の文法・`check_repo.py`・git の衛生・`calib`）。公開の前は、`--quick` を付けずに全部 ok にする。
+Pemeriksaan di atas bisa dijalankan berurutan sekaligus dengan `python tools/release_check.py` (hasilnya jadi 1 tabel. Pengambilan gambar satu per satu. Ekspor percobaan dihapus meskipun gagal). `--quick` hanya yang selesai dalam beberapa detik (sintaks JS · `check_repo.py` · kebersihan git · `calib`). Sebelum publikasi, jalankan semuanya tanpa `--quick` sampai ok.
 
-## 見た目の確かめ方
+## Cara memeriksa tampilan
 
-- **URL の指定の一覧**は `js/urlopts.js`（名前・型・初期値・意味）。エンジンに指定を足したら、その表にも足す（`node partsgen/tools/urlopts_check.mjs` が、つき合わせる）。
-- **止めた絵**: URL の指定で、向き・表情を止めて撮る（`regress.py shoot` の `--poses "名前=指定;名前=指定"`。指定は `yaw=-30&pitch=-25&exp=笑顔&hair=1&sim=4` のように書く）。一覧の縮小では見落とすので、1 枚 800 画素以上で見る。
-- **動き**: 実際の時間で録って見る（`node partsgen/tools/ref/livecap.mjs <モデル> <出力> <台本>`。台本は `mouse`・`expr`・`talk`・`idle` か、JSON）。
-- **揺れ物**: 何回揺れて、何秒で止まるかを、数字で数える（`livecap.mjs --probe` → `partsgen/tools/ref/physstat.py`）。
-- **付いている物**（ピアス・髪飾り・耳）は、付け根を 7 倍・16 倍に拡大して見る（`zoom=7&cx=…&cy=…`）。
-- AI に見えるのは、止めたコマだけ。最後は、利用者に、実際に動かして見てもらう。
+- **Daftar opsi URL** ada di `js/urlopts.js` (nama · tipe · nilai awal · arti). Kalau menambah opsi di mesin, tambahkan juga ke tabel itu (`node partsgen/tools/urlopts_check.mjs` mencocokkannya).
+- **Gambar berhenti**: ambil gambar dengan arah dan ekspresi dikunci lewat opsi URL (`partsgen/tools/regress.py shoot` dengan `--poses "nama=opsi;nama=opsi"`. Opsinya ditulis seperti `yaw=-30&pitch=-25&exp=笑顔&hair=1&sim=4`). Karena bisa terlewat di daftar kecil, lihat 1 gambar dengan ukuran 800 piksel atau lebih.
+- **Gerakan**: rekam dalam waktu nyata lalu lihat (`node partsgen/tools/ref/livecap.mjs <model> <output> <naskah>`. Naskahnya `mouse` · `expr` · `talk` · `idle` atau JSON).
+- **Benda berayun**: hitung berapa kali berayun dan berapa detik sampai berhenti dengan angka (`livecap.mjs --probe` → `partsgen/tools/ref/physstat.py`).
+- **Benda tempelan** (anting · hiasan rambut · telinga) dilihat pangkalnya dengan perbesaran 7x atau 16x (`zoom=7&cx=…&cy=…`).
+- Yang bisa dilihat AI hanya frame berhenti. Terakhir, minta pengguna menjalankannya langsung dan melihatnya.
 
-## 落とし穴
+## Jebakan
 
-実際に踏んだものです。
+Yang benar-benar pernah terjadi.
 
-- **`sim=秒` で撮る絵は、最後の 1 枚を、経過時間 0 で描く。** 表情を切り替えた直後のコマで、口だけが開ききって見える（実際の動きではない）。切り替わりの途中・口パクは、`livecap.mjs` で録る。
-- **GPU で撮った絵と、ソフトウェア描画（`AVATAR_SHOOT_SW=1`）で撮った絵は、ふちの画素が、わずかに違う。** 画素で比べる 2 組は、同じ方式で撮る。
-- **`uicheck.mjs` は、GPU の無い環境では、時間に左右される項目が落ちることがある**（ソフトウェア描画では、コマ数が足りない。「画面が動き続ける」「ためしに顔を振って見せる」など）。GitHub Actions の、push のたびの検査（`ci.yml`）では走らせていない。手で走らせる検査（`cross-platform.yml`。Linux と macOS）では、時間に左右されない項目だけで、合否を決めている。
-- **Chrome のテスト用の偽のカメラは、一度開いて閉じると、2 回に 1 回ほど、その Chrome 全体で見えなくなる**（「Requested device not found」。新しいタブでも、待っても戻らない）。カメラを 2 回開く確かめは、2 回目の前に Chrome を起動し直す（`uicheck.mjs` はそうしてある）。前は「この PC にカメラが無いから落ちる」と読みまちがえていた。
-- **macOS・Linux で確かめてあるのは、ビューアだけ**（上の、手で走らせる検査。画面を出さない Chrome・GPU なし）。キャラを作る道具（`partsgen/`）は、Windows でしか確かめていない。日本語フォントの無い Linux では、パネルの文字が □ になる。
-- **調整した値は、ブラウザに保存され、モデルの初期値より優先される。** 利用者に「直っていない・効かない」と言われたら、撮影用のまっさらな Chrome ではなく、利用者の画面で確かめる（「好みを全部もとに戻す」で、初期値に戻る）。
-- **`pipeline.py model <キャラ> <別名>` は、`start_<別名>.bat` も作る。** 試しの書き出しは、モデルのフォルダと一緒に消す。
-- **`fidscale.py` の `--box` は、正方形にする。** 横長にすると、基準画像だけが引き伸ばされて、比べを読み違える。
-- **Windows のシェルに直接書いた Python は、日本語の出力が文字化けする**（`sys.stdout.reconfigure(encoding="utf-8")` を付ける）。Git Bash のヒアドキュメントに、長い日本語のスクリプトを書くと、失敗することがある。スクリプトは、ファイルに書いてから実行する。
-- **モデルの絵の名前は、大文字小文字まで合わせる。** Windows では動いても、GitHub Pages などでは読めない（`tools/check_repo.py` が確かめる）。
-- **「道具が全部 ok」は、見た目の合格ではない。** 向きごと・表情ごとに、初めて見る人が変だと思う所が無いかを、1 枚ずつ見直す（`partsgen/KNOWHOW.md`）。
+- **Gambar yang diambil dengan `sim=detik` menggambar frame terakhir pada waktu 0.** Di frame tepat setelah ekspresi diganti, hanya mulut yang terlihat terbuka penuh (bukan gerakan sungguhan). Perubahan di tengah dan gerak mulut direkam dengan `livecap.mjs`.
+- **Gambar dari GPU dan gambar dari render software (`AVATAR_SHOOT_SW=1`) sedikit berbeda di piksel tepi.** Dua pasang yang dibandingkan pikselnya diambil dengan cara yang sama.
+- **`uicheck.mjs` di lingkungan tanpa GPU bisa gagal di item yang bergantung waktu** (di render software jumlah framenya kurang. "Layar terus bergerak", "mencoba menggoyangkan wajah", dll.). Tidak dijalankan di pemeriksaan setiap push GitHub Actions (`ci.yml`). Di pemeriksaan manual (`cross-platform.yml`. Linux dan macOS), hasil lulus ditentukan hanya dari item yang tidak bergantung waktu.
+- **Kamera palsu uji Chrome, kalau dibuka lalu ditutup sekali, sekitar 1 dari 2 kali jadi tidak terlihat di seluruh Chrome itu** ("Requested device not found". Tidak kembali walau tab baru atau ditunggu). Pemeriksaan yang membuka kamera 2 kali harus memulai ulang Chrome sebelum percobaan kedua (`uicheck.mjs` sudah begitu). Dulu ini disalahpahami sebagai "gagal karena PC ini tidak punya kamera".
+- **Di macOS dan Linux yang sudah dicek hanya viewer** (pemeriksaan manual di atas. Chrome tanpa layar dan tanpa GPU). Alat pembuat karakter (`partsgen/`) baru dicek di Windows. Di Linux tanpa font Jepang, huruf panel menjadi □.
+- **Nilai penyesuaian disimpan di browser dan lebih diutamakan daripada nilai awal model.** Kalau pengguna bilang "belum benar" atau "tidak berlaku", periksa di layar pengguna, bukan di Chrome bersih untuk pengambilan gambar ("Kembalikan semua selera ke nilai awal" mengembalikan ke nilai awal).
+- **`pipeline.py model <karakter> <nama lain>` juga membuat `start_<nama lain>.bat`.** Ekspor percobaan dihapus bersama folder modelnya.
+- **`--box` di `fidscale.py` harus persegi.** Kalau memanjang, hanya gambar acuan yang diregangkan sehingga perbandingan salah dibaca.
+- **Python yang ditulis langsung di shell Windows membuat output bahasa Jepang jadi karakter rusak** (tambahkan `sys.stdout.reconfigure(encoding="utf-8")`). Menulis skrip panjang berbahasa Jepang di heredoc Git Bash bisa gagal. Tulis skrip ke file dulu, baru jalankan.
+- **Nama gambar model harus cocok sampai huruf besar-kecil.** Di Windows bisa jalan, tetapi di GitHub Pages dll. tidak terbaca (`tools/check_repo.py` memeriksanya).
+- **"Alat semuanya ok" bukan berarti tampilannya lulus.** Periksa ulang 1 per 1 gambar untuk setiap arah dan ekspresi, apakah ada yang terasa aneh bagi orang yang baru pertama melihat (`partsgen/KNOWHOW.md`).

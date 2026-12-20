@@ -26,9 +26,9 @@ export async function setupMic(env) {
   // 絵の線を、閉じた口のまん中の線から縦に伸び縮み・横に伸び縮み・上下にずらす。
   // 初期値は model.json の keyMouthShapes（char.json の同じ名前）。書かなければ、倍率 1・ずれ 0 = 前と同じ形
   const KM_SHAPE_KEYS = [
-    { key: 'open', label: '開き（倍率）', min: 0.4, max: 1.6 },
-    { key: 'width', label: '幅（倍率）', min: 0.6, max: 1.4 },
-    { key: 'y', label: '上下の位置', min: -1, max: 1 },
+    { key: 'open', label: 'Bukaan (kali)', min: 0.4, max: 1.6 },
+    { key: 'width', label: 'Lebar (kali)', min: 0.6, max: 1.4 },
+    { key: 'y', label: 'Posisi atas-bawah', min: -1, max: 1 },
   ];
   const KM_SHAPE = {}, KM_SHAPE_KEY = MODEL_NAME + '.keyMouthShapes.v1';
   for (const v of LS.VOWELS) KM_SHAPE[v] = Object.assign({ open: 1, width: 1, y: 0 }, (model.keyMouthShapes || {})[v] || {});
@@ -65,7 +65,7 @@ export async function setupMic(env) {
       ST.lip = await LS.startLipSync(lipSet);
       ST.micOn = true;
     } catch (err) {
-      status('マイクを開始できませんでした: ' + err.message);
+      status('Mikrofon tidak bisa dimulai: ' + err.message);
       $('#mic').checked = false;
     }
   }
@@ -82,24 +82,48 @@ export async function setupMic(env) {
   // 口パクデモ: 音は出さず、せりふ（ひらがな）の母音どおりに口を動かす。操作パネルのボタン、または ?talkdemo=1
   //   1 文字（1 拍）ごとに母音の形にし、拍の間は少しだけ閉じる。ま行・ば行・ぱ行は、いったん唇を閉じる。
   //   「ん」は小さく開いたまま、「っ」と「、」「。」は閉じて間を取る。「ー」は前の母音をのばす
-  const TALK_TEXT = model.talkDemo || 'こんにちは、くらげちゃんです。きょうも いちにち、よろしくおねがいします。えへへ、うまく しゃべれてるかな。みてくれて、ありがとー。';
+  const TALK_TEXT = model.talkDemo || 'Halo, ini Kelinci. Hari ini pun, senang sekali bisa bersamamu. Hehe, apakah aku bisa bicara dengan baik? Terima kasih sudah menonton.';
   const KANA_V = { a: 'あかさたなはまやらわがざだばぱゃぁ', i: 'いきしちにひみりぎじぢびぴぃ', u: 'うくすつぬふむゆるぐずづぶぷゅぅ', e: 'えけせてねへめれげぜでべぺぇ', o: 'おこそとのほもよろをごぞどぼぽょぉ' };
   const KANA_CLOSE = 'まみむめもばびぶべぼぱぴぷぺぽ';
   function buildLine(TEXT) {
-    const T = [], acc = [0]; let t = 0, prev = 'a', n = 0;   // acc: 句の頭の時刻（頭の小さなうなずきに使う）
-    for (const ch of TEXT) {
+    const T = [], acc = [0]; let t = 0, prev = 'a', n = 0;   // acc: waktu awal tiap frasa (untuk anggukan kecil)
+    const chars = Array.from(TEXT);
+    const VOW = 'aiueo';
+    for (let i = 0; i < chars.length; i++) {
+      const ch = chars[i];
       n++;
-      const rnd = (k) => { const x = Math.sin(n * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); };   // 決まった乱れ（毎回同じ動き）
+      const rnd = (k) => { const x = Math.sin(n * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); };   // acak tetap (gerakan selalu sama)
       let v = null;
       for (const k in KANA_V) if (KANA_V[k].includes(ch)) v = k;
       if (v) { const d = 0.125 + 0.035 * rnd(1); T.push({ t0: t, t1: t + d, v, vol: 0.62 + 0.38 * rnd(2), close: KANA_CLOSE.includes(ch) }); t += d; prev = v; }
+      else if (/[A-Za-z]/.test(ch)) {
+        const c = ch.toLowerCase();
+        if (VOW.includes(c)) {
+          const d = 0.125 + 0.035 * rnd(1);
+          T.push({ t0: t, t1: t + d, v: c, vol: 0.62 + 0.38 * rnd(2), close: false });
+          t += d; prev = c;
+        } else {
+          let j = i + 1;
+          while (j < chars.length && /[A-Za-z]/.test(chars[j]) && !VOW.includes(chars[j].toLowerCase())) j++;
+          if (j < chars.length && /[A-Za-z]/.test(chars[j]) && VOW.includes(chars[j].toLowerCase())) {
+            const vv = chars[j].toLowerCase();
+            const cluster = chars.slice(i, j).join('').toLowerCase();
+            const d = 0.125 + 0.035 * rnd(1);
+            T.push({ t0: t, t1: t + d, v: vv, vol: 0.62 + 0.38 * rnd(2), close: /[mbp]/.test(cluster) });
+            t += d; prev = vv; i = j;
+          } else {
+            t += 0.03;   // konsonan di akhir kata: jeda singkat
+          }
+        }
+      }
       else if (ch === 'ー' || ch === '〜') { T.push({ t0: t, t1: t + 0.2, v: prev, vol: 0.7, long: true }); t += 0.2; }
       else if (ch === 'ん') { T.push({ t0: t, t1: t + 0.12, v: 'u', vol: 0.12, long: true }); t += 0.12; }
       else if (ch === 'っ') t += 0.09;
-      else if (ch === '、' || ch === ' ' || ch === '　') { t += ch === '、' ? 0.28 : 0.1; acc.push(t); }
+      else if (ch === '、' || ch === ',' || ch === ' ' || ch === '　') { t += ch === '、' || ch === ',' ? 0.28 : 0.1; acc.push(t); }
       else if (ch === '…') t += 0.3;
-      else if (ch === '！' || ch === '？') t += 0.2;
-      else if (ch === '。') t += 0.75;
+      else if (ch === '！' || ch === '？' || ch === '!' || ch === '?') t += 0.2;
+      else if (ch === '。' || ch === '.') t += 0.75;
+      else if (ch === '—' || ch === '-') t += 0.1;
     }
     return { T, len: t + 0.4, end: T.length ? T[T.length - 1].t1 : t, acc };
   }

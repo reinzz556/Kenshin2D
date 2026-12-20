@@ -1,46 +1,46 @@
-添付した絵は 4 枚です。
-- lower.png: あるキャラクター（淡いラベンダーブルーの髪に、白いうさぎの耳の女の子）の、腰から下の絵です。水色のジャンパースカート、白いフリルのペチコート、両手、そして太もも〜ひざ上までのタイツが描かれています。ひざより下は、まだ何も描かれていません（くすんだ緑は背景です）。
-- lower_guide.png: lower.png と同じ絵に、長さの目印の線を引いたものです（線は目印です。描かないでください）。
-- src_legs.png: このキャラクターの元の絵の、スカートから下の拡大です。**脚と靴のデザインは、この絵のとおりに描きます。**
-- src_full.png: このキャラクターの元の絵の全身です（全体の比率の参考）。
+Ada 4 gambar terlampir.
+- lower.png: Ini adalah gambar karakter (seorang gadis dengan rambut biru lavender pucat dan telinga kelinci putih) dari pinggang ke bawah. Rok jumper berwarna biru muda, rok berenda putih, kedua tangan, dan celana ketat dari paha hingga di atas lutut digambarkan. Belum ada yang digambar di bawah lutut (hijau kusam adalah latar belakangnya).
+- lower_guide.png: Gambar sama dengan lower.png dengan garis sebagai penanda panjangnya (garis tersebut sebagai tanda, mohon jangan digambar).
+- src_legs.png : Pembesaran gambar asli karakter ini dari rok ke bawah. **Gambarlah kaki dan sepatu seperti yang ditunjukkan pada gambar ini. **
+- src_full.png: Ini adalah keseluruhan gambar asli karakter ini (untuk referensi proporsi keseluruhan).
 
-画像生成ツール（image generation）を使って、次の絵を 1 枚だけ描き、作業フォルダに {OUT}.png という名前で保存してください。
+Gunakan alat pembuat gambar untuk menggambar gambar berikut dan simpan sebagai {OUT}.png di folder kerja Anda.
 
-## 描く絵: {OUT}（lower.png と同じキャンバス・同じ位置で、スカートの下から出ている、両脚と靴だけを描いた絵）
+## Gambar: {OUT} (Kanvas yang sama dan posisi yang sama dengan lower.png, hanya menggambar kaki dan sepatu yang menonjol dari bawah rok)
 
-2D アバターのパーツにします。この絵を、lower.png のスカートの後ろに重ねます。
+Jadikan itu menjadi bagian avatar 2D. Lapisi gambar ini di bagian belakang rok di lower.png.
 
-### 描くもの（src_legs.png のデザインのとおり）
+### Apa yang harus digambar (seperti yang dirancang di src_legs.png)
 
-1. **タイツ**: 肌は見せず、脚の上の端から足首まで、全部タイツです。
-   - 上の部分（紫の線から黄色の線まで）: lower.png の太ももと同じ濃いネイビー〜青紫（RGB で 75〜90, 75〜105, 150〜175 くらい）。lower.png にすでに描かれている太ももの位置・太さにぴったり合わせます。
-   - 黄色の線あたりで、ゆるい曲線で切り替わり、そこから下（ひざ・ふくらはぎ・足首）は、少し透けたダークグレー〜くすんだ紫。足首に近づくほど、ほんのり肌が透けた、くすみピンク〜薄紫のグラデーションになります。
-   - 脚の形: 太ももから、ひざへ少し内へ入り、ふくらはぎの外側がわずかに丸く、足首へきゅっと細くなる、華奢な脚。まっすぐの棒にしないでください。
-2. **白いフリルのソックス**: 足首から靴の甲までを覆う、くしゅっとした短い白いソックス。履き口は、小さな波打つフリル。
-3. **水色の厚底の靴**:
-   - 厚底のウェッジソール（かかとが高く、前の底にも厚みがある。底の側面は水色と、影の青紫）。
-   - 甲の上で、水色の細い 2 本のストラップが「×」の字に交差して、足首で結ばれている。
-   - 両方の靴の外側（足首の横）に、大きめの水色の蝶結びのリボン。靴の輪郭の外へ、ふわっと出ます（画面の左の靴は左側、右の靴は右側）。
-4. 輪郭線は、lower.png と同じ、藍色〜青紫の細い線（黒にしない）。塗り・影の付け方も lower.png と同じ絵柄にします。
+1. **Celana ketat**: Jangan memperlihatkan kulit apa pun, dan kenakan celana ketat dari bagian atas kaki hingga pergelangan kaki.
+- Bagian atas (dari garis ungu ke garis kuning): Warna navy gelap hingga biru ungu sama seperti paha di bawah.png (sekitar 75-90, 75-105, 150-175 dalam RGB). Cocokkan persis dengan posisi dan ketebalan paha yang sudah digambar di bawah.png.
+- Di sekitar garis kuning berubah dengan lengkungan yang lembut, dan dari sana di bawah (lutut, betis, pergelangan kaki) berwarna abu-abu tua agak transparan hingga ungu kusam. Semakin mendekati mata kaki, kulit semakin transparan dan warnanya menjadi gradasi dari merah muda kusam hingga ungu muda.
+- Bentuk kaki: kaki ramping yang menggulung dari paha hingga lutut, agak membulat di bagian luar betis, dan meruncing hingga mata kaki. Jangan membuatnya menjadi tongkat lurus.
+2. **Kaus Kaki Ruffle Putih**: Kaus kaki pendek berwarna putih bersih yang menutupi dari mata kaki hingga punggung sepatu. Bukaan sepatu memiliki embel-embel kecil bergelombang.
+3. **Sepatu platform berwarna biru muda**:
+- Sol wedges yang tebal (haknya tinggi dan sol depannya juga tebal. Bagian samping solnya berwarna biru muda dan bayangannya berwarna biru keunguan).
+- Di bagian punggung kaki, dua tali tipis berwarna biru muda bersilangan membentuk "X" dan diikat di bagian mata kaki.
+- Pita pita besar berwarna biru muda di bagian luar kedua sepatu (di sebelah mata kaki). Ini muncul dengan lembut di luar garis luar sepatu (sepatu di sebelah kiri layar ada di sebelah kiri, sepatu di sebelah kanan ada di sebelah kanan).
+4. Garis luarnya berupa garis tipis nila hingga ungu kebiruan (bukan hitam), sama seperti di bawah.png. Gunakan pola yang sama untuk mengisi dan mengarsir seperti yang lebih rendah.png.
 
-### 位置と大きさ（キャンバスは 1024 × 1536。数字は、上から・左からの画素）
+### Posisi dan ukuran (kanvas 1024 × 1536. Angka adalah piksel dari atas dan kiri)
 
-lower_guide.png の線に合わせます:
-- **紫の線（上から 657）**: 脚の上の端。両脚とも、ここで水平にまっすぐ切って終わらせます（ここはスカートの後ろに隠れます。スカートのすそ（上から約 776）より上も、タイツを描いておきます）。
-- **黄色の線（上から 873）**: タイツの色が、濃いネイビーから、透けた色へ切り替わる高さ（lower.png の太ももの切り替え位置に合わせる）。
-- **オレンジの線（上から 1222）**: 白いソックスの履き口の高さ。
-- **赤い線（上から 1475）**: 靴の底（地面）。両方の靴の底が、ここに乗ります。
-- **青い線（左から 512）**: 体のまん中。両脚は、この線をはさんで左右対称に立ちます。
+Sejajarkan dengan garis di lower_guide.png:
+- **Garis ungu (657 dari atas)**: Tepi atas kaki. Selesaikan kedua kaki dengan membuat potongan lurus horizontal di sini (ini akan disembunyikan di balik rok. Tarik celana ketat di atas tepi rok (sekitar 776 dari atas).
+- **Garis kuning (873 dari atas)**: Ketinggian peralihan warna celana ketat dari warna navy gelap ke warna transparan (sejajar dengan posisi pergantian paha di bawah.png).
+- **Garis oranye (1222 dari atas)**: Tinggi kerah kaos kaki putih.
+- **Garis merah (1475 dari atas)**: Sol sepatu (di tanah). Sol kedua sepatu akan naik ke sini.
+- **Garis biru (512 dari kiri)**: Bagian tengah badan. Berdirilah dengan kedua kaki simetris melintasi garis ini.
 
-太さ・間隔（lower.png の太ももと src_legs.png と同じ比率）:
-- lower.png の太もも（左脚 x≈364〜486、右脚 x≈537〜657）から自然にそのまま下へつなげます。
-- 靴は、リボンまで入れて、左右のバランスよく。つま先は正面〜ほんの少し内向き。足首のあいだに少しすき間があります。
+Ketebalan/jarak (rasio sama dengan paha di lower.png dan src_legs.png):
+- Hubungkan secara alami ke bawah dari paha bawah.png (kaki kiri x≈364~486, kaki kanan x≈537~657).
+- Masukkan pita ke dalam sepatu Anda untuk memastikan keseimbangan yang baik antara sisi kiri dan kanan. Jari-jari kaki menghadap ke depan ~ sedikit ke dalam. Ada sedikit celah di antara kedua pergelangan kaki.
 
-## 決まり
+## Aturan
 
-1. 必ず画像生成ツール（image generation）で描いてください。
-2. キャンバスは lower.png と同じ（幅 1024 × 高さ 1536）です。上の位置と大きさを守ってください。拡大・縮小・ずらしをしないでください。
-3. **描くのは、両脚（タイツ）・ソックス・靴だけです。** スカート・ペチコート・手・目印の線・背景・床・影は描かないでください。それ以外は全部透明（透過できない場合は指定の単色背景）にします。くすんだ緑は背景なので、描かないでください。
-4. 左右を反転しないでください。
-5. 線と塗りは、なめらかできれいにします。ふちのにじみ・ざらつき・ギザギザ・欠け・切れ端を入れないでください。
-6. 描くのは 1 回だけです。
+1. Pastikan untuk menggambar menggunakan alat pembuat gambar.
+2. Kanvasnya sama dengan lower.png (lebar 1024 x tinggi 1536). Harap menjaga posisi dan ukuran di atas. Mohon untuk tidak memperbesar, memperkecil, atau menggeser gambar.
+3. **Yang perlu Anda gambar hanyalah bagian kaki (celana ketat), kaus kaki, dan sepatu. ** Mohon jangan menggambar rok, rok dalam, tangan, garis penanda, latar belakang, lantai, atau bayangan. Jadikan semuanya transparan (jika tidak bisa transparan, gunakan latar belakang satu warna yang ditentukan). Jangan menggambar warna hijau kusam karena itu adalah latar belakangnya.
+4. Jangan membalik ke kiri dan ke kanan.
+5. Garis dan isian harus halus dan bersih. Harap jangan menambahkan noda, kekasaran, tepi bergerigi, keripik, atau potongan apa pun pada tepinya.
+6. Hanya menggambar sekali.

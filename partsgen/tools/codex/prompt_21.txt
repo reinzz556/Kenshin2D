@@ -1,23 +1,23 @@
-添付した 1 枚（nohair.png。作業フォルダにも同じものがあります）は、あるキャラクターの基準画像（正面・腰から上・髪なし）です。
+Gambar terlampir (nohair.png, sama juga ada di folder kerja) adalah gambar standar karakter tertentu (tampak depan, dari pinggang ke atas, tanpa rambut).
 
-画像生成ツール（image generation）を使って、次の絵を 1 枚だけ描き、作業フォルダに 21_sweat.png という名前で保存してください。
+Gunakan alat pembuat gambar untuk menggambar gambar berikut dan simpan di folder kerja Anda sebagai 21_sweat.png.
 
-## 描く絵: 21_sweat
+## Gambar: 21_keringat
 
-大事: 画像は必ず縦長（幅 1024 × 高さ 1536）で描いてください。キャラクター本体（顔・目・体・服）は描かず、下に書いたものだけを、nohair.png の顔の上の正しい位置に、同じ縮尺で描きます。ほかの所は全部透明です。拡大したり中央に寄せたりしないでください。
+Penting: Pastikan untuk menggambar gambar dalam orientasi potret (lebar 1024 x tinggi 1536). Jangan menggambar karakter itu sendiri (wajah, mata, badan, pakaian), tetapi gambarlah hanya apa yang tertulis di bawah ini dengan posisi yang benar di atas wajah nohair.png dengan skala yang sama. Semua bagian lainnya transparan. Jangan memperbesar atau memusatkannya.
 
-- 描くもの: 困ったとき・焦ったときの汗のしずく。画面左の頬に 1 つ、画面右の頬に 1 つ。水色がかった白で、濃い輪郭線と白いつやのある、漫画的なしずく形です（1 つの大きさは、目の幅の 4 分の 1 くらい）。
-- 位置は、顔の内側です。高さは、下まぶたのすぐ下から鼻の先まで。左右は、それぞれの瞳の真下あたり（目頭と目尻の間）。顔の輪郭の近く・耳の近く・鼻の先より下（口の横やあご）には描きません。髪を付けたときに横の髪で隠れない、顔の中央寄りに置きます。
-- 描かないもの: 顔、目、まつげ、眉、口、体、服。汗のほかは全部透明です。
+- Yang kugambar: Tetesan keringat saat aku dalam masalah atau panik. Satu di pipi kiri layar dan satu lagi di pipi kanan layar. Warnanya biru-putih muda, dengan garis gelap dan kilau putih, dan berbentuk tetesan air mata seperti kartun (masing-masing lebarnya sekitar seperempat mata).
+- Lokasinya ada di dalam wajah. Tingginya mulai dari bawah kelopak mata bawah hingga ujung hidung. Kiri dan kanan berada tepat di bawah masing-masing pupil (antara sudut dalam dan luar mata). Jangan menggambar di dekat kontur wajah, dekat telinga, atau di bawah ujung hidung (sisi mulut atau dagu). Letakkan di dekat bagian tengah wajah Anda agar tidak tertutup oleh rambut di bagian samping saat Anda menata rambut.
+- Hal-hal yang tidak boleh digambar: wajah, mata, bulu mata, alis, mulut, badan, pakaian. Semuanya transparan kecuali keringat.
 
 
-## 決まり
+## Aturan
 
-1. 必ず画像生成ツール（image generation）で描いてください。Python などのコードで切り抜く・貼り合わせる・塗りつぶす・図形を描く方法は使わないでください。コードを使ってよいのは、生成された画像ファイルを指定の名前で保存し直すときだけです。
-2. キャンバスは元の絵と同じ縦長 2:3（1024×1536）です。残すもの・描くものの位置・大きさ・形・色・線を、元の絵から動かさないでください。
-3. 絵柄（線の太さ、塗り方、色、ハイライトの入れ方）は元の絵と同じにしてください。
-4. 描き足す部分は、見えている部分と同じ絵柄・同じ密度で描いてください。ぼかしや単色で済ませないでください。
-5. 背景は透過にしてください。影・床・文字・光のにじみは入れないでください。
-6. 描くのは 1 回だけです。生成された画像のアルファ（不透明度）が 0 の所は、色が残っていても透過です。背景に光やもやが見えても、それは透明な画素の色が表示されているだけなので、描き直さないでください。
+1. Pastikan untuk menggambar menggunakan alat pembuat gambar. Harap jangan menggunakan metode seperti memotong, menempel, mengisi, atau menggambar bentuk menggunakan kode seperti Python. Kode tersebut hanya dapat digunakan untuk menyimpan file gambar yang dihasilkan dengan nama yang ditentukan.
+2. Tinggi kanvas sama dengan lukisan aslinya, 2:3 (1024 x 1536). Mohon jangan mengubah posisi, ukuran, bentuk, warna, atau garis yang Anda tinggalkan atau gambar dari gambar aslinya.
+3. Harap menjaga pola (ketebalan garis, metode pengisian, warna, metode penyorotan) sama dengan gambar aslinya.
+4. Silakan gambar area yang akan ditambahkan dengan pola dan kepadatan yang sama dengan area yang terlihat. Jangan puas dengan buram atau satu warna saja.
+5. Jadikan latar belakang transparan. Harap jangan menyertakan bayangan, lantai, teks, atau luntur cahaya.
+6. Hanya menggambar sekali. Jika alpha (opacity) dari gambar yang dihasilkan adalah 0, gambar akan tetap transparan meskipun ada warna yang tersisa. Meskipun Anda melihat cahaya atau kabut di latar belakang, itu hanyalah warna piksel transparan, jadi jangan menggambar ulang.
 
-最後に、保存したファイルの場所を 1〜2 行で報告してください。ほかのファイルは作らないでください。
+Terakhir, laporkan lokasi file yang disimpan dalam satu atau dua baris. Tolong jangan membuat file lain.

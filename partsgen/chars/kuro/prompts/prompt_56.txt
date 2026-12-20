@@ -1,35 +1,35 @@
-添付した neck.png は、あるキャラクター（パンクな服の少年）の、首と首輪の拡大です（頭は描かれていません。くすんだ青灰色は背景です）。首の上には、黒い太い首輪（銀の四角いバックル）が巻かれ、その下に、2 本目の黒い細い首輪と、首元の肌、黒いシャツの襟ぐりが写っています。今の絵には、あごの下の影として、首に黒い V の字の帯が描かれていて、それが首輪の上のまん中（バックルの上）を覆っています。
+Leher terlampir.png adalah pembesaran leher dan kerah karakter (anak laki-laki berpakaian punk) (kepala tidak digambar; warna biru abu-abu kusam sebagai latar belakang). Kerah hitam tebal (gesper kotak perak) dililitkan di leher, dan di bawahnya terlihat kerah hitam tipis kedua, kulit leher, dan garis leher kemeja hitam. Gambar saat ini menunjukkan pita hitam berbentuk V di sekitar leher sebagai bayangan di bawah dagu, menutupi bagian tengah kerah (di atas gesper).
 
-画像生成ツール（image generation）を使って、次の絵を 1 枚だけ描き、作業フォルダに {OUT}.png という名前で保存してください。
+Gunakan alat pembuat gambar untuk menggambar gambar berikut dan simpan sebagai {OUT}.png di folder kerja Anda.
 
-## 描く絵: {OUT}（neck.png と同じキャンバス・同じ位置で、首と、1 本目の首輪を描き直した絵）
+## Gambar yang akan digambar: {OUT} (Gambar leher dan kerah pertama digambar ulang di kanvas yang sama dan posisi yang sama dengan leher.png)
 
-2D アバターのパーツにします。この絵の、首と 1 本目の首輪の所だけを、今の絵と差し替えます。2 本目の首輪・肌・シャツは、今の絵を使います。
+Jadikan itu menjadi bagian avatar 2D. Ganti hanya bagian leher dan kerah pertama pada gambar ini dengan gambar saat ini. Untuk kerah kedua, kulit, dan kemeja, gunakan gambar saat ini.
 
-### 直すこと
+### Perbaiki
 
-1. **首の黒い V の字の影を、全部なくします。** 首は、上から首輪まで、少し陰った、なめらかな 1 色の肌（neck.png の首の上の方の肌の色）で塗ります。影の帯・グラデーションの縞は描きません。
-2. **1 本目の首輪を、前のまん中まで欠けずに描きます。** 黒い帯の上のふちの線が、左の端から右の端まで、なめらかな 1 本の弧として、途切れずにつながるようにします。バックルの上にも、黒い帯の上の部分と、上のふちの線を描きます。
-3. **首輪を、首に、ぴったり巻いた形にします。** 首の左右の輪郭線は、首輪の上のふちの線で止めます。首の輪郭線を、首輪の中（帯の内側・ふちの内側）へ入れないでください。首輪の左右の端は、帯の厚みが少し見える、自然な丸い端にします。
-4. **首の左右の輪郭線を、太くします。** 首輪の外側の輪郭線と同じくらいの、しっかりした黒い線にします（今の首の線は細すぎます）。
+1. **Hilangkan semua bayangan hitam berbentuk V di leher Anda. **Untuk bagian leher, dari atas hingga kerah, cat satu warna kulit halus dan sedikit berbayang (warna kulit bagian atas leher di leher.png). Pita bayangan dan garis gradasi tidak digambar.
+2. **Gambar kerah pertama sampai ke tengah depan. ** Pastikan garis tepi atas pita hitam berlanjut sebagai satu lengkungan halus dari tepi kiri ke tepi kanan. Di bagian atas gesper, buat garis untuk bagian atas pita hitam dan tepi atas.
+3. **Lingkarkan kalung itu dengan erat di leher anjing Anda. ** Hentikan garis kontur kiri dan kanan leher pada tepi atas kerah. Jangan letakkan garis leher di dalam kerah (di dalam ikat pinggang atau tepinya). Ujung kiri dan kanan kerah harus memiliki tepi membulat alami yang menunjukkan sebagian ketebalan ikat pinggang.
+4. **Membuat garis kontur leher kiri dan kanan lebih tebal. **Buatlah garis hitam pekat yang sama dengan garis luar kerah (garis leher saat ini terlalu tipis).
 
-### 位置と大きさ（キャンバスは 幅 1536 × 高さ 1024。数字は、左から・上から の画素）
+### Posisi dan ukuran (lebar kanvas 1536 x tinggi 1024. Angka adalah piksel dari kiri dan atas)
 
-- 首: 左の輪郭線は左から約 483、右の輪郭線は約 1024 で、上の端（約 20）から、首輪の上のふちまで、まっすぐ下ります。
-- 1 本目の首輪: 左の端は左から約 427、右の端は約 1128。上のふちは、左右の端で上から約 610、まん中（バックルの上）で約 690 の、ゆるい弧。下のふちは約 860。neck.png の首輪と、同じ位置・同じ幅・同じ太さにします。
-- バックル: 左から約 664〜920、上から約 720〜957。neck.png の銀の四角いバックルを、同じ形・同じ位置・同じ大きさで描きます（穴と、2 本の小さなつめも同じ）。
-- 帯の上の、細い破線のステッチと、黒い帯の質感も、neck.png のとおりにします。
+- Leher : Garis kontur kiri kira-kira 483 dari kiri, garis kontur kanan kira-kira 1024, lurus ke bawah dari tepi atas (kira-kira 20) sampai ke tepi atas kerah.
+- Kerah pertama: ujung kiri kira-kira 427 dari kiri, ujung kanan kira-kira 1128. Tepi atas berbentuk busur lembut, sekitar 610 dari atas di tepi kiri dan kanan, dan sekitar 690 dari tengah (di atas gesper). Tepi bawahnya sekitar 860. Buatlah posisi, lebar, dan ketebalan yang sama dengan kerah di leher.png.
+- Gesper: kira-kira. 664~920 dari kiri, kira-kira. 720~957 dari atas. Gambarlah gesper persegi perak di neck.png dengan bentuk, posisi, dan ukuran yang sama (lubang dan kedua tab kecilnya juga sama).
+- Buatlah jahitan putus-putus tipis pada obi dan tekstur obi hitam seperti pada leher.png.
 
-### 変えない物
+### Hal-hal yang tidak dapat diubah
 
-- **2 本目の首輪（上から約 870 より下）・首元の肌・シャツの襟ぐりは、neck.png のとおり、少しも変えません。**
-- 絵全体の位置・大きさ・向きも、変えません。体の外は、くすんだ青灰色（RGB 150, 172, 205）の背景 1 色にします。首の上の端より上にも、何も描きません（頭・あご・髪は描きません）。
+- **Kerah kedua (di bawah sekitar 870 dari atas), kulit sekitar leher, dan garis leher kemeja tidak akan berubah sedikit pun, seperti terlihat pada leher.png. **
+- Posisi, ukuran, dan orientasi keseluruhan gambar tidak akan berubah. Untuk bodi bagian luar, gunakan warna background tunggal biru-abu-abu kusam (RGB 150, 172, 205). Jangan menggambar apapun di atas tepi atas leher (jangan menggambar kepala, dagu, atau rambut).
 
-## 決まり
+## Aturan
 
-1. 必ず画像生成ツール（image generation）で描いてください。Python などのコードで切り抜く・貼り合わせる・塗りつぶす・図形を描く方法は使わないでください。コードを使ってよいのは、生成された画像ファイルを指定の名前で保存し直すときだけです。
-2. キャンバスは neck.png と同じ（幅 1536 × 高さ 1024）です。拡大・縮小・ずらし・左右の反転をしないでください。
-3. 線と塗りは、neck.png と同じ絵柄で、なめらかにきれいにします。ふちのにじみ・ざらつき・ギザギザを入れないでください。
-4. 描くのは 1 回だけです。
+1. Pastikan untuk menggambar menggunakan alat pembuat gambar. Harap jangan menggunakan metode seperti memotong, menempel, mengisi, atau menggambar bentuk menggunakan kode seperti Python. Kode tersebut hanya dapat digunakan untuk menyimpan file gambar yang dihasilkan dengan nama yang ditentukan.
+2. Kanvasnya sama dengan neck.png (lebar 1536 x tinggi 1024). Harap jangan memperbesar, memperkecil, menggeser, atau membalik secara horizontal.
+3. Gunakan pola yang sama seperti neck.png untuk garis dan isian, sehingga halus dan bersih. Jangan menambahkan noda, kekasaran, atau tepi bergerigi.
+4. Hanya menggambar sekali.
 
-最後に、保存したファイルの場所を 1〜2 行で報告してください。ほかのファイルは作らないでください。
+Terakhir, laporkan lokasi file yang disimpan dalam satu atau dua baris. Tolong jangan membuat file lain.

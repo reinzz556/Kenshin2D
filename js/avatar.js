@@ -77,8 +77,8 @@ const POSE = await import('./pose.js?v=' + JS_V);
 const MSC = POSE.motionScale(model);
 // 目と口は、キーの形（keyEye・keyMouth）で動かす。無いモデル（もとの Keshin2D の、清書した閉じ目・式で描く口のモデル）は、段階 4 から開けない
 if (!model.keyEye || !model.keyMouth) {
-  status('このモデルは、目と口のキーの形（keyEye・keyMouth）が無いので、開けません。Keshin2D Unlimited の道具（partsgen/tools/pipeline.py model）で書き出し直してください');
-  throw new Error('model.json に keyEye・keyMouth がありません');
+  status('Model ini tidak bisa dibuka karena tidak punya bentuk kunci mata dan mulut (keyEye · keyMouth). Ekspor ulang dengan alat Keshin2D Unlimited (partsgen/tools/pipeline.py model)');
+  throw new Error('model.json tidak punya keyEye · keyMouth');
 }
 // モデルごとの調整の初期値（model.json の tune）。あれば既定値を置き換える。「調整を初期値に戻す」もこの値へ戻る
 // モデルごとの「表情・向き」の初期値（model.json の params。口の形・口の幅など）
@@ -117,11 +117,11 @@ if (model.keyEye || model.keyMouth) {
 const LAYERS = model.layers;
 const byName = {};
 for (const L of LAYERS) byName[L.name] = L;
-status('画像を読み込み中…');
+status('Memuat gambar…');
 await Promise.all(LAYERS.map((L) => new Promise((resolve, reject) => {
   const im = new Image();
   im.onload = () => { L.img = im; resolve(); };
-  im.onerror = () => reject(new Error('画像を読み込めません: ' + L.src));
+  im.onerror = () => reject(new Error('Gambar tidak bisa dimuat: ' + L.src));
   im.src = MODEL_DIR + '/parts/' + L.src;
 })));
 // PSD のクリッピング（服の影はシャツの形で切る）は、動きが同じなので読み込み時に焼き込む

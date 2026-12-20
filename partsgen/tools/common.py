@@ -1,14 +1,14 @@
 import os, sys, json, numpy as np, cv2
 from charfmt import with_defaults
 
-for _f in (sys.stdout, sys.stderr):          # 出力は UTF-8（OS の文字コードのままだと、日本語の Windows 以外で、日本語の表示で止まる）
+for _f in (sys.stdout, sys.stderr):          # Outputnya adalah UTF-8 (jika kode karakter OS digunakan, tampilan akan berhenti dalam bahasa Jepang di Windows non-Jepang)
     try:
         _f.reconfigure(encoding="utf-8")
     except (AttributeError, ValueError):
         pass
 
-# キャラごとの値（環境変数 CHARCFG の設定ファイル = partsgen/chars/<キャラ名>/char.json。pipeline.py が渡す）。無ければ、下の既定値で動く
-CHAR = with_defaults(json.load(open(os.environ['CHARCFG'], encoding='utf-8')) if os.environ.get('CHARCFG') else {})   # "format": 2 なら初期値を入れる（charfmt.py）
+# Nilai untuk setiap karakter (file konfigurasi variabel lingkungan CHARCFG = partsgen/chars/<キャラ名>/char.json, diteruskan oleh pipeline.py). Jika tidak, ini akan berfungsi dengan nilai default di bawah.
+CHAR = with_defaults(json.load(open(os.environ['CHARCFG'], encoding='utf-8')) if os.environ.get('CHARCFG') else {})   # "format": Jika 2, masukkan nilai awal (charfmt.py)
 
 
 def ell(n):
@@ -46,9 +46,9 @@ def hsv_of(bgr8):
 
 
 def skinlike_mask(bgr):
-    # 「明るい肌らしい色」。目・眉・鼻・口を、肌から分けるのに使う。
-    # char.json の skin_rmin（書かなければ 238 = 前と同じ）: 肌と見なす赤の下限。血色の薄い、白い肌（例 228,207,211）は、赤が 238 に届かず、
-    # 顔の全部が「肌でない所」になる。肌のいちばん暗い所（ほほ・目の下）より 10 ほど小さく、線（口・下まぶた・二重。例 199〜205）より大きい値を書く（例 215）
+    # “Warna yang cocok untuk kulit cerah.” Digunakan untuk memisahkan mata, alis, hidung, dan mulut dari kulit.
+    # skin_rmin di char.json (bila tidak ditulis 238 = sama seperti sebelumnya): Batas bawah warna merah yang dianggap skin. Untuk kulit putih pucat (misal 228.207.211), merah tidak mencapai 238,
+    # Seluruh wajah menjadi ``non-kulit''. Tuliskan nilai sekitar 10 lebih kecil dari bagian kulit yang paling gelap (pipi, bawah mata) dan lebih besar dari garis (mulut, kelopak mata bawah, kelopak mata ganda, misalnya 199-205) (misalnya 215)
     B, G, R = bgr[..., 0], bgr[..., 1], bgr[..., 2]
     return (R > CHAR.get('skin_rmin', 238)) & (G > 170) & (G < 240) & (B > 180) & (B < 243) & (R - G > CHAR.get('skin_rg_min', 14))
 

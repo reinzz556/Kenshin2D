@@ -8,7 +8,7 @@ import keyshape_common as K
 from keyshape_common import CW, CH, NM, dark_static, cells, best_shift, load_ref, static_lines, align, soft_rgba, matte_rgba, smooth1, med1
 
 
-# ---------------------------------------------------------------- 目
+# ---------------------------------------------------------------- mata
 def eye_masks(c, skin_ref, static=None):
     """コマから、まつげ（濃い線: 上まつげ・二重・下まつげ・目のふちの線）と、白目を分ける。
     色で 3 つに分ける: 濃いまつげ（暗い紫〜黒）、赤茶の細い線（下まつげ・二重・目尻の線。顔の輪郭線・耳の線も同じ色）、白目。
@@ -20,11 +20,11 @@ def eye_masks(c, skin_ref, static=None):
     skin_lum = float(0.3 * skin_ref[0] + 0.59 * skin_ref[1] + 0.11 * skin_ref[2])
     white0 = (mn > K.WHITE_MIN) & ((r - np.minimum(g, b)) < K.WHITE_WARM) & (diff > K.WHITE_DIFF)
     if K.WHITE_SHADE:
-        # 影の灰色: 色の幅が小さく（肌は R と B の差が 60 くらい）、B が G より小さくない（紫がかっている）
+        # Bayangan abu-abu: Rentang warnanya kecil (perbedaan antara R dan B untuk kulit sekitar 60), dan B tidak lebih kecil dari G (keunguan)
         white0 = white0 | ((mn > 150) & ((c.max(2) - mn) < 30) & (b >= g - 4) & (diff > 14))
-    lashdark = (lum < K.LASH_LUM) & ((r - b) < K.LASH_RB)        # 濃いまつげ（紫がかった黒）。輪郭線・耳の線は、暗くても赤茶（R が B より大きい）。赤茶がかった黒のまつげは --lash-rb
+    lashdark = (lum < K.LASH_LUM) & ((r - b) < K.LASH_RB)        # Bulu mata gelap (ungu kehitaman). Garis kontur dan garis telinga berwarna gelap namun berwarna coklat kemerahan (R lebih besar dari B). Bulu mata hitam coklat kemerahan --lash-rb
     red = (diff > 34) & ~white0 & ~lashdark & (lum < skin_lum - K.RED_MARGIN)
-    if K.DARK_STATIC is not None:                         # 黒い輪郭線・耳の線は、まつげにも、赤茶の線にも入れない（--dark-static）
+    if K.DARK_STATIC is not None:                         # Garis garis hitam/garis telinga tidak boleh terdapat pada bulu mata atau garis coklat kemerahan (--statis gelap)
         lashdark = lashdark & ~K.DARK_STATIC
         red = red & ~K.DARK_STATIC
 
@@ -43,14 +43,14 @@ def eye_masks(c, skin_ref, static=None):
 
     dk = inner(lashdark, amin=40, top_ok=K.LASH_TOP)
     if K.LASH_FILL:
-        # 目尻のはねの中の、赤みのある暗い影は、濃いまつげの色の条件から外れて、帯の中の穴になる。帯に囲まれた小さな穴だけを、帯に入れる
+        # Bayangan kemerahan dan gelap di sudut mata menyimpang dari persyaratan warna bulu mata gelap dan menjadi lubang pada pita. Masukkan hanya lubang kecil yang dikelilingi obi ke dalam obi.
         ff_ = dk.astype(np.uint8).copy(); m_ = np.zeros((CH + 2, CW + 2), np.uint8); cv2.floodFill(ff_, m_, (0, 0), 2)
         hn_, hlab_, hst_, _ = cv2.connectedComponentsWithStats((ff_ == 0).astype(np.uint8), connectivity=4)
         for k_ in range(1, hn_):
             if hst_[k_, 4] <= K.LASH_FILL:
                 dk |= hlab_ == k_
     if K.DARK_STATIC is not None:
-        # まつげは、いちばん大きい帯と、そこから 15 画素以内の塊だけ（眉のふちの細い線・もう片方の眉の端など、離れた切れ端を落とす）
+        # Untuk bulu mata, hanya pita terbesar dan cluster dalam jarak 15 piksel darinya (hilangkan bagian yang jauh seperti garis tipis di tepi alis dan tepi alis lainnya)
         dn_, dl_, dst_, _ = cv2.connectedComponentsWithStats(dk.astype(np.uint8), connectivity=8)
         if dn_ > 1:
             bb_ = 1 + int(np.argmax(dst_[1:, 4]))
@@ -58,20 +58,20 @@ def eye_masks(c, skin_ref, static=None):
             dk0_ = dk
             dk = np.isin(dl_, [k_ for k_ in range(1, dn_) if k_ == bb_ or (near_ & (dl_ == k_)).any()])
             if K.CREASE_DARK:
-                eye_masks.dark_off = dk0_ & ~dk           # 帯から離れて、まつげから外した黒い塊（黒い二重の線の候補。--crease-dark）
+                eye_masks.dark_off = dk0_ & ~dk           # Benjolan hitam lepas dari pita dan dikeluarkan dari bulu mata (calon garis hitam ganda. --lipatan-gelap)
     if K.LASH_RB != 30 or K.LASH_LUM != 84:
-        # --lash-rb・--lash-lum で、濃いまつげの色の幅を広げたとき: 帯に入らなかった暗い画素（下まぶたの線の濃い所・下まつげのとげの芯）は、
-        # 赤茶の線として扱う。広げた色の幅には、下まぶたの線（例 (105,51,52)）も入る。帯から離れた塊は、上で、まつげから外されるので、
-        # そのままだと、まつげにも、赤茶の線にも入らず、下まつげの絵（under）から、線の濃い所だけが抜ける
+        # Saat memperlebar rentang warna bulu mata gelap dengan --lash-rb dan --lash-lum: Piksel gelap yang tidak sesuai dengan pita (area gelap pada garis kelopak mata bawah, inti duri bulu mata bawah) adalah
+        # Diperlakukan sebagai garis coklat kemerahan. Lebar warna yang diperluas juga mencakup garis kelopak mata bawah (misalnya (105,51,52)). Benjolan yang lepas dari pitanya dikeluarkan dari bulu mata bagian atas, jadi
+        # Jika dibiarkan apa adanya, maka tidak akan masuk ke bulu mata atau garis coklat kemerahan, dan hanya bagian gelap garis saja yang keluar dari gambar bulu mata bagian bawah (bawah).
         red = red | (lashdark & ~dk & (diff > 34) & ~white0 & (lum < skin_lum - K.RED_MARGIN))
     rd = inner(red, amin=24)
-    # 白目: いちばん大きい塊（鼻の光などの小さい白は外す）。穴は埋める
+    # Bagian putih mata : benjolan terbesar (menghilangkan bagian putih kecil seperti hidung). isi lubangnya
     wn, wlab, wst, wcen = cv2.connectedComponentsWithStats(cv2.morphologyEx(white0.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)), connectivity=8)
     wmain = np.zeros((CH, CW), bool)
-    eg_ = 12 if K.DARK_STATIC is not None else 1     # 目のまわりを広く切り出したコマでは、ふちの近くに背景の白い切れ端がある（白目の無いコマで、白目に選ばれた）
+    eg_ = 12 if K.DARK_STATIC is not None else 1     # Bingkai dengan potongan lebar di sekitar mata memiliki latar belakang putih di dekat tepinya (dipilih sebagai bingkai tanpa mata putih)
     cand = [k for k in range(1, wn) if wst[k, 4] >= 300 and wst[k, 0] > eg_ and wst[k, 0] + wst[k, 2] < CW - eg_ and wst[k, 1] > (eg_ if eg_ > 1 else -1) and wst[k, 1] + wst[k, 3] < CH - eg_ and wcen[k][0] < CW * 0.86]
     if K.WHITE_BY_LASH:
-        # 白目は、まつげの帯のすぐ下にある。帯から離れた、色味のない明るい塊（灰色・白の眉）は、白目にしない（--white-by-lash）
+        # Bagian putih mata terletak tepat di bawah pita bulu mata. Benjolan cerah tanpa warna (abu-abu/putih alis) di luar pita tidak tampak putih (--putih demi bulu mata)
         nd_ = cv2.dilate(dk.astype(np.uint8), np.ones((41, 41), np.uint8)) > 0
         cand = [k for k in cand if ((wlab == k) & nd_).any()]
     if cand:
@@ -80,9 +80,9 @@ def eye_masks(c, skin_ref, static=None):
         wmain &= ~dk
         ff = wmain.astype(np.uint8).copy(); m = np.zeros((CH + 2, CW + 2), np.uint8); cv2.floodFill(ff, m, (0, 0), 2)
         wmain = (ff != 2) & ~dk
-    # 赤茶の線（下まつげ・目尻の線・二重の線）は、コマごとに、輪郭線とつながったり離れたりして、取れ方がそろわない。
-    # キーの絵には入れず（濃いまつげだけにする）、開いた目のコマからだけ取り出して、別の 1 枚（under）にする:
-    #   下まつげ・目尻の線 = 白目から 27 画素以内の赤茶 / 二重の線 = 上まつげの帯のすぐ上（白目の左右の範囲の中）の赤茶
+    # Garis coklat kemerahan (bulu mata bawah, garis sudut luar, garis ganda) menyambung dan terpisah dari garis kontur dari bingkai ke bingkai, sehingga sulit untuk menggambarnya dengan cara yang sama.
+    # Jangan dicantumkan dalam gambar utama (buat hanya bulu mata yang gelap), ambil bingkai mata terbuka saja, dan buat gambar lain (di bawah):
+    # Garis bulu mata bawah/sudut luar = coklat kemerahan dalam jarak 27 piksel dari bagian putih mata / Garis ganda = coklat kemerahan tepat di atas pita bulu mata atas (antara sisi kiri dan kanan bagian putih mata)
     under = np.zeros((CH, CW), bool)
     if wmain.sum() > 300:
         nearw = cv2.dilate(wmain.astype(np.uint8), np.ones((55, 55), np.uint8)) > 0
@@ -92,15 +92,15 @@ def eye_masks(c, skin_ref, static=None):
         neard = cv2.dilate(dk.astype(np.uint8), np.ones((91, 91), np.uint8)) > 0
         under = red & ((nearw) | (above & neard)) & ~wmain & ~dk
         n, lab, st, cen = cv2.connectedComponentsWithStats(under.astype(np.uint8), connectivity=8)
-        # 小さな切れ端は落とす（帯より上は、二重の線だけを残したいので、大きめの塊だけ）
+        # Buang potongan-potongan kecil (di atas obi, Anda hanya ingin meninggalkan garis ganda, jadi hanya potongan besar)
         ymid = (wy.min() + wy.max()) / 2
         up = [k for k in range(1, n) if cen[k][1] < wy.min()]
         upbig = max(up, key=lambda k: st[k, 4]) if up else -1
         under = np.isin(lab, [k for k in range(1, n) if (k == upbig) or (k not in up and st[k, 4] >= 12)])
     if K.LOWER_RIM and wmain.sum() > 300:
-        # 白目の下のふちの線（下まぶたの線）: 列ごとに、白目のいちばん下の画素のすぐ下 LOWER_RIM 画素のうち、肌よりはっきり暗い所（黒も赤茶も）。
-        # 下まつげの絵（under）に入れる（開いた目のコマのぶんだけが、eye_under.png になる）。under は、下まぶたの線 L について動くので、
-        # 笑って細めた目（下まぶたが上がって、瞳を切る）でも、瞳の下に線が付く
+        # Garis di bawah bagian putih mata (garis kelopak mata bawah): Untuk setiap baris, tepat di bawah piksel bagian bawah bagian putih mata LOWER_RIM Area piksel yang terlihat lebih gelap daripada kulit (hitam dan coklat kemerahan).
+        # Masukkan ke dalam gambar bulu mata bagian bawah (bawah) (hanya bingkai mata terbuka yang menjadi eye_under.png). Di bawah bergerak sepanjang garis kelopak mata bawah L, jadi
+        # Bahkan saat Anda menyipitkan mata saat tersenyum (kelopak mata bagian bawah terangkat dan pupil terpotong), terdapat garis-garis di bawah mata.
         darkish_ = (diff > 34) & ~white0 & (lum < skin_lum - K.RED_MARGIN)
         below_ = np.zeros((CH, CW), bool)
         for x_ in np.where(wmain.any(0))[0]:
@@ -109,9 +109,9 @@ def eye_masks(c, skin_ref, static=None):
         rim_ = darkish_ & below_
         if K.DARK_STATIC is not None:
             rim_ &= ~K.DARK_STATIC
-        rim_ = cv2.morphologyEx(rim_.astype(np.uint8), cv2.MORPH_OPEN, np.ones((2, 2), np.uint8)) > 0      # 1 画素の点は入れない
+        rim_ = cv2.morphologyEx(rim_.astype(np.uint8), cv2.MORPH_OPEN, np.ones((2, 2), np.uint8)) > 0      # 1 titik piksel tidak termasuk
         under = under | (rim_ & ~wmain)
-        eye_masks.rim = rim_ & ~wmain                      # do_eye が、まつげの帯と重なる所（線の黒い所）も、下まつげの絵に残すために使う
+        eye_masks.rim = rim_ & ~wmain                      # Area di mana do_eye tumpang tindih dengan pita bulu mata (area garis hitam) juga digunakan untuk membiarkannya pada gambar bulu mata bagian bawah.
     return dk & ~wmain, wmain, under, red & ~wmain
 
 
@@ -122,10 +122,10 @@ def split_corner(under, white):
     yy, xx = np.mgrid[0:CH, 0:CW]
     side = (xx < wx.min() + 0.07 * w) | (xx > wx.max() - 0.05 * w)
     corner = under & side & (yy < wy.max() - 0.18 * h) & (yy > wy.min() - 4)
-    # 目尻の影（下まぶたの線の目尻側にある、太い くさび形）は、全体を、目尻の線の側へ入れる。上の「白目の端から 7%」で縦に切ると、くさびの右半分が
-    # 下まつげの側に残り、目を閉じたとき、まつげの帯の下に、切り口のまっすぐな しみ として見えた。
-    # 下まつげの線は細いので、太さで分ける（太い所のうち、目尻側のいちばん大きい塊 = くさび）。
-    # 下まつげの側（keep）には、くさびの「ほほ側のふち」（下まぶたの線の続き）だけを残す。開いた目では、その上に、くさびを重ねて描くので、境目は出ない
+    # Bayangan di sudut luar mata (bentuk irisan tebal di sisi sudut luar garis kelopak mata bawah) sebaiknya ditempatkan seluruhnya di sudut luar garis mata. Jika Anda memotong secara vertikal sebesar 7% dari tepi bagian putih irisan di atas, bagian kanan irisan akan menjadi
+    # Itu tetap berada di sisi bulu mata bagian bawah dan ketika mata ditutup, itu tampak sebagai noda lurus pada potongan di bawah pita bulu mata.
+    # Garis bulu mata bagian bawah tipis, jadi bagilah berdasarkan ketebalannya (dari area yang lebih tebal, gumpalan terbesar di sudut luar = irisan).
+    # Pada sisi bulu mata bagian bawah (pertahankan), sisakan hanya bagian tepi pipi yang wedge (sambungan garis kelopak mata bagian bawah). Saat mata terbuka, di atasnya digambar irisan, sehingga tidak ada pembatas.
     low = under & (yy > wy.min() + 0.25 * h)
     body = cv2.morphologyEx(low.astype(np.uint8), cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9)))
     body[:, int(wx.min() + 0.5 * w):] = 0
@@ -136,10 +136,10 @@ def split_corner(under, white):
         if st[big, 4] >= 120:
             wedge = (cv2.dilate((lab == big).astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))) > 0) & under
             corner = corner | wedge
-            # ほほ側のふち: 肌（赤茶でも白目でもない所）から 3.5 画素以内で、白目の下から 3 割の高さより下（閉じたまつげの帯より上へ、線が出ないように）
+            # Tepi pipi: berjarak 3,5 piksel dari kulit (bukan coklat kemerahan atau putih mata), di bawah 30% tinggi bagian bawah putih mata (sehingga tidak ada garis di atas pita bulu mata yang tertutup)
             skin = ~(under | white)
             near_skin = cv2.dilate(skin.astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))) > 0
-            below_white = np.zeros((CH, CW), bool)                 # 白目より下（白目の列では、白目の下のふちより下）。くさびの、白目側のふちは残さない
+            below_white = np.zeros((CH, CW), bool)                 # Di bawah bagian putih mata (di baris putih, di bawah tepi bawah bagian putih mata). Jangan biarkan tepi irisan berada di sisi putihnya.
             for x in range(CW):
                 ys = np.where(white[:, x])[0]
                 below_white[(ys.max() + 1 if len(ys) else int(wy.min() + 0.5 * h)):, x] = True
@@ -162,8 +162,8 @@ def crease_mask(lash, red, T, xa, xb, c=None, dark=None):
                 dm[max(0, y1 - 60):y1, x] = dark[max(0, y1 - 60):y1, x]
     m &= ~lash
     if c is not None:
-        # まつげのはねのふち（黒と肌色が混じった、暗い赤茶）は、線に入れない。入れると、はねが線を横切る所に、小さな こぶ が残る。
-        # 二重の線は、明るい赤〜ピンク（R が大きい）
+        # Jangan memasukkan bagian tepi bulu mata (coklat kemerahan tua, campuran warna hitam dan kulit) ke dalam garis. Saat dimasukkan, benjolan kecil akan tertinggal di tempat percikan melewati garis.
+        # Garis ganda berwarna merah cerah hingga merah muda (R lebih besar)
         m &= c[..., 0] > 150
     m |= dm & ~lash
     n, lab, st, cen = cv2.connectedComponentsWithStats(m.astype(np.uint8), connectivity=8)
@@ -196,7 +196,7 @@ def eye_lines(lash, white, xr=None):
     """列ごとの、上まつげの帯の上のふち T・下のふち B・下まぶたの線 L（白目の下のふち）。xr = (xa, xb) を渡すと、その範囲で出す"""
     has_white = white.sum() > 300
     T = np.full(CW, np.nan, np.float32); B = T.copy(); Lw = T.copy()
-    # 上まつげの帯 = まつげの塊のうち、いちばん大きいもの
+    # Pita bulu mata bagian atas = kelompok bulu mata terbesar
     n, lab, st, cen = cv2.connectedComponentsWithStats(lash.astype(np.uint8), connectivity=8)
     if n <= 1:
         return None
@@ -207,7 +207,7 @@ def eye_lines(lash, white, xr=None):
         for x in cols:
             ys = np.where(white[:, x])[0]
             b, l = ys.min(), ys.max() + 1
-            # 白目のすぐ上の、まつげの続き（1〜3 画素のすき間は許す）
+            # Kelanjutan bulu mata tepat di atas bagian putih mata (berikan jarak 1 hingga 3 piksel)
             y = b - 1; gap = 0; top = None
             while y >= 0 and gap <= 4:
                 if lash[y, x]:
@@ -221,7 +221,7 @@ def eye_lines(lash, white, xr=None):
     else:
         for x in np.where(band.any(0))[0]:
             ys = np.where(band[:, x])[0]
-            # その列の、いちばん太い連続
+            # Kelanjutan paling tebal di kolom itu
             runs = np.split(ys, np.where(np.diff(ys) > 2)[0] + 1)
             r = max(runs, key=len)
             T[x], B[x] = r.min(), r.max() + 1
@@ -233,10 +233,10 @@ def eye_lines(lash, white, xr=None):
     xs = np.arange(xa, xb + 1)
     def fill(v):
         o = np.where(~np.isnan(v))[0]
-        return np.interp(xs, o, v[o])           # 範囲の外は、端の値
+        return np.interp(xs, o, v[o])           # Di luar rentang, nilai akhir
     T2, B2, L2 = fill(T), fill(B), fill(Lw)
     if has_white:
-        # 白目の無い列（目頭・目尻の外）は、上下のまぶたが合わさる所。B と L を、白目の端の列の高さのまん中へ寄せる
+        # Barisan tanpa bagian putih mata (di luar sudut dalam dan luar mata) merupakan tempat bertemunya kelopak mata atas dan bawah. Pindahkan B dan L ke tengah ketinggian baris di tepi bagian putih mata.
         wx = np.where(white.any(0))[0]
         for i, x in enumerate(xs):
             if x < wx.min() or x > wx.max():
@@ -245,24 +245,24 @@ def eye_lines(lash, white, xr=None):
                 B2[i] = L2[i] = mid
                 T2[i] = min(T2[i], mid - 2)
     B2, L2 = smooth1(med1(B2), 2.5), smooth1(med1(L2), 2.5)
-    # 帯の上のふちは、上へ出る毛（はね）を除いた、帯の本体のふち。太さを、左右 ±22 列の最小でならしてから、B から引く
+    # Tepi atas obi merupakan tepi badan utama obi, tidak termasuk bulu-bulu yang menonjol ke atas. Ratakan ketebalannya minimal ±22 kolom kiri dan kanan, lalu kurangi B.
     th = np.maximum(B2 - T2, 2)
     k = 22; p = np.pad(th, k, mode="edge")
     th_min = np.array([p[i:i + 2 * k + 1].min() for i in range(len(th))], np.float32)
     if K.NO_EDGE_ERODE:
-        # 初期値（前の --no-edge-erode）: 両側 ±22 列の最小は、目頭・目尻の端の細さ（2 画素）を、内側 22 列まで広げ、そこで帯の上のふち T が
-        # B まで落ちる（akuma: 開いた目の目頭の手前で、帯の太さが 26 → 1.3 に崩れた。細めた目のキーは 28 のまま）。
-        # 目を細めると、その列だけ帯の動きが無くなり、まつげの先が取り残されて、目頭で「カクッ」と折れ、縦の筋になった。
-        # 端の側（両端の 3 割）は、まん中の側だけを見る片側の最小にする（はね = まん中の太さの山は、これまでどおり削る）
+        # Nilai awal (sebelumnya --no-edge-erode): Minimal ±22 kolom di kedua sisi menambah ketipisan (2 piksel) sudut dalam dan luar mata menjadi 22 kolom dalam, di mana tepi atas pita T
+        # Itu jatuh ke B (akuma: di depan sudut dalam mata terbuka, ketebalan pita berkurang dari 26 menjadi 1,3. Kunci untuk mata sipit tetap 28).
+        # Ketika saya memicingkan mata, pita itu berhenti bergerak di baris itu, dan ujung bulu mata saya tertinggal dan patah di sudut dalam mata saya, menciptakan garis vertikal.
+        # Untuk sisi pinggirnya (30% dari kedua ujungnya), lihat sisi tengahnya saja dan jadikan paling kecil di salah satu sisinya (splash = potong gunung tebal di tengahnya seperti sebelumnya)
         n_ = len(th); mid_ = n_ // 2
         th_in = np.array([th[i:min(n_, i + k + 1)].min() if i < mid_ else th[max(0, i - k):i + 1].min() for i in range(n_)], np.float32)
         u_ = np.linspace(0.0, 1.0, n_, dtype=np.float32)
         w_ = np.clip((np.abs(u_ - 0.5) - 0.18) / 0.14, 0.0, 1.0)
         th = th_min * (1.0 - w_) + np.maximum(th_min, th_in) * w_
         if K.EDGE_FLOOR > 0:
-            # --edge-floor <割合>: 帯の太さを、まん中の太さのこの割合より細くしない（端の 5% だけ、半分まで下げる）。
-            # 開いた目の絵は、目頭の端で急に細く終わるので、端の 10 列ほどは、帯の上のふち T が下のふち B に張り付き、
-            # まばたきの途中で、目頭の先が取り残されて小さく折れた（akuma。--no-edge-erode のあとに残った約 8 画素）
+            # --edge-floor <割合>: Jangan membuat tali lebih tipis dari persentase ketebalan tengah ini (5% di bagian tepi, turun hingga setengahnya).
+            # Gambar mata yang terbuka tiba-tiba meruncing pada bagian sudut mata, sehingga kurang lebih 10 baris pada ujungnya, tepi atas T pita menempel pada tepi bawah B,
+            # Saat berkedip, ujung sudut dalam mata tertinggal dan terlipat kecil-kecil (akuma. Sekitar 8 piksel tersisa setelah --no-edge-erode)
             core_ = float(np.median(th[n_ // 4: 3 * n_ // 4]))
             e_ = np.clip(np.minimum(u_, 1.0 - u_) / 0.05, 0.0, 1.0)
             th = np.maximum(th, K.EDGE_FLOOR * core_ * (0.5 + 0.5 * e_))
@@ -296,11 +296,11 @@ def eye_diag(out, data):
             d_ = xk - xo
             print("目頭の端: %-11s %+d（開いた目より、鼻の側へ + 画素）%s" % (n, d_, "  注意: 閉じると目と目が近く見える。char.json の key_eye_adjust（dx・sx）を検討" if d_ >= 12 else ""))
     if "open" in keys:
-        # 目頭の段: 開いた目の帯だけが、目頭の側（右の 30%）で細いか。細いと、まばたきの途中・半目・keyEyeRest < 1 のふだんの目で、
-        # 開いた目の絵が目頭で上へ引き伸ばされ、まつげの先が取り残されて「カクッ」と折れる・縦の筋になる。
-        #   太さの比 = (そのキーの帯の太さ ÷ そのキーのまん中の太さ) ÷ (開いた目の帯の太さ ÷ 開いた目のまん中の太さ)。1.4 以上の列を数える
-        #   逆転     = まん中では上のふちが閉じる向き（下）へ動くのに、目頭の側で上へ動く量（画素）
-        # base_calib.py（PY calib）の「4 目頭の段」と同じ数え方（あちらは書き出したモデルで測り、o70・o50・o20 は 15 列・3.5 画素で FIX）
+        # Sudut sudut: Apakah hanya pita mata terbuka yang lebih tipis pada sisi sudut dalam (kanan 30%)? Jika tipis, mata akan berada di tengah kedipan, setengah kedip, atau pada mata normal dengan keyEyeRest < 1.
+        # Gambaran mata terbuka terbentang ke atas pada sudut mata bagian dalam, dan ujung bulu mata tertinggal sehingga menyebabkan patah dan membentuk guratan vertikal.
+        # Rasio ketebalan = (ketebalan pita tuts ÷ ketebalan bagian tengah tuts) ÷ (ketebalan pita mata terbuka ÷ ketebalan bagian tengah mata terbuka). Hitung kolom lebih besar dari atau sama dengan 1,4
+        # Reversal = Tepi atas bergerak ke arah menutup (turun) di tengah, namun besarnya (piksel) bergerak ke atas di sudut mata bagian dalam
+        # Metode penghitungan yang sama seperti "baris dalam ke-4" dari base_calib.py (kalib PY) (diukur dengan model yang diekspor, diperbaiki dengan 15 kolom dan 3,5 piksel untuk o70, o50, dan o20)
         ko = keys["open"]
         def col_(k_, x):
             i_ = x - k_["xa"]
@@ -379,7 +379,7 @@ def do_eye(work, sheet, grid, names, refjson, nohair):
         eye_masks.dark_off = None
         lash, white, under, red = eye_masks(c, skin_ref, static)
         res.append([name, c, lash, white, dx, dy, dskin, under, red, eye_masks.rim, eye_masks.dark_off])
-    # 列の範囲は、開いた目（open）の白目の範囲。このシートに open が無ければ、前に処理したシートの値
+    # Kisaran kolom adalah kisaran bagian putih mata yang terbuka. Jika tidak ada yang terbuka pada sheet ini, nilai sheet yang telah diproses sebelumnya
     xr = tuple(data.get("xr") or ()) or None
     for name, c, lash, white, *_ in res:
         if name == "open":
@@ -387,16 +387,16 @@ def do_eye(work, sheet, grid, names, refjson, nohair):
             xr = (int(wx.min()), int(wx.max())); data["xr"] = list(xr)
     if xr is None:
         sys.exit("open のコマがありません（列の範囲が決まりません）")
-    # まつげの帯の目頭側の先は、濃い紫から赤茶へ変わっていく。濃い色だけで切ると、先がぎざぎざにちぎれるので、
-    # 帯に接している赤茶（14 画素以内）は、帯に入れる。目尻のはね（白目の左端より外）のまわりは、輪郭線が近いので広げない
+    # Ujung pita bulu mata di sudut dalam mata berubah warna dari ungu tua menjadi coklat kemerahan. Jika Anda hanya memotong warna gelap, ujungnya akan robek menjadi potongan-potongan bergerigi
+    # Coklat kemerahan (dalam 14 piksel) yang bersentuhan dengan pita akan ditempatkan di pita. Jangan memperlebar area sekitar sudut luar mata (di luar tepi kiri mata yang putih) karena garis konturnya berdekatan.
     xx = np.mgrid[0:CH, 0:CW][1]
     for r_ in res:
         grow = cv2.dilate(r_[2].astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (29, 29))) > 0
         add = r_[8] & grow & (xx > xr[0] + 0.6 * (xr[1] - xr[0]))
         r_[2] = r_[2] | add
         if K.LASH_FILL:
-            # 赤茶を足したあとに、帯の中に残った小さな穴も、帯に入れる（--lash-fill）。帯の目頭側が、黒から暗い赤茶へ変わる絵柄では、
-            # 足す範囲の境目（白目の幅の 6 割）の左に、足されなかった暗い赤茶が、帯の中の四角い穴として残る
+            # Isi lubang kecil yang tersisa di obi setelah menambahkan warna coklat kemerahan (--lash-fill). Pada pola di mana sudut dalam obi berubah dari hitam menjadi coklat kemerahan tua,
+            # Di sebelah kiri batas area yang akan ditambahkan (60% lebar bagian putih mata), warna coklat kemerahan tua yang tidak ditambahkan tetap berupa lubang persegi pada pita.
             ff_ = r_[2].astype(np.uint8).copy(); m_ = np.zeros((CH + 2, CW + 2), np.uint8); cv2.floodFill(ff_, m_, (0, 0), 2)
             hn_, hlab_, hst_, _ = cv2.connectedComponentsWithStats((ff_ == 0).astype(np.uint8), connectivity=4)
             for k_ in range(1, hn_):
@@ -404,13 +404,13 @@ def do_eye(work, sheet, grid, names, refjson, nohair):
                     r_[2] = r_[2] | (hlab_ == k_)
         r_[7] = r_[7] & ~r_[2]
         if r_[9] is not None:
-            # 下まぶたの線（--lower-rim）は、まつげの帯に入った黒い所も、下まつげの絵に残す（開いた目では、同じ線を 2 枚で描くことになるが、
-            # どちらも下まぶたの線 L について動くので、重なる。笑って細めた目など、別のキーの絵に替わっても、線の全体が残る）
+            # Untuk garis kelopak mata bagian bawah (--pinggang bawah), sisakan bagian hitam pada pita bulu mata pada gambar bulu mata bagian bawah (untuk mata terbuka, garis yang sama akan digambar menjadi dua bagian,
+            # Keduanya bergerak sepanjang garis kelopak mata bawah L, sehingga saling tumpang tindih. (Seluruh garis tetap ada meskipun gambar berubah ke tombol lain, seperti mata yang tersenyum dan menyipit.)
             r_[7] = r_[7] | r_[9]
     LN = {r_[0]: eye_lines(r_[2], r_[3], xr) for r_ in res if r_[0] != "-"}
-    # 二重の線は、半目のコマから取る（まつげの帯が下がって、線が、端から端まで 1 本で見えている）。開いた目のコマでは、線の左半分が
-    # まつげのはねに切られて別の塊になり、右の 4 割しか取れなかった（目を閉じると、短い切れ端だけが、まぶたに浮いて見えた）。
-    # エンジンは、この 1 本を、まつげの下に敷いて、帯の動きの 4 割だけ動かす（開いた目では、左半分が、まつげの下に隠れる）
+    # Ambil garis ganda dari setengah bingkai (pita bulu mata diturunkan dan satu garis terlihat dari satu ujung ke ujung lainnya). Dalam bingkai mata terbuka, bagian kiri garisnya adalah
+    # Itu dipotong menjadi benjolan terpisah oleh lalat bulu mata, dan saya hanya bisa mengeluarkan 40% dari sisi kanan (saat saya menutup mata, hanya potongan pendek yang terlihat mengambang di kelopak mata saya).
+    # Mesin ditempatkan di bawah bulu mata dan hanya menggerakkan 40% gerakan pita (saat mata terbuka, separuh kirinya tersembunyi di bawah bulu mata).
     crease_view = None
     for nm_ in ((K.CREASE_KEY,) if K.CREASE_KEY else ("o50", "o70", "smileNarrow", "o20")):
         r_ = next((r2_ for r2_ in res if r2_[0] == nm_), None)
@@ -425,8 +425,8 @@ def do_eye(work, sheet, grid, names, refjson, nohair):
             continue
         rgba_c, full_c = crease_rgba(r_[1], keep)
         if K.SOFT_LINES:
-            # 二重の線も、線のまわりを、肌より暗いぶんだけ不透明にした絵にする（まぶたの淡い影が、線から、なだらかに薄れる）。
-            # まつげのはねが横切る所（帯と、そのふち）だけは、上の「線の色でつないだ絵」を使う（つながないと、目を閉じたとき、切れ目が見える）
+            # Untuk garis ganda, buat area di sekitar garis buram hingga lebih gelap dari kulit (bayangan kelopak mata yang pucat akan memudar perlahan dari garis).
+            # Gunakan ``gambar yang dihubungkan dengan warna garis'' di atas hanya untuk area persilangan bulu mata (pita dan tepinya) (jika tidak disambung, Anda akan melihat potongannya saat Anda menutup mata)
             lz_ = cv2.dilate(r_[2].astype(np.uint8), np.ones((7, 7), np.uint8)) > 0
             mt_ = matte_rgba(r_[1], keep, skin_ref, lz_, grow=6)
             ao_ = np.where(lz_, rgba_c[..., 3], 0)
@@ -448,7 +448,7 @@ def do_eye(work, sheet, grid, names, refjson, nohair):
             print("%s: 線が取れません" % name); tiles.append(np.hstack([c.astype(np.uint8), g.astype(np.uint8)])); continue
         xa, xb, T, B, L = ln
         if K.CREASE_DARK and data.get("crease"):
-            # 黒い二重の線を別の 1 枚にしたときは、まつげの絵から、帯の上のふちより上に浮いている、帯と離れた塊（二重の線の切れ端）を外す
+            # Bila garis hitam ganda dibuat menjadi lembaran tersendiri, hilangkan bongkahan (potongan garis ganda) yang melayang di atas tepi atas pita dan pisahkan dari pita pada gambar bulu mata.
             Tc_ = np.interp(np.arange(CW), np.arange(xa, xb + 1), T)
             ln_n, ln_lab, ln_st, _ = cv2.connectedComponentsWithStats(lash.astype(np.uint8), connectivity=8)
             if ln_n > 2:
@@ -459,18 +459,18 @@ def do_eye(work, sheet, grid, names, refjson, nohair):
                         lash = lash & (ln_lab != k_)
         rgba = soft_rgba(c, lash)
         Image.fromarray(rgba, "RGBA").save(os.path.join(out, "eye_%s.png" % name))
-        if name == "open":                               # 開いた目の白目（確認用。モデルの白目は 31 の絵）と、赤茶の線（下まつげ・目尻の線・二重の線）
+        if name == "open":                               # Bagian putih mata terbuka (untuk konfirmasi. Bagian putih mata model ada pada gambar 31) dan garis coklat kemerahan (bulu mata bawah, garis sudut luar, garis ganda)
             Image.fromarray(soft_rgba(c, white), "RGBA").save(os.path.join(out, "eye_white_open.png"))
-            if data.get("crease"):                       # 二重の線を別の 1 枚（eye_crease.png）にしたときは、ここからは外す（帯の上のふちより上の赤茶）
+            if data.get("crease"):                       # Saat Anda membuat garis ganda ke lembar lain (eye_crease.png), hapus dari sini (coklat kemerahan di atas tepi obi)
                 yy_, xx_ = np.mgrid[0:CH, 0:CW]
                 Tl = np.interp(np.arange(CW), np.arange(xa, xb + 1), T) + np.where(np.arange(CW) > xb, 10, 0)
                 under = under & (yy_ >= Tl[None, :])
             corner, keep_u = split_corner(under, white)
             if K.SOFT_LINES:
-                # 白目は、細い切れ端（目尻の影の中の、明るい筋が、白目に入った物）を落としてから、外す（落とさないと、目尻の絵に、その形の穴が開く）
+                # Untuk bagian putih mata, hilangkan potongan tipisnya (garis terang pada bayangan sudut luar mata) lalu hilangkan (bila tidak dihilangkan maka akan muncul lubang seperti itu pada gambar sudut luar mata).
                 wh_ = cv2.morphologyEx(white.astype(np.uint8), cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (11, 11))) > 0
                 blk_ = wh_ | (cv2.dilate(lash.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0)
-                if data.get("crease"):                   # 二重の線は、別の 1 枚（eye_crease.png）。帯の上のふちより上は、ここには入れない
+                if data.get("crease"):                   # Garis ganda adalah garis lainnya (eye_crease.png). Apa pun yang berada di atas tepi atas obi tidak dapat dimasuki di sini.
                     blk_ = blk_ | (yy_ < Tl[None, :])
                 Image.fromarray(matte_rgba(c, keep_u, skin_ref, blk_), "RGBA").save(os.path.join(out, "eye_under.png"))
                 Image.fromarray(matte_rgba(c, corner, skin_ref, blk_), "RGBA").save(os.path.join(out, "eye_corner.png"))
@@ -486,7 +486,7 @@ def do_eye(work, sheet, grid, names, refjson, nohair):
         if name == "open":
             au = rgba_u[..., 3:4] / 255.0
             v = (rgba_u[..., :3] * au + v * (1 - au)).astype(np.uint8)
-        if crease_view and crease_view[0] == name:       # 二重の線を取ったコマには、取った線を重ねて見せる
+        if crease_view and crease_view[0] == name:       # Untuk bingkai dengan garis ganda, perlihatkan garis yang Anda ambil tumpang tindih.
             au = crease_view[1][..., 3:4] / 255.0
             v = (crease_view[1][..., :3] * au + v * (1 - au)).astype(np.uint8)
         v[white] = (v[white] * 0.4 + np.array([255, 255, 255]) * 0.6).astype(np.uint8)

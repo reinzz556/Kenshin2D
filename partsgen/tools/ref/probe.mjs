@@ -1,10 +1,10 @@
-// エンジンの計測（?probe=1）を、姿勢ごとに読む。今の姿勢で、頭の輪郭・あご先・瞳・鼻・口が、モデルの座標のどこへ行くか。
+// Baca pengukuran mesin (?probe=1) untuk setiap sikap. Pada postur saat ini, di koordinat model manakah garis kepala, dagu, mata, hidung, dan mulut akan berada?
 //
-//   node partsgen/tools/ref/probe.mjs <モデル名> "<指定>" ["<指定>" …]      例: node …/probe.mjs usagi "yaw=0" "yaw=30" "yaw=30&mouthFit=0"
+// node partsgen/tools/ref/probe.mjs <モデル名> "<指定>" ["<指定>" …] Contoh: node …/probe.mjs usagi "yaw=0" "yaw=30" "yaw=30&mouthFit=0"
 //
-// 1 行に 1 姿勢ぶんの JSON を出す: { q, top, chin, e: {R, L}, nose, mouth, mouthL, mouthR, pts, R0, HX }
-// 顔のパーツの位置関係（正面からのずれ ÷ 両目の間隔）を、姿勢ごとに数字で比べるためのもの（WORKFLOW.md の「横を向いたときの鼻と口」）。
-// 奥の目と輪郭の関係は、この出力を partsgen/tools/ref/eyeedge.py に渡す。
+// Keluaran JSON untuk satu postur per baris: { q, atas, dagu, e: {R, L}, hidung, mulut, mulutL, mulutR, pts, R0, HX }
+// Ini digunakan untuk membandingkan secara numerik hubungan posisi bagian wajah (perpindahan dari depan ÷ jarak antara mata) untuk setiap postur (``Hidung dan mulut ketika melihat ke samping'' di WORKFLOW.md).
+// Untuk hubungan antara mata bagian dalam dan garis tepi, teruskan output ini ke partsgen/tools/ref/eyeedge.py.
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
 import { readFile, mkdtemp, rm } from 'node:fs/promises';
@@ -13,7 +13,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { closeChrome, CHROME, profDir, CHROME_FLAGS, RENDER_FLAGS, lowPriority } from '../chromeclose.mjs';
-lowPriority();   // PC を重くしない: 優先度を下げてから Chrome を起動する（chromeclose.mjs に経緯）
+lowPriority();   // Jangan memperlambat PC Anda: Mulai Chrome setelah menurunkan prioritas (mengenai chromeclose.mjs)
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const [model, ...qs] = process.argv.slice(2);
@@ -31,7 +31,7 @@ const server = createServer(async (req, res) => {
 });
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const port = server.address().port;
-const prof = profDir('probe');   // 使い回すプロファイル（chromeclose.mjs に経緯）
+const prof = profDir('probe');   // Profil yang dapat digunakan kembali (riwayat chromeclose.mjs)
 const chrome = spawn(CHROME, ['--headless=new', ...CHROME_FLAGS, ...RENDER_FLAGS, '--hide-scrollbars', '--window-size=700,700',
   '--disk-cache-size=1', '--remote-debugging-port=0', '--user-data-dir=' + prof, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
 let ws = null, code = 0, browserWs = '';
@@ -61,8 +61,8 @@ try {
     console.log(JSON.stringify({ q, ...JSON.parse(title.slice(5)) }));
   }
 } catch (e) { console.error(String(e)); code = 1; }
-try { if (ws) ws.close(); } catch (e) { /* 閉じられなくてもよい */ }
+try { if (ws) ws.close(); } catch (e) { /*Tidak harus ditutup*/ }
 server.close();
-// Chrome に自分で終了させ、残っていれば子プロセスごと落とす（プロファイルは使い回すので、消さない。chromeclose.mjs に経緯）
+// Biarkan Chrome menghentikannya dengan sendirinya, dan hapus semua proses turunan jika masih ada (profil akan digunakan kembali, jadi jangan hapus. Lihat chromeclose.mjs)
 await closeChrome(chrome, browserWs);
 process.exit(code);

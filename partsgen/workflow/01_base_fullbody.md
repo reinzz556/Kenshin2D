@@ -1,4 +1,4 @@
-# 基準画像と全身の手順は移動しました
+# Gambar referensi dan prosedur seluruh tubuh telah dipindahkan
 
-- [段階1の基準画像と修正](01_base.md)
-- [段階2と6aの全身組み立て](04b_fullbody.md)
+- [Gambar referensi tahap 1 dan koreksi ](01_base.md)
+- [Perakitan seluruh bodi Tahap 2 dan 6a ](04b_fullbody.md)

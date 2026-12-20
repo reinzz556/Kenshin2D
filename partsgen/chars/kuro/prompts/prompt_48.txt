@@ -1,23 +1,23 @@
-添付した body.png は、あるキャラクター（黒いネコの耳の、パンクな服の少年）の、首から下の絵です（頭は描かれていません）。首輪と鎖、肩の出た黒い長袖のシャツ（胸に、くすんだオリーブ色の迷彩の柄）、肩から下がる黒いストラップと銀の金具、大きくふくらんだ黒い袖、黒い指なし手袋の両手、シャツの上に締めた横向きの黒いベルト（銀の四角いバックル）が描かれています。横向きのベルトより下は、黒くてだぼっとした、裂け目のあるズボンです（斜めのベルト、大きな銀の輪のカラビナ、銀の鎖、ぎざぎざの布のふち、太ももの包帯と素肌）。くすんだ青灰色は背景です。
+Body.png terlampir adalah gambar karakter (anak laki-laki dengan telinga kucing hitam dan pakaian punk) dari leher ke bawah (kepala tidak digambar). Ini menggambarkan kerah dan rantai, kemeja hitam lengan panjang dengan bahu terbuka (dengan pola kamuflase zaitun gelap di dada), tali hitam dan perangkat keras perak tergantung di bahu, lengan hitam bengkak besar, tangan mengenakan sarung tangan hitam tanpa jari, dan sabuk hitam horizontal (dengan gesper persegi perak) diikatkan di atas kemeja. Di bawah sabuk horizontal terdapat celana hitam longgar dan robek (sabuk diagonal, karabiner melingkar perak besar, rantai perak, tepi kain bergerigi, perban dan kulit telanjang di paha). Warna biru keabu-abuan kusam menjadi latar belakangnya.
 
-画像生成ツール（image generation）を使って、次の絵を 1 枚だけ描き、作業フォルダに {OUT}.png という名前で保存してください。
+Gunakan alat pembuat gambar untuk menggambar gambar berikut dan simpan sebagai {OUT}.png di folder kerja Anda.
 
-## 描く絵: {OUT}（body.png から、ズボンだけを取り除いた絵）
+## Gambar untuk digambar: {OUT} (gambar dengan hanya celana yang dilepas dari badan.png)
 
-2D アバターのパーツにします。ズボンは別のパーツにして、この絵の後ろに重ねます。
+Jadikan itu menjadi bagian avatar 2D. Jadikan celana sebagai bagian terpisah dan letakkan di bagian belakang gambar ini.
 
-- **取り除くもの（透明にする）**: 横向きのベルトの下の端より下にある、ズボンの全部。斜めのベルトとバックル、カラビナの輪、銀の鎖、ぎざぎざの布のふち、太ももの包帯、太ももの素肌、ズボンの黒い布。そこは、背景と同じく、全部透明にします（黒く塗りつぶしません）。
-- **残すもの（body.png のまま。形・位置・大きさ・色・線を変えない）**: 横向きのベルト（バックルも）と、それより上の全部（首の肌の部分（頭の無い、上が丸い首の形も、そのまま）、首輪と鎖、シャツ、迷彩の柄、肩のストラップと金具）。両脇の大きな袖の全部（ベルトより下まで垂れている所も、全部）。両手の全部（黒い指なし手袋と指）。
-- 袖と手は、ズボンの前にあるので、取り除いたあとも、そのままの形で残ります。描き足す物はありません。
-- 何も足さないでください。
+- **Apa yang harus dilepas (jadikan transparan)**: Semua celana di bawah tepi bawah ikat pinggang horizontal. Ikat pinggang dan gesper diagonal, lingkar karabiner, rantai perak, tepi kain bergerigi, balutan di paha, kulit paha telanjang, kain celana hitam. Sama seperti background, buatlah sepenuhnya transparan (jangan diisi dengan warna hitam).
+- **Yang perlu diperhatikan (badan.png, jangan diubah bentuk, posisi, ukuran, warna, garis)**: Sabuk samping (termasuk gesper) dan segala sesuatu di atasnya (kulit leher (bentuk leher tanpa kepala dengan atasan membulat), kerah dan rantai, kemeja, pola kamuflase, tali bahu, dan perlengkapan logam). Semua lengan besar di kedua sisinya (termasuk bagian yang menggantung di bawah ikat pinggang). Seluruh kedua tangan (sarung tangan dan jari tanpa jari berwarna hitam).
+- Bagian lengan dan tangan berada di bagian depan celana, sehingga tetap berada di tempatnya meskipun sudah dilepas. Tidak ada yang perlu ditambahkan.
+- Jangan menambahkan apa pun.
 
-## 決まり
+## Aturan
 
-1. 必ず画像生成ツール（image generation）で描いてください。Python などのコードで切り抜く・貼り合わせる・塗りつぶす・図形を描く方法は使わないでください。コードを使ってよいのは、生成された画像ファイルを指定の名前で保存し直すときだけです。
-2. キャンバスは縦長（幅 1024 × 高さ 1536）で、body.png と同じ大きさです。body.png の上に重ねたとき、残すものがぴったり重なるように描きます。拡大・縮小・ずらしをしないでください。
-3. 背景は透過にしてください。くすんだ青灰色は背景なので、描かないでください。影・文字・光のにじみは入れないでください。
-4. 左右を反転しないでください。
-5. 線と塗りは、なめらかできれいにします。ふちのにじみ・ざらつき・ギザギザ・欠けを入れないでください。
-6. 描くのは 1 回だけです。生成された画像のアルファ（不透明度）が 0 の所は、色が残っていても透過です。
+1. Pastikan untuk menggambar menggunakan alat pembuat gambar. Harap jangan menggunakan metode seperti memotong, menempel, mengisi, atau menggambar bentuk menggunakan kode seperti Python. Kode tersebut hanya dapat digunakan untuk menyimpan file gambar yang dihasilkan dengan nama yang ditentukan.
+2. Kanvas berbentuk vertikal (lebar 1024 x tinggi 1536) dan ukurannya sama dengan body.png. Gambarlah sehingga ketika Anda melapisinya di atas body.png, apa yang Anda tinggalkan akan tumpang tindih dengan tepat. Mohon untuk tidak memperbesar, memperkecil, atau menggeser gambar.
+3. Jadikan latar belakang transparan. Jangan menggambar warna biru-abu-abu kusam karena itu adalah latar belakangnya. Harap jangan menyertakan bayangan, teks, atau luntur cahaya.
+4. Jangan membalik ke kiri dan ke kanan.
+5. Garis dan isian harus halus dan bersih. Harap jangan menambahkan noda, kekasaran, tepi bergerigi, atau keripik pada tepinya.
+6. Hanya menggambar sekali. Jika alpha (opacity) dari gambar yang dihasilkan adalah 0, gambar akan tetap transparan meskipun ada warna yang tersisa.
 
-最後に、保存したファイルの場所を 1〜2 行で報告してください。ほかのファイルは作らないでください。
+Terakhir, laporkan lokasi file yang disimpan dalam satu atau dua baris. Tolong jangan membuat file lain.

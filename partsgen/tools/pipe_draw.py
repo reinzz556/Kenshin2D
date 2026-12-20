@@ -9,7 +9,7 @@ from charfmt import with_defaults, unknown_keys, style_defaults
 
 
 # ---------------------------------------------------------------- draw
-# Codex の探し方・起動・前の絵の退避・取り込みなどは、hairdraw.py と共通（genlib.py）
+# Cara mencari Codex, memulai, menyimpan dan import gambar sebelumnya, dll sama dengan hairdraw.py (genlib.py)
 
 
 def eye_ref(o):
@@ -42,10 +42,10 @@ def eyec_ref(o):
     notes = json.load(open(man, encoding="utf-8"))["notes"]
     e = notes["eye_L"]
     cx, cy = e["box"][0] + e["iris_circle_in_box"][0], e["box"][1] + e["iris_circle_in_box"][1]
-    w = int(round((box[2] - box[0]) * float(o.conf.get("eyec_ref_scale", 1.25)) / 6)) * 6          # 3:2 にしやすい幅
+    w = int(round((box[2] - box[0]) * float(o.conf.get("eyec_ref_scale", 1.25)) / 6)) * 6          # Lebar yang mudah dibuat 3:2
     h = w * 2 // 3
-    # 範囲のまん中は、瞳の中心。目尻のはねが長い絵柄では、目の全体が、瞳より目尻の側へ寄るので、範囲に、もう片方の目の目頭が入る。
-    # char.json の eyec_ref_shift [dx, dy]（3 倍の絵の画素。書かなければ [0, 0]）で、範囲をずらす（目尻の側へは、dx を負に）
+    # Bagian tengah kisaran adalah pusat pupil. Jika bayangan mempunyai sudut mata yang panjang, maka keseluruhan mata akan lebih dekat ke sudut luar mata dibandingkan dengan pupil, sehingga sudut dalam mata yang lain akan termasuk dalam area tersebut.
+    # Geser rentang menggunakan eyec_ref_shift [dx, dy] (3 kali piksel gambar. Jika tidak ditulis, [0, 0]) di char.json (ke arah sudut luar mata, atur dx ke negatif)
     sx, sy = [int(round(float(v))) for v in (o.conf.get("eyec_ref_shift") or [0, 0])]
     crop = [int(round(cx - w / 2)) + sx, int(round(cy - h / 2)) + sy, int(round(cx - w / 2)) + sx + w, int(round(cy - h / 2)) + sy + h]
     warnings = list(reference_plan.crop_warnings(crop, dict(o.conf, eyeR=notes.get("eye_R"))))
@@ -119,7 +119,7 @@ def extra_ref(o, n):
     r = o.extra[n]["ref"]
     src = os.path.join(o.work, r["from"] + "_3x.png")
     if not os.path.isfile(src) and os.path.isfile(os.path.join(o.work, r["from"] + ".png")):
-        src = os.path.join(o.work, r["from"] + ".png")     # 置いたあとの絵（"48_body_nopants_placed" など。前は、ここで止まっていた）
+        src = os.path.join(o.work, r["from"] + ".png")     # Gambar demi penempatan (seperti "48_body_nopants_placed". Sebelumnya berhenti di sini)
     if not os.path.isfile(src):
         sys.exit("見本のもとの絵がありません: " + src)
     im = Image.open(src).convert("RGBA")
@@ -131,8 +131,8 @@ def extra_ref(o, n):
     pad = r.get("pad", 0.04)
     mx, my = int((box[2] - box[0]) * pad), int((box[3] - box[1]) * pad)
     if r.get("beyond"):
-        # beyond: true（書かなければ、もとの絵の範囲で切る）: 範囲が、もとの絵の外（下など）へはみ出してもよい。はみ出した所は背景の色になる
-        #（もとの絵に無い物 = 全身の脚など を、その続きとして描かせるとき）
+        # beyond: true (Jika tidak ditulis, potong sesuai rentang gambar aslinya): Rentangnya dapat meluas ke luar gambar aslinya (seperti di bawah). Area yang menonjol menjadi warna latar belakang.
+        #(Bila menggambar sesuatu yang tidak ada pada gambar aslinya = kaki seluruh badan sebagai kelanjutannya)
         box = [box[0] - mx, box[1] - my, box[2] + mx, box[3] + my]
     else:
         box = [max(0, box[0] - mx), max(0, box[1] - my), min(im.width, box[2] + mx), min(im.height, box[3] + my)]
@@ -143,8 +143,8 @@ def extra_ref(o, n):
     ref.save(os.path.join(o.work, "_ref_%s.png" % n))
     json.dump({"box": box, "scale": s, "from": r["from"]}, open(os.path.join(o.work, "_ref_%s.json" % n), "w"))
     if r.get("guides"):
-        # guides（書かなければ作らない）: [{"y": 3 倍の絵の y, "color": [r, g, b]} か {"x": …}]。見本に、目盛りの線を引いた絵を、別に渡す
-        #（<見本の名前>_guide.png。足の裏・ひざの高さなど、描かせる物の長さを決める線）。位置合わせに使う見本（線なし）は、そのまま
+        # panduan (jika tidak ditulis maka tidak akan dibuat): [{"y": 3 kali gambar y, "color": [r, g, b]} atau {"x": …}]. Berikan gambar tersendiri dengan garis skala yang digambar sebagai sampel.
+        #(<見本の名前>_guide.png. Garis yang menentukan panjang benda yang akan digambar, seperti telapak kaki dan tinggi lutut.) Sampel yang digunakan untuk penyelarasan (tanpa garis) dapat dibiarkan apa adanya.
         from PIL import ImageDraw
         g = ref.copy(); d = ImageDraw.Draw(g)
         for ln in r["guides"]:
@@ -155,8 +155,8 @@ def extra_ref(o, n):
                 x = (ln["x"] - box[0]) * s; d.line([(x, 0), (x, g.height)], fill=col, width=w)
         g.save(os.path.join(o.work, "_ref_%s_guide.png" % n))
     for xr in o.extra[n].get("extra_refs") or []:
-        # extra_refs（書かなければ無し）: [{"name": 指示文の中での名前, "file": 作業フォルダの絵, "box": [x0, y0, x1, y1]（画素）か "box_rel"（割合）,
-        #   "long": 長辺, "bg": 背景の色}]。位置合わせの見本とは別に、デザインの見本（もとの絵 src.png の脚・靴の拡大、全身）を渡す
+        # extra_refs (jika tidak ditulis): [{"name": nama dalam direktif, "file": gambar folder kerja, "box": [x0, y0, x1, y1] (piksel) atau "box_rel" (persentase),
+        # "panjang": sisi panjang, "bg": warna latar belakang}]. Selain contoh positioning, berikan contoh desain (pembesaran kaki dan sepatu dari gambar asli src.png, dan seluruh badan).
         xi = Image.open(os.path.join(o.work, xr["file"])).convert("RGBA")
         xb = xr.get("box") or ([int(round(v * (xi.width if i % 2 == 0 else xi.height))) for i, v in enumerate(xr["box_rel"])] if xr.get("box_rel") else [0, 0, xi.width, xi.height])
         xc = xi.crop(tuple(xb))
@@ -185,7 +185,7 @@ def draw_one(o, exe, n, res, dest=None, tag=""):
     pr = prompt_path(o, n)
     if not pr and not o.source_only:
         res[n] = "指示文がありません: chars/%s/prompts/prompt_%s.txt" % (o.char, n); return
-    # 指示文の中の {OUT} を、保存させる名前に置き換える（共通の指示文を、番号の違う絵に使い回せるように）
+    # Gantikan {OUT} pada direktif dengan nama yang akan disimpan (sehingga direktif umum dapat digunakan kembali untuk gambar dengan nomor berbeda)
     prompt = (open(pr, encoding="utf-8").read().replace("{OUT}", out) if pr else "")
     rows = _inputs(o, n)
     prompt = reference_plan.compose(o, n, prompt, rows)
@@ -198,15 +198,15 @@ def draw_one(o, exe, n, res, dest=None, tag=""):
             res[n] = "入力の絵がありません: " + src; return
         shutil.copy(src, os.path.join(job, name + ".png")); names.append(name + ".png")
     request = reference_plan.record(o, n, job, prompt, rows, "dry" if exe is None else "codex")
-    if exe is None:                                   # --dry-run: 渡す指示文と絵だけを用意する（描かせない）
+    if exe is None:                                   # --dry-run : Siapkan saja instruksi dan gambar yang akan disampaikan (jangan disuruh menggambar)
         open(os.path.join(job, "prompt.txt"), "w", encoding="utf-8", newline="\n").write(prompt)
         res[n] = "用意だけ（描かせていない）: " + job; return
     t0 = time.time(); note = ""
-    if genlib.run_codex(exe, job, prompt, names, o.timeout):   # 渡した指示文は job/prompt.txt（記録用）
+    if genlib.run_codex(exe, job, prompt, names, o.timeout):   # Instruksi yang diberikan adalah job/prompt.txt (untuk perekaman)
         note = "（%d 秒で打ち切り）" % o.timeout
     got = os.path.join(job, out + ".png")
     if not os.path.isfile(got):
-        # 打ち切られても、描けた絵が Codex 側に残っていることがある
+        # Sekalipun proyek dihentikan, gambarnya mungkin tetap ada di sisi Codex.
         c = [p for p in glob.glob(os.path.join(os.path.expanduser("~"), ".codex", "generated_images", "**", "*.png"), recursive=True) if os.path.getmtime(p) >= t0]
         if len(c) == 1 and len(res["_ns"]) == 1 and not dest:
             shutil.copy(c[0], got); note += "（Codex 側に残っていた絵を使った）"
@@ -219,7 +219,7 @@ def draw_one(o, exe, n, res, dest=None, tag=""):
         shutil.copy(got, old)
         reference_plan.link_result(request, old)
         res[n] = "%3d 秒 %s %s" % (time.time() - t0, note, alpha_report(old, os.path.join(o.work, "_check")))
-        # 描けた絵を、取り込み（ingest）と同じ目で確かめる（絵は変えない。知らせるだけ）
+        # Periksa gambar yang digambar dengan mata yang sama dengan yang ditelan (jangan diubah gambarnya, biarkan saja)
         need_alpha, expected = _job_spec(o, n)
         warn = genlib.check_drawn(old, need_alpha, expected)
         if warn:
@@ -285,7 +285,7 @@ def _archive_existing(o, out):
             os.remove(big)
 
 
-FROM_SRC = ("00f", "00")      # --from-src が効く絵（基準画像）
+FROM_SRC = ("00f", "00")      # Gambar tempat --from-src berfungsi (gambar referensi)
 
 
 def _full_pad_on(o):
@@ -404,8 +404,8 @@ def _prepare_refs(o, ns):
         eye_ref(o)
     if any(JOBS[n][1].get("eye") == "_eyec_ref" for n in ns):
         eyec_ref(o)
-    # 見本の名前（brow・ear・head）ではなく、見本の絵（_brow_ref・_ear_ref・_head_ref）で見る。追加の絵（extras.jobs）の見本に "name": "ear" と書いたとき、
-    # 人の耳の見本（face/11_ears.png が要る）まで作ろうとして、止まった（犬の耳を描かせる絵。人の耳の無いキャラ）
+    # Lihatlah contoh gambar (_brow_ref, _ear_ref, _head_ref) daripada nama contohnya (alis, telinga, kepala). Saat Anda menulis "nama": "telinga" pada contoh gambar tambahan (pekerjaan tambahan),
+    # Saya mencoba membuat sampel telinga manusia (membutuhkan wajah/11_ears.png), tetapi terhenti (gambar untuk menggambar telinga anjing. Karakter tanpa telinga manusia)
     if any(JOBS[n][1].get("brow") == "_brow_ref" for n in ns):
         brow_ref(o)
     if any(JOBS[n][1].get("ear") == "_ear_ref" for n in ns):
@@ -459,7 +459,7 @@ def prep(o):
         if not pr and not o.source_only:
             sys.exit("指示文がありません: chars/%s/prompts/prompt_%s.txt" % (o.char, n))
         need_alpha, expected = specs[n]
-        # 指示文のファイルは Codex 向けに書いてある。作業フォルダへの保存・場所の報告など、Codex だけに向けた言い方を直してから渡す（genlib.external_prompt）
+        # File arahan ditulis untuk Codex. Perbaiki kata-kata untuk Codex saja, seperti menyimpan ke folder kerja dan melaporkan lokasi, dll. (genlib.external_prompt)
         rows = _inputs(o, n)
         prompt = reference_plan.compose(o, n, (open(pr, encoding="utf-8").read().replace("{OUT}", out) if pr else ""), rows)
         prompt, left = genlib.external_prompt(prompt)

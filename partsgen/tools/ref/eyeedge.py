@@ -1,49 +1,48 @@
 # -*- coding: utf-8 -*-
-"""eyeedge.py <probe の出力.jsonl> <モデルのフォルダ（model.json のある所）> [--json 出力.json] [--strict]
+"""eyeedge.py <probe の出力.jsonl> <モデルのフォルダ（model.json のある所）> [--json output.json] [--ketat]
 
-顔を動かしたとき、**目（白目・上まつげ・下まつげ・目尻の線）と眉が、顔の輪郭より、どれだけ内側にあるか**を、姿勢ごと・両目ごとに出し、
-OK・WARN（見て決める）・FIX（直す）を付ける。
-  余裕 = 輪郭 − パーツの外の端（モデルの座標の画素）。**− は、外の端が輪郭の外**。
-  R = 画面左の目（左の輪郭と比べる）、L = 画面右の目（右の輪郭と比べる）。正面（yaw=0）・真下・真上も測る（前は、横を向いた奥の目だけだった）。
+Saat Anda menggerakkan wajah, ini menunjukkan seberapa jauh posisi mata (bagian putih mata, bulu mata bagian atas, bulu mata bagian bawah, dan sudut luar mata) dan alis ke dalam dari garis luar wajah** untuk setiap postur dan untuk setiap mata.
+Tambahkan OK, WARN (lihat dan putuskan), dan FIX (perbaiki).
+  Margin = Contour - Tepi luar bagian (dalam piksel dalam koordinat model). **− berarti tepi luar berada di luar kontur**.
+  R = mata di sebelah kiri layar (dibandingkan kontur kiri), L = mata di sebelah kanan layar (dibandingkan kontur kanan). Ukur juga dari depan (yaw=0), tepat di bawah, dan tepat di atas (sebelumnya hanya mata belakang yang menghadap ke samping).
 
-使い方（Keshin2D で）:
-  node partsgen/tools/ref/probe.mjs usagi "yaw=0&pgrid=1" "yaw=30&pgrid=1" "yaw=0&pitch=-25&pgrid=1" … > p.jsonl
+Cara menggunakan (dengan Keshin2D):
+  simpul partsgen/tools/ref/probe.mjs usagi "yaw=0&pgrid=1" "yaw=30&pgrid=1" "yaw=0&pitch=-25&pgrid=1" … > p.jsonl
   ./.venv/Scripts/python.exe -I partsgen/tools/ref/eyeedge.py p.jsonl models/usagi [--json eyeedge.json] [--strict]
-  （ふつうは pipeline.py verify が、15 の姿勢で probe.mjs を走らせて、これを呼ぶ）
+  (Biasanya pipeline.py verifikasi menjalankan probe.mjs dengan sikap 15 dan menyebutnya.)
 
-測り方:
-  - probe.mjs に &pgrid=1 を付けると、エンジン（js/avatar.js の ?probe=1）が、目と眉のまわりの格子の点を、今の姿勢で画面のどこへ写すかを出す
-    （白目 = 目の動き、まつげ・下まつげ・目尻の線 = 目の動き＋目尻のはね lashX（tune.lash）、眉 = 眉の動き）。
-    ここで、パーツの絵（models/<名前>/parts/）の、外の側の端の画素を行ごとに取り、その格子で写して、同じ高さの輪郭と比べる。
-  - pgrid の無い行（前の probe の出力）は、前と同じ近似（白目の外の端 = 瞳の中心 + 幅の倍率 × 瞳から目尻まで）で、白目だけ測る。
-  - 輪郭の外に描かれて「見える」かは、エンジンのマスクで決まる（js/render.js）: 白目・瞳は、いつも輪郭の中だけ（はみ出す分は、切れて欠ける）。
-    上まつげは tune.lash > 0 のとき輪郭の外にも描く。下まつげ・目尻の線は、model.json の eyeLineClip が true なら輪郭の中だけ、
-    そうでなければ上まつげと同じ。眉は、いつも輪郭の外にも描く。髪で隠れるかは、ここでは見ない（verify のシートで見る）。
+Cara mengukur:
+  - Jika Anda menambahkan &pgrid=1 ke probe.mjs, mesin (?probe=1 di js/avatar.js) akan memberi tahu Anda di mana memproyeksikan titik kisi di sekitar mata dan alis Anda di layar berdasarkan postur tubuh Anda saat ini.
+    (Putih mata = pergerakan mata, bulu mata, bulu mata bagian bawah, sudut luar garis mata = pergerakan mata + sudut luar bulu mataX (tune.lash), alis = pergerakan alis).
+    Di sini, ambil piksel di tepi luar gambar bagian (model/<名前>/parts/) untuk setiap baris, salin menggunakan kisi, dan bandingkan dengan garis tepi pada ketinggian yang sama.
+  - Garis tanpa pgrid (keluaran probe sebelumnya) hanya mengukur bagian putih mata dengan perkiraan yang sama seperti sebelumnya (tepi luar bagian putih mata = bagian tengah pupil + perbesaran lebar × pupil ke sudut luar).
+  - Apakah "terlihat" saat digambar di luar garis tepi ditentukan oleh topeng mesin (js/render.js): Bagian putih mata/pupil selalu hanya berada di dalam garis luar (bagian yang menonjol terpotong dan terkelupas).
+    Bulu mata bagian atas digambar di luar garis tepi ketika tune.lash > 0. Jika eyeLineClip di model.json benar, garis bulu mata bawah dan sudut luar hanya akan digambar di dalam garis tepi.
+    Kalau tidak, sama saja dengan bulu mata bagian atas. Selalu gambar alis di luar garis luarnya. Saya tidak akan melihat ke sini untuk melihat apakah itu disembunyikan oleh rambut (lihat lembar verifikasi).
 
-判定（usagi・akuma が FIX にならず、目が輪郭の外へ飛び出していた kuro が FIX になるように決めた）:
-  白目: 正面の余裕が 15 未満 → WARN。どの姿勢でも、輪郭で欠ける量が 20 を超える → WARN、35 を超える → FIX
-  下まつげ・目尻の線（輪郭の外にも描くとき）: 輪郭の外へ 10 以上 → FIX（"eyeLineClip": true か tune.lash 0）
-  上まつげ（tune.lash > 0）: 輪郭の外へ 35 以上 → FIX（tune.lash 0、downMax・yawMax を下げる）
-  眉: 輪郭の外へ 20 以上 → WARN
-  --strict: FIX が 1 つでもあれば、終了コード 1
+Penilaian (usagi dan akuma tidak diperbaiki, dan kuro yang matanya menonjol di luar garis besar diputuskan untuk diperbaiki):
+  Mata putih: Margin depan kurang dari 15 → PERINGATAN. Dalam postur apapun, jumlah kontur yang hilang lebih dari 20 → PERINGATAN, lebih dari 35 → PERBAIKI
+  Garis bulu mata bawah/sudut mata (saat menggambar di luar garis tepi): 10 atau lebih di luar garis tepi → FIX ("eyeLineClip": true atau tune.lash 0)
+  Bulu mata bagian atas (tune.lash > 0): 35 atau lebih di luar garis luar → FIX (tune.lash 0, downMax/yawMax)
+  Alis: Di luar kontur 20 atau lebih → PERINGATAN
+  --strict: Keluar dari kode 1 jika ada setidaknya satu FIX
 
-URL の yaw・pitch は、エンジンと同じに、モデルの向きの上限（model.json の tune の yawMax・upMax・downMax）で、実際の角度に直る
-（yaw=30 が左右の上限いっぱい、pitch=25 が上、pitch=-25 が下の上限いっぱい）。
-目の幅の縮み方の近似（pgrid の無い行。エンジンの makeGroup の zx。目は 0.55）は、エンジンを変えたら、合わせる。
-"""
+Yaw dan pitch URL sama dengan mesin, dan disesuaikan dengan sudut sebenarnya di batas atas orientasi model (yawMax, upMax, downMax of tune in model.json)
+(yaw=30 adalah batas atas kiri dan kanan penuh, pitch=25 adalah batas atas, pitch=-25 adalah batas bawah).
+Perkiraan bagaimana lebar mata menyusut (garis tanpa pgrid.zx dari makeGroup. Mata mesin adalah 0,55) jika Anda mengganti mesin."""
 import sys, os, json, math, argparse
 import numpy as np
 from PIL import Image
 
 sys.stdout.reconfigure(encoding="utf-8"); sys.stderr.reconfigure(encoding="utf-8")
 
-# しきい値（モデルの座標の画素）
+# Ambang batas (piksel koordinat model)
 WHITE_FRONT_WARN = 15.0
 WHITE_CUT_WARN, WHITE_CUT_FIX = 20.0, 35.0
 UNDER_OUT_FIX = 10.0
 LASH_OUT_FIX = 35.0
 BROW_OUT_WARN = 20.0
-ZX = 0.55                                   # js/eyes.js の makeEye: makeGroup(…, 0.65 * R0, 0.55, …)
+ZX = 0.55                                   # makeEye di js/eyes.js: makeGroup(…, 0,65 * R0, 0,55, …)
 
 
 def edge_x(pts, y, right):
@@ -112,7 +111,7 @@ def analyze(rows, mdir):
     C = m["curves"]
     E = C["eyeL"]["iris"][0] - C["eyeR"]["iris"][0]
     T = m.get("tune") or {}
-    YAW_MAX, UP_MAX, DOWN_MAX = float(T.get("yawMax", 20)), float(T.get("upMax", 5)), float(T.get("downMax", 5))   # 無いときの値は、エンジン（js/avatar.js の TUNE）の既定
+    YAW_MAX, UP_MAX, DOWN_MAX = float(T.get("yawMax", 20)), float(T.get("upMax", 5)), float(T.get("downMax", 5))   # Jika tidak, nilainya adalah default mesin (TUNE dari js/avatar.js)
     lash_t = float(T.get("lash", 0) or 0)
     clip = bool(m.get("eyeLineClip"))
     by = {l["name"]: l for l in m["layers"]}
@@ -147,7 +146,7 @@ def analyze(rows, mdir):
                     if v is not None:
                         d["brow"] = round(v, 1)
             else:
-                # 前と同じ近似（白目だけ）: 瞳の中心 + 幅の倍率 × 瞳から目尻まで。瞳の高さと、下まぶた（40 画素下）で測る
+                # Perkiraan yang sama seperti sebelumnya (hanya bagian putih mata): pusat pupil + perbesaran lebar × pupil ke sudut luar mata. Ukur tinggi pupil dan kelopak mata bawah (40 piksel di bawah)
                 c = C["eye" + k]; side = 1 if right else -1
                 s = math.sin(math.radians(abs(yaw))); co = math.cos(math.radians(yaw))
                 far = (yaw > 0) == right and yaw != 0
@@ -163,14 +162,14 @@ def analyze(rows, mdir):
                 if vs:
                     d["white"] = round(min(vs), 1)
             po[k] = d
-        # 顔のパーツの位置（両目のまん中からの横のずれ ÷ 両目の間隔。鼻・口・あご先）
+        # Posisi bagian wajah (deviasi horizontal dari tengah mata ± jarak antar mata; hidung, mulut, dagu)
         try:
             mx = (r["e"]["R"][0] + r["e"]["L"][0]) / 2
             po["rel"] = {"nose": round((r["nose"][0] - mx) / E, 3), "mouth": round((r["mouth"][0] - mx) / E, 3), "chin": round((r["chin"][0] - mx) / E, 3)}
         except (KeyError, TypeError):
             pass
         poses.append(po)
-    # 判定
+    # keputusan
     F = []
 
     def add(level, key, msg, hint):

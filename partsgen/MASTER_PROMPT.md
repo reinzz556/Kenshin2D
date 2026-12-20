@@ -1,147 +1,147 @@
-# キャラクター画像 1 枚から、動かせるアバターを作る指示文
+# Petunjuk membuat avatar bergerak dari satu gambar karakter
 
-**同梱モデルの保護**　新しいキャラには `usagi`・`usagi_agy`・`akuma`・`kuro`・`shiro` 以外の名前を使う。`cool` の手本は `kuro` と `shiro`。公開前の検査は `workflow/06_verify_regression.md` の「回帰テスト」に従い、基準を作っただけの項目と未実施の項目を区別する。
+**Perlindungan model yang dibundel** Untuk karakter baru `usagi`·`usagi_agy`·`akuma`·`kuro`·`shiro` menggunakan nama yang berbeda. `cool` Contohnya adalah `kuro` Dan `shiro`. Inspeksi sebelum publikasi `workflow/06_verify_regression.md` Menurut "uji regresi" dari " pengujian regresi", kami membedakan antara item yang standarnya hanya kami buat dan item yang belum diterapkan.
 
-style_review が有効なら、元絵と基準画の差を利用者に示して承認を待つ。部位別の style_notes を残し、最後に元絵・承認画・描画の比較表を見て review style を記録する。
+Jika style_review valid, tunjukkan perbedaan antara gambar asli dan gambar standar kepada pengguna dan tunggu persetujuan. Tinggalkan style_notes untuk setiap bagian, dan terakhir catat gaya review dengan melihat tabel perbandingan gambar asli, gambar yang disetujui, dan gambar.
 
-段階5cで左右の開き目と閉じ目（open・closed）の線と絵を確認する。閉じ目が欠けると通常のまつげも消える。
+Pada langkah 5c, periksa garis dan gambar mata terbuka dan tertutup di kiri dan kanan. Saat bulu mata tertutup, bulu mata normal juga ikut hilang.
 
-新規作成は WORKFLOW.md 冒頭の「新規作成で抜かさない確認」に従う。生成前に creation で範囲と特徴を決め、原画と照合し、全身なら段階2で脚やしっぽを計画し6aで組み立てる。ノイズが増えたら workflow/01_base.md の --source-only を使い、悪化した案を繰り返し編集しない。base・eyes・final の目視結果を PY review に記録し、止まる所2の前に PY ready を通す。
+Untuk membuat file baru, ikuti petunjuk di awal WORKFLOW.md untuk memastikan tidak ada yang tertinggal saat membuat file baru. Sebelum pembuatan, gunakan kreasi untuk menentukan jangkauan dan karakteristik, bandingkan dengan gambar asli, dan jika berupa keseluruhan tubuh, rencanakan kaki dan ekor pada langkah 2 dan rakit pada langkah 6a. Jika kebisingan meningkat, gunakan --source-only di workflow/01_base.md untuk menghindari pengeditan berulang kali pada draf yang lebih buruk. Catat hasil visual base, eye, dan final pada review PY, dan lulus PY ready sebelum titik henti 2.
 
-AI のコーディングエージェント（Claude Code など。ファイルを読み書きし、コマンドを実行でき、画像を見られるもの）に渡す指示文です。
-使い方: エージェントを、このリポジトリのいちばん上のフォルダで開き、下の「ここから」〜「ここまで」を貼って、最初の 3 行（画像の場所・キャラ名・表情のスタイル）だけ書き換えます。表情のスタイルは、空けておくと、エージェントが段階 0 で聞きます。
+Ini adalah instruksi yang diteruskan ke agen pengkodean AI (seperti Claude Code, yang dapat membaca dan menulis file, menjalankan perintah, dan melihat gambar).
+Cara menggunakan: Buka agen di folder teratas repositori ini, tempelkan teks "Dari sini" ke "Ke sini" di bawah, dan tulis ulang hanya tiga baris pertama (lokasi gambar, nama karakter, dan gaya ekspresi wajah). Jika Anda membiarkan gaya ekspresi wajah kosong, agen akan mendengarkannya pada tahap 0.
 
-- 先に `partsgen/README.md` の「準備」を済ませ、`partsgen/tools/pipeline.py check` が全部 ok になることを確かめてください（まだなら、下の指示文を渡すと、エージェントが `check` を走らせて、足りない物を伝えます）。
-- 手順のくわしい中身（各段階で見る所、確かめる絵の URL、`char.json` の項目、落とし穴）は `WORKFLOW.md`（本筋）と `partsgen/workflow/` の章に書いてあります。この指示文には、決まりと、進める順と、止まる所だけを書いています。
-- 元にする絵は、自分が権利を持つ絵か、使う許可を得た絵にしてください。
+- Pertama `partsgen/README.md` Setelah menyelesaikan “persiapan” untuk `partsgen/tools/pipeline.py check` Pastikan semuanya baik-baik saja (jika Anda belum melakukannya, Anda dapat meneruskan petunjuk di bawah dan agen akan melakukannya `check`(berlari untuk memberi tahu Anda apa yang hilang).
+- Isi prosedur yang terperinci (tempat melihat setiap langkah, URL gambar yang akan diperiksa, `char.json` item, jebakan) adalah `WORKFLOW.md`(cerita utama)`partsgen/workflow/` Itu tertulis di bab ini. Teks instruksi ini hanya menjelaskan peraturan, urutan untuk melanjutkan, dan di mana harus berhenti.
+- Harap pastikan bahwa gambar asli adalah gambar yang Anda miliki haknya atau Anda memiliki izin untuk menggunakannya.
 
-**確かめてあること・いないこと**: この指示文で、開発中に 5 体を通しました。2 体は、止まる所 2 まで。1 体（もとの Keshin2D に同梱の `chiwa`。このリポジトリには入っていない）は、画像生成（Codex）まで含めて、最後（段階 8）まで通し、動かして見た人の指摘（頭の上の毛の動き、横を向いたときの髪、耳の飾りの付き方、目の下の印）を直して、その直し方と確かめ方を、手順書に入れてあります。1 体は、動かして見られる所まで（細部の仕上げは、していません）。1 体（頭の上に、動物の耳があるキャラ）は、段階 7 の仕上げまで通しました。**どのキャラも、途中で、道具と手順書を直しながら通しています。つまずいた所と直し方は、手順書とノウハウ集に入れてありますが、直したあとの手順書だけで、新しいキャラを、最初から通し直したことは、まだありません。** 絵を見て決める所（髪の房の分け方、付け根を描き足す範囲、基準画像と測って置く値）は、エージェントが、絵を見て判断します。キーの形で作り込んだのは、もとの Keshin2D の `kurage02` です。Unlimited の書き方（全身・ふわふわ）で作り込んだのは、同梱の `usagi` です。画像生成（Codex）まで含めた通しは、Windows でしか確かめていません。かかる時間は、キャラと、画像生成の待ち時間によります（通しの時間は測っていません）。
-
----
-
-ここから
-
-```text
-キャラクターの画像: <ここに画像のフルパス>
-キャラ名（英数字。モデル名にもなる）: <例 chara7>
-表情のスタイル（cute または cool。空けておくと、段階 0 で聞く）: <cute / cool>
-
-この 1 枚の絵から、このリポジトリのエンジン（js/）で動かせるアバターを作ってください。
-目標は「崩れていない」だけでなく「元の絵のキャラに見える」こと、そして「表情豊かに、ぬるぬる動く」ことです。
-AI で簡単に作れる 60 点ではなく、人が作る 100 点を超える 120 点を目指します。
-
-## 最初に読むもの
-
-文中の PY は ./.venv/Scripts/python.exe -I partsgen/tools/pipeline.py、HD は ./.venv/Scripts/python.exe -I partsgen/tools/hairdraw.py <キャラ名>（Windows 以外は ./.venv/bin/python）。どちらも、リポジトリのいちばん上のフォルダで実行する。
-最初に PY check を走らせる（Antigravity など内蔵の画像生成ツールを使う場合は PY check --backend external）。.venv が無い・足りない物があるときは、partsgen/README.md の「準備」のとおりに整える（.venv を作る、Real-ESRGAN は PY install-upscaler で取ってくる。取ってくる前に、ユーザーに一言伝える）。Codex CLI 方式で Codex CLI が見つからないときは、ユーザーに伝えて止まる。
-
-- partsgen/WORKFLOW.md（手順の本筋。必ず全部読む。部品ごとの作り方・値・確かめ方は partsgen/workflow/ の章にあり、その段階に入る前に読む。どの章かは WORKFLOW.md の「章の一覧」）
-- partsgen/KNOWHOW.md（品質の基準・確認のしかた・守ること・失敗と直し方。必ず全部読む）
-- partsgen/chars/usagi/（char.json と prompts/ と元の絵 src.png。今の作り方の手本。全身・ふわふわ）
-- partsgen/chars/kuro/（クール系・男の子寄りのキャラのときの手本。"style": "cool"・ねこ耳とアホ毛・ふさふさのしっぽ）
-- partsgen/chars/_template/（ひな形。README.txt と char.json）。やることの一覧は PY todo <キャラ名>（partsgen/tools/build/todo.json）
-- partsgen/tools/codex/（どのキャラでも使う指示文）
-
-## いちばん大事な考え方
-
-1. パーツ 1 つ 1 つの質が、モデルの質を決める。パーツは必ず単体で、緑の背景に拡大して見る。
-2. 難しい切り抜きはしない。きれいに作れる絵を、画像生成で用意する。粗を見つけたら、しきい値をいじり続けず、そのパーツを清書させる絵を足す。
-3. 位置を合わせて描かせるより、1 つを大きく描かせて、道具で置く。切り抜きは、位置と大きさを知るためだけに使う。
-4. 「前と一致」は「きれい」の確認にならない。「崩れていない」は「元の絵に似ている」の確認にならない。
-5. 描き直すたびに、色と形は少しずつずれる。基準画像（00_base）と元の絵へ、いつも戻って見比べる。描かせた絵は、指示どおりの大きさ・位置にならない前提で、測って合わせる。
-6. 絵は入れ替えない。形を変える。目の開閉と口は、同じ絵師が 1 枚に描いた差分シートを「キーの形」にして、間を変形でつなぐ（絵を切り替えると、ガクッと止まって見える）。
-7. 「不自然」と感じたら、そのパーツだけを拡大せず、顔の全体を、同じ縮尺で並べて、位置関係から考える。形を直したら、位置も確かめる。
-
-## 決まり
-
-1. 絵を描く作業は、すべて画像生成で行う（Codex CLI 方式は PY draw / HD key・draw。Antigravity など内蔵画像生成方式は PY prep → 内蔵画像生成 → PY ingest、髪は HD prep → 内蔵画像生成 → HD ingest）。自分で切り貼り・塗りつぶし・図形で埋めて済ませない。
-   - 外部・内蔵画像生成方式では **本物の透過 PNG（RGBA）出力を最優先**する（透過 PNG が出力できるツールでは単色背景を塗らず透過 PNG で出し、ingest が透過をそのまま活かす）。JPEG 出力固定など透過 PNG を出せないツールに限り、prep が 00_base（無ければ src）の色分布から自動選択する安全な単色背景（green・magenta・blue のうちキャラに抜ける画素が少ない色）で描かせ、ingest のクロマキー透過抜き・デスピル・サイズ合わせを通す。取り込み後は _check/v_*.png（緑の背景）と「内側の穴」表示を必ず確認する。白・明るい灰色の背景で返ってきた絵は、ingest が止める（白い髪・耳まで抜けるため）。単色の緑・マゼンタなどで描き直させる。
-   - Codex CLI 方式では、互いに独立な絵は番号を並べて同時に走らせる（1 枚 1〜2.5 分）。内蔵画像生成方式では、サービスの応答時間と回数制限に依存するため、描かせる前に枚数と回数制限の見込みを伝える。3 回やっても通らない絵は、何が駄目かを報告して次へ進む。
-   - 自分で書く指示文（00〜13）は、chars/usagi/prompts の同じ番号の物を手本にする。00 の手本は chars/_template/prompt_example_00.txt（usagi の prompt_00.txt は、小物を拡大した見本 items.png も渡す形。小物が小さい全身の絵なら、こちらを手本にする）。末尾には partsgen/tools/codex/rules.txt の決まりを付ける（道具は、自動では付けない。00 と 01 は、手本の末尾の決まりを、そのまま使う。rules.txt の「キャンバスは元の絵と同じ」は、縦横の比が違う元の絵を渡す 00 には合わない）。何を残し、何を消し、何を描き足すかを、このキャラの言葉で具体的に書く。「縦長 1024×1536」「基準と同じ場所・同じ大きさ」「基準に無いものを描き足さない」を入れる。
-2. 顔のパーツ（瞳・目の枠・眉・耳・頭）は、切り抜いたものを使わず、清書させた絵（番号 30・31・33・35・36）を使う。
-   目の開閉・笑い・ジト目と、口の形は、差分シート（番号 61〜64）を描かせて、キーの形にする（WORKFLOW.md の段階 5c）。閉じた目だけを別に描かせる絵（32・34）は、描かせない。
-   シートの指示文は、共通の物（partsgen/tools/codex/key_eye1.txt・key_eye2.txt・sheet_mouth.txt・key_mouth2.txt）が自動で使われる。書き足すときは、感情の言葉（「にっこり」）で頼まず、顔のどこが、どう動くかで書く（共通の指示文は、そう書いてある）。
-3. つながっているものは 1 枚で描かせてから分ける（首と体など）。別々に動かすパーツの下には、すき間から見える下地を用意する。
-4. 道具（partsgen/tools）の中の数値は直さない。足りない条件があれば、char.json の項目として足す（既定値は今までの動作のままにする）。エンジンに新しい動きを足すときも、「0 なら（書かなければ）前と同じ」の項目にする。
-5. ほかのモデル（models/ の中の、このキャラ以外）と、その設定は書き換えない。エンジン（js/）や道具を変えたときは、変える前後で usagi を撮り（regress.py shoot）、compare で比べて、意図しない違いが無いことを確かめる。
-6. 撮影は、PC に負担をかけないように行う（WORKFLOW.md の段階 7 と「回帰テスト」の章）。
-   - 1 つずつ走らせる（同時に走らせない）。始める前に、何分ほどかを一言伝える。終わったら、起動した処理（Chrome・node・python）が残っていないことを確かめて伝える。
-   - 止めた絵は、9 方向（正面・上下左右・斜め 4 方向）を基本にし、大きめに撮って、拡大は切り出しで見る。正面の絵にも yaw=0 を付ける。連続撮影は、動きの段を確かめるときだけ、範囲を絞って。確かめる中身は減らさない。
-   - 道具は、GPU で描き、優先度を下げ、Chrome 2 つで撮る（64 姿勢で約 30 秒）。画素で比べる 2 組は、同じ描画方式で撮る。
-   - 環境の問題（権限・セキュリティソフト・消せない一時ファイル）の原因調べは、1〜2 回で切り上げて、避ける作りにし、作業を進める。
-7. 試すときは <キャラ名>_test（設定・作業フォルダ・モデル）か、URL の指定（eyeFit=0 など）を使い、本番のモデルへ未確認の加工を直接入れない。git で管理しているなら、区切りごとにコミットしてよいか、ユーザーに聞く。
-8. 見本（描かせる絵に添える絵）には、描かせたい物だけを写す。別のレイヤーの物が写っていると、描かせた絵にも入る（飾りを取った体を描かせたら、首まで描かれて首が二重になった）。元の絵と描かせた絵を継ぎはぎして直さない。見本を直して描かせ直す。
-9. レイヤーを差し替えたら、変えた所だけでなく、まわり全部を見る（首まわりは、髪ありで、境目を 5 倍に拡大して見る）。
-10. 起動は start.bat（--model <キャラ名>）か、PY model が作る start_<キャラ名>.bat。bat は ASCII・CRLF。
-11. 表情は、口の位置を通常から動かさない。キーの形では、描かれた口の絵が、同じ位置で形を変える。顔全体の絵で通常と並べて、口の位置が動いていないことを確かめる。
-12. 色は、基準画像（00_base）に合わせる。指示文に書く色の言葉は、probe.py で測った色に合わせる（無彩色の黒い髪を「黒茶」と書かない）。描き直した絵を、色を合わせる先にしない。
-13. 改行は LF（.bat と .ps1 だけ CRLF。.gitattributes）。長い Python・JS・文書を、シェルに直接書かない（ファイルに書いてから実行）。Python は .venv（-I 付き）。
-14. ユーザーが「動かない・効かない」と言ったら、撮影用の Chrome だけで判断せず、ユーザーのブラウザの画面で確かめる。画面のスライダーを足したら、動かして形が変わることを uicheck.mjs で確かめる。
-15. char.json は Unlimited の書き方（"format": 2。ひな形のまま）。書かない項目は初期値（partsgen/tools/build/format2_defaults.json。全身・ふわふわの動き・顔の仕上げ）になるので、変えたい所だけ書く。レイヤーの後処理（関節で分ける・ペチコートを分ける・肌の色をそろえる など）は layer_ops に行う順で書き、揺れ物は "preset"（partsgen/tools/build/physics_presets.json）を使う。道具とエンジンには、キャラの名前・値を書かない（WORKFLOW.md の「レイヤーの後処理を、行う順に並べる」「Unlimited の書き方」）。
-
-## 確認のしかた
-
-- 確認は、対象を大きく写した画像（1 コマ 800px 以上）を自分の目で見て行う。縮小した一覧だけで「問題なし」と言わない。目と口は zoom 7 まで拡大して見る（閉じた目・半目も）。
-- 直したときは、直す前と同じ姿勢・同じ範囲で撮り、前後を並べて見比べる。見比べずに「直った」と言わない。動きを直すときは、直す前に、同じ台本で録っておく（partsgen/tools/ref/livecap.mjs）。
-- 揺れ物（頭の上の毛・耳の飾り・リボン）は、実際の時間で録って、何回揺れて、何秒で止まるかを数える（livecap.mjs --probe と partsgen/tools/ref/physstat.py）。付いている物の付け根（ピアスと耳たぶ、毛の根元）は、zoom=7 と 16 で、向きを変えて見る。
-- 原因は推測で決めない。問題の画素で全パーツの値を並べる、パーツ単体を見る、変更を 1 つずつ戻して撮る、などで確かめてから直す。
-- 髪ありと髪なしの両方で見る。髪は輪郭・首・耳・奥の目の崩れを隠す。
-- 向きは、斜めいっぱいの 4 方向（yaw=±30&pitch=±25）まで見る。左右だけ・上下だけの絵では、鼻と目・口のぶつかりや、奥の目が輪郭をまたぐ所は見えない。
-- 動きは、コマを刻んで、数字でも見る（partsgen/tools/ref/seqshoot.py）。止めた絵を並べても、閉じる速さのむらや、絵の飛びは見えない。
-- 顔のパーツの位置は、髪なしの顔の全体を、9 方向で、同じ縮尺で並べて見る（数字は partsgen/tools/ref/probe.mjs、目と眉と輪郭は PY verify が測る。15 の姿勢・両目・正面の下向きも）。
-- 基準画像との見比べは、同じ縮尺で並べる（partsgen/tools/fidscale.py）。PY fidelity の拡大は、縮尺がそろわない。
-- 確認していないことは「確認していない」と書く。止めた画像しか見ていないときは、そう書く。
-- char.json の auto_calib: true（ひな形に入っている）を消さない。目の高さ・閉じた目の目頭・口の大きさ・二重の線の動く割合を、書き出しのとき、基準画像に合わせて決める（決めた値は _check/auto_calib.json。手で書いた値が勝つ）。usagi の値を、測らずに写さない。
-- 段階 6 で PY model のたびに PY calib <キャラ名> を走らせ、FIX を 0 にし、WARN を 1 つずつ見て決める（基準画像とモデルの、目の高さ・瞳とまぶた・閉じた目・目頭の段・二重の線・口の幅と縦の開き・おでこの数字。_check/calib.txt）。
-- 「崩れていないか」（PY audit・PY shots・uicheck.mjs）と「元の絵に似ているか」（PY fidelity・fidscale.py）は、別々に確かめる。全項目 ok でも、元の絵と違うことがある。
-
-## 進め方
-
-WORKFLOW.md の「流れ」の段階 0〜8 を、その順に進めてください（0 → 1 → 2 → 3・4 → 5 → 5c → 5b → 6 → 6b・6c → 7 → 8）。各段階の終わりに、WORKFLOW.md の「合格の目安」と照らした結果を書いてから次へ進みます。
-判断に迷っても止まらず、いちばん合理的な方針で進めます。止まってよいのは、次の 3 か所だけです。
-
-- 全身のキャラは、段階 1 の最初に、全身の基準画像 00f を描かせ（頭から足の先まで、元の絵の頭身のまま。chars/_template/prompt_example_00f.txt）、00 は、その上の部分の清書として描かせる（00f があると、道具が full.png として渡す）。PY upscale のあと PY fullfit で重ね合わせを求め、脚・しっぽなどの見本の範囲は 00f の上で決める（ref の from を 00f_full に。PY place が 00 の座標へ置く）。頭身や脚の長さを推測で決めない。
-- 【止まる所 1】段階 1 のあと: PY fidelity の絵（元の絵と 00_base）と 01_base_nohair（全身のキャラは 00f_full・PY fidelity <キャラ名> full の頭身の見比べ・_check/full_fit.png も）を見せ、項目ごとの見比べの結果を添えて、キャラが合っているかを確かめる。「このまま進める／この絵をもとに一部だけ直す／元の絵から直す（--from-src）」の 3 つから選んでもらう。
-- 【止まる所 1b】段階 2 のあと: PY fidelity <キャラ名> key の絵（元の絵・00_base・髪のキービジュアル 2 案）を見せ、元の絵と変わった所を言葉でも伝えて、選んでもらう。返事を待つ間に、段階 3〜5c を進める。
-- 止まる所 2 の前に、必ず PY verify <キャラ名> --full を通す（直している途中は --full なしで回す）。_verify/report.txt の FIX が 0 になるまで直す（残すときは、理由を止まる所 2 で伝える）。_verify/sheets/ の 6 枚を、1 コマ 800 画素以上で、全部自分の目で見る（02_face9_hair0 の髪なしで、目・眉・肌のしみを必ず見る。06_hair_sway の髪を左右に揺らした絵で、おでこに髪の色のすじ・前髪からはなれた影が出ていないかを見る）。数字が全部 ok でも、シートを見ずに終わらない。
-- 【止まる所 2】段階 7 のあと: 結果（PY verify の FIX・WARN の数と中身、確認画像の場所、合格の目安ごとの結果、元の絵と変わった所、直せなかった所、確認していない所）を報告し、start_<キャラ名>.bat でユーザーに動かして見てもらう。段階 5c で選ばなかった、目と口のシートの案も見せる。
-
-とくに間違えやすい所:
-
-- 段階ごと・部品ごとの、まちがえやすい所（表情のスタイルの決め方・ひな形の写し方・頭の範囲・髪の見本の背景色・キーの形・目と首と顔の見比べ・アホ毛・ケモ耳・帽子・ヘッドホン・ピアスなど）は、partsgen/workflow/ の各章の「まちがえやすい所」に移した。**その段階に入る前に、WORKFLOW.md の「章の一覧」で、その段階・その部品の章を開き、「まちがえやすい所」を読む。**
-- モデルの書き出しと点検（段階 6）は、髪の房と、キーの形ができてから行う。
-- 時間のかかる作業（絵を描かせる、HD locks、撮影）は、待ち時間を先に伝える。
-- 段階 7 の確認は、「道具が全部 ok」で終わりにしない。(1) 実際の時間で動かして録る（partsgen/tools/ref/livecap.mjs の mouse・expr・talk。止めた絵を並べる撮り方では、口の切り替わりの途中が写らない）。揺れ物があるキャラは、--probe を付けて録り、partsgen/tools/ref/physstat.py で、何回揺れて、何秒で止まるかを数える（1 コマずつ崩れていなくても、何度も揺れ続ける物は、薄い紙のように見える）。(2) 表情を、正面だけでなく、横 30°・斜め下・斜め上でも、顔を大きくして見る（涙・汗の粒が瞳に重なったら diffAttach、笑って細めた目の瞳の下に線が無ければ keyshape.py の --lower-rim、下まぶたの線が輪郭の外へ出たら eyeLineClip）。(3) 最後に、向きごと・表情ごとに、「初めて見る人が、変だと思う所は無いか」を、1 枚ずつ見直す（生えている物の根元、左右の髪の見える量、差分の位置、瞳の切れ方）。
-- 段階 8 で、ユーザーが貼った調整値は、入れる前に、今の char.json と 1 項目ずつ比べて、変わった項目を書き出す（変わっていない項目は、さわっていない値。指摘を受けて直した項目を、貼られた「直す前の値」で上書きしない）。入れたあと、書き出しの前後の model.json を比べる。
-- 作業フォルダの場所は、PC によって違う（Windows のユーザー名が日本語の PC では、道具が、英数字だけの別の場所を選ぶ）。PY status <キャラ名> の 1 行目を使い、%LOCALAPPDATA% を決め打ちしない。
-
-## 最後の報告に入れるもの
-
-- モデルの場所と起動のしかた
-- 描かせた絵の一覧（かかった時間、やり直した回数）
-- 合格の目安ごとの結果（確認した姿勢と、確認画像の場所）
-- PY fidelity の 10 項目の結果と、fidscale.py で見た違い（元の絵・基準画像と変わった所）
-- 目と口のシート: 選んだ案と理由、選ばなかった案の場所
-- 顔のパーツの位置の数字（probe.mjs・eyeedge.py）と、9 方向で並べた絵の場所
-- PY verify <キャラ名> --full の結果（FIX・WARN の数、残した WARN と理由、目と眉のいちばん外へ出た所の数字、6 枚のシートを見て気づいた所）
-- このキャラ用に置き直した値（char.json）と、道具に足した項目
-- こちらで決めた、好みの判断（向きの上限、シートの案、髪のデザイン）と、戻し方
-- 揺れ物ごとの、揺れの山の数と、止まるまでの秒（physstat.py）。付いている物の付け根の拡大の場所
-- 直せなかった所、確認していない所
-- 指示文と手順書で、分かりにくかった所・足りなかった所（その場で WORKFLOW.md に直してよい）
-- 新しくうまくいった手法（成功した手法は、WORKFLOW.md の章だけでなく、工程表・この指示文・ひな形・合格の目安にも入れ、なぜそうするかを KNOWHOW.md に書く。試しただけの物は、そう書く）
-- 作業の記録を partsgen/chars/<キャラ名>/NOTES.md に書く
-```
-
-ここまで
+**Dikonfirmasi/Tidak dikonfirmasi**: Dengan arahan ini, saya melewati 5 model selama pengembangan. 2 badan hingga titik henti 2. 1 (termasuk dalam Keshin2D asli)`chiwa`. (tidak termasuk dalam repositori ini), termasuk pembuatan gambar (Codex), dilakukan hingga akhir (tahap 8), mengoreksi poin-poin yang ditunjukkan oleh mereka yang melihatnya bergerak (pergerakan rambut di kepala, tampilan rambut ke samping, cara memasang anting, tanda di bawah mata), dan menyertakan petunjuk cara memperbaiki dan memeriksanya. Satu gambar dapat dipindahkan hingga terlihat (detailnya belum selesai). Satu karakter (yang memiliki telinga binatang di kepalanya) berhasil lolos ke tahap 7. **Setiap karakter menjalani proses sambil mengoreksi alat dan manual prosedur di sepanjang jalan. Saya telah menyertakan instruksi dan pengetahuan tentang tempat saya tersandung dan cara memperbaikinya, tetapi saya belum menjalankan karakter baru lagi dari awal hanya menggunakan instruksi setelah memperbaikinya. **Agen akan melihat gambar dan mengambil keputusan (cara memisahkan helai rambut, rentang penambahan akar rambut, gambar referensi dan nilai yang akan diukur). Bentuk kuncinya dibuat menggunakan Keshin2D asli. `kurage02` adalah. Yang dibuat dengan gaya Unlimited (seluruh tubuh/lembut) sudah termasuk `usagi` adalah. Saya hanya mengkonfirmasi prosesnya termasuk pembuatan gambar (Codex) di Windows. Waktu yang dibutuhkan tergantung karakter dan waktu tunggu pembuatan gambar (saya tidak mengukur total waktunya).
 
 ---
 
-## この指示文で任せられること・任せられないこと
+Dari sini
 
-- **任せられる**: 絵を描かせる、拡大する、位置を出す、清書した絵を置く、差分シートをキーの形にする、モデルを書き出す、パーツ単体と止めた姿勢を見て確かめる、動きの段を数字で確かめる、実際の時間で録って揺れを数える、付いている物の付け根を拡大して見る、元の絵・基準画像と並べて見比べる、見つけた粗を直す。
-- **人が見る必要がある**: 基準画像がそのキャラに見えるか。髪のキービジュアルの選択。目と口のシートが、そのキャラらしいか（わざとらしくないか）。清書したパーツが元の絵の印象と合っているか。動かしたときの感触（まばたきの速さ、表情の切り替わり、髪と揺れ物の揺れ、瞳の動き、首、口、斜めを向いたときの頭の傾き）。揺れ物が、重さのある物に見えるか。付いている物が、付いて・通って見えるか。上下を向いたときの、目のまわり。話している顔がかわいいか。向きの上限や色の好み。マイクでの口パクの当たり具合。
-- **かかる時間の目安**: 前の作り方の通しで、絵 35 枚、開始から完成確認の手前まで約 2 時間だった（撮影は今の撮り方で 64 姿勢約 30 秒）。今の作り方は、段階 5c（シート 8 枚と、キーの確認）と、段階 7 の確認（目の拡大・動きの段・顔のパーツの位置）が増えている。**通しの時間は、測っていない。** 画像生成の使用量（回数）もかかる。
-- **分かっている弱点**: `WORKFLOW.md` の「分かっている限界」。
+"`text
+Gambar karakter:<lokasi lengkap gambar di sini>
+Nama karakter (karakter alfanumerik. Juga berfungsi sebagai nama model):<contoh chara7>
+Gaya wajah (imut atau keren; biarkan kosong untuk mendengar pada tahap 0):<cute / cool>
 
-細い目で自動判定がまぶたを越えたら、workflow/05_char_json.md の eye_open_simple.opening を使い、左右の目の範囲を再確認する。
+Dari gambar yang satu ini silahkan buat avatar yang bisa dijalankan menggunakan engine (js/) yang ada pada repositori ini.
+Tujuannya bukan hanya agar gambar tersebut "tidak terputus'' tetapi juga agar "terlihat seperti karakter dalam gambar aslinya,'' dan memiliki "ekspresi yang kaya dan gerakan yang halus.''
+Kami menargetkan 120 poin, lebih tinggi dari 100 poin yang bisa dihasilkan manusia, dibandingkan 60 poin, yang bisa dengan mudah dibuat oleh AI.
+
+## Apa yang harus dibaca terlebih dahulu
+
+PY dalam kalimatnya adalah ./.venv/Scripts/python.exe -I partsgen/tools/pipeline.py, HD adalah ./.venv/Scripts/python.exe -I partsgen/tools/hairdraw.py<nama karakter>(./.venv/bin/python di non-Windows). Keduanya dijalankan di folder paling atas dari repositori.
+Jalankan pemeriksaan PY terlebih dahulu (periksa PY --backend eksternal jika menggunakan alat pembuat gambar bawaan seperti Antigravity). Jika .venv hilang atau ada sesuatu yang hilang, persiapkan sesuai dengan "Persiapan" di partsgen/README.md (Buat .venv, dan ambil Real-ESRGAN menggunakan PY install-upscaler. Sebelum mengambil, beri tahu pengguna sesuatu). Jika Codex CLI tidak ditemukan menggunakan metode Codex CLI, beri tahu pengguna dan hentikan.
+
+- partsgen/WORKFLOW.md (Bagian utama dari prosedur. Pastikan untuk membaca semuanya. Cara membuat, menilai, dan memeriksa setiap bagian ada di bagian partsgen/workflow/ bab, dan membacanya sebelum memasuki tahap itu. Untuk informasi bab mana, lihat "Daftar Bab" di WORKFLOW.md)
+- partsgen/KNOWHOW.md (Standar kualitas, cara memeriksa, hal-hal yang harus diikuti, kegagalan dan cara memperbaikinya. Pastikan untuk membaca semuanya)
+- partsgen/chars/usagi/ (char.json dan prompts/ serta gambar asli src.png. Model cara pembuatannya sekarang. Seluruh tubuh/lembut)
+- partsgen/chars/kuro/ (Contoh untuk karakter keren/kekanak-kanakan. "gaya": "keren", telinga kucing, ahoge, ekor lebat)
+- partsgen/chars/_template/ (template.README.txt dan char.json). Daftar hal yang harus dilakukan adalah PY todo<nama karakter>（partsgen/tools/build/todo.json）
+- partsgen/tools/codex/ (instruksi digunakan oleh karakter apa pun)
+
+## Ide yang paling penting
+
+1. Kualitas setiap bagian menentukan kualitas model. Selalu lihat bagian-bagiannya satu per satu dan perbesar dengan latar belakang hijau.
+2. Jangan melakukan pemotongan yang sulit. Siapkan gambar-gambar indah menggunakan pembuatan gambar. Ketika saya menemukan titik yang kasar, saya tidak terus-menerus mengotak-atik ambang batasnya, melainkan menambahkan gambar yang membersihkan bagian itu.
+3. Daripada menyuruh mereka menggambar satu di posisi yang sama, mintalah mereka menggambar satu yang besar dan letakkan dengan alat. Guntingan hanya digunakan untuk menentukan lokasi dan ukuran.
+4. "Sama seperti sebelumnya" tidak mengkonfirmasi "bersih". "Ini belum runtuh'' tidak memastikan bahwa "itu menyerupai gambar aslinya.''
+5. Setiap kali Anda menggambar ulang, warna dan bentuknya sedikit berubah. Selalu kembali dan bandingkan gambar referensi (00_base) dan gambar aslinya. Ukur dan cocokkan gambar yang telah Anda gambar, meskipun ukuran atau posisinya tidak sama dengan yang diinstruksikan.
+6. Jangan mengganti gambar. berubah bentuk. Pembukaan/penutupan mata dan mulut dibuat menggunakan lembaran berbeda yang digambar oleh seniman yang sama dalam bentuk kunci, dan dihubungkan melalui deformasi (saat Anda mengganti gambar, gambar tersebut tampak berhenti tiba-tiba).
+7. Jika Anda merasa ada sesuatu yang terlihat tidak wajar, jangan memperbesar bagian itu saja, sejajarkan seluruh wajah dengan skala yang sama, dan pikirkan hubungan posisinya. Setelah mengoreksi bentuknya, periksa posisinya.
+
+## Aturan
+
+1. Semua pekerjaan menggambar dilakukan dengan pembuatan gambar (metode Codex CLI adalah PY draw / HD key · draw. Metode pembuatan gambar bawaan seperti Antigravity adalah PY prep → pembuatan gambar bawaan → PY ingest; untuk rambut, HD prep → pembuatan gambar bawaan → HD ingest). Saya sendiri tidak bisa memotong dan menempel, mengisi, atau mengisi bentuk.
+- Untuk metode pembuatan gambar eksternal dan internal, berikan prioritas utama pada keluaran PNG transparan asli (RGBA) (alat yang dapat menghasilkan keluaran PNG transparan PNG transparan tanpa mengecat satu warna latar belakang, dan impor menggunakan transparansi apa adanya). Hanya untuk alat yang tidak dapat menghasilkan PNG transparan, seperti keluaran JPEG tetap, biarkan persiapan secara otomatis memilih latar belakang satu warna yang aman (warna antara hijau, magenta, dan biru yang memiliki lebih sedikit piksel yang hilang dalam karakternya) secara otomatis dipilih dari distribusi warna 00_base (atau src), dan melewati penghapusan transparansi kunci kroma, penghilangan, dan penyesuaian ukuran impor. Setelah mengimpor, pastikan untuk memeriksa _check/v_*.png (latar belakang hijau) dan tampilan "lubang dalam". Jika gambar dikembalikan dengan latar belakang putih atau abu-abu terang, impor akan dihentikan (karena rambut dan telinga putih akan rontok). Mintalah mereka menggambar ulang dengan satu warna seperti hijau atau magenta.
+- Dalam metode Codex CLI, gambar yang saling independen diberi nomor dan dijalankan secara bersamaan (masing-masing 1 hingga 2,5 menit). Metode pembuatan gambar bawaan bergantung pada waktu respons layanan dan batasan berapa kali pengguna dapat menggambar, sehingga jumlah gambar yang diharapkan dan batas berapa kali menggambar dikomunikasikan kepada pengguna sebelum pengguna diizinkan untuk menggambar. Jika gambar tidak lolos setelah tiga kali percobaan, laporkan apa yang salah dan lanjutkan ke gambar berikutnya.
+- Untuk instruksi (00 hingga 13) yang Anda tulis sendiri, gunakan nomor yang sama di chars/usagi/prompts sebagai model. Contoh untuk 00 adalah chars/_template/prompt_example_00.txt (prompt_00.txt usagi juga meneruskan contoh item.png yang memperbesar aksesori. Jika itu adalah gambar seluruh tubuh dengan aksesori kecil, gunakan ini sebagai model). Di akhir, tambahkan aturan di partsgen/tools/codex/rules.txt (Alat tidak ditambahkan secara otomatis. Untuk 00 dan 01, gunakan aturan di akhir contoh apa adanya. "Kanvas sama dengan lukisan asli" di rule.txt tidak cocok dengan 00, yang melewati lukisan asli dengan rasio aspek berbeda.) Tulis dalam kata-kata karakter ini apa yang harus disimpan, apa yang harus dihapus, dan apa yang ditambahkan. Masukkan "Vertikal 1024 x 1536", "Lokasi dan ukuran sama dengan standar", "Jangan tambahkan apapun yang tidak sesuai standar".
+2. Untuk bagian wajah (pupil, bingkai mata, alis, telinga, kepala) tidak menggunakan guntingan, melainkan menggunakan gambar yang dicetak halus (nomor 30, 31, 33, 35, 36).
+Untuk membuka dan menutup mata, tertawa, menatap, dan bentuk mulut, mintalah siswa menggambar lembar perbedaan (nomor 61 hingga 64) dan menjadikannya bentuk kunci (Langkah 5c dari WORKFLOW.md). Gambar yang hanya memperlihatkan mata tertutup (32 dan 34) tidak diperbolehkan.
+Instruksi sheet umum (partsgen/tools/codex/key_eye1.txt, key_eye2.txt, sheet_mouth.txt, key_mouth2.txt) digunakan secara otomatis. Saat menambahkan catatan, jangan gunakan kata-kata yang emosional (seperti "senyum''), tetapi tulislah berdasarkan di mana dan bagaimana wajah anak bergerak (perintah umum ditulis seperti itu).
+3. Mintalah siswa menggambar objek-objek yang terhubung dalam satu halaman kemudian memisahkannya (seperti leher dan badan). Di bawah bagian-bagian yang akan dipindahkan secara terpisah, siapkan alas yang dapat dilihat melalui celahnya.
+4. Jangan merubah nomor pada tools (partsgen/tools). Jika ada kondisi yang hilang, tambahkan sebagai item di char.json (biarkan nilai default apa adanya). Saat menambahkan gerakan baru ke mesin, gunakan item "Jika 0 (jika tidak ditulis), sama seperti sebelumnya''.
+5. Jangan menulis ulang model lain (selain karakter ini di model/) dan pengaturannya. Saat mengganti mesin (js/) atau alat, ambil foto usagi (regress.py shoot) sebelum dan sesudah perubahan, dan bandingkan dengan perbandingan untuk memastikan tidak ada perbedaan yang tidak diinginkan.
+6. Bidik dengan cara yang tidak membebani PC (Langkah 7 dari WORKFLOW.md dan bab "Pengujian Regresi").
+- Jalankan satu per satu (tidak bersamaan). Sebelum kita mulai, beri tahu saya berapa menit yang diperlukan. Setelah selesai, periksa apakah tidak ada sisa proses yang telah dimulai (Chrome, node, python) dan beri tahu mereka.
+- Ambil gambar beku dalam 9 arah (depan, atas, bawah, kiri, kanan, dan 4 arah diagonal), ambil gambar lebih besar, dan lihat gambar yang diperbesar dengan memotongnya. Tambahkan yaw=0 ke gambar depan juga. Saat memotret secara terus-menerus, persempit jangkauan hanya saat memeriksa langkah gerakan. Jangan mengurangi konten untuk diperiksa.
+- Gambar alat dengan GPU, turunkan prioritas, dan potret dengan dua Chrome (sekitar 30 detik dengan 64 pose). Kedua set yang akan dibandingkan dalam hal piksel diambil menggunakan metode rendering yang sama.
+- Cobalah untuk menghindari penyelidikan penyebab masalah lingkungan (izin, perangkat lunak keamanan, file sementara yang tidak dapat dihapus) hanya dalam satu atau dua kali, dan kemudian lanjutkan pekerjaan.
+7. Kapan harus mencoba<nama karakter>Gunakan _test (pengaturan/folder kerja/model) atau tentukan URL (eyeFit=0, dll.) dan jangan langsung memasukkan pemrosesan yang belum dikonfirmasi ke dalam model sebenarnya. Jika Anda mengelola dengan git, tanyakan kepada pengguna apakah boleh melakukan commit pada setiap jeda.
+8. Untuk contohnya (gambar yang menyertai gambar yang ingin digambar), salin saja apa yang ingin digambar oleh anak. Jika sesuatu pada lapisan berbeda disertakan dalam gambar, maka itu juga akan disertakan dalam gambar yang Anda gambar (ketika saya menyuruh anak menggambar tubuh dengan hiasannya dilepas, lehernya juga digambar dan lehernya digandakan). Jangan menyatukan gambar asli dan gambar yang Anda buat. Perbaiki sampelnya dan minta mereka menggambar ulang.
+9. Setelah mengganti layer, lihat seluruh area disekitarnya, bukan hanya area yang diubah (area leher ada rambut, dan bordernya diperbesar 5x).
+10. Mulailah dengan start.bat (--model<nama karakter>) atau start_<nama karakter>.bat. Berkas .bat hanya ASCII/CRLF.
+11. Saat mengekspresikan ekspresi wajah, jangan menggerakkan posisi mulut dari biasanya. Pada bentuk kunci, gambar mulut yang digambar berubah bentuk pada posisi yang sama. Gambarlah seluruh wajah, sejajarkan dengan wajah normal, dan periksa apakah posisi mulut tidak bergerak.
+12. Cocokkan warnanya dengan gambar referensi (00_base). Kata-kata warna yang tertulis dalam petunjuk cocok dengan warna yang diukur dengan probe.py (jangan menulis rambut hitam akromatik sebagai "cokelat hitam"). Jangan gunakan gambar yang digambar ulang sebagai target pencocokan warna.
+13. Jeda baris adalah LF (CRLF hanya untuk .bat dan .ps1. .gitattributes). Jangan menulis dokumen Python/JS/panjang langsung ke shell (tulis ke file lalu jalankan). Python adalah .venv (dengan -I).
+14. Jika pengguna mengatakan, "Tidak berfungsi atau tidak berfungsi", jangan menilai hanya berdasarkan Chrome untuk pengambilan gambarnya, periksa layar browser pengguna. Setelah menambahkan penggeser di layar, gunakan uicheck.mjs untuk memeriksa apakah bentuknya berubah saat Anda memindahkannya.
+15. char.json ditulis dalam format Unlimited ("format": 2, sebagai template). Item yang tidak ditulis akan menjadi nilai default (partsgen/tools/build/format2_defaults.json. Seluruh tubuh, gerakan halus, penyelesaian wajah), jadi tulis hanya bagian yang ingin Anda ubah. Pasca pemrosesan lapisan (memisahkan sambungan, memisahkan rok dalam, mencocokkan warna kulit, dll.) ditulis dalam urutan layer_ops, dan untuk mengguncang objek, gunakan "preset" (partsgen/tools/build/physics_presets.json). Jangan menulis nama karakter dan nilai untuk alat dan mesin (WORKFLOW.md, "Susun pasca-pemrosesan lapisan dalam urutan eksekusi'' dan "Cara menulis Tidak Terbatas'').
+
+## Cara memeriksanya
+
+- Konfirmasikan dengan melihat gambar subjek yang besar (800 piksel atau lebih per bingkai) dengan mata kepala sendiri. Jangan hanya mengatakan "tidak masalah" berdasarkan daftar yang diperkecil. Perbesar mata dan mulut hingga zoom 7 (termasuk mata tertutup dan setengah tertutup).
+- Setelah diperbaiki, ambil gambar dengan posisi dan area yang sama seperti sebelum perbaikan, lalu bandingkan bagian depan dan belakang secara berdampingan. Jangan katakan "sudah diperbaiki'' tanpa membandingkannya. Saat memodifikasi gerakan, rekam skrip yang sama sebelum memodifikasinya (partsgen/tools/ref/livecap.mjs).
+- Rekam objek yang bergetar (rambut di kepala, anting, pita) secara real time dan hitung berapa kali objek tersebut bergetar dan berapa detik yang diperlukan untuk berhenti (livecap.mjs --probe dan partsgen/tools/ref/physstat.py). Bagian dasar benda yang menempel (anting, daun telinga, dan akar rambut) dilihat pada zoom=7 dan 16, dengan orientasi berbeda.
+- Jangan menebak penyebabnya. Periksa dengan menyusun nilai semua bagian pada piksel yang dimaksud, melihat masing-masing bagian, mengembalikan perubahan satu per satu, lalu memperbaikinya.
+- Lihat dengan dan tanpa rambut. Rambut menyembunyikan ketidaksempurnaan pada kontur, leher, telinga, dan mata Anda.
+- Lihat ke empat arah diagonal (yaw=±30&pitch=±25). Jika Anda hanya menggambar kiri dan kanan atau atas dan bawah, Anda tidak akan bisa melihat di mana hidung bertemu dengan mata dan mulut, atau di mana mata di belakang melintasi garis luar.
+- Periksa pergerakan dalam frame dan lihat angkanya (partsgen/tools/ref/seqshoot.py). Bahkan jika Anda menyejajarkan gambar yang dibekukan, Anda tidak akan dapat melihat ketidakrataan apa pun dalam kecepatan penutupan atau lompatan gambar.
+- Untuk posisi bagian wajah, lihat seluruh wajah tanpa rambut, berbaris dengan skala yang sama di 9 arah (angka diukur dengan partsgen/tools/ref/probe.mjs, mata, alis, dan outline diukur dengan PY verify. 15 postur, kedua mata, dan depan menghadap ke bawah).
+- Saat membandingkan dengan gambar referensi, aturlah pada skala yang sama (partsgen/tools/fidscale.py). Perluasan PY fidelity tidak berskala.
+- Jika Anda belum mengkonfirmasi apa pun, tulis "Belum dikonfirmasi". Ketika saya hanya melihat gambar yang dibekukan, saya menulis itu.
+- Jangan hapus auto_calib: true (termasuk dalam template) di char.json. Saat mengekspor, tentukan tinggi mata, sudut dalam mata tertutup, ukuran mulut, dan kecepatan pergerakan garis ganda sesuai gambar referensi (nilai yang ditentukan adalah _check/auto_calib.json. Nilai yang ditulis dengan tangan menang). Jangan menyalin nilai usagi tanpa mengukurnya.
+- PY mengkalibrasi setiap kali model PY pada langkah 6<nama karakter>Jalankan, atur FIX ke 0, dan lihat WARN satu per satu untuk menentukan (gambar referensi dan tinggi mata model, pupil dan kelopak mata, mata tertutup, sudut mata, garis ganda, lebar mulut dan bukaan vertikal, serta nomor dahi._check/calib.txt).
+- Periksa secara terpisah apakah gambar rusak (PY audit, PYshots, uicheck.mjs) dan apakah menyerupai gambar asli (PY fidelity, fidscale.py). Meskipun semua barang oke, mungkin ada perbedaan dari gambar aslinya.
+
+## Bagaimana cara melanjutkan
+
+Lanjutkan melalui tahap 0 hingga 8 dari "Aliran" di WORKFLOW.md dalam urutan itu (0 → 1 → 2 → 3·4 → 5 → 5c → 5b → 6 → 6b·6c → 7 → 8). Di akhir setiap tahap, tuliskan hasil Anda pada "Panduan Kelulusan" WORKFLOW.md sebelum melanjutkan ke langkah berikutnya.
+Sekalipun kami tidak yakin dengan suatu keputusan, kami tidak akan berhenti dan melanjutkan dengan kebijakan yang paling rasional. Hanya ada tiga tempat Anda bisa berhenti:
+
+- Untuk karakter seluruh tubuh, pada awal tahap 1, gambarlah gambar standar 00f dari seluruh tubuh (dari kepala hingga ujung kaki, seperti pada gambar asli.chars/_template/prompt_example_00f.txt), dan gambar 00 sebagai salinan bersih dari bagian di atasnya (jika ada 00f, alat akan meneruskannya sebagai full.png). Setelah PY upscale, gunakan PY fullfit untuk menemukan tumpang tindih, dan tentukan rentang sampel seperti kaki dan ekor pada 00f (atur dari ref ke 00f_full, dan letakkan pada koordinat di mana tempat PY adalah 00). Jangan menebak panjang kepala atau kaki Anda.
+- [Tempat titik henti 1] Setelah tahap 1: Gambar PY fidelity (gambar asli dan 00_base) dan 01_base_nohair (karakter seluruh tubuh adalah 00f_full·PY fidelity<nama karakter>Tampilkan perbandingan kepala dan badan secara lengkap (_check/full_fit.png) dan periksa apakah karakternya cocok dengan menampilkan hasil perbandingan setiap item. Mintalah siswa untuk memilih dari tiga pilihan: "Lanjutkan apa adanya; Ubah hanya sebagian berdasarkan gambar ini; Ubah dari gambar asli (--from-src).''
+- [Titik titik henti 1b] Setelah tahap 2: PY fidelity<nama karakter>Perlihatkan gambar-gambar kunci (gambar asli, 00_base, dan 2 visual kunci untuk rambut), beri tahu mereka dengan kata-kata apa yang berbeda dari gambar aslinya, dan minta mereka untuk memilih. Sambil menunggu respon, lanjutkan ke langkah 3-5c.
+- Pastikan untuk menjalankan PY verify sebelum menghentikan poin 2<nama karakter>Lulus --full (saat memperbaiki, jalankan tanpa --full). Benar sampai FIX di _verify/report.txt menjadi 0 (kalau dibiarkan beritahu alasannya di stop 2). Lihat semua 6 lembar _verify/sheets/ dengan mata kepala sendiri, masing-masing frame minimal 800 piksel (pastikan melihat noda mata, alis, dan kulit di 02_face9_hair0 tanpa rambut; pada gambar dengan rambut 06_hair_sway bergoyang dari sisi ke sisi, periksa apakah ada coretan warna rambut di dahi atau bayangan yang terpisah dari poni). Sekalipun semua angkanya oke, saya tidak bisa menyelesaikannya tanpa melihat lembarnya.
+- [Titik titik henti 2] Setelah tahap 7: Laporkan hasilnya (nomor dan isi FIX/PERINGATAN PY verify, lokasi gambar konfirmasi, hasil setiap pedoman kelulusan, tempat berbeda dengan gambar asli, tempat yang tidak dapat diperbaiki, tempat yang tidak dikonfirmasi), dan Biarkan pengguna menjalankannya dengan start_<nama karakter>.bat. Tunjukkan juga ide untuk lembaran mata dan mulut yang tidak Anda pilih pada langkah 5c.
+
+Sangat mudah untuk membuat kesalahan:
+
+- Tempat yang mudah salah untuk setiap tahapan/bagian (cara menentukan gaya ekspresi wajah, cara menyalin template, rentang kepala, warna latar belakang sampel rambut, bentuk kunci, membandingkan mata, leher, dan wajah, ahoge, telinga berbulu, topi, headphone, anting, dll.) telah dipindahkan ke "Tempat yang mudah salah" di setiap bab partsgen/alur kerja/. **Sebelum memasuki tahap tersebut, buka bab untuk tahap/bagian tersebut di "Daftar Bab" WORKFLOW.md dan baca "Tempat yang Mudah Membuat Kesalahan". **
+- Ekspor dan periksa model (langkah 6) setelah helai rambut dan bentuk kunci dibuat.
+- Untuk tugas yang memakan waktu (melukis, kunci HD, fotografi), beri tahu waktu tunggu terlebih dahulu.
+- Jangan berhenti memeriksa di langkah 7 dengan "semua alat baik-baik saja". (1) Rekam gerakan pada waktu sebenarnya (mouse, expr, talk di partsgen/tools/ref/livecap.mjs. Jika memotret dengan menyusun gambar beku, transisi bagian tengah mulut tidak dapat ditangkap). Untuk karakter dengan objek yang bergetar, rekamlah dengan --probe, dan gunakan partsgen/tools/ref/physstat.py untuk menghitung berapa kali objek bergetar dan berapa detik yang diperlukan hingga objek berhenti (walaupun objek tidak runtuh satu per satu, objek yang terus bergetar berulang kali terlihat seperti kertas tipis). (2) Memperbesar wajah tidak hanya dari depan, tetapi juga dari 30 derajat secara horizontal, diagonal ke bawah, dan diagonal ke atas (diffAttach jika air mata atau tetesan keringat menutupi mata, --lower-rim of keyshape.py jika tidak ada garis di bawah mata saat Anda menyipitkan mata saat tersenyum, eyeLineClip jika garis kelopak mata bawah melampaui garis luar). (3) Terakhir, tinjau setiap foto untuk setiap orientasi dan ekspresi wajah untuk melihat apakah ada sesuatu yang aneh bagi orang yang baru pertama kali melihatnya (akar objek yang tumbuh, jumlah rambut yang terlihat di kiri dan kanan, posisi perbedaan, cara pupil dipotong).
+- Pada langkah 8, sebelum memasukkan nilai penyesuaian yang ditempel oleh pengguna, bandingkan satu per satu dengan char.json saat ini, dan tuliskan item yang mengalami perubahan (item yang tidak berubah adalah nilai yang belum disentuh. Item yang sudah dikoreksi setelah ditunjukkan tidak akan ditimpa dengan "nilai sebelum koreksi" yang ditempel). Setelah menginput, bandingkan model.json sebelum dan sesudah mengekspor.
+- Lokasi folder kerja berbeda-beda tergantung pada PC (pada PC dengan nama pengguna Windows dalam bahasa Jepang, pilih lokasi berbeda dengan hanya karakter alfanumerik). status PY<nama karakter>Gunakan baris pertama , dan jangan ketik %LOCALAPPDATA%.
+
+## Apa yang harus disertakan dalam laporan akhir
+
+- Di mana menemukan model dan cara memulainya
+- Daftar gambar yang diambil (waktu pengambilan, jumlah pengulangan)
+- Hasil untuk setiap pedoman kelulusan (postur terkonfirmasi dan lokasi gambar konfirmasi)
+- Hasil 10 item fidelity PY dan perbedaannya terlihat di fidscale.py (berbeda poin dari gambar asli/gambar referensi)
+- Lembaran mata dan mulut: ide dan alasan terpilih, lokasi ide yang tidak dipilih
+- Nomor posisi bagian wajah (probe.mjs/eyeedge.py) dan letak gambar disusun 9 arah
+- PY verify <nama karakter>--hasil lengkap (jumlah FIX/WARN, sisa WARN dan alasannya, nomor di bagian terluar mata dan alis, hal-hal yang saya perhatikan dengan melihat 6 lembar)
+- Nilai yang diganti (char.json) untuk karakter ini dan item yang ditambahkan ke alat
+- Penilaian preferensi Anda (batas atas orientasi, denah lembar, desain rambut) dan cara mengembalikannya
+- Untuk setiap objek yang bergetar, jumlah puncak guncangan dan detik hingga berhenti (physstat.py). Tempat pemuaian pada dasar benda yang ditempel
+- Tempat yang tidak dapat diperbaiki atau tidak diperiksa
+- Tempat-tempat yang sulit dipahami atau kurang dalam petunjuk dan manual prosedur (Anda dapat memperbaikinya langsung di WORKFLOW.md)
+- Metode baru dan sukses (Tulis metode yang berhasil tidak hanya dalam bab di WORKFLOW.md, tetapi juga di bagan proses, instruksi ini, templat, dan panduan kelulusan, dan tulis alasan Anda melakukannya di KNOWHOW.md. Jika Anda hanya mencoba sesuatu, tulislah seperti itu)
+- Rekam pekerjaan Anda di partsgen/chars/<nama karakter>Tulis ke /CATATAN.md
+"`
+
+sampai pada titik ini
+
+---
+
+## Apa yang bisa dan tidak bisa didelegasikan dengan kalimat instruksi ini
+
+- **Ditugaskan**: Buatlah sebuah gambar, perbesar, cari posisinya, tempatkan salinan gambar yang bersih, buat lembaran pembeda menjadi bentuk kunci, tuliskan modelnya, periksa dengan melihat masing-masing bagian dan posisi berhentinya, periksa tahapan pergerakan dengan angka, catat waktu sebenarnya dan hitung guncangannya, perbesar dan lihat alas benda yang ditempel, bandingkan dengan gambar asli/gambar referensi, perbaiki segala kekasaran yang Anda temukan.
+- **Orang perlu melihat**: Apakah gambar referensi terlihat seperti karakternya? Pemilihan visual utama untuk rambut. Apakah lembaran mata dan mulutnya terlihat seperti karakternya (apakah terlihat palsu?). Apakah bagian yang dibersihkan sesuai dengan kesan lukisan aslinya? Sensasi gerakan (kecepatan berkedip, perubahan ekspresi wajah, goyangan rambut dan benda, gerakan mata, leher, mulut, kemiringan kepala saat diputar diagonal). Apakah benda yang bergetar terlihat seperti benda berat? Apakah benda yang menempel dapat terlihat menempel atau dilewati? Di sekitar mata saat melihat ke atas dan ke bawah. Apakah wajahmu lucu saat berbicara? Batasan orientasi dan preferensi warna. Seberapa baik sinkronisasi bibir dilakukan pada mikrofon.
+- **Perkiraan waktu yang diperlukan**: Pada metode sebelumnya, diperlukan waktu sekitar 2 jam untuk membuat 35 gambar, dari awal hingga selesai (memotret membutuhkan waktu sekitar 30 detik dalam 64 pose menggunakan metode saat ini). Metode yang ada saat ini meliputi langkah 5c (konfirmasi 8 lembar dan kunci) dan konfirmasi langkah 7 (memperbesar mata, langkah gerakan, dan posisi bagian wajah). **Saya tidak mengukur waktu berjalan. ** Jumlah penggunaan (berapa kali) pembuatan gambar juga diperlukan.
+- **Kelemahan yang diketahui**: `WORKFLOW.md"`Batas yang diketahui".
+
+Jika Anda memiliki mata sipit dan penilaian otomatis melampaui kelopak mata, gunakan eye_open_simple.opening di workflow/05_char_json.md untuk mengonfirmasi ulang rentang mata kiri dan kanan.

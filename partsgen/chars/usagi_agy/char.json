@@ -94,7 +94,7 @@
   "e": {"open": 0.39, "width": 0.91},
   "o": {"open": 0.6, "width": 0.58}
  },
- "talkDemo": "こんにちは、うさぎです。透過PNGのアンチグラビティだけで、つくってみたよ。うまく しゃべれてるかな。みてくれて、ありがとー。",
+ "talkDemo": "Halo, aku Kelinci. Dibuat hanya dengan PNG transparan dan Antigravity. Apakah aku bicara dengan baik? Terima kasih sudah menonton.",
  "extras": {
   "jobs": {
    "61": {"out": "61_key_eye1", "ref": {"name": "eye", "from": "01_base_nohair", "box": [1134, 1052, 1542, 1324], "pad": 0.0, "long": 1536, "bg": [255, 255, 255]}, "sheet": true},
@@ -166,7 +166,7 @@
   "physics": [
    {
     "id": "earL",
-    "label": "うさぎの耳（画面左）",
+    "label": "Telinga kelinci (kiri layar)",
     "preset": "lop_ear",
     "layers": ["うさ耳左"],
     "pivot": [0.878, 0.8],
@@ -181,7 +181,7 @@
    },
    {
     "id": "earR",
-    "label": "うさぎの耳（画面右）",
+    "label": "Telinga kelinci (kanan layar)",
     "preset": "lop_ear",
     "layers": ["うさ耳右"],
     "pivot": [0.111, 0.778],
@@ -196,13 +196,13 @@
    },
    {
     "id": "skirt",
-    "label": "スカート",
+    "label": "Rok",
     "preset": "skirt_outer",
     "layers": ["スカート"]
    },
    {
     "id": "petticoat",
-    "label": "ペチコート（白いフリル）",
+    "label": "Rok dalam (renda putih)",
     "preset": "skirt_petticoat",
     "layers": ["ペチコート"],
     "anchorY": 2092,
@@ -210,7 +210,7 @@
    },
    {
     "id": "bunny",
-    "label": "スカートのうさぎ",
+    "label": "Kelinci di rok",
     "preset": "charm",
     "parent": "skirt",
     "layers": ["うさぎ飾り"],
@@ -218,14 +218,14 @@
    },
    {
     "id": "bowChest",
-    "label": "胸のリボン",
+    "label": "Pita di dada",
     "preset": "ribbon",
     "layers": ["胸リボン"],
     "pivot": [0.5, 0.32]
    },
    {
     "id": "armL",
-    "label": "腕（画面左）",
+    "label": "Lengan (kiri layar)",
     "preset": "arm_upper",
     "layers": ["上腕左"],
     "at": [1062, 1461],
@@ -242,7 +242,7 @@
    },
    {
     "id": "armR",
-    "label": "腕（画面右）",
+    "label": "Lengan (kanan layar)",
     "preset": "arm_upper",
     "layers": ["上腕右"],
     "at": [1923.6, 1461],
@@ -259,7 +259,7 @@
    },
    {
     "id": "foreArmL",
-    "label": "前腕（画面左）",
+    "label": "Lengan bawah (kiri layar)",
     "preset": "arm_fore",
     "parent": "armL",
     "layers": ["前腕左"],
@@ -275,7 +275,7 @@
    },
    {
     "id": "foreArmR",
-    "label": "前腕（画面右）",
+    "label": "Lengan bawah (kanan layar)",
     "preset": "arm_fore",
     "parent": "armR",
     "layers": ["前腕右"],
@@ -291,7 +291,7 @@
    },
    {
     "id": "bowL",
-    "label": "袖のリボン（画面左）",
+    "label": "Pita lengan baju (kiri layar)",
     "preset": "ribbon",
     "parent": "armL",
     "layers": ["袖リボン左"],
@@ -299,7 +299,7 @@
    },
    {
     "id": "bowR",
-    "label": "袖のリボン（画面右）",
+    "label": "Pita lengan baju (kanan layar)",
     "preset": "ribbon",
     "parent": "armR",
     "layers": ["袖リボン右"],

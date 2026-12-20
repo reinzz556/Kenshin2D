@@ -1,37 +1,37 @@
-# 開発への参加 / Contributing
+# Ikut mengembangkan / Contributing
 
-> English follows the Japanese.
+> English follows the Indonesian.
 
-不具合の報告や改善の提案を歓迎します。個人で作っているプロジェクトのため、返事や取り込みは できる範囲で行います。
+Laporan masalah dan usulan perbaikan sangat diterima. Karena proyek ini dibuat oleh perorangan, balasan dan penggabungan dilakukan sejauh mampu.
 
 ## Issue
 
-- 不具合・キャラクター作りの相談・要望は、[Issue のテンプレート](https://github.com/sa2kiryo/Keshin2D-Unlimited/issues/new/choose) から書いてください（書いてほしいことは [SUPPORT.md](SUPPORT.md)）。
-- 脆弱性は公開の Issue に書かず、[SECURITY.md](SECURITY.md) の方法で報告してください。
+- Tulis masalah, konsultasi membuat karakter, atau permintaan lewat [templat Issue](https://github.com/sa2kiryo/Keshin2D-Unlimited/issues/new/choose) (hal yang perlu ditulis ada di [SUPPORT.md](SUPPORT.md)).
+- Jangan menulis kerentanan di Issue publik; laporkan dengan cara di [SECURITY.md](SECURITY.md).
 
 ## Pull Request
 
-大きな変更は、先に Issue で相談してください。小さな修正（誤字、文書の改善、明らかな不具合の修正）はそのまま送ってかまいません。
+Untuk perubahan besar, bahas dulu di Issue. Perbaikan kecil (salah ketik, perbaikan dokumen, perbaikan bug yang jelas) boleh langsung dikirim.
 
-送る前に確かめてほしいこと:
+Yang perlu dicek sebelum mengirim:
 
-- `python tools/check_repo.py` が全項目合格する（ファイルのそろい方・JSON・リンクなどの検査。標準ライブラリだけで動きます）。
-- ビューアやエンジン（`index.html`・`js/`）を変えたら、`node partsgen/tools/uicheck.mjs usagi <出力フォルダ>` が全部 ok になる（Node.js 22 以上と、Chrome か Edge が要ります。カメラは Chrome のテスト用の偽のカメラを使うので、カメラの無い PC でも確かめられます）。
-- エンジンの動きを変えたら、同梱のうさぎの見え方が、ねらった所のほか変わっていないことを、変える前とあとで撮って比べる（`partsgen/tools/regress.py` の `shoot` と `compare`。くわしくは `partsgen/WORKFLOW.md` の「回帰テスト」）。**キャラに依る名前・値は、エンジンと道具に書かず、モデルの設定（`char.json`）に書きます。**
-- `vendor/` の中は変えない（同梱した外部の物。チェックサムと合わなくなります）。
-- 文書を変えたら、`README.md` と `README.en.md` の両方をそろえる。英語が難しければ、日本語だけで送ってもかまいません。
+- `python tools/check_repo.py` lolos semua pemeriksaan (kelengkapan file, JSON, tautan, dll. Cukup pustaka standar).
+- Kalau viewer atau mesin (`index.html`, `js/`) diubah, `node partsgen/tools/uicheck.mjs usagi <folder keluaran>` semuanya ok (perlu Node.js 22 atau lebih baru dan Chrome atau Edge. Kamera memakai kamera palsu uji Chrome, jadi bisa dicek di PC tanpa kamera).
+- Kalau gerakan mesin diubah, gambar Kelinci bawaan sebelum dan sesudah perubahan lalu bandingkan, untuk memastikan tampilannya tidak berubah selain di bagian yang dimaksud (`shoot` dan `compare` di `partsgen/tools/regress.py`. Rincian di "Regresi" pada `partsgen/WORKFLOW.md`). **Nama dan nilai khusus karakter tidak ditulis di mesin atau alat, tetapi di pengaturan model (`char.json`).**
+- Jangan mengubah isi `vendor/` (file pihak ketiga yang dibundel. Checksum tidak cocok lagi).
+- Kalau dokumen diubah, selaraskan `README.md` dan `README.en.md`. Kalau kesulitan bahasa Inggris, mengirim dengan bahasa Indonesia saja juga boleh.
 
-細かい決まりと落とし穴は [AGENTS.md](../AGENTS.md) にあります。キャラを作る道具（`partsgen/tools/`）の変更は、作者の手元で、同梱のモデルを書き出し直して確かめます（元の絵と、描かせた絵が要るため）。
+Aturan rinci dan jebakannya ada di [AGENTS.md](../AGENTS.md). Perubahan alat pembuat karakter (`partsgen/tools/`) dicek oleh pembuatnya dengan mengekspor ulang model bawaan (perlu gambar asli dan gambar hasil pembuatan).
 
-## モデルと画像について
+## Tentang model dan gambar
 
-- **新しいキャラクター（モデル）を足す Pull Request は、受け付けていません。** 自分のキャラクターは、自分の手元や、自分のリポジトリで楽しんでください。
-- **同梱のモデル（うさぎ）の絵を変える Pull Request も、受け付けていません。**
-- 不具合の説明のためにスクリーンショットを添えるのはかまいません。他人のキャラクターや、使ってよいか分からない画像は含めないでください。
+- **Pull Request yang menambah karakter (model) baru tidak diterima.** Nikmati karakter sendiri di komputer sendiri atau di repositori sendiri.
+- **Pull Request yang mengubah gambar model bawaan (Kelinci) juga tidak diterima.**
+- Tangkapan layar untuk menjelaskan masalah boleh dilampirkan. Jangan sertakan karakter orang lain atau gambar yang belum jelas boleh dibagikan.
 
-## ライセンス
+## Lisensi
 
-送ってもらったコード・スクリプト・文書は、このリポジトリと同じ [MIT License](../LICENSE) で公開されます。
+Kode, skrip, dan dokumen yang Anda kirim dipublikasikan dengan [MIT License](../LICENSE) yang sama dengan repositori ini.
 
 ---
 
@@ -54,7 +54,7 @@ Before sending:
 - If you changed the viewer or the engine (`index.html`, `js/`), `node partsgen/tools/uicheck.mjs usagi <output folder>` reports all ok (needs Node.js 22+ and Chrome or Edge; the camera checks use Chrome's fake test camera, so no camera is needed).
 - If you changed how the engine moves things, shoot the bundled usagi before and after and compare them (`shoot` and `compare` in `partsgen/tools/regress.py`). **Character-specific names and values go in the model settings (`char.json`), not in the engine or the tools.**
 - Nothing under `vendor/` is changed (bundled third-party files with checksums).
-- Documentation changes keep `README.md` and `README.en.md` in step. If you cannot write Japanese, English only is fine.
+- Documentation changes keep `README.md` and `README.en.md` in step. If you cannot write Indonesian or Japanese, English only is fine.
 
 Detailed rules and pitfalls are in [AGENTS.md](../AGENTS.md) (Japanese). Changes to the character tools in `partsgen/tools/` are verified by the author, who re-exports the bundled models (that needs the source images, which are not in the repository).
 

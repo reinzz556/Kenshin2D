@@ -1,15 +1,14 @@
 # -*- coding: utf-8 -*-
 """align.py <基準の絵> <描かせた絵> [x0 y0 x1 y1 ...]
 
-描かせた絵が、基準の絵から、どれだけずれているかを測る（同じ大きさの 2 枚。例: 00_base.png と 01_base_nohair.png）。
-  x0 y0 x1 y1: 比べる範囲（その絵の画素。体・顔など、両方の絵に同じ物が写っている範囲）。4 つずつ、いくつでも書ける
-  例: align.py 00_base.png 01_base_nohair.png 380 700 640 900
-出る値: shift dx・dy（ずれの画素。0.5 以内が目安）、resp（合い方の確かさ。1 に近いほど確か）、diff（色の差）。
-範囲を書かなければ、大きさと、不透明度の分布だけを出す。
-"""
+Ukur seberapa jauh gambar yang Anda gambar menyimpang dari gambar standar (dua gambar berukuran sama, misalnya: 00_base.png dan 01_base_nohair.png).
+  x0 y0 x1 y1: Rentang perbandingan (piksel gambar; rentang di mana objek yang sama dipantulkan di kedua gambar, misalnya tubuh atau wajah). Anda dapat menulis sebanyak yang Anda suka, masing-masing 4.
+  Contoh: align.py 00_base.png 01_base_nohair.png 380 700 640 900
+Nilai keluaran: shift dx・dy (deviasi piksel; bidik dalam 0,5), resp (kepastian kecocokan; mendekati 1, lebih pasti), diff (perbedaan warna).
+Jika Anda tidak menulis rentangnya, hanya distribusi ukuran dan opacity yang akan ditampilkan."""
 import sys, os, numpy as np, cv2
 
-for _f in (sys.stdout, sys.stderr):          # 出力は UTF-8（OS の文字コードのままだと、日本語の Windows 以外で、日本語の表示で止まる）
+for _f in (sys.stdout, sys.stderr):          # Outputnya adalah UTF-8 (jika kode karakter OS digunakan, tampilan akan berhenti dalam bahasa Jepang di Windows non-Jepang)
     try:
         _f.reconfigure(encoding="utf-8")
     except (AttributeError, ValueError):

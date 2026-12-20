@@ -1,46 +1,46 @@
-添付した 2 枚の見本のうち：
-- `mouth.png`（横 3:縦 2）は、このキャラクターの顔の鼻の下からあご先・チョーカーの上端までを拡大した**構図・位置・肌色・あごの輪郭の基準画像**です。
-- `src_face.png` は、同じキャラクターの元イラストの顔です（黒髪＋緑/金メッシュ、猫耳、ダウナーでクールな切れ長の黄金色の目を持つ美少年・イケメンイラストの絵柄と繊細な線の基準。**描く構図は `src_face.png` ではなく、必ず `mouth.png` と同じ「鼻の下〜あご先」のアップにしてください**）。
+Dari dua sampel terlampir:
+- `mouth.png` (lebar 3:vertikal 2) adalah gambar referensi wajah karakter ini mulai dari bagian bawah hidung hingga ujung dagu dan bagian atas choker.
+- `src_face.png` adalah wajah dari ilustrasi asli dengan karakter yang sama (rambut hitam + jaring hijau/emas, telinga kucing, bulu bawah, dan celah mata emas yang keren. Desain dan garis halus ilustrasinya standar. **Pastikan komposisi yang Anda gambar bukan `src_face.png`, melainkan close-up dari ``bagian bawah hidung hingga ujung dagu'' yang sama dengan `mouth.png`**).
 
-画像生成ツール（image generation）を使って、次の絵を 1 枚だけ描き、作業フォルダに {OUT}.png という名前で保存してください。
+Gunakan alat pembuat gambar untuk menggambar gambar berikut dan simpan sebagai {OUT}.png di folder kerja Anda.
 
-## 描く絵: {OUT}（同じ口の、表情用差分シート。横長 3:2、1536×1024。縦 3 × 横 3 の 9 コマ）
+## Gambar yang akan digambar: {OUT} (Lembar perbedaan untuk ekspresi wajah mulut yang sama. Horizontal 3:2, 1536 x 1024. 9 bingkai 3 vertikal x 3 horizontal)
 
-現代のハイクオリティなアニメイラスト・男性 Live2D VTuber のような、**ダウナーで色気のある黒猫系美少年・イケメンの口元**の表情差分シートです。
-9 コマすべてが、`src_face.png` と同じ絵師が同じ繊細なペン設定で描いた、同じキャラクターの口に見えることが最重要です。
+Ini adalah lembar perbedaan ekspresi wajah dari ilustrasi anime modern berkualitas tinggi, VTuber Live2D laki-laki, dan mulut anak laki-laki tampan seperti kucing hitam dengan daya tarik rendah dan seks**.
+Yang terpenting, kesembilan panel tersebut terlihat seperti mulut karakter yang sama, digambar oleh seniman yang sama dengan `src_face.png`, menggunakan pengaturan pena halus yang sama.
 
-## 全部のコマに共通の「繊細な黒猫系美少年・イケメンの口」ルール（絶対厳守）
+## Aturan “Anak laki-laki cantik/pria tampan seperti kucing hitam halus” berlaku umum di semua panel (benar-benar dipatuhi)
 
-1. **繊細な線画（太い黒枠・カートゥーン風の囲み線を絶対禁止）**:
-   - 線の色は真っ黒ベタではなく、落ち着いた**濃いチャコールブラウン〜ダークワイン系（RGB 55,35,40 前後）の繊細で強弱（入り抜き）のある細い線**にします。
-   - 上唇の線は細くシャープで美しい抑揚があり、下唇の輪郭線は上唇よりさらに細く繊細に描き、口角の端まで途切れず滑らかにつなげます（下唇の下に浮いた影の点や線は描かない。口紅・リップの塗りもしない）。
-2. **自然でスマートなシルエット（四角い箱・板ガム歯・猫口 ω・チェシャ猫ツノ跳ねを絶対禁止）**:
-   - `mouth.png` の閉じた口の幅を基準（1.0）として、表情の口でも **1.10〜1.35 倍** のスマートで気品のあるサイズ感に収めます。
-   - 上唇の中央の高さは全 9 コマでコマ 1 とほぼ同じ位置にそろえます。
-3. **上品な口内と、さりげない八重歯のルール**:
-   - 歯が見えるコマ（コマ 4 `grin`・コマ 5 `tri`・コマ 7 `smug`・コマ 8 `clench`）では、**真っ白な板ガムや絆創膏に絶対にしないでください**。影になじむ落ち着いたオフホワイトの自然な歯にし、左右の口角の奥に暗い赤茶の影を入れて立体感を出します。
-   - **コマ 4（`grin`）・コマ 5（`tri`）・コマ 7（`smug`）**では、黒猫系美少年らしく**画面右側にさりげない小さな八重歯（犬歯）を 1 本だけ上品にのぞかせます**（ドラキュラ風の巨大な 2 本牙やスタンプ風にしない）。**コマ 8（`clench`）は八重歯なし**のシリアスな食いしばり。
+1. **Gambar garis halus (bingkai hitam tebal dan garis sekeliling bergaya kartun dilarang keras)**:
+- Warna garis tidak boleh hitam pekat, tetapi warna tenang ** coklat arang tua hingga warna anggur gelap (sekitar RGB 55, 35, 40), garis tipis** dengan kekuatan dan kelemahan halus (bukaan dan bukaan)**.
+- Garis bibir atas harus tipis dan tajam dengan intonasi yang indah, dan garis bibir bawah harus digambar lebih tipis dan halus daripada bibir atas, dan harus terhubung dengan mulus ke sudut mulut tanpa gangguan (jangan menggambar titik atau garis bayangan mengambang di bawah bibir bawah. Jangan mengaplikasikan lipstik atau lipstik).
+2. **Siluet alami dan cerdas (Dilarang keras menggunakan kotak persegi, gigi gusi, mulut kucing, dan tanduk kucing Cheshire)**:
+- Berdasarkan lebar mulut tertutup `mouth.png` (1,0), bahkan mulut bagian depan pun **1,10 hingga 1,35 kali** cerdas dan elegan.
+- Ketinggian bagian tengah bibir atas harus kira-kira sama dengan bingkai 1 untuk seluruh 9 bingkai.
+3. **Peraturan untuk mulut yang elegan dan gigi ganda yang tersembunyi**:
+- Untuk bingkai yang memperlihatkan gigi (bingkai 4 `grin`, bingkai 5 `tri`, bingkai 7 `smug`, bingkai 8 `clench`), **Jangan sekali-kali menggunakan karet atau perban berwarna putih bersih**. Kami akan memberi gigi Anda warna putih pucat yang alami dan menenangkan yang menyatu dengan bayangan, dan menambahkan bayangan coklat kemerahan gelap ke kedalaman sudut kiri dan kanan mulut Anda untuk menciptakan efek tiga dimensi.
+- **Dalam frame 4 (`grin`), frame 5 (`tri`), dan frame 7 (`smug`)**, dia tampak seperti anak laki-laki tampan seperti kucing hitam**Hanya satu gigi ganda kecil (gigi taring) yang terlihat elegan di sisi kanan layar** (jangan membuatnya terlihat seperti dua taring besar atau cap Dracula). **Koma 8 (`clench`) adalah pengepalan serius tanpa gigi ganda**.
 
-## コマの並び（左上から右へ、上の段から下の段へ）
+## Susunan bingkai (kiri atas ke kanan, baris atas ke baris bawah)
 
-- コマ 1（上段・左）: **閉じた口（クールな無表情）**。位置と幅は `mouth.png` に合わせ、`src_face.png` の繊細な 1 本線に整える。
-- コマ 2（上段・中）: **余裕のある、クールで優しい閉じた微笑み（`smile`）**。横幅はコマ 1 の **1.15〜1.25 倍**。猫口（ω）や深い U 字にせず、中央はコマ 1 と同じ高さで繊細になめらかな 1 本の線、両端の口角だけがわずかにスッと上へほころぶ涼しい美少年の薄笑い。歯なし。
-- コマ 3（上段・右）: **控えめな迷い・困りの閉じた口（`wavy`）**。横幅はコマ 1 の **1.05〜1.15 倍**。繊細な 1 本の線の中央がわずかにたわんだ控えめな表情。歯なし。
-- コマ 4（中段・左）: **やんちゃで色気のある黒猫系イタズラ笑い・歯見せニッ（`grin`）**。横幅はコマ 1 の **1.22〜1.34 倍**、縦の高さはコマ 1 の横幅の **28〜36% ほど**。細くシャープな美しい曲線の中で、上下の自然なオフホワイトの歯を軽く噛み合わせ、画面右側にさりげない小さな八重歯 1 本がのぞく（口角の奥に暗い影。板ガム禁止）。
-- コマ 5（中段・中）: **楽しく不敵に笑う、上品な開き笑い（`tri`）**。横幅はコマ 1 の **1.22〜1.34 倍**、縦の開きは横幅の **40〜48% ほど**。正三角形（▽）にせず、上唇はしなやかに上がり下唇はなだらかなカーブ。上唇の奥に自然なオフホワイトの上の歯と画面右側にさりげない小さな八重歯 1 本、暗いワイン色の口内と控えめな舌。
-- コマ 6（中段・右）: **クールな小さい驚き（「おっ」「えっ」）（`round`）**。横幅はコマ 1 の **0.52〜0.64 倍**、縦の開きはコマ 1 の横幅の **34〜42% ほど**。整った上品な小楕円。歯なし。
-- コマ 7（下段・左）: **色気と余裕のある、生意気な片側ニヤリ口（`smug`）**。横幅はコマ 1 の **1.20〜1.32 倍**、縦の開きはコマ 1 の横幅の **26〜34% ほど**。画面右側の口角を斜め上へスッと色気ある角度で引き上げ、左側はほぼ水平。上唇の奥から自然なオフホワイトの上の歯と、上げた右側の奥にさりげない小さな八重歯 1 本がチラッとのぞく不敵な笑み。
-- コマ 8（下段・中）: **シリアスな睨み・食いしばり口（怒り・本気）（`clench`）**。横幅はコマ 1 の **1.12〜1.24 倍**、縦の開きはコマ 1 の横幅の **26〜34% ほど**。上唇の中央をわずかに引き上げて力み、両端の口角はわずかに下げた緊張感のあるシャープな形。影になじむオフホワイトの歯を噛みしめ、口角の奥に暗い影（八重歯なし・板ガム禁止）。
-- コマ 9（下段・右）: **クールな呆れ・冷めた驚きの控えめな開き（`square`）**。横幅はコマ 1 の **0.95〜1.08 倍**、縦の開きはコマ 1 の横幅の **28〜36% ほど**。口角がわずかに下がりぎみで力の抜けたダウナーな開き。歯なし。
+- Bingkai 1 (baris atas, kiri): **Mulut tertutup (ekspresi dingin tanpa ekspresi)**. Sesuaikan posisi dan lebar menjadi `mouth.png`, dan atur menjadi satu baris halus `src_face.png`.
+- Bingkai 2 (atas/tengah): **Senyuman tertutup yang santai, sejuk, dan lembut (`smile`)**. Lebarnya **1,15 hingga 1,25 kali** dari bingkai 1. Alih-alih berupa mulut kucing (ω) atau bentuk U dalam, bagian tengahnya berupa garis halus halus setinggi panel 1, dan hanya sudut mulut yang melengkung ke atas di kedua ujungnya, senyuman dingin seorang anak laki-laki tampan. Tidak ada gigi.
+- Panel 3 (atas, kanan): **Mulut tertutup karena keraguan dan masalah (`wavy`)**. Lebarnya **1,05 hingga 1,15 kali** dari bingkai 1. Satu garis halus dengan bagian tengah agak melengkung memberikan tampilan sederhana. Tidak ada gigi.
+- Panel 4 (barisan tengah, kiri): **Kucing hitam nakal dan seksi dengan senyum nakal dan seringai lebar (`grin`)**. Lebarnya **1,22~1,34 kali** dari bingkai 1, dan tinggi vertikal sekitar **28~36%** dari lebar bingkai 1. Pada lekukan yang tipis, tajam, dan indah, gigi putih pucat alami atas dan bawah saling bertautan tipis, dan satu gigi ganda kecil terlihat mengintip di sisi kanan layar (bayangan gelap di belakang sudut mulut. Permen karet tidak diperbolehkan).
+- Bingkai 5 (tengah/tengah): **Tawa yang menyenangkan dan tak kenal takut, tawa pembuka yang elegan (`tri`)**. Lebarnya **1,22~1,34 kali** dari bingkai 1, dan penyebaran vertikalnya sekitar **40~48%** lebarnya. Alih-alih menjadikannya segitiga sama sisi (▽), bibir atas terangkat lentur dan bibir bawah melengkung lembut. Gigi atas berwarna putih pucat alami di bagian belakang bibir atas, satu gigi ganda kecil di sisi kanan layar, mulut berwarna anggur gelap, dan lidah sederhana.
+- Panel 6 (barisan tengah/kanan): **Kejutan kecil yang keren ("oh" "huh") (`round`)**. Lebarnya **0,52~0,64 kali** dari bingkai 1, dan penyebaran vertikalnya sekitar **34~42%** dari lebar bingkai 1. Bentuk oval kecil yang rapi dan elegan. Tidak ada gigi.
+- Panel 7 (bawah/kiri): **Seringai satu sisi yang seksi dan murah hati (`smug`)**. Lebarnya **1,20~1,32 kali** dari bingkai 1, dan penyebaran vertikal sekitar **26~34%** dari lebar bingkai 1. Sudut mulut di sisi kanan layar ditarik ke atas secara diagonal dengan sudut yang menarik, dan sisi kiri hampir horizontal. Senyuman tak kenal takut dengan gigi atas berwarna putih pucat menyembul dari balik bibir atasnya dan gigi ganda kecil menyembul dari balik sisi kanannya yang terangkat.
+- Panel 8 (bawah/tengah): **Silau serius/mulut terkatup (marah/serius) (`clench`)**. Lebarnya **1,12~1,24 kali** dari bingkai 1, dan penyebaran vertikal sekitar **26~34%** dari lebar bingkai 1. Bagian tengah bibir atas sedikit ditarik ke atas, dan sudut mulut sedikit diturunkan, menciptakan bentuk tajam dengan rasa tegang. Dia mengatupkan giginya yang putih pucat yang menyatu dengan bayangan, dan ada bayangan gelap di bagian belakang sudut mulutnya (tidak boleh ada gigi ganda, tidak boleh mengunyah permen karet).
+- Bingkai 9 (bawah/kanan): **Pembukaan sederhana dari kejutan keren/kejutan dingin (`square`)**. Lebarnya **0,95~1,08 kali** dari bingkai 1, dan penyebaran vertikalnya sekitar **28~36%** dari lebar bingkai 1. Sudut mulut sedikit menggantung ke bawah, menciptakan tampilan lemah dan menunduk. Tidak ada gigi.
 
-変えないもの: `mouth.png` の鼻の点、あごの輪郭線、首の影、チョーカーの上端、肌の色、絵の範囲と大きさ。口だけがコマごとに違います。
+Hal-hal yang tidak akan saya ubah: titik hidung `mouth.png`, garis rahang, bayangan leher, bagian atas kalung, warna kulit, rentang dan ukuran gambar. Hanya mulutnya yang berbeda untuk setiap frame.
 
-## 決まり
+## Aturan
 
-1. 必ず画像生成ツール（image generation）で描いてください。
-2. コマは縦 3 × 横 3 の同じ大きさの 9 コマ。コマの間に枠線・余白・文字・番号を入れないでください。
-3. どのコマも `mouth.png` とまったく同じ構図・範囲・大きさ。
-4. 背景・透過は気にしなくてかまいません（`mouth.png` のまま）。
-5. 描くのは 1 回だけです。
+1. Pastikan untuk menggambar menggunakan alat pembuat gambar.
+2. Ada 9 buah dengan ukuran yang sama, 3 vertikal x 3 horizontal. Harap jangan meletakkan bingkai, margin, karakter, atau angka di antara bingkai.
+3. Semua frame memiliki komposisi, rentang, dan ukuran yang sama persis dengan `mouth.png`.
+4. Anda tidak perlu khawatir tentang latar belakang/transparansi (biarkan `mouth.png`).
+5. Hanya menggambar sekali.
 
-最後に、保存したファイルの場所を 1〜2 行で報告してください。ほかのファイルは作らないでください。
+Terakhir, laporkan lokasi file yang disimpan dalam satu atau dua baris. Tolong jangan membuat file lain.

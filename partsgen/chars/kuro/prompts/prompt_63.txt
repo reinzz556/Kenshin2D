@@ -1,42 +1,42 @@
-添付した 2 枚の見本のうち：
-- `eye.png`（横 3:縦 2）は、このキャラクターの片目（画面左の目）のまわりを拡大した**構図・位置・輪郭線・眉・鼻の点・肌色の基準画像**です。
-- `src_face.png` は、同じキャラクターの元イラストの顔です（黒髪＋緑/金メッシュ、猫耳、ダウナーでクールな切れ長の黄金色の目を持つ美少年・イケメンイラストの絵柄と繊細な線の基準。**描く構図は `src_face.png` ではなく、必ず `eye.png` と同じ片目のアップにしてください**）。
+Dari dua sampel terlampir:
+- `eye.png` (lebar 3:vertikal 2) adalah gambar referensi** komposisi, posisi, outline, alis, titik hidung, dan warna kulit** yang diperbesar di sekitar satu mata (mata di sisi kiri layar) karakter ini.
+- `src_face.png` adalah wajah dari ilustrasi asli dengan karakter yang sama (rambut hitam + jaring hijau/emas, telinga kucing, bulu bawah, celah mata emas yang keren, dan desain serta garis halus dari ilustrasi anak laki-laki tampan. **Pastikan untuk menggambar satu mata dari dekat, bukan `src_face.png`, tetapi sama dengan `eye.png`**).
 
-画像生成ツール（image generation）を使って、次の絵を 1 枚だけ描き、作業フォルダに {OUT}.png という名前で保存してください。
+Gunakan alat pembuat gambar untuk menggambar gambar berikut dan simpan sebagai {OUT}.png di folder kerja Anda.
 
-## 描く絵: {OUT}（同じ目の「まぶたとまつげ」の差分シート 2。横長 3:2、1536×1024。縦 2 × 横 2 の 4 コマ）
+## Gambar yang akan digambar: {OUT} (Lembar selisih 2 "kelopak mata dan bulu mata" dari mata yang sama. Horizontal 3:2, 1536 x 1024. 4 bingkai 2 vertikal x 2 horizontal)
 
-Live2D のような 2D アバターの「目のキーフォーム」を作るためのシートです。瞳は別のパーツとして後から重ねるので、**このシートには瞳を描きません**。
-どのコマも、**瞳（虹彩・瞳孔・瞳の光）は描かず、目の開いている所は、色味のない真っ白な白目だけ**にします。
+Ini adalah lembar untuk membuat "bentuk kunci mata" dari avatar 2D seperti Live2D. Mata adalah bagian yang terpisah dan nantinya akan berlapis-lapis, jadi **Saya tidak akan menggambar mata pada lembar ini**.
+Di setiap bingkai, jangan menggambar pupil (iris, pupil, atau cahaya pupil), dan satu-satunya area di mana mata terbuka adalah bagian putih mata yang putih bersih.
 
-## `src_face.png` に合わせる重要ルール（現行 `eye.png` の粗を直す）
+## Aturan penting untuk mencocokkan `src_face.png` (memperbaiki kekasaran `eye.png` saat ini)
 
-1. **下まつげの赤い滲み・ピンクのギザギザを完全になくす**:
-   - `eye.png` に写っている下まつげの赤い滲み・ピンク色のぼかしは**描かないでください**。
-   - `src_face.png` と同じように、下まぶたは**細くすっきりした黒〜ダークグレーの繊細な 1 本の線**と、目尻側にごく繊細で控えめな短い黒の下まつげ数本だけにします。
-2. **シャープで洗練されたダウナー美少年の切れ長まつげ**:
-   - 上まつげを太く重いベタ棒にせず、`src_face.png` のような**切れ長でシャープ、目尻（画面左側）へスッと鋭く抜ける美しい黒のアイライン**にします。
-   - 二重の線は、上まつげのすぐ上に**細く繊細な黒〜濃い灰茶の 1 本線**で描きます。
-3. **共通制約**:
-   - ぎゅっと閉じた目（コマ 4）では、閉じたまつげの帯の下によけいな点・とげ・影のかたまりを残しません。
-   - 顔の輪郭線・眉・鼻の点・肌の色は、`eye.png` とまったく同じ位置・大きさに保ちます。
+1. **Menghilangkan sepenuhnya noda merah dan bergerigi merah muda pada bulu mata bagian bawah**:
+- **Tolong jangan menggambar** blur merah dan blur merah muda pada bulu mata bagian bawah yang ditunjukkan pada `eye.png`.
+- Sama seperti `src_face.png`, untuk kelopak mata bawah, gunakan hanya satu garis halus tipis berwarna hitam bersih hingga abu-abu tua** dan beberapa bulu mata bawah hitam pendek yang sangat halus dan halus di sudut luar mata.
+2. **Bulu mata panjang anak laki-laki cantik yang tajam dan anggun**:
+- Daripada membuat bulu mata bagian atas Anda menjadi garis padat yang tebal dan tebal, buatlah eyeliner hitam cantik seperti `src_face.png` yang panjang dan tajam, serta lurus ke sudut luar mata (di sisi kiri layar).
+- Garis ganda digambar dengan garis tipis berwarna hitam halus hingga abu-abu tua tepat di atas bulu mata bagian atas.
+3. **Kendala umum**:
+- Mata tertutup rapat (panel 4) tidak meninggalkan bercak, duri, atau gumpalan bayangan di bawah pita bulu mata yang tertutup.
+- Jaga agar garis wajah, alis, titik hidung, dan warna kulit sama persis dengan posisi dan ukuran `eye.png`.
 
-## コマの並び（縦 2 × 横 2）
+## Susunan bingkai (2 vertikal x 2 horizontal)
 
-- コマ 1（上段・左）: 開いた目（白目だけ、瞳なし）。`eye.png` と同じ位置・大きさの開いた目を、`src_face.png` の洗練された切れ長シャープな黒まつげ・赤い滲みのないすっきりした下まぶたで清書。
-- コマ 2（上段・右）: ジト目（クールでダウナーな半目）。上まぶたが開きの半分まで下り、上まつげの下のふちがすっと水平に近い鋭い線。白い開きは高さ 5 割。下まぶたは動かない。
-- コマ 3（下段・左）: にらむ目（鋭い怒り・シリアス）。上まぶたの目頭側（画面右側）が大きく下がり、目尻側（画面左側）は高い鋭いつり目。開きは目尻側 9 割・目頭側 6 割。下まぶたは動かない。
-- コマ 4（下段・右）: ぎゅっと強く閉じた目（白目なし）。上まつげと同じ太さ・色のシャープな 1 本の帯が、目尻側が高く目頭側へ斜めに下がる形（折れ曲がらない 1 本の帯）。下に赤い滲みやゴミを残さない。
+- Bingkai 1 (baris atas, kiri): Mata terbuka (bagian putih saja, tidak ada pupil). Mata dibuka dengan posisi dan ukuran yang sama dengan `eye.png`, dan digunakan bulu mata hitam `src_face.png` yang canggih, panjang, dan tajam serta kelopak mata bawah yang bersih tanpa noda merah.
+- Bingkai 2 (baris atas, kanan): Mata melirik (dingin, setengah mata bagian bawah). Kelopak mata atas terletak setengah ke bawah, dan tepi bawah bulu mata atas berbentuk garis tajam hampir horizontal. Pembukaan putih tingginya 50%. Kelopak mata bagian bawah tidak bergerak.
+- Panel 3 (bawah/kiri): Menatap mata (marah tajam/serius). Sudut dalam kelopak mata atas (di sisi kanan layar) terkulai, dan sudut luar kelopak mata (di sisi kiri layar) tinggi dan lancip. Bukaannya 90% pada sudut luar mata dan 60% pada sudut dalam. Kelopak mata bagian bawah tidak bergerak.
+- Bingkai 4 (bawah, kanan): Mata tertutup rapat (tidak ada bagian putihnya). Pita tunggal yang tajam dengan ketebalan dan warna yang sama dengan bulu mata bagian atas terletak tinggi di sudut luar mata dan menukik secara diagonal ke arah sudut dalam mata (pita tunggal yang tidak menekuk). Tidak ada noda merah atau kotoran yang tertinggal di bawahnya.
 
-変えないもの: 顔の輪郭線、眉、鼻の点、肌の色、絵の範囲と大きさ、目頭と目尻の基準位置。
+Hal-hal yang tidak berubah: kontur wajah, alis, titik hidung, warna kulit, rentang dan ukuran gambar, referensi posisi sudut dalam dan luar mata.
 
-## 決まり
+## Aturan
 
-1. 必ず画像生成ツール（image generation）で描いてください。
-2. コマは縦 2 × 横 2 の同じ大きさの 4 コマ。コマの間に枠線・余白・文字・番号を入れないでください。
-3. どのコマも `eye.png` とまったく同じ構図・範囲です（1 コマは `eye.png` を縦横半分に縮めた大きさ）。
-4. どのコマにも瞳（虹彩・瞳孔・光）を描かないでください。
-5. 背景・透過は気にしなくてかまいません（`eye.png` のまま）。
-6. 描くのは 1 回だけです。
+1. Pastikan untuk menggambar menggunakan alat pembuat gambar.
+2. Terdapat 4 bingkai dengan ukuran yang sama, 2 vertikal x 2 horizontal. Harap jangan meletakkan bingkai, margin, karakter, atau angka di antara bingkai.
+3. Semua frame memiliki komposisi dan luas yang sama persis dengan `eye.png` (satu frame berukuran `eye.png` diperkecil menjadi setengah secara vertikal dan horizontal).
+4. Mohon jangan menggambar mata (iris, pupil, cahaya) pada panel mana pun.
+5. Anda tidak perlu khawatir tentang latar belakang/transparansi (biarkan `eye.png`).
+6. Hanya menggambar sekali.
 
-最後に、保存したファイルの場所を 1〜2 行で報告してください。ほかのファイルは作らないでください。
+Terakhir, laporkan lokasi file yang disimpan dalam satu atau dua baris. Tolong jangan membuat file lain.

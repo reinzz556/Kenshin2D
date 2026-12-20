@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
-# build2.py の段階: 追加で描かせて置いた絵（extras.layers）
-# build2.py が、ほかの段階と同じ名前の場所（globals）で、順に実行する（ここだけで単独には動かない）。
-# もとは build2.py の 1262〜1413 行目（Unlimited のリファクタリングの段階 1 で、書き方を変えずに分けた）
+# tahap build2.py: Gambar tambahan (lapisan ekstra)
+# build2.py dijalankan secara berurutan di lokasi bernama sama (global) dengan tahapan lainnya (tidak berjalan secara independen di sini).
+# Awalnya baris 1262 hingga 1413 dari build2.py (dipisahkan pada tahap 1 dari refactoring Tanpa Batas tanpa mengubah gaya penulisan)
 
-# ---------- 揺れ物など、追加で描かせて置いた絵（char.json の extras.layers。絵は pipeline.py place が <名前>_placed.png にしたもの）
-#   {"name": レイヤー名, "job": 番号, "replace": 置き換えるレイヤー名, "path": パス（省略で、置き換えるレイヤーと同じ）}
-#   同じ replace を持つものを、書いた順（下から上）に、置き換えるレイヤーの場所へ入れる。絵が 1 枚でも足りなければ、その組は置き換えない
+# ---------- Gambar tambahan seperti objek yang bergetar (lapisan tambahan char.json. Gambar dibuat oleh pipeline.py tempatkan sebagai <名前>_placed.png)
+# {"nama": nama lapisan, "pekerjaan": nomor, "ganti": nama lapisan yang akan diganti, "jalur": jalur (sama dengan lapisan yang akan diganti jika dihilangkan)}
+# Tempatkan item dengan penggantian yang sama sesuai urutan penulisannya (dari bawah ke atas) pada lapisan yang ingin Anda ganti. Jika satu gambar saja hilang, set tersebut tidak akan diganti.
 EXTRAS = CHAR.get("extras") or {}
 EXTRA_NAMES = set()
 
@@ -25,11 +25,11 @@ if os.environ.get("EXTRAS_DIR"):
         if e_.get("replace"):
             groups.setdefault(e_["replace"], []).append(e_)
     for rep_, es_ in groups.items():
-        # extras.jobs に、まだその番号が無いとき（"dump": true で、見本のもとだけ先に書き出すとき）は、絵が無い物として扱う（止まらない）
+        # Jika extras.jobs belum memiliki nomor tersebut (ketika "dump": true dan hanya sampel yang diekspor terlebih dahulu), diperlakukan seolah-olah tidak ada gambar (tidak berhenti)
         files_ = [os.path.join(os.environ["EXTRAS_DIR"], (EXTRAS.get("jobs", {}).get(e_["job"]) or {}).get("out", "_no_job_%s" % e_["job"]) + "_placed.png") for e_ in es_]
         names_ = [n_ for n_, *_ in spec]
-        # "dump": 置き換える前のレイヤーを、3 倍の絵と同じ大きさで作業フォルダへ書き出す（_orig_<番号>_3x.png）。
-        # 見本にするため。もとの絵には別のレイヤーの物（体の絵の首など）が入っていて、それを見本にすると、描かせた絵にも入ってしまう
+        # "dump": Ekspor lapisan sebelum penggantian ke folder kerja dengan ukuran yang sama dengan gambar tiga kali (_orig_<番号>_3x.png).
+        # Untuk membuat sampel. Gambar asli berisi benda-benda di lapisan lain (seperti gambar leher di badan), dan jika Anda menggunakannya sebagai sampel, gambar itu juga akan disertakan dalam gambar yang Anda gambar.
         for e_ in es_:
             if e_.get("dump") and rep_ in names_ and spec[names_.index(rep_)][2] is not None and e_["name"] not in EXTRA_NAMES:
                 cv2.imwrite(os.path.join(os.environ["EXTRAS_DIR"], "_orig_%s_3x.png" % e_["job"]), rgba(*spec[names_.index(rep_)][2]))
@@ -45,14 +45,14 @@ if os.environ.get("EXTRAS_DIR"):
             a_[a_ < 0.03] = 0
             a_ = clip_x_(a_, e_)
             if rep_ == "シャツ":
-                r_, a_ = cut_neck_slivers(r_, a_, e_["name"])  # 体を描き直させた絵にも、首の線の切れ端が写って残る（char.json の neck_clean）
+                r_, a_ = cut_neck_slivers(r_, a_, e_["name"])  # Bahkan pada gambar yang badannya digambar ulang, masih ada potongan garis leher (neck_clean di char.json)
             new_.append((e_["name"], e_.get("path", path_), (r_, a_), False))
             EXTRA_NAMES.add(e_["name"])
         spec[i_:i_ + 1] = new_
         print("extras: %s -> %s" % (rep_, " ".join(n_ for n_, *_ in new_)))
-    # "after": 置き換えずに、指定したレイヤーのすぐ上へ足す（アホ毛など、もとのレイヤーに入れずに別に描かせた物）
-    #   {"name": レイヤー名, "job": 番号, "after": その上に重ねるレイヤー名, "path": パス（省略で、そのレイヤーと同じ）,
-    #    "cut_from": [レイヤー名...]（その絵の形を、挙げたレイヤーから抜く。髪の下地に残ったアホ毛の写しなど。揺らすと、下に動かない写しが見えるため）}
+    # "setelah": Tambahkan langsung di atas lapisan yang ditentukan tanpa menggantinya (hal-hal yang digambar secara terpisah, seperti ahoge, yang tidak disertakan dalam lapisan asli)
+    # {"nama": nama lapisan, "pekerjaan": nomor, "setelah": nama lapisan ke lapisan di atasnya, "jalur": jalur (sama dengan lapisan jika dihilangkan),
+    # "cut_from": [Nama lapisan...] (Potong bentuk gambar dari lapisan yang terdaftar. Misalnya, salinan ahoge yang tersisa di pangkal rambut. Saat Anda menggoyangkannya, Anda dapat melihat salinan tidak bergerak di bawah)}
     for e_ in EXTRAS.get("layers", []):
         if not e_.get("after"):
             continue
@@ -70,12 +70,12 @@ if os.environ.get("EXTRAS_DIR"):
                 j_ = names_.index(c_)
                 cr_, ca_ = spec[j_][2]
                 spec[j_] = spec[j_][:2] + ((cr_, ca_ * (1 - np.clip(soft(cv2.dilate((a_ > 0.3).astype(np.uint8), ell(9)), 1.5), 0, 1))),) + spec[j_][3:]
-        # "behind": {"box": [x0, y0, x1, y1], "cut": [x0, y0, x1, y1]}（その絵の、不透明な所の箱の中の割合。書かなければ、分けない = 前と同じ）。
-        # 絵のうち、box に入る所を、別のレイヤー「<名前>奥」にして、"after" のレイヤーの「すぐ下」へ入れる。もとのレイヤー（すぐ上）からは、cut に入る所を抜く。
-        # 耳たぶを通る輪（ピアス）: 輪の奥の側の弧を耳の下へ、手前の側の弧を耳の上へ置くと、輪が、耳たぶを通って見える。輪の全部を耳の上に置くと、
-        # 輪が、耳たぶの前に貼り付いて見える（chiwa）。
-        # cut は、box の中で、"after" のレイヤー（耳）に隠れる所だけにする（省略すると box と同じ）。box を cut より広く取ると、その差の所は、
-        # 奥と手前の両方に同じ絵が入る。見えている所で 2 枚をぴったり切り分けると、つなぎ目に、薄い筋が出た（2 枚を別々に拡大・縮小するため）
+        # "behind": {"box": [x0, y0, x1, y1], "cut": [x0, y0, x1, y1]} (persentase bagian gambar yang buram di dalam kotak. Kalau tidak ditulis jangan dipisahkan = sama seperti sebelumnya).
+        # Buatlah bagian gambar yang akan masuk ke dalam kotak menjadi layer terpisah "<名前> back" dan letakkan "tepat di bawah" layer "after". Dari lapisan asli (tepat di atas), hilangkan bagian yang akan dipotong.
+        # Cincin yang melewati daun telinga (tindik): Jika Anda meletakkan ujung cincin di bawah telinga dan ujung depan di atas telinga, cincin akan terlihat melewati daun telinga. Saat Anda memasang seluruh cincin di telinga Anda,
+        # Sebuah cincin muncul tersangkut di depan daun telinga (chiwa).
+        # Potong hanya bagian kotak yang tersembunyi oleh lapisan "setelah" (telinga) (sama seperti kotak jika dihilangkan). Kalau kotaknya lebih lebar dari potongannya, bedanya
+        # Gambar yang sama muncul di bagian belakang dan depan. Ketika saya memotong kedua bagian tersebut tepat di tempat yang dapat saya lihat, muncul garis tipis di jahitannya (karena kedua bagian tersebut diperbesar/diperkecil secara terpisah).
         if e_.get("behind"):
             ysb_, xsb_ = np.where(a_ > 0.5)
             if len(ysb_):
@@ -96,10 +96,10 @@ if os.environ.get("EXTRAS_DIR"):
         spec.insert(i_ + 1, (e_["name"], e_.get("path", spec[i_][1]), (r_, a_), False))
         EXTRA_NAMES.add(e_["name"])
         print("extras: %s の上に %s" % (e_["after"], e_["name"]))
-    # "before": 置き換えずに、指定したレイヤーのすぐ下へ足す（書かなければ何もしない = 前と同じ）。
-    #   {"name": レイヤー名, "job": 番号, "before": その下に入れるレイヤー名, "path": パス（省略で、そのレイヤーと同じ）}
-    #   背中の羽のように、後ろ髪（いちばん下の「後ろ髪2」。髪の段階で、髪の層・房に置き換わる場所）より奥に置く物。
-    #   動きは path で決まる（羽は "上半身"。書かないと、後ろ髪と同じ、頭の動きになる）。同じ before を何枚か書くと、書いた順（下から上）に並ぶ
+    # "sebelum": Tambahkan tepat di bawah lapisan yang ditentukan tanpa menggantinya (tidak melakukan apa pun jika tidak ditulis = sama seperti sebelumnya).
+    # {"nama": Nama lapisan, "pekerjaan": Nomor, "sebelum": Nama lapisan di bawahnya, "jalur": Jalur (sama dengan lapisan itu jika dihilangkan)}
+    # Ibarat sayap di punggung, letaknya lebih jauh ke belakang dibandingkan rambut belakang (“rambut punggung 2” paling bawah, tempatnya digantikan oleh lapisan/jumbai rambut pada tahap rambut).
+    # Pergerakannya ditentukan oleh jalurnya (sayap adalah “tubuh bagian atas”. Jika tidak ditulis maka pergerakan kepala akan sama dengan rambut belakang). Jika Anda menulis hal yang sama sebelumnya beberapa kali, maka akan disusun sesuai urutan penulisannya (dari bawah ke atas).
     for e_ in EXTRAS.get("layers", []):
         if not e_.get("before") or e_.get("after"):
             continue
@@ -116,12 +116,12 @@ if os.environ.get("EXTRAS_DIR"):
         EXTRA_NAMES.add(e_["name"])
         print("extras: %s の下に %s" % (e_["before"], e_["name"]))
 
-# char.json の neck_fit: {"y": 行, "x": [左, 右]}（3 倍の絵の画素。書かなければ、しない = 前と同じ）
-#   首の絵を、横にだけ伸び縮みさせて、その行での左右の端（輪郭線の外側）を、基準画像（01_base_nohair）の首の端に合わせる。
-#   首から下を描かせた絵（11）の首は、基準より細く・横へずれて描かれることがある（kurage02: 右の端が 35〜42 画素 内側。あご先が、首のまん中から
-#   ずれ、右を向いたときだけ、あごが首からはみ出した）。y は、あごより下・えりより上の、首だけが写っている行。x は、基準画像のその行の、首の左右の端。
-#   体の絵（シャツ）は、首のあった所が、首の形の穴になっているので、広げた首の形に合わせて、穴も広げる（えりの裏側の、首の横の所を抜く）。
-#   首の下の端の数画素（手前のえりの、上のふちの線のそば）は、抜かない
+# neck_fit di char.json: {"y": row, "x": [kiri, kanan]} (piksel gambar 3x; jika tidak ditulis jangan = sama seperti sebelumnya)
+# Gambar leher diperluas dan dikontrak hanya secara horizontal, dan tepi kiri dan kanan garis tersebut (di luar garis luar) sejajar dengan tepi leher gambar referensi (01_base_nohair).
+# Leher pada gambar (11) yang digambar dari leher ke bawah boleh digambar lebih tipis dari standar atau digeser ke samping (kurage02: Tepi kanan bagian dalam berukuran 35 hingga 42 piksel. Ujung dagu dari tengah leher.
+# (Dagunya menonjol dari lehernya hanya ketika dia menoleh ke kanan.) y adalah garis yang hanya memperlihatkan leher di bawah dagu dan di atas kerah. x adalah tepi kiri dan kanan leher untuk baris tersebut pada gambar referensi.
+# Pada gambar badan (baju) terdapat lubang berbentuk leher yang merupakan tempat leher dulu, jadi lebarkan lubang tersebut agar sesuai dengan bentuk leher yang melebar (tarik bagian samping leher pada bagian belakang kerah).
+# Jangan menghilangkan beberapa piksel di bagian bawah leher (dekat garis tepi atas kerah depan).
 nf_ = CHAR.get("neck_fit")
 if nf_ and NECK_MASK is not None:
     names_ = [n_ for n_, *_ in spec]
@@ -138,10 +138,10 @@ if nf_ and NECK_MASK is not None:
         spec[iN_] = (spec[iN_][0], spec[iN_][1], (wr_, wa_)) + tuple(spec[iN_][3:])
         old_ = NECK_MASK
         NECK_MASK = cv2.warpAffine(old_.astype(np.uint8), M_, (Ww, Hh), flags=cv2.INTER_NEAREST, borderMode=cv2.BORDER_CONSTANT, borderValue=0) > 0
-        # 体の穴を広げる: 首の左右の帯（前の端の少し内側から、新しい端の少し外まで）を、体の絵から抜く。
-        # 帯の下の端は、前の穴の下のふち（手前のえりの、上のふちの線）の、端での高さから、外へ行くほど上げる（えりのふちの線は、
-        # 外へ向かって上がる。まっすぐ延ばした線まで抜くと、ふちの黒い線を 8 画素ぶん削った。neck_fit の rise: 1 画素 外へ行くごとに、上げる画素。既定 0.5）。
-        # 広げた首の形そのもので抜くと、えりの切れ込みの中に見えていた肌も横へずれるので、手前のえりに、穴が開いた
+        # Memperbesar lubang badan: Tarik pita leher kiri dan kanan (dari sedikit ke dalam ujung depan hingga sedikit keluar dari ujung baru) dari gambar badan.
+        # Tepi bawah obi harus diangkat keluar dari ketinggian tepi bawah lubang sebelumnya (garis tepi atas kerah depan).
+        # Naik ke luar. Ketika saya menarik garis lurus, saya menghilangkan 8 piksel garis hitam di tepinya. neck_fit rise: 1 piksel Piksel yang akan dinaikkan setiap kali Anda keluar. Standarnya 0,5).
+        # Jika ditarik keluar persis dengan bentuk leher yang terbentang, kulit yang terlihat pada celah kerah akan bergeser ke samping, sehingga akan tercipta lubang di kerah depan.
         cut_ = np.zeros((Hh, Ww), bool)
         rise_ = float(nf_.get("rise", 0.5))
         for side_, xe_, te_ in ((-1, x0_, t0_), (1, x1_, t1_)):
@@ -164,9 +164,9 @@ if nf_ and NECK_MASK is not None:
     else:
         print("neck_fit: しません（首のレイヤーが無いか、指定の行に、首がありません）")
 
-# えりの裏を、首の下に敷く（char.json の neck_clean。体の絵が決まったあとで作る）。
-# char.json の neck_back: これだけを使う（neck_clean のほかの直しは、輪郭線が赤茶の絵柄用で、服が赤・肌色・クリーム色のキャラでは使えない。
-# 首の後ろを回るバンド・えりがあるキャラは、首をかしげると、首と、バンドの切り口の間に、すき間が開いて、背景や後ろ髪がのぞく）
+# Tempatkan bagian belakang kerah di bawah leher (neck_clean di char.json. Buat setelah body image ditentukan).
+# neck_back char.json: Gunakan hanya ini (perbaikan lain pada neck_clean adalah untuk gambar dengan garis tepi coklat kemerahan, dan tidak dapat digunakan untuk karakter dengan pakaian berwarna merah, kulit, atau krem.
+# Untuk karakter dengan pita atau kerah yang melingkari bagian belakang leher, saat Anda memiringkan kepala, akan ada celah antara leher dan ujung potongan pita, sehingga latar belakang dan rambut belakang terlihat keluar.)
 if (CHAR.get("neck_clean") or CHAR.get("neck_back")) and NECK_MASK is not None:
     names_ = [n_ for n_, *_ in spec]
     if "シャツ" in names_ and "首" in names_ and spec[names_.index("シャツ")][2] is not None:

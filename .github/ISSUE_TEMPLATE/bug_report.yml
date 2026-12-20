@@ -1,29 +1,29 @@
-name: 不具合の報告 / Bug report
-description: 開かない、動きや表示がおかしい / It does not open or behaves wrongly
-title: "[不具合]: "
+name: Laporan masalah / Bug report
+description: Tidak terbuka, atau gerakan dan tampilan aneh / It does not open or behaves wrongly
+title: "[Masalah]: "
 labels:
   - bug
 body:
   - type: markdown
     attributes:
       value: |
-        報告ありがとうございます。Issue は誰でも見られます。個人情報や、使ってよいか分からない画像は貼らないでください。
+        Terima kasih sudah melapor. Issue bisa dilihat siapa saja. Jangan menempel data pribadi atau gambar yang belum jelas boleh dibagikan.
         Thanks for the report. Issues are public: please remove personal information and images you may not share.
 
   - type: textarea
     id: summary
     attributes:
-      label: 何が起きたか / What happened
+      label: Apa yang terjadi / What happened
     validations:
       required: true
 
   - type: textarea
     id: steps
     attributes:
-      label: 再現の手順 / Steps to reproduce
+      label: Langkah untuk mengulang / Steps to reproduce
       placeholder: |
-        1. start.bat をダブルクリック
-        2. パネルの「カメラ」を押す
+        1. Klik dua kali start.bat
+        2. Tekan "Kamera" di panel
         3. …
     validations:
       required: true
@@ -31,48 +31,48 @@ body:
   - type: textarea
     id: expected
     attributes:
-      label: 期待した動き / Expected behavior
+      label: Gerakan yang diharapkan / Expected behavior
     validations:
       required: false
 
   - type: dropdown
     id: area
     attributes:
-      label: どの部分か / Area
+      label: Bagian mana / Area
       options:
-        - 起動・表示 / Start and display
-        - 顔の向き・目・表情 / Head, eyes and expressions
-        - 口・マイクの口パク / Mouth and lip sync
-        - Web カメラ / Webcam tracking
-        - 髪・飾りの揺れ / Hair and accessory physics
-        - 操作パネル・設定の保存 / Control panel and saved settings
-        - OBS・URL の指定 / OBS and URL parameters
-        - キャラを作る道具（partsgen） / Character tools (partsgen)
-        - ドキュメント / Documentation
-        - その他 / Other
+        - Startup · tampilan / Start and display
+        - Arah wajah · mata · ekspresi / Head, eyes and expressions
+        - Mulut · gerak mulut mikrofon / Mouth and lip sync
+        - Webcam / Webcam tracking
+        - Ayunan rambut · hiasan / Hair and accessory physics
+        - Panel kontrol · simpan pengaturan / Control panel and saved settings
+        - OBS · opsi URL / OBS and URL parameters
+        - Alat pembuat karakter (partsgen) / Character tools (partsgen)
+        - Dokumentasi / Documentation
+        - Lainnya / Other
     validations:
       required: true
 
   - type: dropdown
     id: model
     attributes:
-      label: モデル / Model
+      label: Model / Model
       options:
-        - うさぎ（usagi）
-        - 自分で作ったモデル / My own model
-        - モデルに関係しない / Not related
+        - Kelinci (usagi)
+        - Model buatan sendiri / My own model
+        - Tidak terkait model / Not related
     validations:
       required: true
 
   - type: dropdown
     id: how
     attributes:
-      label: 開き方 / How you opened it
+      label: Cara membuka / How you opened it
       options:
         - start.bat / start.sh / tools/serve.py
-        - GitHub Pages などに置いたページ / A page on static hosting (GitHub Pages etc.)
-        - OBS のブラウザソース / OBS browser source
-        - その他 / Other
+        - Halaman di GitHub Pages dll. / A page on static hosting (GitHub Pages etc.)
+        - Browser source OBS / OBS browser source
+        - Lainnya / Other
     validations:
       required: true
 
@@ -87,8 +87,8 @@ body:
   - type: input
     id: browser
     attributes:
-      label: ブラウザとバージョン / Browser and version
-      description: Chrome は、右上の ︙ → ヘルプ → Google Chrome について / In Chrome, ⋮ → Help → About Google Chrome
+      label: Browser dan versi / Browser and version
+      description: Di Chrome, ︙ kanan atas → Bantuan → Tentang Google Chrome / In Chrome, ⋮ → Help → About Google Chrome
       placeholder: Chrome 158
     validations:
       required: true
@@ -96,18 +96,18 @@ body:
   - type: dropdown
     id: install
     attributes:
-      label: 入手の方法 / How you got it
+      label: Cara mendapatkan / How you got it
       options:
-        - ZIP をダウンロード / Downloaded ZIP
+        - Unduh ZIP / Downloaded ZIP
         - git clone
-        - 入手していない（置かれたページだけ） / Not downloaded (hosted page only)
+        - Tidak mengunduh (hanya halaman yang dipasang) / Not downloaded (hosted page only)
     validations:
       required: false
 
   - type: textarea
     id: logs
     attributes:
-      label: 表示されたメッセージ・スクリーンショット / Messages and screenshots
-      description: start.bat の黒い画面に出た文字、パネルの「動かし方」の下に出た文字、ブラウザのコンソール（F12）のエラーがあれば貼ってください / Text from the start.bat window, the status line in the panel, or errors in the browser console (F12)
+      label: Pesan yang muncul · tangkapan layar / Messages and screenshots
+      description: Tempel teks dari jendela hitam start.bat, baris di bawah "Cara menggerakkan" pada panel, atau error di konsol browser (F12), kalau ada / Text from the start.bat window, the status line in the panel, or errors in the browser console (F12)
     validations:
       required: false

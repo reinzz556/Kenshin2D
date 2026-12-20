@@ -94,7 +94,7 @@ import sys, os
 
 sys.stdout.reconfigure(encoding="utf-8"); sys.stderr.reconfigure(encoding="utf-8")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-# 中身は、共通 keyshape_common.py・目 keyshape_eye.py・口 keyshape_mouth.py（リファクタリング C5。前は、このファイル 1 つ）
+# Isinya adalah common keyshape_common.py・eye keyshape_eye.py・mouth keyshape_mouth.py (C5 yang difaktorkan ulang. Sebelumnya, file ini adalah satu)
 import keyshape_common as K
 from keyshape_eye import do_eye
 from keyshape_mouth import do_mouth
@@ -135,7 +135,7 @@ if __name__ == "__main__":
     if "--edge-floor" in sys.argv:
         i_ = sys.argv.index("--edge-floor"); K.EDGE_FLOOR = float(sys.argv[i_ + 1]); del sys.argv[i_:i_ + 2]
     if "--no-edge-erode" in sys.argv:
-        sys.argv.remove("--no-edge-erode")   # 今は初期値（前の手順書のコマンドのため、受け取って何もしない）
+        sys.argv.remove("--no-edge-erode")   # Nilai saat ini adalah nilai awal (karena ini adalah perintah dari manual prosedur sebelumnya, jangan lakukan apa pun setelah menerimanya)
     if "--legacy-edge-erode" in sys.argv:
         K.NO_EDGE_ERODE = False; sys.argv.remove("--legacy-edge-erode")
     if "--white-y" in sys.argv:

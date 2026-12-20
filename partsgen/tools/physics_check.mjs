@@ -1,9 +1,9 @@
-// 揺れ物（js/physics/）の単体の確かめ。ブラウザは使わない（リファクタリング B3）。
+// Konfirmasi satu objek gemetar (js/physics/). Jangan menggunakan browser (Refactoring B3).
 //   node partsgen/tools/physics_check.mjs
-// 1. どの種類も、同じ形（def・cell・attach・shift。step・init・force は、あれば関数）を持つ
-// 2. しっぽ（tail）は、attach を書かないとき、変形も、ばねも「体」として扱う（前は、変形は頭・ばねは体で、食いちがっていた）
-// 3. どの種類も、はじいたあと、5 秒で、止まる向きへ戻る（数が NaN にならない）
-// 4. ?physPhi= で、どの種類も、決まった角度で止まる
+// 1. Semua tipe mempunyai bentuk yang sama (def, cell, attachment, shift; step, init, force adalah fungsi jika ada)
+// 2. Jika kata "lampirkan" tidak ditulis untuk kata "ekor", baik deformasi maupun pegas diperlakukan sebagai "badan" (sebelumnya, deformasi adalah kepala dan pegas adalah badan, dan keduanya berbeda).
+// 3. Setelah menjentik jenis apa pun, ia kembali ke arah berhenti dalam 5 detik (angkanya tidak menjadi NaN)
+// 4. ?physPhi= menghentikan semua tipe pada sudut tetap
 import { setupPhysics, TYPES } from '../../js/physics/index.js';
 
 let fail = 0, n = 0;
@@ -21,15 +21,15 @@ for (const t of NAMES) {
   ok(shape, `${t}: def・cell・attach・shift がある`);
 }
 
-// 作った env（頭・体の動きは、わかりやすい平行移動にする）
+// Dibuat env (gerakan kepala dan badan merupakan terjemahan paralel yang mudah dipahami)
 function make(spec, qs = {}) {
   const ST = { exprName: '通常', headVX: 0, idle: false };
   const body = { sway: 0, hip: 0, breath: 0, by: 0, roll: 0, tw: 0 };
   const byName = { L: { x: 1400, y: 600, w: 200, h: 400 } };
   const env = {
     DEG: Math.PI / 180, HX: 1500, SHELL: { hat: {} }, SKIN: {}, USER: { sway: 1, body: 1 }, MSC: { sway: 1, body: 1 }, body, byName, clamp, lerp, sstep, forcedSway: null,
-    bodyT: (x, y, o) => { o[0] = x + body.sway; o[1] = y; },                   // 体: body.sway だけ横へ
-    surfMap: (S, x, y, o) => { o[0] = x; o[1] = y; }, hairPose: (x, y, o) => { o[0] += 1000; }, headPose: () => {},   // 頭: 1000 横へ（体と見分けるため）
+    bodyT: (x, y, o) => { o[0] = x + body.sway; o[1] = y; },                   // Badan: badan.bergoyang hanya ke samping
+    surfMap: (S, x, y, o) => { o[0] = x; o[1] = y; }, hairPose: (x, y, o) => { o[0] += 1000; }, headPose: () => {},   // Kepala : 1000 ke samping (untuk membedakannya dengan badan)
     makeFrame: () => ({ apply: (x, y, o) => { o[0] = x; o[1] = y; } }), pinFrame: () => null, pose: { sr: 0, cr: 1 },
     model: { physics: [Object.assign({ id: 'x', layers: ['L'], pivot: [0.5, 0.05] }, spec)] },
     q: { num: (k) => (k in qs ? +qs[k] : null), has: (k) => k in qs, get: (k) => (k in qs ? String(qs[k]) : null), list: () => null },
@@ -39,21 +39,21 @@ function make(spec, qs = {}) {
   return { P, body, s: P.PHYS[0], part: P.physPart(byName.L, P.PHYS[0]) };
 }
 
-// 2. しっぽの付き方
+// 2. Cara memasang ekornya
 {
   const { P, body, part } = make({ type: 'tail' });
   const o = [0, 0];
   part.deform(1500, 800, o); const x0 = o[0];
   body.sway = 30; part.deform(1500, 800, o);
   ok(Math.abs(o[0] - x0 - 30) < 1e-9, 'しっぽ（attach を書かない）: 変形は、体について動く（頭の動きではない）');
-  // ばねも体: 体が横へ動くと揺れ、頭の速さ（headVX）だけでは揺れない
+  // Pegas juga merupakan suatu benda: ia bergetar ketika benda bergerak ke samping, tetapi tidak bergetar karena kecepatan kepala (headVX) saja.
   const a = make({ type: 'tail' }), b = make({ type: 'tail' });
   for (let i = 0; i < 30; i++) { a.body.sway = i * 2; a.P.stepPhys(1 / 60, 0, 0, 0, i * 16.7); b.P.stepPhys(1 / 60, 300, 0, 0, i * 16.7); }
   ok(Math.abs(a.s.phi) > 1e-4 && Math.abs(b.s.phi) < 1e-9, `しっぽ（attach を書かない）: ばねは、体の動きで揺れる（${a.s.phi.toExponential(2)}）。頭の動きでは揺れない（${b.s.phi.toExponential(2)}）`);
   void P;
 }
 
-// 3. はじいて、戻る（頭と体の両方を、はじめの 3 コマで動かす。スカート・しっぽは、体の動きで揺れる）
+// 3. Jentik dan kembali (gerakan kepala dan badan pada 3 frame pertama. Rok dan ekor bergoyang mengikuti gerakan tubuh)
 for (const t of NAMES) {
   const { P, s, body } = make({ type: t, attach: t === 'tail' ? undefined : 'hat' });
   let nan = false, peak = 0;
@@ -66,7 +66,7 @@ for (const t of NAMES) {
   ok(!nan && peak > 1e-4 && Math.abs(s.phi) < peak * 0.05 + 1e-4, `${t}: はじくと揺れて（いちばん大きく ${peak.toFixed(4)}）、5 秒で戻る（${s.phi.toFixed(5)}）`);
 }
 
-// 4. 決まった角度で止める
+// 4. Berhenti pada sudut tetap
 for (const t of NAMES) {
   const { P, s, part } = make({ type: t }, { physPhi: -0.12, physBy: 0.02 });
   P.stepPhys(1 / 60, 500, 0, 0, 0);

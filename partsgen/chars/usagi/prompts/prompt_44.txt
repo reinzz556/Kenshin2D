@@ -1,23 +1,23 @@
-添付した 1 枚（tuft.png。作業フォルダにも同じものがあります）は、あるキャラクター（淡いラベンダーブルーの、ふわふわとした ゆるいウェーブの長い髪の女の子）の、頭の左の横を拡大した絵です。絵の右上に、白いうさぎの顔の形の髪留めがあり、その**髪留めのすぐ下から、外（絵の左下）へ向かってふくらみながら下りて、毛先が外へくるんとはねる、髪の毛束**が 1 つ写っています。毛束は、淡いラベンダーブルーで、藍色〜青紫の細い輪郭線と、少し濃い青紫の影、白に近いハイライト。くすんだ緑は背景です。毛束のまわり（絵の右と下）には、ほかの髪と、顔の一部が写っています。
+Gambar terlampir (tuft.png, yang juga ada di folder kerja Anda) adalah gambar sisi kiri kepala karakter yang diperbesar (seorang gadis dengan rambut biru lavender pucat, panjang, halus, bergelombang). Di kanan atas gambar terdapat jepit rambut berwarna putih berbentuk wajah kelinci, dan tepat di bawah jepit rambut terdapat sejumput rambut yang menonjol ke arah luar (kiri bawah gambar), dengan ujungnya memantul ke luar. Rambutnya berwarna biru lavender pucat, dengan garis tipis nila hingga biru-ungu, bayangan biru-ungu yang sedikit lebih gelap, dan highlight yang hampir putih. Warna hijau kusam menjadi latar belakangnya. Di sekitar helaian rambut (kanan dan bawah gambar), terlihat rambut lain dan sebagian wajah.
 
-画像生成ツール（image generation）を使って、次の絵を 1 枚だけ描き、作業フォルダに 44_tuft_l.png という名前で保存してください。
+Gunakan alat pembuat gambar untuk menggambar gambar berikut dan simpan di folder kerja Anda sebagai 44_tuft_l.png.
 
-## 描く絵: 44_tuft_l（髪留めの下の毛束 1 つだけを、大きくきれいに描いた絵）
+## Gambar yang akan digambar: 44_tuft_l (gambar besar dan bersih hanya sehelai rambut di bawah jepit rambut)
 
-添付の絵から、その毛束だけを取り出して、同じ形・同じ色のまま大きく清書したものです。2D アバターのパーツとして使います（髪留めの所を支点にして、揺らします）。
+Saya hanya mengambil sehelai rambut dari gambar terlampir dan membuat salinannya dalam ukuran besar, menjaga bentuk dan warna yang sama. Gunakan sebagai bagian dari avatar 2D (gunakan jepit rambut sebagai titik tumpu dan ayunkan).
 
-- 残すもの: 髪留めのすぐ下から始まり、外へふくらみながら下りて、毛先が外へくるんとはねる毛束の全部（毛束の中の、流れを示す線も）。形・大きさ・傾き・毛先の数と向きと長さ・輪郭線・塗りは、添付の絵と同じにします。**毛束の外形は、添付の絵の毛束と、重ねたときにぴったり合う形にします。** 形を整え直しません（細くしない・まっすぐにしない・丸めない）。
-- 取り除くもの: 髪留め、顔、そのほかの髪の全部（毛束の内側・下に重なっている、頭の横の髪と、肩へ下りる長い髪）。
-- 描き足すもの: 毛束の根元（絵の右上）は、髪留めに隠れています。隠れていた根元を、同じ太さのまま、髪留めの下まで、毛束の幅の 3 割ほど長く描き足します（描き足した先は、髪留めの下に隠れるので、形は問いません）。毛束に重なっていた、ほかの髪は消して、毛束を、欠けのない形で描きます。
-- 毛束のほかは、全部透明にします。
+- Apa yang harus ditinggalkan: Seluruh helai rambut yang dimulai tepat di bawah jepit, membengkak ke luar, dan melengkung ke luar di ujungnya (serta garis-garis mengalir di dalam helai). Bentuk, ukuran, kemiringan, jumlah, arah dan panjang ujung rambut, garis tepi, dan pewarnaan harus sesuai dengan gambar terlampir. **Pilihlah bentuk luar sanggul rambut agar pas dengan sanggul rambut pada gambar terlampir saat ditumpuk. ** Jangan dibentuk ulang (jangan tipiskan, luruskan, atau bulatkan).
+- Yang harus dihilangkan: Ikat rambut, wajah, dan semua rambut lainnya (rambut di sisi kepala dan rambut panjang yang jatuh ke bahu, di dalam dan di bawah helaian rambut).
+- Apa yang harus ditambahkan: Akar helai rambut (kanan atas gambar) disembunyikan oleh jepit rambut. Gambarlah akar yang tersembunyi dengan ketebalan yang sama hingga di bawah jepit, sekitar 30% lebih panjang dari lebar helai rambut (ujung tambahan akan disembunyikan di bawah jepit, jadi bentuknya tidak menjadi masalah). Hapus rambut lain yang tumpang tindih dengan gumpalan rambut dan gambar gumpalan rambut tanpa ada yang terkelupas.
+- Jadikan semuanya transparan kecuali helaian rambut.
 
-## 決まり
+## Aturan
 
-1. 必ず画像生成ツール（image generation）で描いてください。Python などのコードで切り抜く・貼り合わせる・塗りつぶす・図形を描く方法は使わないでください。コードを使ってよいのは、生成された画像ファイルを指定の名前で保存し直すときだけです。
-2. キャンバスは正方形（幅 1024 × 高さ 1024）です。毛束を 1 つだけ、キャンバスの中央に、添付の絵と同じ向き・同じ傾きのまま、毛束の高さ（根元から、いちばん下の毛先まで）が、キャンバスの高さの約 80% になる大きさで描いてください。回したり、形を整え直したりしないでください。
-3. 絵柄（線の太さの比率、塗り方、色、ハイライトの入れ方）は添付の絵と同じにしてください。左右を反転しないでください。
-4. 背景は透過にしてください。添付の絵のくすんだ緑は背景なので、描かないでください。影・文字・光のにじみは入れないでください。
-5. 線と塗りは、なめらかできれいにします。ふちのにじみ・ざらつき・ギザギザ・欠け・切れ端を入れないでください。髪は不透明に、はっきり塗ります。
-6. 描くのは 1 回だけです。生成された画像のアルファ（不透明度）が 0 の所は、色が残っていても透過です。背景に光やもやが見えても、それは透明な画素の色が表示されているだけなので、描き直さないでください。
+1. Pastikan untuk menggambar menggunakan alat pembuat gambar. Harap jangan menggunakan metode seperti memotong, menempel, mengisi, atau menggambar bentuk menggunakan kode seperti Python. Kode tersebut hanya dapat digunakan untuk menyimpan file gambar yang dihasilkan dengan nama yang ditentukan.
+2. Kanvas berbentuk persegi (lebar 1024 x tinggi 1024). Gambarlah sejumput rambut di tengah kanvas dengan arah dan kemiringan yang sama seperti gambar terlampir, sehingga tinggi jumbai (dari akar hingga ujung terbawah) kira-kira 80% dari tinggi kanvas. Jangan memutar atau membentuk kembali.
+3. Harap gunakan pola yang sama (rasio ketebalan garis, metode pengisian, warna, metode penyorotan) seperti gambar terlampir. Jangan membalik ke kiri dan ke kanan.
+4. Jadikan latar belakang transparan. Warna hijau kusam pada gambar terlampir adalah latar belakangnya, jadi mohon jangan digambar. Harap jangan menyertakan bayangan, teks, atau luntur cahaya.
+5. Garis dan isian harus halus dan bersih. Harap jangan menambahkan noda, kekasaran, tepi bergerigi, keripik, atau potongan apa pun pada tepinya. Cat rambut buram dan jelas.
+6. Hanya menggambar sekali. Jika alpha (opacity) dari gambar yang dihasilkan adalah 0, gambar akan tetap transparan meskipun ada warna yang tersisa. Meskipun Anda melihat cahaya atau kabut di latar belakang, itu hanyalah warna piksel transparan, jadi jangan menggambar ulang.
 
-最後に、保存したファイルの場所を 1〜2 行で報告してください。ほかのファイルは作らないでください。
+Terakhir, laporkan lokasi file yang disimpan dalam satu atau dua baris. Tolong jangan membuat file lain.

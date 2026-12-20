@@ -1,27 +1,27 @@
-添付した 2 枚（作業フォルダにも同じものがあります）は、同じキャラクターの片目を拡大した絵です。
+Kedua gambar yang saya lampirkan (yang sama juga ada di folder kerja saya) adalah gambar yang diperbesar dari salah satu mata dengan karakter yang sama.
 
-- eye.png: 今の絵の片目。瞳の大きさ・線の太さ・塗り方の見本。
-- src_eye.png: 元の絵の左右の目を拡大した物（少しぼやけている）。**瞳の色と、瞳孔の形の見本。** 2 つの絵で違う所は、src_eye.png に合わせます。
+- eye.png: Satu mata pada gambar saat ini. Contoh ukuran pupil, ketebalan garis, dan cara pewarnaan.
+- src_eye.png : Versi pembesaran mata kiri dan kanan dari gambar aslinya (sedikit buram). **Contoh warna mata dan bentuk pupil. **Perbedaan antara kedua gambar harus sesuai dengan src_eye.png.
 
-画像生成ツール（image generation）を使って、次の絵を 1 枚だけ描き、作業フォルダに 30_iris_base.png という名前で保存してください。
+Gunakan alat pembuatan gambar untuk menggambar gambar berikut dan simpan di folder kerja Anda sebagai 30_iris_base.png.
 
-## 描く絵: 30_iris_base（このキャラクターの瞳を 1 つ、大きくきれいに描いた絵）
+## Gambar yang akan digambar: 30_iris_base (gambar mata yang besar dan bersih dari karakter ini)
 
-添付の絵の瞳（虹彩）を、同じ絵柄・同じ色・同じ模様のまま、大きく清書したものです。アバターの瞳のパーツとして使います。
+Ini adalah salinan gambar pupil (iris) yang besar dan bersih, dengan desain, warna, dan pola yang sama. Digunakan sebagai bagian mata avatar.
 
-- 瞳の色: ふちは、濃い紺（RGB 60,55,95 前後）の輪郭線。瞳の上の 3 割は、上まぶたの影で、くすんだ紺紫（RGB 95,95,145 前後）。そのすぐ下と左右のふちに、細い青紫（RGB 140,150,210 前後）の帯。まん中から下は、ごく淡い青紫（RGB 215,222,245 前後）の広い面。境目は、はっきりしたセル塗り。淡い面の左右の下に、細い青紫の帯が、ふちに沿って残る。
-- 瞳孔: 1 つだけ。**上がとがり、下が丸い、しずく形の、縦長の瞳孔**。高さは瞳の直径の約 28%、幅は約 17%。瞳の中心より、わずかに下（とがった先が、瞳の中心の少し上）。濃い紺で、中に、淡い青紫の細い縦長のしずく形の光。丸い輪・二重丸にしない。大きくしない。
-- 白いつや: 瞳孔のとがった先のすぐ上に、くっきりした白い丸が 1 つ。**直径は、瞳の直径の約 12%**（小さな点にしない）。下の 3 分の 1 は、淡い面にかかる。
-- 添付の絵では、瞳の上のほうが上まつげに隠れています。隠れている所も、見えている所と同じ色・同じ模様で自然につなげて描き、欠けのない丸い瞳にします。まつげや、まつげの影は描きません。
-- 線と塗りは、なめらかできれいにします。にじみ・ざらつき・ギザギザ・ノイズを入れないでください。
+- Warna mata: Pinggirannya berwarna biru tua (sekitar RGB 60,55,95). 30% bagian atas pupil merupakan bayangan kelopak mata bagian atas, dan berwarna biru tua kusam (sekitar RGB 95,95,145). Tepat di bawahnya dan di tepi kiri dan kanan, terdapat pita tipis berwarna biru-ungu (sekitar RGB 140, 150, 210). Dari tengah ke bawah, terdapat permukaan luas berwarna biru-ungu pucat (sekitar RGB 215.222.245). Perbatasannya dicat dengan jelas. Pita tipis berwarna ungu kebiruan tertinggal di sepanjang tepi sisi kiri dan kanan permukaan pucat.
+- Pupil: Only one. **Pupil berbentuk tetesan air, memanjang vertikal dengan bagian atas runcing dan bagian bawah membulat**. Tingginya kira-kira 28% dari diameter pupil, dan lebarnya kira-kira 17%. Sedikit di bawah bagian tengah pupil (ujung runcingnya sedikit di atas bagian tengah pupil). Warnanya biru tua, dan di dalamnya ada setetes cahaya biru-ungu pucat vertikal tipis. Jangan membuat cincin bulat atau lingkaran ganda. Jangan membuatnya lebih besar.
+- Putih Gloss: Satu lingkaran putih tajam tepat di atas ujung lancip pupil. **Diameternya kira-kira 12% dari diameter pupil** (jangan dijadikan titik kecil). Sepertiga bagian bawah menutupi sisi pucat.
+- Pada gambar terlampir, bagian atas pupil disembunyikan oleh bulu mata bagian atas. Gambarlah area tersembunyi dengan warna dan pola yang sama dengan area yang terlihat, sambungkan secara alami untuk menciptakan mata bulat tanpa noda. Saya tidak menggambar bulu mata atau bayangan bulu mata.
+- Garis dan isian harus halus dan bersih. Jangan menambahkan noda, kekasaran, bergerigi, atau berisik.
 
-## 決まり
+## Aturan
 
-1. 必ず画像生成ツール（image generation）で描いてください。Python などのコードで切り抜く・貼り合わせる・塗りつぶす・図形を描く方法は使わないでください。コードを使ってよいのは、生成された画像ファイルを指定の名前で保存し直すときだけです。
-2. キャンバスは正方形（1024×1024）です。瞳を 1 つだけ、キャンバスの中央に、直径がキャンバスの幅の約 80% になる大きさで描いてください。
-3. 絵柄（線の太さ、塗り方、色、つやの入れ方）は添付の絵の瞳と同じにしてください。瞳の色（色相と濃淡の付け方）、ふちの輪郭線の太さと濃さも同じにします。
-4. 瞳は、まぶたやまつげに隠れていない、欠けのない丸い形として描いてください。形は正円か、少しだけ縦長のだ円です（幅より高さが大きいか、同じ）。横長のだ円にはしないでください。ふちの輪郭線は一周ぐるりと閉じています。白目・まつげ・まぶた・肌・顔は描きません。
-5. 背景は透過にしてください。影・文字・光のにじみは入れないでください。
-6. 描くのは 1 回だけです。生成された画像のアルファ（不透明度）が 0 の所は、色が残っていても透過です。背景に光やもやが見えても、それは透明な画素の色が表示されているだけなので、描き直さないでください。
+1. Pastikan untuk menggambar menggunakan alat pembuat gambar. Harap jangan menggunakan metode seperti memotong, menempel, mengisi, atau menggambar bentuk menggunakan kode seperti Python. Kode tersebut hanya dapat digunakan untuk menyimpan file gambar yang dihasilkan dengan nama yang ditentukan.
+2. Kanvas berbentuk persegi (1024x1024). Gambarlah satu pupil di tengah kanvas, dengan diameter kira-kira 80% dari lebar kanvas.
+3. Harap menggunakan pola yang sama (ketebalan garis, cara pengecatan, warna, dan cara pengaplikasian kilap) seperti mata pada gambar terlampir. Buat warna mata (rona dan bayangan) sama, serta ketebalan dan kepadatan garis tepinya.
+4. Gambarlah mata berbentuk bulat, tidak retak dan tidak tersembunyi oleh kelopak mata atau bulu mata. Bentuknya bisa berupa lingkaran sempurna atau oval agak memanjang (tingginya lebih besar atau sama dengan lebarnya). Tolong jangan membuatnya menjadi oval horizontal. Garis tepinya ditutup seluruhnya. Jangan menggambar bagian putih mata, bulu mata, kelopak mata, kulit, atau wajah.
+5. Jadikan latar belakang transparan. Harap jangan menyertakan bayangan, teks, atau luntur cahaya.
+6. Hanya menggambar sekali. Jika alpha (opacity) dari gambar yang dihasilkan adalah 0, gambar akan tetap transparan meskipun ada warna yang tersisa. Meskipun Anda melihat cahaya atau kabut di latar belakang, itu hanyalah warna piksel transparan, jadi jangan menggambar ulang.
 
-最後に、保存したファイルの場所を 1〜2 行で報告してください。ほかのファイルは作らないでください。
+Terakhir, laporkan lokasi file yang disimpan dalam satu atau dua baris. Tolong jangan membuat file lain.

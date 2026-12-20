@@ -1,13 +1,13 @@
-# 揺れ物の揺れを、数字で数える（livecap.mjs --probe の記録 probe.json から）。
-#   physstat.py <録画フォルダ> [揺れ物の id（省略で全部）] [--tol 度] [--trace 開始秒 終了秒 [何個おき]]
+# Hitung guncangan objek yang bergetar secara numerik (dari livecap.mjs --probe record probe.json).
+# physstat.py <録画フォルダ> [id objek gemetar (semua dapat dihilangkan)] [--tol derajat] [--trace start second end second [setiap angka]]
 #
-# 絵を時間順に並べて見ても、「何回揺れたか」「いつ止まったか」は、数えにくい。ここでは、台本の動き（move・glide・circle）ごとに、
-#   - 根元と先の振れ角の山（止まった値から、向きが変わる所。tol 度より大きい物）の数と大きさ
-#   - 止まるまでの秒（そのあとずっと、止まった値の ±tol 度に入るまで。頭が動いている時間も入る）
-#   - 上下のはずみの幅
-# を出す。--trace は、その間の値を、時間順にそのまま出す（頭の向き、振れ角、固い板の伸び縮みと回り）。
-# 目安（上へ伸びる毛 sprout）: 一気に向きを変えたあと、山は 3〜4 個で、だんだん小さくなり、1.2 秒以内に止まる。
-#   先の山が、根元の 2 倍を大きく超える・5 個以上つづく・小さくならないなら、薄い紙がぺらぺら動くように見える。
+# Bahkan jika Anda melihat gambar-gambar itu dalam urutan kronologis, sulit untuk menghitung berapa kali gambar-gambar itu berguncang dan kapan berhenti. Di sini, untuk setiap gerakan (bergerak, meluncur, melingkari) dalam naskah,
+# - Jumlah dan ukuran puncak sudut defleksi pada dasar dan ujung (titik dimana arah berubah dari nilai tetap; yang lebih besar dari tol derajat)
+# - Detik hingga berhenti (untuk sisa waktu hingga berada dalam ±tol derajat dari nilai berhenti, termasuk waktu kepala bergerak)
+# - Lebar momentum vertikal
+# masalah. --trace menampilkan nilai-nilai di antaranya dalam urutan kronologis (arah kepala, sudut ayunan, ekspansi/kontraksi, dan rotasi papan keras).
+# Pedoman (rambut yang tumbuh ke atas): Setelah mengubah arah sekaligus, akan ada 3 hingga 4 tumpukan, yang secara bertahap akan mengecil dan berhenti dalam waktu 1,2 detik.
+# Jika tumpukan di bagian atas jauh lebih besar dari dua kali ukuran di bagian bawah, jika terdapat 5 tumpukan atau lebih berturut-turut, atau jika tidak mengecil, maka akan terlihat seperti kertas tipis yang bergerak-gerak.
 import sys, os, json, math, io
 
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
@@ -88,7 +88,7 @@ for pid in ids:
             d = [x - end for x in v]
             peaks = [d[k] for k in range(1, len(d) - 1) if (d[k] - d[k - 1]) * (d[k + 1] - d[k]) <= 0 and abs(d[k]) > tol]
             merged = []
-            for p in peaks:      # 同じ向きに続く山は、大きい方 1 つにまとめる
+            for p in peaks:      # Gabungkan gunung-gunung yang berlanjut ke arah yang sama menjadi satu gunung yang lebih besar.
                 if merged and (p > 0) == (merged[-1] > 0):
                     merged[-1] = p if abs(p) > abs(merged[-1]) else merged[-1]
                 else:

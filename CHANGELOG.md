@@ -1,75 +1,63 @@
-# 変更履歴 / Changelog
+# Riwayat perubahan / Changelog
 
-このプロジェクトの主な変更を記録します。
-All notable changes to this project are recorded here.
+Perubahan utama proyek ini dicatat di sini.
 
 ## [2.0.0] - 2026-12-19 — Keshin2D Unlimited ver2
 
-- **イケメン系の表情スタイル `cool`** を追加しました。しろとくろで、眉、口、表情、おまかせの動きを試せます。 / The new `cool` style gives shiro and kuro their own brows, mouth shapes, expressions and demo performances.
-- しろ（`shiro`）、くろ（`kuro`）、うさぎv2（`usagi_agy`）を追加し、従来のうさぎとあくまを含む5体を同梱しました。 / Three new models join usagi and akuma. Choose between five models in the viewer.
-- **Web カメラで、上半身の動きも付けられる**ようにしました。パネルの「トラッキング」で「体」を入れると、体の向き・肩・傾きがアバターに付きます。カメラの映像は画面に出さず、読み取った点だけを右下の小窓に描きます。 / **Upper-body tracking:** with 体 (body) switched on under トラッキング (tracking), your body turn, shoulders and lean move the avatar. The webcam picture is never shown; the small check window draws only the tracked points.
-- 外部の画像生成ツール向けに見本の準備と取り込みを整えました。全身の組み立て、目や口の差分、絵柄を確認する手順を追加しました。 / Updated reference preparation and import for external image generators. Added checks for full-body assembly, eye and mouth shapes, and visual consistency.
-- 書き出し時に各パーツの範囲だけを保持するようにし、公開前の検査を同梱モデル全体に広げました。 / Export keeps cropped alpha masks for subsequent processing. Release checks now cover every model in the bundled list.
+- **Menambah gaya ekspresi `cool`** (gaya tampan). Di Putih dan Hitam, Anda bisa mencoba alis, mulut, ekspresi, dan gerakan acak versi baru.
+- Menambah Putih (`shiro`), Hitam (`kuro`), dan Kelinci v2 (`usagi_agy`). Sekarang ada 5 model bawaan termasuk Kelinci dan Iblis.
+- **Gerakan tubuh bagian atas bisa ditambahkan lewat webcam.** Kalau "Tubuh" dinyalakan di "Pelacakan" pada panel, arah tubuh, bahu, dan kemiringan menempel ke avatar. Video kamera tidak ditampilkan di layar; hanya titik yang terbaca yang digambar di jendela kecil kanan bawah.
+- Persiapan dan pengambilan contoh untuk pembuat gambar eksternal sudah dirapikan. Ditambah prosedur perakitan seluruh tubuh, bentuk mata dan mulut, serta pemeriksaan gambar.
+- Saat ekspor, hanya area tiap bagian yang disimpan, dan pemeriksaan sebelum publikasi diperluas ke semua model bawaan.
 
 ## [1.0.0] - 2026-12-03 — Keshin2D Unlimited ver1
 
-Keshin2D Unlimited の最初の公開版です。もとにした Keshin2D 0.1.0（下）から分けた版です。 / The first public release of Keshin2D Unlimited, split from Keshin2D 0.1.0 (below).
+Rilis publik pertama Keshin2D Unlimited. Versi ini dipisahkan dari Keshin2D 0.1.0 (di bawah).
 
-- 全身のモデル・ふわふわの動き・顔の仕上げを、標準（`char.json` の `"format": 2` の初期値）にした。 / Full-body models, soft bouncy motion and face finishing are the standard (`"format": 2` defaults).
-- エンジン（`js/`）と書き出しの道具（`partsgen/tools/build/`）を、役割ごとのファイルに分けた。レイヤーの後処理は `layer_ops`、揺れ物は名前つきの初期値（`"preset"`）。 / The engine and the export tools are split into files by role; layer post-processing is `layer_ops`, physics uses named presets.
-- 同梱のモデルを、うさぎ（`usagi`）とあくま（`akuma`）にした（もとの kurage02・chiwa は入れていない）。 / The bundled models are usagi and akuma (kurage02 and chiwa are not included).
-- 2 体とも使っていない、前の作り方を外した: 清書した閉じ目と途中のコマで動かす目、式で描く口（`mouthVector`）、毛束 1 つ = レイヤー 1 枚の髪、房で作る髪の手順（`hairlocks.py`・`hairclumps.py`・`hairseeds.py`・`hairpick.py`・`haircover.py`）。目と口はキーの形、髪は重ねる層だけになった（キーの形の無いモデルは開けない）。 / Removed the older methods neither bundled model uses (frame/closed-eye images, vector mouth, hair locks, the clump hair workflow); eyes and mouths are key shapes only, hair is layers only.
-- 表情の標準を、ふんわり丸い口・やさしい目・12 個の表情にした。基準画像とモデルを数字で照らし合わせる `pipeline.py calib` と、書き出しのとき基準画像に合わせて値を決める `auto_calib` を足した。 / Softer default expressions (round mouths, gentle eyes, 12 expressions); added `pipeline.py calib` (numeric check against the base picture) and `auto_calib` (values matched to the base picture at export).
-- 公開の前の確かめを、まとめて走らせる `tools/release_check.py` を足した（JS の文法・リポジトリの検査・git の衛生・`calib`・書き出しの比べ・64 姿勢・画面の操作・撮影の処理の残り）。 / Added `tools/release_check.py`, which runs the pre-release checks in order (JS syntax, repository checks, git hygiene, calib, re-export comparison, 64 poses, UI check, leftover processes).
-- 追加で描かせた絵の仕上げ `extras.jobs.<番号>.bg_key`（単色の背景を抜く）と `patch`（もとの絵の一部だけを置き換える）を足した。あくまのパーカーの紐が、道具だけで作り直せるようになった。 / Added `bg_key` (remove a flat background) and `patch` (replace only part of the original picture) to `extras.jobs`; akuma's hoodie strings can now be rebuilt with the tools alone.
-- 使われていない、前の作り方の指示文（髪のデザイン・房、全体の涙、閉じた目・笑った目の絵）と、書き出しの道具の中の、どこからも通らない髪の通り道・項目（`hair_drop`・`bangs_tip_y` など）を外した（2 体の書き出しは変わらない）。手順書の中の、エンジンのファイルの場所を、分けたあとの物に直した。 / Removed unused prompts and dead hair code paths and settings from older methods (the bundled models export unchanged), and updated engine file references in the guides.
-- `char.json` の知らない項目の名前（つづりのまちがいなど）を、書き出しのときに、近い名前と一緒に知らせるようにした（一番上の名前の一覧 `partsgen/tools/build/char_keys.json`。`tools/check_repo.py` が、同梱の設定と登録もれを確かめる）。 / `pipeline.py` now warns about unknown `char.json` keys (typos) and suggests the closest name; the known top-level keys live in `partsgen/tools/build/char_keys.json`, and `tools/check_repo.py` checks the bundled settings and missing registrations.
+- Model seluruh tubuh, gerakan lembut, dan finishing wajah dijadikan standar (nilai awal `"format": 2` di `char.json`).
+- Mesin (`js/`) dan alat ekspor (`partsgen/tools/build/`) dibagi ke file sesuai perannya. Pasca-proses layer memakai `layer_ops`, benda berayun memakai nilai awal bernama (`"preset"`).
+- Model bawaan menjadi Kelinci (`usagi`) dan Iblis (`akuma`) (kurage02 dan chiwa asli tidak disertakan).
+- Cara lama yang tidak dipakai keduanya dihapus: gambar mata tertutup dan mata yang digerakkan di tengah frame, mulut digambar dengan rumus (`mouthVector`), rambut 1 helai = 1 layer, dan prosedur rambut dengan ikatan (`hairlocks.py` · `hairclumps.py` · `hairseeds.py` · `hairpick.py` · `haircover.py`). Mata dan mulut sekarang hanya bentuk kunci, rambut hanya layer bertumpuk (model tanpa bentuk kunci tidak bisa dibuka).
+- Ekspresi standar menjadi mulut bulat lembut, mata lembut, dan 12 ekspresi. Ditambah `pipeline.py calib` untuk mencocokkan gambar acuan dengan model dalam angka, serta `auto_calib` yang menentukan nilai mengikuti gambar acuan saat ekspor.
+- Ditambah `tools/release_check.py` untuk menjalankan pemeriksaan sebelum publikasi sekaligus (sintaks JS · pemeriksaan repositori · kebersihan git · `calib` · perbandingan ekspor · 64 pose · operasi layar · sisa proses pengambilan gambar).
+- Ditambah `extras.jobs.<nomor>.bg_key` (menghapus latar satu warna) dan `patch` (mengganti hanya sebagian gambar asli) untuk finishing gambar tambahan. Tali hoodie Iblis sekarang bisa dibuat ulang hanya dengan alat.
+- Menghapus prompt cara lama yang tidak dipakai (desain rambut, ikatan, air mata di seluruh wajah, gambar mata tertutup dan mata tersenyum) serta jalur dan item rambut yang tidak dipakai di alat ekspor (`hair_drop` · `bangs_tip_y`, dll.) (ekspor 2 model tidak berubah). Lokasi file mesin di panduan disesuaikan dengan susunan setelah dipisah.
+- Kalau ada nama item `char.json` yang tidak dikenal (misalnya salah tulis), saat ekspor sekarang diberitahukan bersama nama yang mirip (daftar nama tingkat atas ada di `partsgen/tools/build/char_keys.json`. `tools/check_repo.py` memeriksa pengaturan bawaan dan nama yang belum didaftarkan).
 
-## もとにした版 / Original
+## Versi asal / Original
 
-以下は、ろてじんさんの [Keshin2D](https://github.com/rotejin/Keshin2D) の記録です。 / The entries below are from rotejin's Keshin2D.
+Di bawah ini catatan [Keshin2D](https://github.com/rotejin/Keshin2D) karya rotejin.
 
 ## [0.1.0] - 2026-11-25
 
-最初の公開版です。 / First public release.
+Rilis publik pertama.
 
-### ビューア
+### Viewer
 
-- キャラクターの絵を、ブラウザ（WebGL2）で動かす 2D アバター。顔の向き・視線・まばたき・表情 22 個・口・髪と飾りの揺れ。
-- 動かし方は 3 つ: マウス、Web カメラ（同梱の MediaPipe。インターネットなしで動く）、おまかせ（約 14 秒のひとり芝居）。
-- マイクの口パク（声の母音で、口の形が変わる）と、口パクデモ。
-- 操作パネルは 3 層（ふだんの画面・好みに合わせる・キャラを作る人向け）。パネルの上の欄で、モデルを切り替える。
-- OBS のブラウザソース用の URL（透過・パネルなし・調整した値つき）。
-- 外への通信なし。調整した値は、ブラウザに保存する。
-- 起動は `start.bat`・`start.sh`・`python tools/serve.py`（Python の標準ライブラリだけ）。ファイルを置くだけの場所（GitHub Pages など）でも動く。
+- Avatar 2D yang menjalankan gambar karakter di browser (WebGL2). Arah wajah · pandangan · kedipan · 22 ekspresi · mulut · ayunan rambut dan hiasan.
+- 3 cara gerak: mouse, webcam (MediaPipe bawaan. Jalan tanpa internet), dan acak (adegan mandiri sekitar 14 detik).
+- Gerak mulut mikrofon (bentuk mulut berubah mengikuti vokal suara) dan demo gerak mulut.
+- Panel kontrol 3 tingkat (layar biasa · sesuaikan selera · untuk pembuat karakter). Model diganti di kolom paling atas panel.
+- URL untuk browser source OBS (transparan · tanpa panel · dengan nilai penyesuaian).
+- Tanpa komunikasi ke luar. Nilai penyesuaian disimpan di browser.
+- Dijalankan dengan `start.bat` · `start.sh` · `python tools/serve.py` (cukup pustaka standar Python). Juga jalan di tempat yang hanya menaruh file (GitHub Pages, dll.).
 
-### 同梱のモデル
+### Model bawaan
 
-- クラゲちゃん（`kurage02`）と、チワちゃん（`chiwa`）。どちらも MIT License。
-- チワちゃんは、絵 1 枚から、このリポジトリの道具と手順で、最後まで通して作ったモデル（記録は `partsgen/chars/chiwa/NOTES.md`）。
+- Kurage-chan (`kurage02`) dan Chiwa-chan (`chiwa`). Keduanya MIT License.
+- Chiwa dibuat dari 1 gambar dengan alat dan prosedur repositori ini dari awal sampai akhir (catatan di `partsgen/chars/chiwa/NOTES.md`).
 
-### キャラを作る道具（partsgen）
+### Alat pembuat karakter (partsgen)
 
-- キャラクターの絵 1 枚から、画像生成（Codex CLI）と道具で、モデルを作る手順書・指示文・道具（Windows で確かめた）。
-- 目と口を、描かせた差分シートから「キーの形」にして動かす作り。髪を、大きな房のパーツで揺らす作り。飾り・帽子・動物の耳などの揺れ物。
-- 確かめる道具: 画面の操作の自動確認（40 項目）、決まった姿勢の撮影と画素での比較、実際の時間の録画、揺れの回数を数える道具。
+- Panduan, prompt, dan alat untuk membuat model dari 1 gambar karakter dengan pembuat gambar (Codex CLI) dan alat (dicek di Windows).
+- Mata dan mulut digerakkan dari "bentuk kunci" yang dibuat dari lembar selisih gambar. Rambut digerakkan dengan bagian ikatan besar. Benda berayun seperti hiasan, topi, dan telinga hewan.
+- Alat pemeriksaan: uji otomatis operasi layar (40 item), pengambilan pose tetap dan perbandingan piksel, perekaman waktu nyata, dan alat penghitung ayunan.
 
-### 文書と検証
+### Dokumen dan verifikasi
 
-- README（日本語・英語）、新しいキャラを作る手順書（日本語）、AI のコーディングエージェント向けの手引き（`AGENTS.md`）。
-- セキュリティポリシー、サポート、開発への参加の案内、Issue と Pull Request のテンプレート。
-- リポジトリの検査（`tools/check_repo.py`）と、GitHub Actions での自動検査。
-
-### English
-
-- A 2D avatar that runs in the browser (WebGL2): head turn, gaze, blinks, 22 expressions, mouth shapes, hair and accessory physics.
-- Three ways to drive it: the mouse, a webcam (bundled MediaPipe, works offline) and a scripted idle act. Microphone lip sync that picks mouth shapes from vowels.
-- A three-level control panel, a model selector, and a URL for an OBS browser source. No outside network access; tuning values stay in the browser.
-- Starts with `start.bat`, `start.sh` or `python tools/serve.py` (Python standard library only), and also runs from static hosting such as GitHub Pages.
-- Bundled models: kurage02 and chiwa, both under the MIT License. chiwa was built end to end from a single character image with the tools in this repository.
-- `partsgen/`: tools, a workflow and an agent prompt for building a model from a single character image with an image-generating Codex CLI (documentation in Japanese; tested on Windows).
-- Japanese and English READMEs, a guide for coding agents (`AGENTS.md`), security, support and contributing guides, issue and pull request templates.
-- Repository checks (`tools/check_repo.py`) and CI on GitHub Actions.
+- README (Jepang dan Inggris), panduan membuat karakter baru (Jepang), dan panduan untuk agen coding AI (`AGENTS.md`).
+- Kebijakan keamanan, dukungan, ajakan ikut pengembangan, serta templat Issue dan Pull Request.
+- Pemeriksaan repositori (`tools/check_repo.py`) dan pemeriksaan otomatis di GitHub Actions.
 
 [2.0.0]: https://github.com/sa2kiryo/Keshin2D-Unlimited/releases/tag/v2.0.0
 [1.0.0]: https://github.com/sa2kiryo/Keshin2D-Unlimited/releases/tag/v1.0.0

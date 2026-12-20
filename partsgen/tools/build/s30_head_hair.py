@@ -1,13 +1,13 @@
 # -*- coding: utf-8 -*-
-# build2.py の段階: 頭・眉・耳の差し替え、前髪・横の髪・後ろ髪、口の中と舌
-# build2.py が、ほかの段階と同じ名前の場所（globals）で、順に実行する（ここだけで単独には動かない）。
-# もとは build2.py の 556〜821 行目（Unlimited のリファクタリングの段階 1 で、書き方を変えずに分けた）
+# tahap build2.py : Penggantian kepala, alis, telinga, poni, rambut samping, rambut belakang, mulut dan lidah
+# build2.py dijalankan secara berurutan di lokasi bernama sama (global) dengan tahapan lainnya (tidak berjalan secara independen di sini).
+# Awalnya baris 556 hingga 821 dari build2.py (dipisahkan pada tahap 1 dari refactoring Tanpa Batas tanpa mengubah gaya penulisan)
 
-# ---------- 頭・眉・耳を「大きく清書させた絵」に差し替える（HEAD・BROW・EAR）。目と同じ考え方で、切り抜きは位置と大きさを知るためだけに使う
+# ---------- Ganti kepala, alis, dan telinga dengan "gambar besar dan rapi" (HEAD, BROW, EAR). Idenya sama seperti mata, potongan hanya digunakan untuk menentukan lokasi dan ukuran.
 if os.environ.get("HEAD"):
-    # 頭だけ（耳・目・眉・鼻・口・首なし）を、輪郭線が一周つながった絵として大きく描かせたもの。
-    # 切り抜いた頭は、耳を切り離した所の輪郭線が途切れ、欠けやにじみが残っていた。
-    # 切り抜いた頭の「左右の端・てっぺん・あご先」にぴったり合わせて置く（縦横は別々の倍率。顔の中のパーツの位置を変えないため）
+    # Gambar besar yang hanya berupa kepala (tanpa telinga, mata, alis, hidung, mulut, atau leher) dengan garis luar yang bersambung.
+    # Kepala yang terpotong memiliki garis rusak di mana telinga terpotong, dan serpihan serta noda tetap ada.
+    # Letakkan tepat pada “tepi kiri dan kanan, atas, dan dagu” kepala yang dipotong (pembesaran terpisah untuk arah vertikal dan horizontal, agar tidak mengubah posisi bagian wajah)
     v_ = imread_rgba(os.environ["HEAD"])
     if v_ is None or v_.ndim != 3 or v_.shape[2] != 4:
         raise SystemExit("頭の絵が読めないか、透過ではありません: " + os.environ["HEAD"])
@@ -15,18 +15,18 @@ if os.environ.get("HEAD"):
     bx0, bx1, by0, by1 = _bbox(hm_)
     v_ = (v_.astype(np.float32) * hm_[..., None])[by0:by1, bx0:bx1]
     ox0, ox1, oy0, oy1 = _bbox(L["10_head"][1] > 0.5)
-    # char.json の head_fit_pad: [左, 上, 右, 下]（3 倍の絵の画素。書かなければ 0 = 前と同じ）。切り抜いた頭の範囲を、このぶん広げてから、描かせた頭を合わせる。
-    # あごの輪郭線が、首の影とつながった太い黒で描かれた絵柄では、切り抜いた頭が、あごの線の内側（肌の端）で終わる。描かせた頭は、線の外側を
-    # そこへ合わせるので、あごが、線の太さのぶん短くなる（chiwa: 16 画素。口からあご先までが 1 割短かった）。fidscale.py の顔の拡大で、あご先の線の高さを比べて決める
+    # head_fit_pad di char.json: [kiri, atas, kanan, bawah] (3x piksel gambar; jika tidak 0 = sama seperti sebelumnya). Perluas area kepala yang dipotong sebanyak ini, lalu satukan kepala yang ditarik.
+    # Pada pola di mana garis dagu digambar dengan warna hitam pekat dan disambungkan dengan bayangan leher, kepala yang dipotong berakhir di dalam garis rahang (di tepi kulit). Kepala yang digambar harus digambar di luar garis.
+    # Karena pas di sana, dagu menjadi lebih pendek sesuai ketebalan garisnya (chiwa: 16 piksel. Panjang dari mulut hingga ujung dagu 10% lebih pendek). Bandingkan dan tentukan tinggi garis dagu dengan memperbesar wajah menggunakan fidscale.py
     hp_ = [int(round(float(t_))) for t_ in (CHAR.get("head_fit_pad") or [0, 0, 0, 0])]
     ox0, oy0, ox1, oy1 = ox0 - hp_[0], oy0 - hp_[1], ox1 + hp_[2], oy1 + hp_[3]
     or_, oa2 = L["10_head"]
     nr_, na_ = _place(_premult(v_[..., :3], v_[..., 3] / 255), int(ox1 - ox0), int(oy1 - oy0), int(ox0), int(oy0))
     if CHAR.get("head_fit_jaw"):
-        # char.json の head_fit_jaw: 描かせた頭の左右の位置を、切り抜いた頭の「あごのあたりの、左右のまん中」に合わせる（書かなければ、左右の端に合わせる = 前と同じ）。
-        # 切り抜いた頭は、耳を切り離した所（こめかみの高さ）が、左右で同じ幅に切れるとは限らない。片方だけ外へ出ていると、左右の端のまん中が、
-        # 顔のまん中からずれ、描かせた頭（左右対称）が、目鼻口に対して横へずれて置かれる（chiwa: 14 画素。横を向いたとき、奥の目と輪郭の余裕が、左右で 21 画素違った）。
-        # あごのあたり（頭の高さの 70〜93%）は、耳の切り口の影響を受けない
+        # head_fit_jaw dari char.json: Sejajarkan posisi kiri dan kanan kepala yang ditarik ke ``tengah kiri dan kanan di sekitar dagu'' kepala yang dipotong (jika tidak ditentukan, paskan ke tepi kiri dan kanan = sama seperti sebelumnya).
+        # Saat menggunting kepala, bagian yang dipotong telinga (tinggi pelipis) belum tentu lebar sisi kiri dan kanannya sama. Jika hanya satu sisi yang keluar, maka bagian tengah ujung kiri dan kanan akan keluar
+        # Letaknya di tengah wajah, dan gambar kepala (simetris) ditempatkan di samping sehubungan dengan mata, hidung, dan mulut (chiwa: 14 piksel. Saat diputar ke samping, jarak antara mata di belakang dan garis tepi berbeda 21 piksel di sisi kiri dan kanan).
+        # Daerah sekitar dagu (70-93% tinggi kepala) tidak terkena pemotongan telinga.
         def jaw_cx_(a_):
             ysj_ = np.where((a_ > 0.5).any(1))[0]
             tj_, bj_ = int(ysj_.min()), int(ysj_.max())
@@ -36,13 +36,13 @@ if os.environ.get("HEAD"):
         if dxh_:
             nr_, na_ = _place(_premult(v_[..., :3], v_[..., 3] / 255), int(ox1 - ox0), int(oy1 - oy0), int(ox0) + dxh_, int(oy0))
         print("head_fit_jaw: 頭を横へ %+d 画素（あごのまん中に合わせた）" % dxh_)
-    # 肌のゆるやかな色合い（頬の赤み、額からあごへの濃淡）は、元の絵のものへ戻す。描かせた頭は、赤みが薄く・位置が少し違って出る。
-    # 移すのは大きくぼかした差だけなので、切り抜いた頭に残っていた細かい跡は移らない
+    # Warna kulit yang lembut (kemerahan pada pipi, rona dari dahi hingga dagu) dikembalikan ke lukisan aslinya. Kepala yang saya gambar memiliki semburat kemerahan yang lebih terang dan muncul dalam posisi yang sedikit berbeda.
+    # Hanya perbedaan kabur besar yang dipindahkan, sehingga bekas halus yang tertinggal pada potongan kepala tidak dipindahkan.
     both_ = (oa2 > 0.9) & (na_ > 0.9)
     if CHAR.get("head_tone_gain"):
-        # char.json の head_tone_gain: 描かせた頭の肌の色を、切り抜いた頭の肌の色（中央値）へ、色ごとの倍率 1 つで合わせる（書かなければ、しない = 前と同じ）。
-        # head_tone: 0（場所ごとの色合いを移さない。セル塗り）にしたキャラで、描かせた頭の肌が、全体に少しピンク寄り・黄色寄りになったときに使う。
-        # 倍率なので、黒い輪郭線は黒いまま。場所ごとの差は移さないので、切り抜いた頭に残った跡も移らない
+        # head_tone_gain di char.json: Cocokkan warna kulit kepala yang digambar dengan warna kulit (nilai median) kepala yang dipotong, dengan satu faktor penskalaan untuk setiap warna (jika tidak ditulis, jangan = sama seperti sebelumnya).
+        # head_tone: Gunakan ini ketika kulit kepala yang digambar sedikit merah muda atau kekuningan secara keseluruhan untuk karakter yang warnanya disetel ke 0 (tidak memindahkan nada warna dari satu tempat ke tempat lain. Lukisan sel).
+        # Karena pembesaran, garis hitam tetap hitam. Perbedaan antar lokasi tidak berpindah, jadi tanda yang tertinggal pada potongan kepala juga tidak berpindah.
         sk_ = both_ & (or_.min(-1) > 150) & (nr_.min(-1) > 150)
         if int(sk_.sum()) > 1000:
             gn_ = np.median(or_[sk_], 0) / np.maximum(np.median(nr_[sk_], 0), 1.0)
@@ -53,12 +53,12 @@ if os.environ.get("HEAD"):
     dl_ = cv2.GaussianBlur((or_ - nr_) * both_[..., None], (0, 0), sg_) / np.maximum(wb_[..., None], 1e-3)
     L["10_head"] = (np.clip(nr_ + dl_ * CHAR.get("head_tone", 1.0), 0, 255), na_)
     print("head scale %.3f %.3f" % ((ox1 - ox0) / float(v_.shape[1]), (oy1 - oy0) / float(v_.shape[0])))
-# char.json の eye_marks: {"boxes": [[x0, y0, x1, y1], …]}（3 倍の絵の画素。書かなければ、しない = 前と同じ）。
-# 頭の絵に描かれている、目のすぐ下の印（ほほの斜線・点・ほくろ）を、別のレイヤー「目の下の印」に分けて、エンジンに、目と一緒に動かさせる（model.json の eyeAttach）。
-# 頭の絵（肌）は、輪郭と一緒に動く。目は、顔の中で、肌とは別に動く（下を向くと下へ滑り、上を向くと上へ滑る）。印を肌の絵に入れたままだと、
-# 下を向くと、目が印の上へ来て隠れ、上を向くと、印が口の横まで取り残される（chiwa: 目の下の赤い斜線 3 本）。
-# 範囲には、肌と印だけを入れる（まつげ・輪郭線・鼻を入れない）。印は、範囲の肌の色（印を消して埋めた肌）との色の差で取り出し、
-# ふちの半透明も、肌の色を引いて取る（動いた先の肌の色になじむ。印のまわりに、元の場所の肌の色を持って行かない）
+# eye_marks di char.json: {"boxes": [[x0, y0, x1, y1], …]} (3x piksel gambar; jika tidak ditulis jangan = sama seperti sebelumnya).
+# Pisahkan tanda tepat di bawah mata (garis diagonal, titik, dan tahi lalat di pipi) yang digambar pada gambar kepala ke dalam lapisan terpisah yang disebut "tanda di bawah mata" dan minta mesin memindahkannya bersama dengan mata (eyeAttach di model.json).
+# Gambar di kepala (kulit) bergerak mengikuti garis luarnya. Mata bergerak secara independen dari kulit di dalam wajah (geser ke bawah saat melihat ke bawah, dan ke atas saat melihat ke atas). Jika Anda meninggalkan bekas di kulit,
+# Saat Anda melihat ke bawah, matanya muncul dan menyembunyikan tandanya; ketika kamu melihat ke atas, tandanya tertinggal di sisi mulut (chiwa: tiga garis diagonal merah di bawah mata).
+# Cantumkan hanya kulit dan tanda di area tersebut (jangan sertakan bulu mata, garis kontur, atau hidung). Tanda diekstraksi berdasarkan perbedaan warna dari warna kulit pada rentang tersebut (kulit diisi dengan menghapus tanda),
+# Tepian yang tembus cahaya juga dihilangkan dengan mengurangi warna kulit (menyatu dengan warna kulit area pergerakannya. Tidak membawa warna kulit area asli di sekitar tanda).
 EYE_MARKS = None
 EM_ = CHAR.get("eye_marks") or {}
 if EM_.get("boxes"):
@@ -66,13 +66,13 @@ if EM_.get("boxes"):
     hr_ = hr_.copy()
     mk_r_, mk_a_ = np.zeros_like(hr_), np.zeros((Hh, Ww), np.float32)
     thr_, mg_ = float(EM_.get("thr", 14)), 16
-    # "shift": [[dx, dy], …]（範囲ごと。3 倍の絵の画素。書かなければ、ずらさない = 前と同じ）: 分けた印を、このぶん動かして置く。
-    # 描かせた頭（36）の印が、基準画像の位置から、少しずれて描かれたとき（開発中のキャラ kurochiwa: 目のすぐ下のチークが、15 画素 高く、下まぶたに重なった）。
-    # 印の重心を、基準画像（01_base_nohair）と、モデルの頭のレイヤーで測って、差を書く。跡を埋めるのは、もとの場所
+    # "shift": [[dx, dy], …] (per rentang. 3 kali piksel gambar. Jika tidak menulis, jangan menggeser = sama seperti sebelumnya): Pindahkan tanda yang dibagi sebanyak ini.
+    # Saat tanda kepala (36) digambar sedikit bergeser dari posisi gambar referensi (Karakter sedang dikembangkan kurochiwa: pipi tepat di bawah mata lebih tinggi 15 piksel dan tumpang tindih dengan kelopak mata bawah).
+    # Ukur pusat gravitasi tanda menggunakan gambar referensi (01_base_nohair) dan lapisan kepala model, dan tuliskan perbedaannya. Mengubur jejak adalah tempat aslinya
     sh_all_ = EM_.get("shift") or []
     for bi_, bx_ in enumerate(EM_["boxes"]):
         x0_, y0_, x1_, y1_ = [int(round(float(t_))) for t_ in bx_]
-        X0_, Y0_, X1_, Y1_ = max(x0_ - mg_, 0), max(y0_ - mg_, 0), min(x1_ + mg_, Ww), min(y1_ + mg_, Hh)      # 埋めるときに使う、まわりの肌
+        X0_, Y0_, X1_, Y1_ = max(x0_ - mg_, 0), max(y0_ - mg_, 0), min(x1_ + mg_, Ww), min(y1_ + mg_, Hh)      # Kulit disekitarnya digunakan untuk isian
         reg_, ra_ = hr_[Y0_:Y1_, X0_:X1_].copy(), ha_[Y0_:Y1_, X0_:X1_]
         inb_ = np.zeros(reg_.shape[:2], bool)
         inb_[y0_ - Y0_:y1_ - Y0_, x0_ - X0_:x1_ - X0_] = True
@@ -80,7 +80,7 @@ if EM_.get("boxes"):
         if int(ok_.sum()) < 50:
             print("eye_marks: 範囲 %s は、頭の絵の外です（とばします）" % bx_)
             continue
-        skin0_ = np.median(reg_[ok_], 0)                                        # 範囲の大半は、肌
+        skin0_ = np.median(reg_[ok_], 0)                                        # Sebagian besar jangkauannya adalah kulit
         m0_ = ok_ & (np.abs(reg_ - skin0_).max(-1) > thr_)
         if not m0_.any():
             print("eye_marks: 範囲 %s に、印が見つかりません（肌との色の差が %g より大きい画素が無い）" % (bx_, thr_))
@@ -93,7 +93,7 @@ if EM_.get("boxes"):
         d_ = reg_ - fill_
         dn_ = np.sqrt((d_ ** 2).sum(-1))
         core_ = m0_ & (dn_ >= 0.6 * float(dn_[m0_].max()))
-        lc_ = np.median(reg_[core_], 0)                                         # 印の芯の色
+        lc_ = np.median(reg_[core_], 0)                                         # Warna inti segel
         v_ = lc_[None, None, :] - fill_
         al_ = np.clip((d_ * v_).sum(-1) / np.maximum((v_ ** 2).sum(-1), 1.0), 0, 1) * mm_
         col_ = np.where((al_ > 0.2)[..., None], np.clip(fill_ + d_ / np.maximum(al_, 0.2)[..., None], 0, 255), lc_[None, None, :])
@@ -103,7 +103,7 @@ if EM_.get("boxes"):
         sh_ = sh_all_[bi_] if bi_ < len(sh_all_) and sh_all_[bi_] else None
         dxs_, dys_ = (int(round(float(sh_[0]))), int(round(float(sh_[1])))) if sh_ else (0, 0)
         if dxs_ or dys_:
-            # ずらして置く: 行き先が、絵の外へ出るぶんは、切る
+            # Offset: Gunting area tujuan di luar gambar.
             tx0_, ty0_ = X0_ + dxs_, Y0_ + dys_
             cx0_, cy0_ = max(tx0_, 0), max(ty0_, 0)
             cx1_, cy1_ = min(tx0_ + (X1_ - X0_), Ww), min(ty0_ + (Y1_ - Y0_), Hh)
@@ -127,7 +127,7 @@ if os.environ.get("BROW"):
     bx0, bx1, by0, by1 = _bbox(v_[..., 3] > 127)
     v_ = v_[by0:by1, bx0:bx1].astype(np.float32)
     pmb = _premult(v_[..., :3], v_[..., 3] / 255)
-    # 切り抜いた眉は、中が半透明に抜け、ふちに切れ端が散っている。薄い所もつないでから、太さのあるいちばん大きな塊の範囲を使う
+    # Alis yang dipotong memiliki bagian tengah semi-transparan, dengan potongan-potongan tersebar di sekitar tepinya. Setelah menyambung bagian yang tipis, gunakan bagian yang paling tebal.
     def _brow_box(a_):
         m_ = cv2.morphologyEx((a_ > 0.2).astype(np.uint8), cv2.MORPH_CLOSE, ell(15))
         return _bbox(largest(cv2.morphologyEx(m_, cv2.MORPH_OPEN, ell(5))))
@@ -157,8 +157,8 @@ if CHAR.get("mouth_shift"):
             mr_, ma_ = L[mn_]
             L[mn_] = (cv2.warpAffine(mr_, Mt_, (Ww, Hh)), cv2.warpAffine(ma_, Mt_, (Ww, Hh)))
 if os.environ.get("EAR"):
-    # 片耳（画面左の耳）を、頭に隠れる付け根の側まで大きく描かせた絵。切り抜いた耳の「外側の端・上端・下端」に合わせて置く。
-    # 画面右の耳は左右を返して使う。大きさは左右で同じ（高さの平均）
+    # Ini adalah gambar di mana satu telinga (telinga di sisi kiri layar) digambar besar ke sisi tempat alasnya tersembunyi di belakang kepala. Tempatkan sehingga sejajar dengan "tepi luar, tepi atas, dan tepi bawah" telinga yang dipotong.
+    # Gunakan telinga di sisi kanan layar dengan memutarnya ke kiri dan ke kanan. Ukuran kiri dan kanan sama (tinggi rata-rata)
     v_ = imread_rgba(os.environ["EAR"])
     if v_ is None or v_.ndim != 3 or v_.shape[2] != 4:
         raise SystemExit("耳の絵が読めないか、透過ではありません: " + os.environ["EAR"])
@@ -180,16 +180,16 @@ if os.environ.get("EAR"):
     L["11_ears"] = (er_, ea_)
     print("ear scale %.3f size %dx%d" % (sc_, nw_, nh_))
 else:
-    # ---------- 耳の、頭に隠れる側の塗り足しをなめらかな肌色にする
+    # ---------- Menambah warna pada sisi telinga yang tersembunyi di belakang kepala agar menjadi warna kulit yang halus
     er, ea = L["11_ears"]
     He, Se, Ve = hsv_of(np.clip(er, 0, 255).astype(np.uint8))
-    ed_ = CHAR.get('ear_dark', [0.4, 0.45])           # [明度の上限, 彩度の上限]
-    darkbit = cv2.dilate(((Ve < ed_[0]) & (Se < ed_[1]) & (ea > 0.2)).astype(np.uint8), ell(7)) > 0   # 耳に付いたまつげのかけら
-    # かけらは消さずに、まわりの耳の色で塗りつぶす（形は残す）。耳の本体から離れた切れ端だけ落とす
+    ed_ = CHAR.get('ear_dark', [0.4, 0.45])           # [Batas atas kecerahan, batas atas saturasi]
+    darkbit = cv2.dilate(((Ve < ed_[0]) & (Se < ed_[1]) & (ea > 0.2)).astype(np.uint8), ell(7)) > 0   # Potongan bulu mata menempel di telinga
+    # Tanpa menghapus pecahannya, isi dengan warna telinga di sekitarnya (biarkan bentuknya). Buang hanya bagian yang jauh dari bagian utama telinga.
     er = extend_fill(er, (ea > 0.5) & ~darkbit, darkbit & (ea > 0.2))
     body_ = cv2.morphologyEx(((ea > 0.5) & ~darkbit).astype(np.uint8), cv2.MORPH_OPEN, ell(15))
     ea = ea * (cv2.dilate(body_, ell(21)) > 0)
-    # 頭に隠れる側は、耳の明るい肌色で塗り、内側へ向かって薄く消す（濃い板に見えないように）
+    # Warnai bagian samping yang akan tersembunyi di belakang kepala dengan warna kulit telinga yang terang, lalu pudarkan ke dalam (agar tidak terlihat seperti papan berwarna gelap).
     hidm = (L["10_head"][1] > 0.9) & (ea > 0.02)
     vis_ = (ea > 0.5) & ~hidm
     He, Se, Ve = hsv_of(np.clip(er, 0, 255).astype(np.uint8))
@@ -200,7 +200,7 @@ else:
     er2[hidm] = skinc
     L["11_ears"] = (er2, np.where(hidm, ea * fade, ea))
 
-# ---------- 前髪と横の髪: 「03（髪なし + 前の髪）」と髪なしの差
+# ---------- Poni dan rambut samping: Perbedaan antara "03 (tanpa rambut + rambut depan)" dan tanpa rambut
 A, aA = load(f03)
 A8 = np.clip(A, 0, 255).astype(np.uint8)
 diff = np.abs(A - Nrgb).max(-1)
@@ -209,8 +209,8 @@ hm = (aA > 0.5) & ((aN < 0.5) | (diff > 22))
 hm = cv2.morphologyEx(hm.astype(np.uint8), cv2.MORPH_OPEN, ell(3)) > 0
 thick = cv2.morphologyEx(hm.astype(np.uint8), cv2.MORPH_OPEN, ell(11))
 near_thick = cv2.dilate(thick, ell(25)) > 0
-# 髪の塗り = はっきりしたピンク。髪の線 = 赤紫がかった濃い色で、髪の塗りのすぐそばにあるもの
-# （耳や肌の薄いピンク、まつげや服の黒、輪郭線の描き直しの差は髪にしない）
+# Warna rambut = merah muda cerah. Garis rambut = berwarna ungu kemerahan tua, letaknya tepat di sebelah warna rambut.
+# (Warna merah muda pucat pada telinga dan kulit, hitam pada bulu mata dan pakaian, serta perbedaan penggambaran ulang garis luar tidak termasuk pada rambut)
 pinkish = (Hc > 290) & (Hc < 355) & (Sc > 0.38) & (Vc > 0.3)
 fillpx = cv2.morphologyEx((hm & pinkish).astype(np.uint8), cv2.MORPH_OPEN, ell(5))
 near_fill = cv2.dilate(fillpx, ell(13)) > 0
@@ -218,7 +218,7 @@ hairline = (Vc < 0.6) & (Sc > 0.3) & (Hc > 295) & (Hc < 358) & near_fill
 hm &= pinkish | hairline | (aN < 0.5)
 eyes = (L["20_eye_white_L"][1] > 0.3) | (L["20_eye_white_R"][1] > 0.3)
 hm &= ~(cv2.dilate(eyes.astype(np.uint8), ell(5)) > 0)
-# 耳の上では、濃いピンクの髪と、そのすぐそばの線だけを髪にする（耳の影や耳の輪郭線を拾わない）
+# Di atas telinga, buat hanya rambut berwarna merah muda tua dan garis tepat di sebelahnya (jangan mengambil bayangan telinga atau garis luar telinga)
 earm = cv2.dilate((L["11_ears"][1] > 0.3).astype(np.uint8), ell(9)) > 0
 strong = cv2.morphologyEx((pinkish & (Sc > 0.5)).astype(np.uint8), cv2.MORPH_OPEN, ell(7))
 hm &= ~earm | (strong > 0) | (hairline & (cv2.dilate(strong, ell(9)) > 0))
@@ -226,25 +226,25 @@ hm = cv2.morphologyEx(hm.astype(np.uint8), cv2.MORPH_OPEN, ell(3)) > 0
 holes = fill_holes(hm) & ~hm & (aA > 0.5)
 n, lab, st, _ = cv2.connectedComponentsWithStats(holes.astype(np.uint8))
 hm |= np.isin(lab, [i for i in range(1, n) if st[i, cv2.CC_STAT_AREA] < 90000])
-# いちばん大きな塊（頭の髪）につながっている所だけを髪にする。服のピンクの拾いすぎを落とす
+# Rambut hanya pada bagian yang terhubung dengan gumpalan terbesar (rambut di kepala). Hapus kelebihan warna merah muda dari pakaian
 hm = largest(cv2.morphologyEx(hm.astype(np.uint8), cv2.MORPH_CLOSE, ell(9))) & hm
-# 細いひげ状の拾いすぎを落とす（太さ 5px 以上の所と、その近くだけ残す）
+# Hapus kumis tipis yang terlalu banyak diambil (sisakan hanya area dengan ketebalan 5px atau lebih dan sekitarnya)
 hm &= cv2.dilate(cv2.morphologyEx(hm.astype(np.uint8), cv2.MORPH_OPEN, ell(5)), ell(11)) > 0
 front_a = soft(hm, 0.9) * aA
 front_a[cv2.erode(hm.astype(np.uint8), ell(3)) > 0] = aA[cv2.erode(hm.astype(np.uint8), ell(3)) > 0]
 L["front"] = (A, front_a)
-# 「前髪だけを透過で描いた絵」があれば、差から取ったものの代わりにそれを使う（ふちがきれい）
+# Jika Anda memiliki "gambar dengan hanya poni yang digambar secara transparan", gunakan gambar tersebut alih-alih gambar yang diambil dari perbedaannya (tepinya indah)
 if os.environ.get("FRONT_ONLY"):
     F_, aF_ = load(os.environ["FRONT_ONLY"])
     aF_[aF_ < 0.03] = 0
     L["front"] = (F_, aF_)
-# 肩にかかる横の髪（あごより下）は別レイヤーにして、前髪より大きく揺らす
+# Tempatkan rambut samping yang jatuh di bahu Anda (di bawah dagu) dalam lapisan terpisah dan biarkan lebih berayun daripada poni Anda.
 ys = np.where((L["10_head"][1] > 0.5).any(1))[0]
 head_top, chin = int(ys.min()), int(ys.max())
 cut = chin - int(0.10 * (chin - head_top))
 wgt = np.clip((yy - cut) / 40.0, 0, 1).astype(np.float32)
 
-# ---------- 後ろ髪・ツインテール: 生成した絵をそのまま使う
+# ---------- Rambut belakang/kuncir kembar: Gunakan gambar yang dihasilkan apa adanya
 B4, a4 = load(f04)
 a4[a4 < 0.03] = 0
 L["back"] = (B4, a4)
@@ -252,11 +252,11 @@ T5, a5 = load(f05) if f05 != 'none' else (np.zeros((Hh, Ww, 3), np.float32), np.
 a5[a5 < 0.03] = 0
 cxm = float(np.median([(np.where(r > 0.5)[0].min() + np.where(r > 0.5)[0].max()) / 2
                        for r in L["10_head"][1][head_top + 50:chin - 50:20]]))
-L["tail_R"] = (T5, a5 * (xx < cxm))        # R = 画面左（キャラから見て右）
+L["tail_R"] = (T5, a5 * (xx < cxm))        # R = kiri layar (kanan dilihat dari karakter)
 L["tail_L"] = (T5, a5 * (xx >= cxm))
 
-# ---------- 口の中と舌: 「06（口を開けた絵）」から
-if f06 == 'none':          # 開いた口の絵が無い（口はベクターで描く）。エンジンが名前で探すので空のレイヤーを置く
+# ---------- Mulut dan lidah: Dari "06 (Gambar dengan mulut terbuka)"
+if f06 == 'none':          # Tidak ada gambar mulut terbuka (mulut digambar dengan vektor). Tempatkan lapisan kosong karena mesin mencari berdasarkan nama
     L['mouth_in'] = L['tongue'] = (np.zeros((Hh, Ww, 3), np.float32), np.zeros((Hh, Ww), np.float32))
     mo = tongue = np.zeros((Hh, Ww), bool); dy = 0
 else:
@@ -279,7 +279,7 @@ else:
     tg = cv2.dilate(tongue.astype(np.uint8), ell(9))
     inner8 = cv2.inpaint(M8, (tg & mo).astype(np.uint8) * 255, 7, cv2.INPAINT_TELEA)
     top_mo = int(np.where(mo.any(1))[0].min())
-    dy = int(mcy - 14 - top_mo)                      # 開いた口の上端を、閉じた口の線のすぐ上へ寄せる
+    dy = int(mcy - 14 - top_mo)                      # Dekatkan bagian atas mulut Anda yang terbuka tepat di atas garis mulut Anda yang tertutup.
     Ms = np.float32([[1, 0, 0], [0, 1, dy]])
     def shift(img):
         return cv2.warpAffine(img, Ms, (Ww, Hh))

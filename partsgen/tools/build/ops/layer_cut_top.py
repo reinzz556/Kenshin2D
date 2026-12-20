@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
-# layer_ops の処理「layer_cut_top」: レイヤーの上の部分を消す
-# 実行役は build/s70_layer_ops.py（char.json の layer_ops の順に呼ぶ）。ほかの段階と同じ名前の場所（globals）で動く（spec・CHAR・np・cv2 など）。
-# 前は s85_layer_order.py の、いちばん外のループだった（Unlimited のリファクタリングの段階 2 で、中身を変えずに関数にした。continue → return）
+# layer_ops process "layer_cut_top": Hapus bagian atas layer
+# Pelaksananya adalah build/s70_layer_ops.py (panggil dalam urutan layer_ops dari char.json). Berjalan di lokasi (global) dengan nama yang sama dengan tahapan lainnya (spec, CHAR, np, cv2, dll.).
+# Sebelumnya merupakan loop terluar dari s85_layer_order.py (pada tahap 2 refactoring Unlimited, dibuat menjadi fungsi tanpa mengubah isinya. lanjutkan → kembali)
 
-# ---------- レイヤーの上の部分を消す（char.json の layer_ops の {"op": "layer_cut_top", ...}、前の書き方では layer_cut_top。書かなければ、しない = 前と同じ）
-#   [{"layer": "輪郭ベース", "y": 3 倍の絵の y, "feather": 画素}]: その高さより上を透明にする（境目は feather でぼかす）。
-#   いつも髪に隠れている頭のてっぺんの肌の輪郭線が、下を向いたとき、頭頂の髪の上から、赤い線になってのぞいた（usagi）
+# ---------- Hapus bagian atas layer ({"op": "layer_cut_top", ...} dari layer_ops di char.json, layer_cut_top pada format sebelumnya. Jika tidak ditulis jangan = sama seperti sebelumnya)
+# [{"layer": "outline base", "y": 3 kali gambar y, "feather": piksel}]: Jadikan area di atas ketinggian tersebut transparan (batasnya diburamkan dengan bulu).
+# Saat aku melihat ke bawah, garis kulit di atas kepalaku yang selalu tersembunyi oleh rambutku, terlihat seperti garis merah dari atas rambut di atas kepalaku (usagi)
 def op_layer_cut_top(ct_, k_):
     names_ = [n_ for n_, *_ in spec]
     if ct_["layer"] not in names_ or spec[names_.index(ct_["layer"])][2] is None:

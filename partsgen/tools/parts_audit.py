@@ -1,16 +1,15 @@
 # -*- coding: utf-8 -*-
 """parts_audit.py <モデルのフォルダ> <出力フォルダ>
 
-モデルの各パーツを、単体で緑の背景に出す（小さいパーツは拡大する）。パーツの質を目で確かめるためのもの。
-  <番号>_<名前>.png   パーツ単体（ふちがなめらかか、切れ端・半透明の抜けが無いかを見る）
-  head_diff.png       頭の、なめらかな肌からの差を 6 倍に強調した絵（目・眉を消した跡は、等倍では見えない）
-  face_parts.png      顔の小さなパーツ（目・眉・耳・鼻・口）を 1 枚に並べたもの
-重ねた絵がきれいでも、単体が汚れていることがある。動かしたときに見えるのは単体の質。
-"""
+Tampilkan setiap bagian model secara terpisah dengan latar belakang hijau (perbesar bagian kecil). Ini untuk memeriksa kualitas suku cadang secara visual.
+  <番号>_<名前>.png Bagian tunggal (Periksa apakah bagian tepinya halus dan tidak ada bagian tepi yang pecah atau bagian yang tembus cahaya)
+  head_diff.png Gambar yang menonjolkan perbedaan kulit halus kepala sebanyak 6 kali (bekas penghapusan mata dan alis tidak terlihat pada ukuran yang sama)
+  face_parts.png Bagian-bagian kecil pada wajah (mata, alis, telinga, hidung, mulut) disusun dalam satu lembar
+Meskipun gambar yang ditumpuk itu indah, masing-masing gambar mungkin kotor. Apa yang Anda lihat saat Anda memindahkannya adalah kualitas unitnya."""
 import json, io, sys, os, numpy as np
 from PIL import Image, ImageFilter
 
-for _f in (sys.stdout, sys.stderr):          # 出力は UTF-8（OS の文字コードのままだと、日本語の Windows 以外で、日本語の表示で止まる）
+for _f in (sys.stdout, sys.stderr):          # Outputnya adalah UTF-8 (jika kode karakter OS digunakan, tampilan akan berhenti dalam bahasa Jepang di Windows non-Jepang)
     try:
         _f.reconfigure(encoding="utf-8")
     except (AttributeError, ValueError):
@@ -35,7 +34,7 @@ for l in m["layers"]:
     if max(bg.size) > 1500:
         bg.thumbnail((1500, 1500), Image.LANCZOS)
     name = ASCII.get(l["name"], "diff%02d" % l["id"])
-    # 毛束に分けた髪（前束NN・後束NN・後頭部・下地）
+    # Rambut dibagi menjadi beberapa bundel (bundel depan NN, bundel belakang NN, belakang kepala, pangkal)
     if l["name"][:2] in ("前束", "後束"):
         name = ("lock_front" if l["name"][0] == "前" else "lock_back") + l["name"][2:]
     if l["name"][:2] in ("前房", "後房"):

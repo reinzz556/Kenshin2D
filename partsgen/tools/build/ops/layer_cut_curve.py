@@ -1,14 +1,14 @@
 # -*- coding: utf-8 -*-
-# layer_ops の処理「layer_cut_curve」: レイヤーの、折れ線より上を消し、切り口に輪郭線を引く
-# 実行役は build/s70_layer_ops.py（char.json の layer_ops の順に呼ぶ）。ほかの段階と同じ名前の場所（globals）で動く（spec・CHAR・np・cv2 など）。
-# 前は s70_layer_ops.py の、いちばん外のループだった（Unlimited のリファクタリングの段階 2 で、中身を変えずに関数にした。continue → return）
+# layer_ops process "layer_cut_curve": Hapus layer di atas polyline dan gambar garis luar di ujung potongan
+# Pelaksananya adalah build/s70_layer_ops.py (panggil dalam urutan layer_ops dari char.json). Berjalan di lokasi (global) dengan nama yang sama dengan tahapan lainnya (spec, CHAR, np, cv2, dll.).
+# Sebelumnya ini adalah loop terluar dari s70_layer_ops.py (pada tahap 2 refactoring Unlimited, saya menjadikannya fungsi tanpa mengubah isinya. lanjutkan → kembali)
 
-# ---------- レイヤーの、折れ線より上を消し、見える区間の切り口に輪郭線を引く（char.json の layer_ops の {"op": "layer_cut_curve", ...}、前の書き方では layer_cut_curve。書かなければ、しない = 前と同じ）
-#   [{"layer": "上腕左", "pts": [[x, y], ...]（3 倍の絵。左から右へ）, "feather": 1.5, "line_x": [x0, x1], "line_width": 9, "line_color": [R, G, B], "side": "below"}]
-#   side: "below" で、折れ線より下を消す（書かなければ、上を消す = 前と同じ）
-#   折れ線の x の範囲だけで、折れ線より上を透明にする。line_x の区間だけ、切り口のすぐ下に、輪郭線を引き直す（line_color を書かなければ、
-#   折れ線の始まりのまわりの、そのレイヤーの暗い線の色）。描かせた袖の、肩の付け根の描き足しが、胴の肩の線より上へ、白いお山になって
-#   はみ出し、袖の上の線と、胴の肩の角が、段差になった（usagi）。確認の絵: 作業フォルダの _check/cut_curve_<番号>.png
+# ---------- Hapus layer di atas polyline dan buat outline pada ujung potongan bagian yang terlihat ({"op": "layer_cut_curve", ...} dari layer_ops di char.json, layer_cut_curve pada tulisan sebelumnya. Kalau tidak ditulis jangan = sama seperti sebelumnya)
+# [{"layer": "lengan atas kiri", "pts": [[x, y], ...] (3x gambar, dari kiri ke kanan), "feather": 1.5, "line_x": [x0, x1], "line_width": 9, "line_color": [R, G, B], "side": "below"}]
+# side : "di bawah" menghapus area di bawah polyline (jika tidak ditulis, menghapus area di atas = sama seperti sebelumnya)
+# Membuat hanya rentang x dari garis poligon menjadi transparan. Gambar ulang outline tepat di bawah potongan pada bagian line_x (jika Anda tidak menulis line_color,
+# warna garis gelap pada lapisan di sekitar awal polyline). Gambar tambahan di pangkal bahu lengan yang saya gambar sekarang menjadi gunung putih di atas garis bahu batang tubuh.
+# Itu menonjol, menciptakan langkah (usagi) di garis atas lengan dan sudut bahu batang tubuh. Gambar konfirmasi: _check/cut_curve_<番号>.png di folder kerja
 def op_layer_cut_curve(cc_, ci_):
     names_ = [n_ for n_, *_ in spec]
     if cc_["layer"] not in names_ or spec[names_.index(cc_["layer"])][2] is None:
@@ -24,8 +24,8 @@ def op_layer_cut_curve(cc_, ci_):
     fe_ = max(0.5, float(cc_.get("feather", 1.5)))
     keep_ = np.where(in_x_[None, :], np.clip((yy_ - cy_[None, :]) / fe_ + 0.5, 0.0, 1.0), 1.0)
     if cc_.get("side") == "below":
-        # "side": "below"（書かなければ "above" = 前と同じ）: 折れ線より下を消す。体の絵（シャツ）の、服のすそより下に写っている太ももを消して、
-        # 脚は、別に描かせた脚の絵（すその後ろ）だけから出す（体の絵の下の端で、太ももが平らに切れて、継ぎ目になるため。akuma）
+        # "side": "di bawah" (jika tidak ditulis, "di atas" = sama seperti sebelumnya): Hapus di bawah polyline. Pada gambar badan (baju), hapus bagian paha di bawah ujung baju.
+        # Kaki-kakinya hanya keluar dari gambar kaki (di belakang keliman) yang digambar terpisah (karena paha dipotong rata di tepi bawah gambar badan dan menjadi jahitan. akuma)
         keep_ = np.where(in_x_[None, :], np.clip((cy_[None, :] - yy_) / fe_ + 0.5, 0.0, 1.0), 1.0)
     na_ = (ca_ * keep_).astype(np.float32)
     nr_ = cr_.astype(np.float32).copy()

@@ -24,7 +24,7 @@ def place(o):
             sys.exit("char.json の extras.jobs に、その番号がありません: %s（ある番号: %s）" % (n, " ".join(sorted(o.extra)) or "なし"))
     ns = [n for n in (o.args or sorted(n for n in o.extra if not o.extra[n].get("sheet")))
           if o.extra[n].get("mirror") or os.path.isfile(os.path.join(o.work, o.extra[n]["out"] + ".png"))]
-    ns.sort(key=lambda n: 1 if o.extra[n].get("mirror") else 0)          # 左右を返して使う絵は、もとの絵を置いた後で
+    ns.sort(key=lambda n: 1 if o.extra[n].get("mirror") else 0)          # Jika Anda ingin menggunakan gambar dengan sisi kiri dan kanan dibalik, Anda dapat menggunakannya setelah menempatkan gambar aslinya.
     if not ns:
         sys.exit("置く絵がありません（char.json の extras.jobs と、draw で描かせた絵）")
     ups = [os.path.join(o.work, o.extra[n]["out"] + ".png") for n in ns if o.extra[n].get("upscale") and not o.extra[n].get("mirror")]
@@ -37,8 +37,8 @@ def place(o):
     sys.exit(rc)
 
 
-# 起動用の bat（ダブルクリックで、このモデルを開く。中身は start.bat を呼ぶだけ）。
-# 中身は英数字だけにする（日本語を入れると、コマンドプロンプトが読み違える）
+# Bat untuk startup (klik dua kali untuk membuka model ini. Panggil saja start.bat di dalam).
+# Konten harus berupa alfanumerik saja (jika Anda memasukkan karakter Jepang, command prompt akan salah membacanya)
 START_BAT = '@echo off\r\nrem Open the model "{name}" (see start.bat)\r\ncall "%~dp0start.bat" --model {name} %*\r\n'
 
 
@@ -54,7 +54,7 @@ def face(o):
         print(out.strip()[-400:])
         if rc:
             sys.exit("eye.py が失敗しました（%s）" % s)
-    # 設定を変えて作られなくなったパーツ（唇の塗り 17_lip など）の古い絵が残っていると、書き出しがそれを拾う。作り直す前に消す
+    # Jika ada gambar lama dari bagian yang tidak lagi dibuat karena perubahan pengaturan (seperti pewarnaan bibir 17_lip), ekspor akan mengambilnya. Hapus sebelum membangun kembali
     for p in glob.glob(os.path.join(fd, "*.png")):
         os.remove(p)
     rc, out = run(PY + [os.path.join(HERE, "build.py"), base, nohair, ed, fd])
@@ -79,12 +79,12 @@ def model(o):
         if os.path.isfile(p):
             env[k] = p; used.append(stem)
     env["EXTRAS_DIR"] = o.work
-    kd = os.path.join(o.work, "key")                                     # キーの形（keyshape.py の出力。段階 5c）。目と口は、これで動かす（無いと書き出さない）
+    kd = os.path.join(o.work, "key")                                     # Bentuk kunci (output dari keyshape.py, tahap 5c). Gerakkan mata dan mulut dengan ini (tidak akan tertulis kalau tidak punya)
     if not (os.path.isfile(os.path.join(kd, "eye.json")) and os.path.isfile(os.path.join(kd, "mouth.json"))):
         sys.exit("キーの形（作業フォルダの key/eye.json と key/mouth.json）がありません。段階 5c（目と口の差分シート → keyshape.py）を先に行います。"
                  "清書した閉じ目・式で描く口（前の作り方）は、段階 4 で外しました")
     env["KEY_DIR"] = kd; used.append("key")
-    hl = os.path.join(o.work, "hair", "layers", "hair_locks.json")         # 重ねる層の方式の髪（hairdraw.py locks = hairlayers.py の出力）
+    hl = os.path.join(o.work, "hair", "layers", "hair_locks.json")         # Rambut berlapis (output dari hairdraw.py locks = hairlayers.py)
     if os.path.isfile(hl) and (o.conf.get("hair_locks", True)):
         env["HAIR_LOCKS"] = hl; used.append("hair_locks")
     outd = os.path.join(o.work, "model_out")

@@ -1,13 +1,12 @@
 # -*- coding: utf-8 -*-
 """mview.py <モデルのフォルダ> <出力.png> <倍率> <レイヤー名> [<レイヤー名>+<レイヤー名> ...]
 
-モデル（models/<名前>）のレイヤーを、名前で指定して、緑がかった灰色の背景に並べる。+ でつないだ名前は、重ねて 1 コマにする。
-  例: mview.py models/usagi out.png 0.5 輪郭ベース 上腕左 スカート+ペチコート
-レイヤーの名前は、model.json の layers の name。
-"""
+Tentukan layer model (models/<名前>) berdasarkan nama dan atur pada latar belakang abu-abu kehijauan. Nama yang dihubungkan dengan + ditumpuk menjadi satu bingkai.
+  Contoh: mview.py models/usagi out.png 0.5 Dasar kontur Lengan atas kiri Rok + Petticoat
+Nama layer adalah nama layer di model.json."""
 import sys, os, json, numpy as np, cv2
 
-for _f in (sys.stdout, sys.stderr):          # 出力は UTF-8（OS の文字コードのままだと、日本語の Windows 以外で、日本語の表示で止まる）
+for _f in (sys.stdout, sys.stderr):          # Outputnya adalah UTF-8 (jika kode karakter OS digunakan, tampilan akan berhenti dalam bahasa Jepang di Windows non-Jepang)
     try:
         _f.reconfigure(encoding="utf-8")
     except (AttributeError, ValueError):

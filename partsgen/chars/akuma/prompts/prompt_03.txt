@@ -1,28 +1,28 @@
-添付した 2 枚は、同じキャラクター「あくまちゃん」の基準画像です。作業フォルダにも同じものが base.png と nohair.png として置いてあります。
+Dua gambar terlampir adalah gambar standar dari karakter yang sama "Akuma-chan". File yang sama juga ditempatkan di folder kerja sebagai base.png dan nohair.png.
 
-- 1 枚目 base.png: 完成形（正面・ツノの先からひざのあたりまで）
-- 2 枚目 nohair.png: 髪・頭の黒いツノ・X 字のヘアピン・背中のコウモリの羽を取り除いたもの
+- Base pertama.png: Bentuk lengkap (tampak depan, dari ujung tanduk hingga lutut)
+- nohair.png ke-2: Menghilangkan rambut, tanduk hitam, jepit rambut berbentuk X, dan sayap kelelawar dari belakang.
 
-画像生成ツール（image generation）を使って、次の絵を 1 枚だけ描き、作業フォルダに 03_front_hair.png という名前で保存してください。
+Gunakan alat pembuat gambar untuk menggambar gambar berikut dan simpan di folder kerja Anda sebagai 03_front_hair.png.
 
-## 描く絵: 03_front_hair（前の髪だけを付けた絵）
+## Gambar yang akan digambar: 03_front_hair (gambar hanya memiliki rambut depan)
 
-nohair.png に、前髪・頭のてっぺんを覆う髪・顔の横の髪の束だけを付けた絵です。
+Ini adalah gambar nohair.png dengan hanya poni, rambut menutupi bagian atas kepala, dan helaian rambut di bagian samping wajah.
 
-- 付けるもの: 額にかかる、束に分かれた前髪（目の上まで下りる。まん中の細い束が両目の間へ下りる）。頭のてっぺんを覆う髪（まん中で左右に分かれる）。こめかみから、ほおの横を通って、あごの下・胸の上まで下りる、顔の左右の髪の束（顔の輪郭にかかる、前に垂れた髪）。
-- 付けないもの: 後ろの髪（頭の後ろの髪と、肩の後ろから体の左右を通って、ひざのあたりまで長く、まっすぐ下りる髪）、頭の黒いツノ、X 字のヘアピン、背中のコウモリの羽。
-- 前の髪は、頭の丸みに沿って、頭のてっぺんの分け目から前と横へ流れます。頭のてっぺんから額・こめかみまで、肌が見えないように、すき間なく覆ってください。ツノが生えていた所も、髪で覆います（ツノの根元の穴は描きません）。
-- 髪の房は、根元から毛先まで途切れずに描いてください。base.png で、ツノ・ヘアピンと重なって見えなかった部分も描きます。
-- 前髪・頭頂の髪・顔の横の髪の、見えていた部分の形と位置と色（画面左の側は白に近い淡いピンク、画面右の側は淡いラベンダー。線は暗い紫の細い線）は、base.png と同じにしてください。
-- 顔・首・チョーカー・体・服は nohair.png と同じです。
+- Apa yang harus dipakai: Poni belah yang menutupi dahi (jatuh di atas mata; untaian tipis di tengah jatuh di antara mata). Rambut yang menutupi bagian atas kepala (dibagi tengah ke kiri dan kanan). Helaian rambut di sisi kiri dan kanan wajah (rambut yang tergerai ke depan dan mengikuti kontur wajah) mulai dari pelipis, turun ke sisi pipi, lalu turun ke bawah dagu dan di atas dada.
+- Hal-hal yang tidak boleh dipakai: Rambut di punggung (rambut di belakang kepala dan rambut panjang lurus yang membentang dari belakang bahu ke samping badan dan sampai ke lutut), tanduk hitam di kepala, jepit rambut berbentuk X, dan sayap kelelawar di punggung.
+- Rambut bagian depan mengalir dari belahan bagian atas kepala ke bagian depan dan samping, mengikuti bentuk bulat kepala. Tutupi area dari atas kepala hingga dahi dan pelipis tanpa meninggalkan celah apa pun. Tutupi area tumbuhnya tanduk dengan rambut (jangan membuat lubang di pangkal tanduk).
+- Gambarlah helaian rambut tanpa terputus dari akar hingga ujung. Gunakan base.png untuk menggambar bagian yang tumpang tindih dengan tanduk dan jepit rambut dan tidak terlihat.
+- Bentuk, posisi, dan warna bagian poni yang terlihat, rambut di bagian atas kepala, dan rambut di bagian samping wajah (sisi kiri layar berwarna merah muda pucat mendekati putih, sisi kanan layar berwarna lavender pucat, dan garisnya adalah garis tipis ungu tua) harus sama dengan base.png.
+- Wajah, leher, kalung, badan, dan pakaian sama dengan nohair.png.
 
-## 決まり
+## Aturan
 
-1. 必ず画像生成ツール（image generation）で描いてください。Python などのコードで切り抜く・貼り合わせる・塗りつぶす・図形を描く方法は使わないでください。コードを使ってよいのは、生成された画像ファイルを指定の名前で保存し直すときだけです。
-2. キャンバスは元の絵と同じ縦長 2:3（1024×1536）です。残すもの・描くものの位置・大きさ・形・色・線を、元の絵から動かさないでください。
-3. 絵柄（線の太さ、塗り方、色、ハイライトの入れ方）は元の絵と同じにしてください。
-4. 描き足す部分は、見えている部分と同じ絵柄・同じ密度で描いてください。ぼかしや単色で済ませないでください。
-5. 背景は透過にしてください。影・床・文字（パーカーの「HARA HETTA」のほか）・光のにじみは入れないでください。
-6. 描くのは 1 回だけです。生成された画像のアルファ（不透明度）が 0 の所は、色が残っていても透過です。背景に光やもやが見えても、それは透明な画素の色が表示されているだけなので、描き直さないでください。
+1. Pastikan untuk menggambar menggunakan alat pembuat gambar. Harap jangan menggunakan metode seperti memotong, menempel, mengisi, atau menggambar bentuk menggunakan kode seperti Python. Kode tersebut hanya dapat digunakan untuk menyimpan file gambar yang dihasilkan dengan nama yang ditentukan.
+2. Tinggi kanvas sama dengan lukisan aslinya, 2:3 (1024 x 1536). Mohon jangan mengubah posisi, ukuran, bentuk, warna, atau garis yang Anda tinggalkan atau gambar dari gambar aslinya.
+3. Harap menjaga pola (ketebalan garis, metode pengisian, warna, metode penyorotan) sama dengan gambar aslinya.
+4. Silakan gambar area yang akan ditambahkan dengan pola dan kepadatan yang sama dengan area yang terlihat. Jangan puas dengan buram atau satu warna saja.
+5. Jadikan latar belakang transparan. Harap jangan menyertakan bayangan, lantai, teks (selain ``HARA HETTA'' pada hoodie), atau luntur tipis.
+6. Hanya menggambar sekali. Jika alpha (opacity) dari gambar yang dihasilkan adalah 0, gambar akan tetap transparan meskipun ada warna yang tersisa. Meskipun Anda melihat cahaya atau kabut di latar belakang, itu hanyalah warna piksel transparan, jadi jangan menggambar ulang.
 
-最後に、保存したファイルの場所を 1〜2 行で報告してください。ほかのファイルは作らないでください。
+Terakhir, laporkan lokasi file yang disimpan dalam satu atau dua baris. Tolong jangan membuat file lain.

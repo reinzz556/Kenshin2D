@@ -1,37 +1,37 @@
-添付した絵（作業フォルダにも同じものがあります）は、あるキャラクターの頭のまわりの絵です。
+Gambar terlampir (gambar yang sama juga ada di folder kerja) adalah gambar kepala tokoh tertentu.
 
-- chara.png: キャラクターの完成した絵（黒ネコの耳の、パンクな服装の少年。短めの、毛先のはねた、ぼさっとしたウルフカット。髪は、画面左の側が灰色がかった黒、画面右の側がクリーム色の淡い金髪で、前髪にくすんだオリーブグリーンの太いメッシュ、首の後ろのえり足の毛先がくすんだローズレッド。頭の上に、黒ネコの耳が 2 つ（画面左の耳に、黒い輪のピアス）。黒い革の首輪と銀の鎖。黒い T シャツ。くすんだ青灰色は背景）。
+- chara.png: Gambar karakter yang sudah selesai (anak laki-laki dengan telinga kucing hitam dan pakaian punk. Potongan serigala pendek dan tidak terawat. Rambutnya hitam keabu-abuan di sisi kiri layar, pirang pucat berwarna krem ​​di sisi kanan layar, dengan jaring tebal berwarna hijau zaitun kusam di poni, dan merah mawar kusam di ujung kerah di belakang leher. Dua telinga kucing hitam di atas kepalanya. (Cincin hitam di telinga di sisi kiri Kerah kulit hitam dan rantai perak. Latar belakang biru-abu-abu kusam.)
 
-このキャラクターを、Live2D の 2D アバターとして動かします。髪は「房」というパーツに分けて、房ごとに揺らします。そのために、まず、**髪型を、パーツに分けやすい形に整理した、このキャラクターの完成絵（キービジュアル）**を 1 枚作ります。この絵を見て髪型を決め、あとで、この絵のとおりに髪のパーツを作ります。
+Pindahkan karakter ini sebagai avatar 2D di Live2D. Bagilah rambut Anda menjadi beberapa bagian yang disebut ``jumbai'' dan kibaskan setiap jumbainya. Untuk melakukan ini, pertama-tama, buat gambar lengkap (key visual) dari karakter ini dengan gaya rambut yang disusun menjadi beberapa bagian yang mudah dibagi. Lihatlah gambar ini untuk menentukan gaya rambut, dan kemudian buat bagian rambut sesuai gambar.
 
-画像生成ツール（image generation）を使って、次の絵を 1 枚だけ描き、作業フォルダに {OUT}.png という名前で保存してください。
+Gunakan alat pembuat gambar untuk menggambar gambar berikut dan simpan sebagai {OUT}.png di folder kerja Anda.
 
-## 描く絵: {OUT}（髪型を整理した、キャラクターの完成絵）
+## Gambar yang akan digambar: {OUT} (Gambar karakter lengkap dengan gaya rambut terorganisir)
 
-### 変えないもの（chara.png のまま）
-- 顔（目・眉・鼻・口・輪郭）、表情（すわった鋭い目、無表情に近い閉じた口）、顔の向き（正面）、頭の上の 2 つのネコ耳（形・大きさ・色・内側の白っぽい灰色の毛・画面左の耳の輪のピアス）、首と首輪と鎖、服。位置・大きさ・絵柄・色を変えません。**人の耳は描きません**（このキャラクターの耳は、ネコ耳だけ）。
-- 構図: chara.png と同じ範囲・同じ大きさ・同じ位置。中央へ寄せたり、拡大・縮小したりしません。まわりの、くすんだ青灰色の余白も、そのままです。
-- 髪型の印象: 長めの、束に分かれた前髪（毛先が目の上と両目の間にかかる。毛先は、とがった束）。頭のてっぺんの、毛先のはねた、ぼさっとした髪と、細いアホ毛。顔の左右に、ほおにかかって、あごの高さまで下りる、はねた髪の束。首の後ろから、首の左右・肩の上へ下りる、とがった細い束のえり足。髪の全体の外形（シルエット）・長さ・量・はね方は chara.png と同じ。
-- 髪の色（chara.png のまま）: 画面左の側は、灰色がかった黒（RGB 54,50,55 あたり。毛の線が見える明るさ。真っ黒にしない）。画面右の側は、クリーム色の淡い金髪（RGB 215,198,170 あたり）。前髪のまん中寄りから画面右へ流れる、くすんだオリーブグリーン（RGB 120,140,95 あたり）の太いメッシュ 1 本と、画面左の顔の横の毛先のオリーブグリーン。えり足の毛先は、くすんだローズレッド（RGB 165,85,88 あたり。左右とも）。線は、黒い、はっきりした細めの線。
+### Hal-hal yang tidak akan berubah (tetap sebagai chara.png)
+- Wajah (mata, alis, hidung, mulut, garis luar), ekspresi wajah (duduk, mata tajam, mulut tertutup hampir tanpa ekspresi), orientasi wajah (depan), dua telinga kucing di kepala (bentuk, ukuran, warna, bulu abu-abu keputihan di bagian dalam, anting di sisi kiri layar), leher, kerah dan rantai, serta pakaian. Posisi, ukuran, pola, dan warna tidak akan berubah. **Jangan menggambar telinga manusia** (Karakter ini hanya memiliki telinga kucing).
+- Komposisi: Rentang yang sama, ukuran yang sama, posisi yang sama dengan chara.png. Itu tidak akan dipusatkan atau diperbesar/diperkecil. Ruang putih abu-abu biru kusam di sekitarnya tetap sama.
+- Kesan gaya rambut: Poni panjang terbagi menjadi beberapa rumpun (ujung rambut tergerai di atas dan di antara mata. Ujung rambut berbentuk rumpun runcing). Di bagian atas kepalanya, dia memiliki rambut tergerai, tergerai, dan rambut tipis bodoh. Helaian rambut yang tersesat rontok di kedua sisi wajah, menutupi pipi dan turun hingga setinggi dagu. Kerah adalah ikatan tipis dan runcing yang membentang dari belakang leher ke sisi kiri dan kanan leher serta di atas bahu. Bentuk keseluruhan (siluet), panjang, jumlah, dan pantulan rambut sama dengan chara.png.
+- Warna rambut (seperti chara.png): Sisi kiri layar berwarna hitam keabu-abuan (sekitar RGB 54, 50, 55. Kecerahan yang membuat garis rambut terlihat. Jangan sampai hitam pekat). Yang ada di sisi kanan layar adalah rambut pirang pucat berwarna krem ​​​​(sekitar RGB 215.198.170). Satu jaring tebal berwarna hijau zaitun kusam (sekitar RGB 120.140,95) mengalir dari tengah poni di sebelah kanan layar, dan ujung rambut berwarna hijau zaitun di sebelah wajah di sisi kiri layar. Ujung rambut di kerah berwarna merah mawar kusam (sekitar RGB 165, 85, 88. Kiri dan kanan). Garisnya berupa garis hitam tipis dan bening.
 
-### 変えるもの: 髪の描き方（ここが大事）
-プロのイラストレーターが、Live2D 用にパーツ分けする前提で描いた髪にします。細い毛束をたくさん重ねて量で見せるのではなく、**役目のはっきりしたパーツ**で、髪型の全体を、まとまりよく組み立てます。ぼさっとした「はね」は、房の外形（毛先がとがって外へはねる形）で表し、細い毛筋をたくさん描いて表しません。
+### Hal yang perlu diubah: Cara menggambar rambut (ini penting)
+Rambutnya digambar oleh ilustrator profesional dengan premis membaginya menjadi beberapa bagian untuk Live2D. Daripada melapisi banyak helai rambut tipis agar terlihat tebal, gunakan bagian-bagian dengan peran yang jelas untuk menyusun keseluruhan gaya rambut secara kohesif. "Percikan" yang tidak rapi terlihat dari bentuk jambulnya (bentuk ujung rambut yang runcing dan memantul ke luar), dan bukan dengan menggambar banyak helai rambut yang tipis.
 
-- **大きさに差を付けます。** 大きな面（髪のかたまりを作る）、中くらいの房、細い筋（アホ毛、1 本だけはねる毛）の 3 種類を組み合わせます。同じ大きさの房を、ただ並べません。
-- **前髪**: 額をおおう房を 5〜6 つほど。両目の間へ下りる房、その左右に、目の上へ下りる房、さらに外側（こめかみ）に 1 つずつ。房の並び・流れる向き・毛先の高さと形は、chara.png の前髪のまま（毛先は、とがった束。1 つの房の毛先は 2〜3 本に分かれる）。chara.png より長くも短くもしません。房どうしは、ふちを重ねて、額にすき間を作りません。オリーブグリーンのメッシュは、1 つの房（画面右寄りの前髪）のまとまった色として入れます。
-- **頭頂**: つむじから前と横へ流れる、大きな面を、黒の側と金髪の側に 1 つずつ（色の境目は、chara.png と同じ位置）。ネコ耳の根元は、この面の上に乗っています（ネコ耳は変えない）。細いアホ毛は、てっぺんに 1〜2 本。
-- **顔の横の髪**: こめかみから、ほおの横を通って、あごの高さまで下りる、はねた房を、左右に 1〜2 つずつ（画面左は黒で毛先がオリーブグリーン、画面右は金髪）。
-- **後ろ髪（えり足）**: 顔・前の髪の後ろに見える髪。頭の後ろの丸い面から、首の後ろを通って、首の左右・肩の上へ下りる、とがった房を、左右に 2〜3 つずつ。毛先は、くすんだローズレッド。前の髪より、少し暗い色にします（奥にある髪）。
-- 房 1 つ 1 つは、根元から毛先まで、なめらかな曲線の輪郭を持つ、はっきりした形です。輪郭線は、黒で、どの房も同じ太さ。
-- 房の中には、髪の流れを示す線を、少しだけ入れます（1 つの房に 2〜4 本）。細い毛筋で埋めません。
-- 塗りは、影の少ないセル塗り: メインの色、少し暗い影（房の重なりの下、房の片側）、黒の髪にはごく控えめなハイライト。にじみ・細かいつやは使いません。
-- **髪型の全体が、1 つのまとまった形に見えること。** 前髪・横の髪・えり足が、つむじから同じ流れでつながり、外形（シルエット）が、きれいな 1 つの形になるようにします。顔とのバランス（前髪の高さ、前髪が目にかかる量、横の髪が顔にかかる量）は、chara.png と同じにします。
+- **Perbedaan ukuran. ** Gabungkan tiga jenis: sisi besar (untuk membuat gumpalan rambut), helai sedang, dan garis tipis (untuk ahoge, satu rambut yang menonjol). Kami tidak hanya menyusun tandan dengan ukuran yang sama.
+- **Poni** : Kurang lebih 5 sampai 6 helai yang menutupi dahi. Satu jumbai yang turun di antara mata, satu di setiap sisi, satu rumbai yang turun di atas mata, dan satu lagi di bagian luar (pelipis). Susunan jumbai, arah mengalir, serta tinggi dan bentuk ujung rambut sama dengan poni di chara.png (ujung rambut berbentuk jumbai lancip. Ujung satu jumbai terbagi menjadi 2 hingga 3 helai). Tidak boleh lebih panjang atau lebih pendek dari chara.png. Tepi jumbai harus tumpang tindih agar tidak ada celah di dahi. Tambahkan jaring hijau zaitun sebagai untaian tunggal (poni di sisi kanan layar).
+- **Bagian atas kepala**: Bidang besar yang mengalir dari lingkaran ke depan dan samping, satu di sisi hitam dan satu lagi di sisi pirang (batas warna berada pada posisi yang sama dengan chara.png). Pangkal telinga kucing bertumpu pada permukaan ini (telinga kucing tidak akan berubah). Terdapat 1 atau 2 helai rambut tipis di bagian atas.
+- **Rambut di sisi wajah**: Dari pelipis, sepanjang sisi pipi, dan turun hingga setinggi dagu, ada satu atau dua rambut longgar di setiap sisi (hitam di kiri dengan ujung hijau zaitun, pirang di kanan).
+- **Rambut belakang (garis leher)**: Rambut terlihat di belakang wajah/rambut depan. Dari permukaan bulat di bagian belakang kepala, melewati bagian belakang leher dan turun ke sisi kiri dan kanan leher serta di atas bahu, terdapat dua hingga tiga jumbai runcing di setiap sisinya. Ujung rambutnya berwarna merah mawar kusam. Jadikan rambut sedikit lebih gelap dari rambut sebelumnya (rambut di belakang).
+- Setiap jumbai memiliki bentuk yang berbeda dengan garis lengkung halus dari akar hingga ujung. Garis luarnya berwarna hitam dan semua jumbai memiliki ketebalan yang sama.
+- Di dalam helaian, tambahkan beberapa garis untuk menunjukkan aliran rambut (2-4 garis per helai). Itu tidak dipenuhi garis rambut tipis.
+- Pengisian adalah pengisian sel dengan beberapa bayangan: warna utama, bayangan yang sedikit lebih gelap (di bawah tumpang tindih rambut, di satu sisi rambut), highlight yang sangat halus pada rambut hitam. Jangan gunakan noda atau semir halus.
+- **Keseluruhan gaya rambut harus terlihat seperti satu bentuk yang kohesif. ** Pastikan poni, rambut samping, dan garis leher tersambung dalam alur yang sama dari lingkaran, sehingga garis luar (siluet) menjadi satu bentuk yang rapi. Keseimbangan wajah (tinggi poni, jumlah poni yang menutupi mata, jumlah rambut samping yang menutupi wajah) harus sama dengan chara.png.
 
-## 決まり
+## Aturan
 
-1. 必ず画像生成ツール（image generation）で描いてください。Python などのコードで切り抜く・貼り合わせる・塗りつぶす方法は使わないでください。コードを使ってよいのは、生成された画像ファイルを指定の名前で保存し直すときだけです。
-2. キャンバスは chara.png と同じ形・同じ大きさ（横長）です。左右を反転しないでください。
-3. 背景は、chara.png と同じ、くすんだ青灰色（RGB 150,172,205）の単色にします。文字・番号・枠は入れません。
-4. 描くのは 1 回だけです。
+1. Pastikan untuk menggambar menggunakan alat pembuat gambar. Mohon untuk tidak menggunakan cara seperti memotong, menempel, dan mengisi menggunakan kode seperti Python. Kode tersebut hanya dapat digunakan untuk menyimpan file gambar yang dihasilkan dengan nama yang ditentukan.
+2. Kanvas bentuk dan ukurannya sama (horizontal) dengan chara.png. Jangan membalik ke kiri dan ke kanan.
+3. Latar belakangnya harus berwarna biru-abu-abu kusam (RGB 150.172.205) seperti chara.png. Jangan sertakan huruf, angka, atau bingkai.
+4. Hanya menggambar sekali.
 
-最後に、保存したファイルの場所を 1〜2 行で報告してください。ほかのファイルは作らないでください。
+Terakhir, laporkan lokasi file yang disimpan dalam satu atau dua baris. Tolong jangan membuat file lain.

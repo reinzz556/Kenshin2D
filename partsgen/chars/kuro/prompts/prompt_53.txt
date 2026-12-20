@@ -1,32 +1,32 @@
-添付した body.png は、あるキャラクター（黒いネコの耳の、パンクな服の少年）の、首から下の絵です（頭は描かれていません）。首には黒い首輪（銀の四角いバックル）と、その下の 2 本目の黒い細い首輪、2 本目の首輪の左右の端の輪から下がる銀の太い鎖があります。肩の出た黒い長袖のシャツ（胸に、くすんだオリーブ色の迷彩の柄）、画面左の肩から下がる黒いストラップと、その先の銀の D 字の金具、金具から下がるカラビナと黒い革のタグ（キーホルダー）が描かれています。くすんだ青灰色は背景です。
+Body.png terlampir adalah gambar karakter (anak laki-laki dengan telinga kucing hitam dan pakaian punk) dari leher ke bawah (kepala tidak digambar). Di lehernya terdapat kerah hitam (gesper persegi perak), kerah hitam tipis kedua di bawahnya, dan rantai perak tebal tergantung pada cincin di ujung kiri dan kanan kerah kedua. Kemeja hitam lengan panjang dengan bahu terbuka (dengan pola kamuflase warna zaitun kusam di dada), tali hitam tergantung di bahu di sisi kiri layar, fitting logam berbentuk D berwarna perak di ujungnya, karabiner yang digantung di fitting logam, dan label kulit hitam (gantungan kunci) digambarkan. Warna biru keabu-abuan kusam menjadi latar belakangnya.
 
-画像生成ツール（image generation）を使って、次の絵を 1 枚だけ描き、作業フォルダに {OUT}.png という名前で保存してください。
+Gunakan alat pembuat gambar untuk menggambar gambar berikut dan simpan sebagai {OUT}.png di folder kerja Anda.
 
-## 描く絵: {OUT}（body.png と同じキャンバス・同じ位置で、首の鎖と、キーホルダーだけを取り除いた絵）
+## Gambar yang akan digambar: {OUT} (Kanvas yang sama dan posisi yang sama seperti body.png, hanya rantai leher dan gantungan kunci yang dilepas)
 
-2D アバターのパーツにします。鎖とキーホルダーは別の絵にして、この絵の上に重ねて揺らします。揺れたとき、下の絵に、鎖とキーホルダーの消し残りが見えないようにするための絵です。
+Jadikan itu menjadi bagian avatar 2D. Pisahkan gambar rantai dan gantungan kunci, dan letakkan di atas gambar ini untuk membuatnya berayun. Ini gambarnya agar ketika digoyang maka sisa-sisa rantai dan gantungan kunci yang terhapus tidak akan terlihat pada gambar di bawah ini.
 
-### 取り除く物
+### Hal-hal yang perlu dihapus
 
-1. **首の銀の鎖の全部**（キャンバスの左から約 455〜600・上から約 475〜575 の、U の字に垂れた太い鎖。左右の端の大きな銀の輪も含む）。
-2. **キーホルダーの全部**: 銀の D 字の金具の下に付いたカラビナ（ばねの付いた銀のフック）と、その下の黒い革のタグ（鋲 1 つと、とがった先）。キャンバスの左から約 320〜370・上から約 608〜795 の、縦に細長い物です。
+1. **Semua rantai perak di leher** (Rantai tebal yang digantung berbentuk U, sekitar 455-600 dari kiri kanvas dan 475-575 dari atas. Termasuk juga cincin perak besar di ujung kiri dan kanan).
+2. **Semua tentang gantungan kunci**: Carabiner (pengait perak dengan pegas) di bawah perangkat keras berbentuk D berwarna perak dan label kulit hitam (satu kancing dan ujung runcing) di bawahnya. Merupakan benda memanjang vertikal berukuran kurang lebih 320-370 mm dari kiri kanvas dan kurang lebih 608-795 mm dari atas.
 
-### 取り除いた所に描く物
+### Apa yang harus digambar di mana dihapus
 
-- 鎖の裏に隠れていた所は、まわりと同じ、首元の肌（鎖骨の線もまわりのとおりにつなげる）と、2 本目の黒い首輪の続き、シャツの襟ぐりで、違和感なく補って描きます。2 本目の首輪は、左右の端まで、鎖の無いまっすぐな黒い帯としてつなげます。
-- キーホルダーの裏に隠れていた所は、まわりと同じ、黒いシャツの生地と、しわ・迷彩の柄のとおりに補って描きます。
+- Bagian yang tersembunyi di balik rantai sama dengan sekelilingnya: kulit leher (sambungkan garis tulang selangka sesuai sekelilingnya), kelanjutan kerah hitam kedua, dan garis leher baju, lalu gambar agar terlihat natural. Hubungkan kerah kedua ke ujung kiri dan kanan sebagai strip hitam lurus tanpa rantai.
+- Untuk bagian yang tersembunyi di balik gantungan kunci, gunakan bahan kaos berwarna hitam yang sama dengan area sekitarnya dan isi kerutan serta pola kamuflase.
 
-### 残す物（変えない）
+### Hal-hal yang ditinggalkan (tidak diubah)
 
-- **銀の D 字の金具は、そのまま残します**（ストラップの先の、左から約 305〜367・上から約 556〜602）。ストラップも、そのままです。
-- **首輪（バックルの付いた 1 本目）・2 本目の首輪・首・肩・シャツ・迷彩の柄・袖・手袋・手・ベルトと、絵全体の外形と位置は、少しも変えません。**
+- **Biarkan fitting logam berbentuk D berwarna perak apa adanya** (kira-kira 305-367 dari kiri dan 556-602 dari atas tali). Strapnya juga sama.
+- **Garis besar dan posisi seluruh gambar, termasuk kerah (yang pertama dengan gesper), kerah kedua, leher, bahu, kemeja, pola kamuflase, lengan, sarung tangan, tangan, dan ikat pinggang, tidak akan berubah sedikit pun. **
 
-## 決まり
+## Aturan
 
-1. 必ず画像生成ツール（image generation）で描いてください。Python などのコードで切り抜く・貼り合わせる・塗りつぶす・図形を描く方法は使わないでください。コードを使ってよいのは、生成された画像ファイルを指定の名前で保存し直すときだけです。
-2. キャンバスは body.png と同じ（幅 1024 × 高さ 1536）です。拡大・縮小・ずらし・左右の反転をしないでください。
-3. 背景は、body.png と同じ、くすんだ青灰色（RGB 150, 172, 205）の 1 色にします。体の外に、ほかの物を描かないでください。
-4. 線と塗りは、body.png と同じ絵柄で、なめらかにきれいにします。ふちのにじみ・ざらつき・ギザギザを入れないでください。
-5. 描くのは 1 回だけです。
+1. Pastikan untuk menggambar menggunakan alat pembuat gambar. Harap jangan menggunakan metode seperti memotong, menempel, mengisi, atau menggambar bentuk menggunakan kode seperti Python. Kode tersebut hanya dapat digunakan untuk menyimpan file gambar yang dihasilkan dengan nama yang ditentukan.
+2. Kanvasnya sama dengan body.png (lebar 1024 x tinggi 1536). Harap jangan memperbesar, memperkecil, menggeser, atau membalik secara horizontal.
+3. Latar belakang harus memiliki warna yang sama dengan body.png, biru-abu-abu kusam (RGB 150, 172, 205). Mohon jangan menggambar apa pun di bagian luar tubuh Anda.
+4. Gunakan pola yang sama seperti body.png untuk garis dan isian, sehingga halus dan bersih. Jangan menambahkan noda, kekasaran, atau tepi bergerigi.
+5. Hanya menggambar sekali.
 
-最後に、保存したファイルの場所を 1〜2 行で報告してください。ほかのファイルは作らないでください。
+Terakhir, laporkan lokasi file yang disimpan dalam satu atau dua baris. Tolong jangan membuat file lain.

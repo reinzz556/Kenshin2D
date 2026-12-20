@@ -1,30 +1,30 @@
-添付した絵は 2 枚です（作業フォルダにも同じものがあります）。
+Ada dua gambar terlampir (yang sama juga ada di folder kerja).
 
-- lower.png: 白い大きなパーカーを着た少年の、腰から下の絵です。脚の後ろに、**白くてとても大きな、ふさふさの犬のしっぽ**があります。腰の後ろから画面右へ出て、下へふくらみ、ひざの高さで脚の後ろを通って、先が画面左へ抜けています。
-- src_tail.png: 同じキャラクターの元の絵の、しっぽのまわりの拡大です。毛束のはね方・長い細い毛・影の面の見本にします。
+- lower.png: Ini adalah gambar seorang anak laki-laki dari pinggang ke bawah mengenakan hoodie putih besar. Di punggung kakinya ia memiliki **ekor anjing berbulu putih, sangat besar, dan lebat**. Keluar dari belakang pinggang sebelah kanan layar, menggembung ke bawah, melewati belakang kaki setinggi lutut, dan ujungnya keluar ke kiri layar.
+- src_tail.png : Pembesaran gambar asli karakter yang sama di sekitar ekor. Gunakan ini sebagai contoh bagaimana helai rambut memantul, rambut panjang tipis, dan permukaan bayangan.
 
-画像生成ツール（image generation）を使って、次の絵を 1 枚だけ描き、作業フォルダに {OUT}.png という名前で保存してください。
+Gunakan alat pembuat gambar untuk menggambar gambar berikut dan simpan sebagai {OUT}.png di folder kerja Anda.
 
-## 描く絵: {OUT}（lower.png と同じ位置で、しっぽだけを描いた絵）
+## Gambar yang akan digambar: {OUT} (menggambar hanya ekornya dengan posisi yang sama dengan lower.png)
 
-2D アバターのパーツです。脚の後ろに重ねて、根元を支点に、ゆったり振ります。
+Bagian avatar 2D. Letakkan di belakang kaki Anda dan ayunkan perlahan menggunakan alas sebagai titik tumpu.
 
-- ふさふさの、太い 1 本のしっぽ。根元は細く、まん中がいちばん太く、先へ細くなって、とがった毛束で終わります。外のふちには、とがった毛束と、細い長い毛が、外へはねています。影の面は、脚に近い側と、先の方に入れます。
-- **脚に隠れている所も、1 本につながったしっぽとして、欠けなく描きます（大事）。** 脚の形の穴・切り欠きを残しません。
+- Satu ekor lebat dan tebal. Akarnya tipis, bagian tengahnya paling tebal, dan rambutnya meruncing hingga berakhir dengan jambul runcing. Di tepi luar, jumbai rambut runcing dan rambut panjang dan tipis memantul ke luar. Tempatkan sisi bayangan pada sisi yang paling dekat dengan kaki dan di ujungnya.
+- **Gambarlah bagian-bagian yang tersembunyi di bawah kaki sebagai satu ekor yang terhubung tanpa ada yang terlewat (penting). ** Tidak meninggalkan lubang/takik berbentuk kaki.
 
-位置（キャンバスの左から・上からの画素。lower.png のしっぽと重なること）:
-- 根元: 左から約 590、上から約 265（パーカーの後ろに隠れる所。ここから右下へ向かう）。脚の右のふちから見え始める所: 左から約 695、上から約 425。
-- 右上のはねた毛の先: 左から約 850、上から約 465。いちばん右の毛束の先: 左から約 940、上から約 765。右下の毛の先: 左から約 780、上から約 1100。
-- 画面左へ抜けた先: 左から約 130、上から約 1145。その上の毛束の先: 左から約 185、上から約 790。
+Posisi (piksel dari kiri dan atas kanvas; tumpang tindih dengan ekor bawah.png):
+- Root: Sekitar 590 dari kiri, sekitar 265 dari atas (tersembunyi di balik hoodie. Dari sini ke kanan bawah). Mulai dari tepi kanan kaki: kira-kira. 695 dari kiri, kira-kira. 425 dari atas.
+- Ujung rambut goyang kanan atas: sekitar 850 dari kiri, sekitar 465 dari atas. Ujung helai rambut paling kanan: kira-kira. 940 dari kiri, kira-kira. 765 dari atas. Ujung rambut kanan bawah: sekitar 780 dari kiri, sekitar 1100 dari atas.
+- Keluar ke kiri layar: sekitar 130 dari kiri, sekitar 1145 dari atas. Ujung rambut di atasnya: kira-kira. 185 dari kiri, kira-kira. 790 dari atas.
 
-## 決まり
+## Aturan
 
-1. 必ず画像生成ツール（image generation）で描いてください。Python などのコードで切り抜く・貼り合わせる・塗りつぶす・図形を描く方法は使わないでください。コードを使ってよいのは、生成された画像ファイルを指定の名前で保存し直すときだけです。
-2. キャンバスは幅 1024 × 高さ 1536 で、1 枚目の添付の絵と同じ構図です。重ねたときに、ぴったり合う位置・大きさ・傾きで描きます。拡大・縮小・ずらし・回転・左右の反転をしないでください。
-3. 描くのは、しっぽだけです。ほかは全部透明にします。くすんだ灰緑は背景なので、描かないでください。影・文字・光のにじみ・床は入れないでください。
-4. 絵柄（線の太さ・線の色、塗り方、影の付け方）は、1 枚目の添付の絵と同じにします。輪郭線は、黒に近い濃い灰茶。
-5. 白い所も、透明にせず、不透明な白ではっきり塗ります。白は、ごくわずかに暖かい白（RGB 245,240,239 前後）、影は、灰色がかった薄い藤色（RGB 195,190,203 前後）の、はっきりした面にします。ピンク・黄色・青へ寄せません。
-6. 線と塗りは、なめらかできれいにします。ふちのにじみ・ざらつき・ギザギザ・欠け・切れ端を入れないでください。
-7. 描くのは 1 回だけです。生成された画像のアルファ（不透明度）が 0 の所は、色が残っていても透過です。背景に光やもやが見えても、描き直さないでください。
+1. Pastikan untuk menggambar menggunakan alat pembuat gambar. Harap jangan menggunakan metode seperti memotong, menempel, mengisi, atau menggambar bentuk menggunakan kode seperti Python. Kode tersebut hanya dapat digunakan untuk menyimpan file gambar yang dihasilkan dengan nama yang ditentukan.
+2. Kanvas berukuran lebar 1024 x tinggi 1536 dan komposisinya sama dengan lukisan pertama yang dilampirkan. Gambarlah pada posisi, ukuran, dan kemiringan yang pas saat ditumpuk. Mohon jangan memperbesar, memperkecil, menggeser, memutar, atau membalik secara horizontal.
+3. Yang perlu Anda gambar hanyalah ekornya. Jadikan semuanya transparan. Jangan menggambar warna abu-abu kehijauan yang kusam karena itu adalah latar belakangnya. Harap jangan menyertakan bayangan, teks, luntur cahaya, atau lantai.
+4. Pola (ketebalan garis, warna garis, cara pengisian, dan cara arsiran) harus sama dengan gambar terlampir pertama. Garis luarnya berwarna coklat keabu-abuan tua, hampir hitam.
+5. Warnai area putih secara jelas dengan warna putih buram alih-alih membuatnya transparan. Warna putihnya harus putih agak hangat (sekitar RGB 245.240.239), dan bayangannya harus berwarna ungu muda keabu-abuan (sekitar RGB 195.190.203). Itu tidak menarik warna merah jambu, kuning, atau biru.
+6. Garis dan isian harus halus dan bersih. Harap jangan menambahkan noda, kekasaran, tepi bergerigi, keripik, atau potongan apa pun pada tepinya.
+7. Hanya menggambar sekali. Jika alpha (opacity) dari gambar yang dihasilkan adalah 0, gambar akan tetap transparan meskipun ada warna yang tersisa. Jika Anda melihat cahaya atau kabut di latar belakang, jangan menggambar ulang.
 
-最後に、保存したファイルの場所を 1〜2 行で報告してください。ほかのファイルは作らないでください。
+Terakhir, laporkan lokasi file yang disimpan dalam satu atau dua baris. Tolong jangan membuat file lain.

@@ -1,23 +1,22 @@
 # -*- coding: utf-8 -*-
-"""base_calib.py <キャラ名> <モデル名> <作業フォルダ>   （pipeline.py calib <キャラ名> [モデル名] から呼ぶ）
+"""base_calib.py <キャラ名> <モデル名> <作業フォルダ> (panggilan dari pipeline.py calib <キャラ名> [nama model])
 
-基準画像（00_base / 01_base_nohair から作った目の枠・瞳・口の記録）と、書き出したモデル（models/<モデル名>）を、数字で照らし合わせる。
-モデルも char.json も、何も変えない（読むだけ）。段階 6（PY model）のあとに走らせる。
+Bandingkan gambar referensi (catatan bingkai mata, pupil, dan mulut yang dibuat dari 00_base / 01_base_nohair) dengan model yang diekspor (models/<モデル名>) secara numerik.
+Tidak ada perubahan pada model atau char.json (baca saja). Jalankan setelah tahap 6 (model PY).
 
-  見る所（どれもモデルの画素。R = 画面左の目、L = 画面右の目）:
-   1 目の高さと開き       目のシートの開いた目の上まぶた・下まぶた と、目の枠の絵（31 = 基準画像の目）の差。開きの比
-   2 瞳とまぶた           ふだんの目で、瞳が上まぶた・下まぶたに、かかっているか（すき間が無いか）
-   3 閉じた目の間         目を閉じたキーで、両目の目頭どうしの間が、開いた目より狭くならないか
-   4 目頭の段             R・L の目頭の側で、開いた目の帯だけが細い列・閉じる向きの逆転・平らな列（多いと、まばたき・半目で、目頭で
-                          まつげが「カクッ」と折れる。まばたきの軸 o70・o50・o20 は FIX）
-   5 白目の目頭           開いた目の下まぶたが、目頭の側で、目の枠の絵より大きく上がっていないか（視線で瞳が肌の色で切れる）
-   6 二重の線             開いた目・閉じた目で、二重の線が、まつげの帯の上に見えるか（帯の下に隠れていないか）
-   7 口                   閉じた口の幅と、基準画像の口の幅。開いた口の幅 ÷ 閉じた口の幅。a・laugh・small の縦の開き。smile の高さ
-   8 おでこ               前の土台（頭頂ベース）が、前髪のすき間から、おでこの肌の上に出ていないか
-   9 顔の中の位置         瞳・口の、左右のまん中と、基準画像の記録からのずれ。閉じた口の高さ
+  Tempat mencarinya (semuanya adalah piksel model; R = mata kiri di layar, L = mata kanan di layar):
+   1 Tinggi dan Bukaan Mata Perbedaan kelopak mata atas dan bawah mata terbuka pada lembar mata dan gambar bingkai mata (31 = mata pada gambar referensi). rasio pembukaan
+   2 Pupil dan kelopak mata Pada mata normal, apakah pupil menutupi kelopak mata atas dan bawah (tidak ada celah)?
+   3 Antara mata tertutup Apakah jarak antara sudut dalam kedua mata lebih sempit dibandingkan saat mata terbuka?
+   4 Barisan Sudut Dalam Pada sisi sudut dalam mata R dan L, hanya pita mata terbuka saja yang berupa barisan tipis, arah tutup terbalik, atau barisan datar (kalau banyak akan sulit melihat di sudut mata bagian dalam saat berkedip atau setengah menatap).
+                          Bulu mataku patah dengan bunyi "klik". Sumbu kedip o70, o50, o20 adalah FIX)
+   5 Sudut mata bagian dalam berwarna putih Apakah kelopak mata bawah pada mata yang terbuka tidak terangkat jauh lebih tinggi dari gambar bingkai mata pada sisi sudut dalam (mata dapat terpotong oleh warna kulit saat melihat mata)?
+   6 Garis ganda Apakah garis ganda terlihat di atas pita bulu mata saat mata terbuka dan tertutup? (Apakah tersembunyi di bawah pita bulu mata?)
+   7 Mulut Lebar mulut yang tertutup dan lebar mulut pada gambar referensi. Lebar mulut terbuka lebar mulut tertutup. Pembukaan vertikal・tertawa・kecil. tinggi senyum
+   8 Dahi Apakah pangkal depan (pangkal mahkota) menonjol dari celah antara poni dan di atas kulit dahi?
+   9 Posisi wajah Bagian tengah mata dan mulut kiri dan kanan, serta penyimpangan dari rekaman gambar acuan. tinggi mulut tertutup
 
-  判定: OK・WARN（見て決める）・FIX（直す）。直し方の候補は、char.json に書く形で出す。結果は <作業フォルダ>/_check/calib.txt にも書く
-"""
+  Putusan: OK, PERINGATAN (lihat dan putuskan), FIX (perbaiki). Saran cara memperbaikinya sebaiknya ditulis di char.json. Tulis juga hasilnya ke <作業フォルダ>/_check/calib.txt"""
 import sys, os, json
 import numpy as np, cv2
 from PIL import Image
@@ -76,7 +75,7 @@ CV = M.get("curves") or {}
 KDY = float(RAW.get("key_eye_dy", 0))
 REST = M.get("keyEyeRest")
 
-# ---------- 1 目の高さと開き
+# ---------- 1 Tinggi dan bukaan mata
 if "R" in KE and "open" in KE["R"] and "eyeR" in CV:
     for side in "RL":
         ko, cv = KE[side]["open"], CV["eye" + side]
@@ -96,7 +95,7 @@ if "R" in KE and "open" in KE["R"] and "eyeR" in CV:
 else:
     say("WARN", "1 目の高さ", "キーの形の目（keyEye）が無い。段階 5c の key/ が出来ていない")
 
-# ---------- 2 瞳とまぶた
+# ---------- 2 Pupil dan kelopak mata
 ir = alpha("瞳ベースR")
 if ir is not None and "R" in KE and "open" in KE["R"]:
     a, x0, y0 = ir
@@ -118,7 +117,7 @@ if ir is not None and "R" in KE and "open" in KE["R"]:
     else:
         say("OK", "2 瞳", txt)
 
-# ---------- 3 閉じた目の間（両目の目頭どうしの間）
+# ---------- 3 Di antara mata yang tertutup (di antara sudut dalam kedua mata)
 gaps = {}
 for k in ("open", "closed", "smileClosed", "o20", "smileNarrow"):
     r_, l_ = xspan("目キー_%sR" % k), xspan("目キー_%sL" % k)
@@ -137,14 +136,14 @@ if "open" in gaps:
         else:
             say("OK", "3 閉じた目", txt)
 
-# ---------- 4 目頭の段（R の目頭 = 右の端、L の目頭 = 左の端。目頭の側を右の端にそろえて測る）
-# 開いた目の帯が、目頭だけ不自然に細い（または、目頭の先が細く二股）と、まばたきの途中・半目・keyEyeRest < 1 のふだんの目で、
-# 開いた目の絵が、目頭で上へ引き伸ばされて、まつげが「カクッ」と折れる（kuro: o70 で 25 列・閉じる向きの逆転 4.4 画素）。
-#   太さの比  = (そのキーの帯の太さ ÷ そのキーのまん中の太さ) ÷ (開いた目の帯の太さ ÷ 開いた目のまん中の太さ)。目頭の側 3 割で、1.4 以上の列を数える
-#   逆転      = まん中では上のふちが閉じる向き（下）へ動くのに、目頭の側で上へ動く量
-#   平らな列  = 開いた目の線が、目頭の端から、同じ値のまま続く列（シートの目が、目の枠より目頭の側で短い）
-# まばたきの軸（o70・o50・o20）だけを FIX にする（列 15 以上・逆転 3.5 以上。WARN は列 8・逆転 2）。smileNarrow は目の形が変わるので WARN まで
-# （列 15 から。akuma の笑顔の細目は 8・11 列で、折れて見えない）。jito・glare は目頭の形が違う絵なので測らない
+# ---------- 4 Sudut dalam mata (R sudut dalam = tepi kanan, L sudut dalam = tepi kiri. Ukur dengan cara menjajarkan sudut dalam mata dengan tepi kanan)
+# Jika pita mata terbuka tipis secara tidak wajar di sudut dalam mata (atau ujung sudut dalam meruncing dan bercabang dua), kelopak mata mungkin tampak setengah berkedip, setengah berkedip, atau mata normal dengan keyEyeRest < 1.
+# Gambar mata terbuka direntangkan ke atas di sudut dalam mata, dan bulu mata patah dengan "klik" (kuro: 25 baris pada o70, 4,4 piksel dengan arah penutupan terbalik).
+# Rasio ketebalan = (ketebalan pita tuts ÷ ketebalan bagian tengah tuts) ÷ (ketebalan pita mata terbuka ÷ ketebalan bagian tengah mata terbuka). Hitung 1,4 baris atau lebih di 30% bagian dalam mata
+# Pembalikan = Besarnya pergerakan tepi atas menuju penutupan (ke bawah) di tengah, namun bergerak ke atas menuju sudut dalam mata
+# Baris datar = baris yang garis mata terbukanya bersambung dari sudut dalam mata dengan nilai yang sama (mata pada lembaran lebih pendek pada sudut dalam dibandingkan dengan batas mata)
+# PERBAIKI hanya sumbu kedip (o70, o50, o20) (kolom 15 atau lebih, pembalikan 3,5 atau lebih. PERINGATAN pada kolom 8, pembalikan 2). smileNarrow mengubah bentuk matanya, hingga PERINGATAN
+# (Dari baris 15. Detil senyuman akuma ada di baris 8 dan 11 dan tidak terlihat.) jito dan silau adalah gambar dengan bentuk sudut mata bagian dalam yang berbeda-beda, jadi saya tidak mengukurnya.
 KINK_HINT = "keyshape.py eye で目のキーを取り直す（目頭のふちを削らないのが初期値。まだ折れるなら、末尾に --edge-floor 0.45〜0.6）"
 for side in "RL":
     if side not in KE or "open" not in KE[side]:
@@ -185,9 +184,9 @@ for side in "RL":
             say("WARN", "4 目頭の段", txt, KINK_HINT)
         else:
             say("OK", "4 目頭の段", txt)
-    # 目頭の手前での、上まつげの上のふちの段（そのキーの線 − 開いた目の線 が、目頭の端より手前で、どれだけ大きいか）。
-    # 大きいと、まばたきの途中・半目で、開いた目の絵が、目頭で上へ引き伸ばされて、先がはねる（akuma: 段 34〜45 画素。目頭まで届かない線を、
-    # 端の値のまま平らに延ばしていた）。平らな列を除いた、その手前 35 列で測る
+    # Pijakan tepi atas bulu mata bagian atas di depan sudut mata bagian dalam (seberapa besar garis kunci - garis mata terbuka tersebut berada di depan sudut mata bagian luar).
+    # Jika besar, gambar mata yang terbuka akan meregang ke atas pada sudut mata bagian dalam, dan ujungnya akan memantul (akuma: 34 hingga 45 piksel. Gambarlah garis yang tidak sampai ke sudut mata bagian dalam.
+    # (Saya meluncurkannya rata dengan nilai akhir). Ukur 35 baris di depannya, tidak termasuk baris datar.
     e_ = n - flat + 1
     for k in ("o70", "o50", "o20", "smileNarrow"):
         if k not in KE[side]:
@@ -203,7 +202,7 @@ for side in "RL":
         else:
             say("OK", "4 目頭の段", txt)
 
-# ---------- 5 白目の目頭（R の目頭 = 右の端 25%）
+# ---------- 5 Sudut mata bagian dalam berwarna putih (Sudut bagian dalam R = tepi kanan 25%)
 if "R" in KE and "open" in KE["R"]:
     ko, cv = KE["R"]["open"], CV["eyeR"]
     n = len(ko["L"]); lo = int(0.75 * n)
@@ -216,7 +215,7 @@ if "R" in KE and "open" in KE["R"]:
     else:
         say("OK", "5 白目", txt)
 
-# ---------- 6 二重の線
+# ---------- 6 Garis ganda
 cr = alpha("目キー_creaseR")
 ck = M.get("keyEyeCrease")
 if cr is not None and ck and "R" in KE and ck in KE["R"]:
@@ -250,9 +249,9 @@ if cr is not None and ck and "R" in KE and ck in KE["R"]:
     else:
         say("OK", "6 二重の線", txt)
 
-# ---------- 7 口
-# 表情のスタイル（char.json の "style"）。cool は、閉じた口が小さく、開いた口は 1.25〜1.55 倍の横長が正しい形。
-# 書かない・cute は、前と同じ判定（kuro: 1.1 倍の WARN を消そうとして、横だけ 0.63 倍に縮め、口が正三角形 ▽ に見えた）
+# ---------- 7 mulut
+# Gaya ekspresi wajah ("gaya" di char.json). Bentuk keren yang benar adalah mulut yang tertutup berukuran kecil dan mulut yang terbuka lebarnya 1,25 hingga 1,55 kali.
+# Tidak menulis/imut adalah penilaian yang sama seperti sebelumnya (kuro: Dalam upaya untuk menghapus PERINGATAN 1.1x, hanya sisi-sisinya yang diperkecil menjadi 0.63x, membuat mulutnya terlihat seperti segitiga sama sisi ▽)
 IS_COOL = RAW.get("style") == "cool"
 WIDE_MAX = 1.65 if IS_COOL else 1.1
 mn = None
@@ -277,16 +276,16 @@ if wc and mn and mn.get("mouth"):
             rk = (w_[1] - w_[0] + 1) / wk
             if not IS_COOL:
                 say("WARN" if rk > 1.1 else "OK", "7 口", "%-6s の幅 ÷ 閉じた口 = %.2f%s" % (k, rk, "（開いた口が、閉じた口より広い。カートゥーン風に見える）" if rk > 1.1 else ""))
-            else:   # cool: 横長の口が正しい。横だけ縮めて、正三角形 ▽ にしない
+            else:   # keren: Mulut horizontal benar. Jangan menyusutkan sisi-sisinya saja untuk membuat segitiga sama sisi ▽
                 say("WARN" if rk > WIDE_MAX else "OK", "7 口", "%-6s の幅 ÷ 閉じた口 = %.2f（cool の目安 1.25〜1.55 倍・%.2f まで）%s" % (
                     k, rk, WIDE_MAX, "。広すぎる" if rk > WIDE_MAX else ""), "key_mouth_scale の横を、縦と同じだけ縮める（横だけ縮めない）" if rk > WIDE_MAX else None)
-# 縦の開きと、笑った口の高さ（model.json の keyMouth の線から。kuro で、口パク・カメラの口が小さく、微笑の口が下へ落ちて見えた）
+# Bukaan vertikal dan tinggi mulut yang tersenyum (dari garis keyMouth model.json. Di kuro, mulut kamera sinkronisasi bibir kecil dan mulut yang tersenyum tampak jatuh ke bawah)
 KMk = (M.get("keyMouth") or {}).get("keys") or {}
 if "closed" in KMk:
     qc = KMk["closed"]
     w0 = float(qc["xb"] - qc["xa"])
     cl_mid = (np.array(qc["U"], np.float32) + np.array(qc["Lo"], np.float32)) / 2
-    # 開いた口の、まん中の縦の開き ÷ 閉じた口の幅（usagi・akuma: a 0.54・0.48、laugh 0.61・0.52、small 0.35・0.28。kuro の最初の口: 0.27・0.32・0.17）
+    # Bukaan vertikal di tengah mulut terbuka Lebar mulut tertutup (usagi・akuma: a 0.54・0.48, tertawa 0.61・0.52, kecil 0.35・0.28. mulut pertama kuro: 0.27・0.32・0.17)
     for k, lim in (("a", 0.35), ("laugh", 0.40), ("small", 0.20)):
         q = KMk.get(k)
         if not q:
@@ -300,8 +299,8 @@ if "closed" in KMk:
         else:
             say("OK", "7 口", "%-6s の縦の開き ÷ 閉じた口の幅 = %.2f" % (k, g_))
     if IS_COOL:
-        # cool だけ: 開いた口が縦長・正三角形 ▽ 寄りでないか（幅 ÷ まん中の縦の開き。kuro: a 2.77・laugh 2.96）、
-        # カメラでいちばん大きく開く laugh が、a より浅くないか（kuro の v2 の口で起きた）
+        # Yang keren saja: Mulutnya yang terbuka memanjang secara vertikal dan berbentuk segitiga sama sisi ▽ Bukankah terlalu dekat satu sama lain (lebar through bukaan vertikal di tengah. kuro: a 2.77・tertawa 2.96),
+        # Bukankah tawa yang terbuka paling lebar di kamera lebih dangkal daripada (ini terjadi dengan mulut v2 kuro)?
         gap = {}
         for k in ("a", "laugh"):
             q = KMk.get(k)
@@ -322,8 +321,8 @@ if "closed" in KMk:
                     "key_mouth_scale の laugh の縦を上げる（例 [横, 1.45]）か、口シートを描き直す")
             else:
                 say("OK", "7 口", "laugh の縦の開き %.1f ≧ a の %.1f × 0.95" % (gap["laugh"], gap["a"]))
-    # 笑った閉じた口（smile）: 線全体の高さが、閉じた口より下へずれていないか（閉じた口の幅の 0.06 倍まで）。
-    # 口角を上げずに、まん中だけ下へたわませて描かれると、口全体が下へ落ちて見える
+    # Mulut tertutup (tersenyum): Apakah tinggi seluruh garis lebih rendah dari mulut yang tertutup (hingga 0,06 kali lebar mulut yang tertutup)?
+    # Jika sudut mulut tidak terangkat dan hanya bagian tengahnya yang ditarik ke bawah, seluruh mulut akan tampak turun ke bawah.
     q = KMk.get("smile")
     if q and not q.get("open"):
         sm_mid = (np.array(q["U"], np.float32) + np.array(q["Lo"], np.float32)) / 2
@@ -336,7 +335,7 @@ if "closed" in KMk:
         else:
             say("OK", "7 口", txt)
 
-# ---------- 8 おでこ
+# ---------- 8 Dahi
 base = alpha("頭頂ベース"); skin = alpha("輪郭ベース")
 if base is not None and skin is not None:
     sz = M.get("size") or [3000, 3000]
@@ -357,13 +356,13 @@ if base is not None and skin is not None:
     ymin = max(0, btop - 120)
     m_ = (bA > 0.1) & (sA > 0.5) & (cov < 0.5)
     m_[:ymin] = False
-    # おでこの肌（髪に覆われず、見えている肌）のすぐ上（60 画素以内）に出ている所だけ（こめかみの、髪どうしのすき間は数えない。そこは髪の色で正しい）
+    # Hanya area yang tampak tepat di atas (dalam jarak 60 piksel) kulit dahi (kulit yang terlihat dan tidak tertutup rambut) (jangan hitung jarak antar rambut di pelipis. Ini warna rambut yang benar)
     vis_ = ((sA > 0.5) & (cov < 0.5) & (bA < 0.1)).astype(np.uint8)
-    near_ = cv2.dilate(vis_, np.ones((61, 1), np.uint8), anchor=(0, 0)) > 0          # 下へ 60 画素までの見えている肌を、上へ広げる
+    near_ = cv2.dilate(vis_, np.ones((61, 1), np.uint8), anchor=(0, 0)) > 0          # Perluas kulit yang terlihat hingga 60 piksel ke bawah
     m_ &= near_
     px = int(m_.sum())
     if px:
-        # 確認の絵: 出ている所を赤で（出ている所のまわりを切り出す）
+        # Gambar konfirmasi: Tandai area yang terkena dengan warna merah (gunting area di sekitar area yang terbuka)
         ys_, xs_ = np.where(m_)
         y0_, y1_, x0_, x1_ = max(0, ys_.min() - 150), min(H_, ys_.max() + 150), max(0, xs_.min() - 150), min(W_, xs_.max() + 150)
         v_ = np.dstack([sA * 230 + (1 - sA) * 120, sA * 200 + (1 - sA) * 120, sA * 190 + (1 - sA) * 120])
@@ -377,7 +376,7 @@ if base is not None and skin is not None:
     else:
         say("OK", "8 おでこ", txt)
 
-# ---------- 9 顔の中の位置
+# ---------- 9 Posisi di wajah
 fc = CV.get("face", {}).get("cx")
 cen = {}
 for side, nm in (("R", "瞳ベースR"), ("L", "瞳ベースL")):
@@ -387,7 +386,7 @@ for side, nm in (("R", "瞳ベースR"), ("L", "瞳ベースL")):
         ys, xs = np.where(a > 0.5)
         cen[side] = (x0 + float(xs.mean()), y0 + float(ys.mean()))
 if mn and len(cen) == 2:
-    for side, key in (("R", "eye_L"), ("L", "eye_R")):          # 記録の eye_L は画面左 = モデルの R
+    for side, key in (("R", "eye_L"), ("L", "eye_R")):          # Merekam eye_L di layar kiri = model R
         e = mn.get(key)
         if not e:
             continue
@@ -402,8 +401,8 @@ if mn and len(cen) == 2:
     if wc:
         mc = (wc[0] + wc[1]) / 2
         say("WARN" if abs(mc - mid) > 8 else "OK", "9 位置", "閉じた口のまん中 %.1f・両目のまん中 %.1f（%+.1f）" % (mc, mid, mc - mid))
-# 閉じた口の高さ（基準画像の記録の口のまん中と、閉じた口のキーの、上下の端のまん中）。key_mouth_adjust の closed の dy（3 倍の絵の画素）で
-# わざと動かした分は除いて見る（kuro: dy −18 で上へ）。書き出しの、口のキーの置き場所がずれていないかを見る
+# Ketinggian mulut yang tertutup (bagian tengah mulut pada rekaman gambar referensi dan bagian tengah tepi atas dan bawah kunci mulut yang tertutup). Dengan warna tertutup key_mouth_adjust (3x piksel gambar)
+# Lihatlah bagian yang sengaja dipindahkan (kuro: dy −18 ke atas). Periksa apakah kunci mulut ditempatkan di tempat yang salah pada awal ekspor.
 if mn and mn.get("mouth") and "口キー_closed" in BY:
     r = alpha("口キー_closed")
     if r is not None:

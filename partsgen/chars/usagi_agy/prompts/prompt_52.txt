@@ -1,20 +1,20 @@
-添付した body.png は、あるキャラクター（淡いラベンダーブルーの髪に、白いうさぎの耳の女の子）の、首から下の絵です。白いブラウス（ふくらんだ長袖、袖口に水色のリボンと白いフリル）、水色のコルセット、水色のジャンパースカート（白い花の模様、腰にうさぎの飾りと水色のリボン、すそに水色のフリル）、白いフリルのペチコート、胸に大きな水色のリボン、スカートの下にタイツの脚が見えています。くすんだ緑は背景です。
+Body.png terlampir adalah gambar karakter (seorang gadis dengan rambut biru lavender pucat dan telinga kelinci putih) dari leher ke bawah. Blus putih (lengan gembung panjang, pita biru muda dan embel-embel putih di bagian manset), korset biru muda, rok jumper biru muda (motif bunga putih, hiasan kelinci dan pita biru muda di pinggang, embel-embel biru muda di tepinya), rok ruffle putih, pita besar berwarna biru muda di dada, dan bagian kaki celana ketat terlihat di bawah rok. Warna hijau kusam menjadi latar belakangnya.
 
-画像生成ツール（image generation）を使って、次の絵を 1 枚だけ描き、作業フォルダに {OUT}.png という名前で保存してください。
+Gunakan alat pembuat gambar untuk menggambar gambar berikut dan simpan sebagai {OUT}.png di folder kerja Anda.
 
-## 描く絵: {OUT}（body.png と同じキャンバス・同じ位置で、スカートとペチコートだけを描いた絵）
+## Gambar: {OUT} (Kanvas yang sama dan posisi yang sama dengan body.png, hanya menggambar rok dan rok dalam)
 
-2D アバター（体が揺れて、腕・スカート・リボンが別々に動く）のパーツにします。パーツを重ねたときに、ぴったり元の絵に戻るように描きます。
+Jadikan itu bagian avatar 2D (goyangan badan, lengan, rok, dan pita digerakkan secara terpisah). Gambarlah sehingga saat Anda menumpuk bagian-bagiannya, bagian-bagian tersebut kembali persis ke gambar aslinya.
 
-- 残すもの: 水色のジャンパースカート（コルセットの下の端から、すその水色のフリルまで。白い花の模様を含む）と、その下の白いフリルのペチコートの全部。
-- 取り除くもの: スカートの腰のうさぎの飾りと、その下の水色のリボン、両腕（袖・手）、体（首・ブラウス・コルセット・胸のリボン）、**ペチコートの下に出ているタイツの脚の全部**。
-- 描き足すもの: **うさぎの飾りとリボンに隠れていたスカート**（布のひだ・模様の続き）、**両手と袖に隠れていたスカートの左右**（スカートの外形の続き・すそのフリル・ペチコート）を、同じ描き方で描き足して、欠けのない 1 枚のスカートにします。スカートの上の端は、コルセットの下に隠れるので、少し上（コルセットの幅の半分くらい）まで描き足します。白いペチコートのすそは、波打つきれいな線で終わらせ、その下は完全に空けます（脚は描かない）。
+- Yang perlu diperhatikan: Rok jumper berwarna biru muda (mulai dari tepi bawah korset hingga ruffles biru muda di bagian tepinya, termasuk motif bunga putih) dan seluruh rok ruffled putih di bawahnya.
+- Barang yang akan dilepas: Hiasan kelinci di bagian pinggang rok, pita biru muda di bawah, kedua lengan (lengan, tangan), badan (leher, blus, korset, pita dada), **semua bagian kaki celana ketat yang terbuka di bawah rok**.
+- Yang ditambahkan: Tambahkan **rok yang disembunyikan di bagian tangan dan pita** (lanjutan dari lipatan kain dan motif), **sisi kiri dan kanan rok yang disembunyikan di bagian tangan dan lengan** (lanjutan dari outline rok, ruffles di bagian tepi, dan petticoat) dengan menggunakan cara menggambar yang sama untuk membuat satu rok utuh. Tepi atas rok akan tersembunyi di bawah korset, jadi tambahkan sedikit lebih tinggi (sekitar setengah lebar korset). Ujung rok putih harus diakhiri dengan garis bergelombang bersih, membiarkan bagian bawahnya benar-benar kosong (tidak ada kaki yang ditarik).
 
-## 決まり
+## Aturan
 
-1. 必ず画像生成ツール（image generation）で描いてください。
-2. キャンバスは body.png と同じ（幅 1024 × 高さ 1536）です。**残す物は、body.png と同じ位置・同じ大きさ・同じ形のまま、1 画素も動かさずに描きます。** 拡大・縮小・回転・ずらし・形の描き直しをしないでください。
-3. 絵柄（線の太さ・色・塗り方・影の付け方）は body.png と同じにします。左右を反転しないでください。
-4. 残す物のほかは、全部透明（透過できない場合は指定の単色背景）にします。くすんだ緑は背景なので、描かないでください。影・文字・光のにじみは入れないでください。
-5. 線と塗りは、なめらかできれいにします。ふちのにじみ・ざらつき・ギザギザ・欠け・切れ端を入れないでください。
-6. 描くのは 1 回だけです。
+1. Pastikan untuk menggambar menggunakan alat pembuat gambar.
+2. Kanvasnya sama dengan body.png (lebar 1024 x tinggi 1536). **Sisanya digambar dengan posisi, ukuran, dan bentuk yang sama seperti body.png, tanpa menggerakkan satu piksel pun. ** Mohon jangan memperbesar, memperkecil, memutar, menggeser, atau menggambar ulang bentuk.
+3. Buatlah pola (ketebalan garis, warna, cara pengisian, dan cara arsiran) sama seperti body.png. Jangan membalik ke kiri dan ke kanan.
+4. Jadikan semuanya transparan kecuali hal-hal yang ingin Anda tinggalkan (jika tidak bisa dibuat transparan, gunakan latar belakang satu warna yang ditentukan). Jangan menggambar warna hijau kusam karena itu adalah latar belakangnya. Harap jangan menyertakan bayangan, teks, atau luntur cahaya.
+5. Garis dan isian harus halus dan bersih. Harap jangan menambahkan noda, kekasaran, tepi bergerigi, keripik, atau potongan apa pun pada tepinya.
+6. Hanya menggambar sekali.

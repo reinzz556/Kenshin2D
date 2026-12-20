@@ -1,116 +1,116 @@
-# 新しいキャラを作る（partsgen）
+# Buat karakter baru (partsgen)
 
-キャラクターの絵 1 枚から、Keshin2D で動かせるモデル（`models/<キャラ名>/`）を作る道具と手順書です。
+Dari satu gambar karakter, Anda dapat membuat model yang dapat dipindahkan menggunakan Keshin2D (`models/<nama karakter>/`) alat dan petunjuk pembuatannya.
 
-画像生成（Codex CLI、または Antigravity など画像生成を内蔵したエージェント）に、パーツごとに清書した絵を描かせます。描かせる絵は、基準の絵、髪なしの絵、髪の房、目と口の差分シートなどです。
-それを同梱の道具で切り出し、位置を合わせ、キーの形（目と口の変形）にして、モデルとして書き出します。
-作業の数が多い（描かせる絵が 40〜50 枚、確認の撮影が何十回も）ので、**AI のコーディングエージェントに、指示文（`MASTER_PROMPT.md`）を渡して進めさせる**前提です。
+Minta generator gambar (Codex CLI atau agen dengan pembuatan gambar bawaan seperti Antigravity) menggambar gambar yang rapi untuk setiap bagian. Gambar yang akan digambar antara lain gambar baku, gambar tanpa rambut, sejumput rambut, dan lembar pembeda mata dan mulut.
+Gunting menggunakan alat yang disertakan, sejajarkan, buat menjadi bentuk kunci (mata dan mulut berubah bentuk), dan ekspor sebagai model.
+Karena jumlah tugasnya banyak (40 hingga 50 gambar harus digambar, dan lusinan gambar konfirmasi), kami meminta agen pengkodean AI untuk menulis instruksi (`MASTER_PROMPT.md`) diperlukan untuk melanjutkan.
 
-| 文書 | 中身 |
+| Dokumen | Isi |
 |---|---|
-| この文書 | 要るもの・準備・流れ・人が決めること |
-| `MASTER_PROMPT.md` | エージェントに渡す指示文 |
-| `WORKFLOW.md` | 手順の本筋（準備・工程表（段階 0〜8）・止まる所・章の一覧） |
-| `workflow/` | 部品ごとの作り方・値・確かめ方の 8 章（`01_base・04b_fullbody`・`02_hair_layers`・`03_eye_mouth_keys`・`04_physics_props`・`05_char_json`・`06_verify_regression`・`07_external_backend`）。各章の終わりに、症状 → 原因 → 直し方の表 |
-| `KNOWHOW.md` | 品質の基準、確認のしかた、失敗と直し方 |
-| `UPSCALER.md` | 拡大に使う Real-ESRGAN の用意 |
-| `chars/usagi/` | 手本のキャラ（全身・ふわふわ）の設定（`char.json`）・画像生成への指示文（`prompts/`）・元の絵（`src.png`） |
-| `chars/akuma/`・`chars/kuro/` | 同梱の 2 体（あくま: 脚を描き足した全身・自動の合わせ。くろ: クール系の表情・ふさふさのしっぽ）の設定・指示文・元の絵 |
-| `chars/shiro/`・`chars/usagi_agy/` | しろは cool の全身モデル。うさぎv2 は `chars/usagi/src.png` を共用する別版 |
-| `chars/_template/` | 新しいキャラの出発点 |
+| Dokumen ini | Apa yang dibutuhkan, persiapan, alur, dan apa yang diputuskan orang |
+| `MASTER_PROMPT.md`| Instruksi untuk diberikan kepada agen |
+| `WORKFLOW.md`| Langkah-langkah utama (persiapan, bagan proses (tahapan 0 sampai 8), titik titik henti, daftar bab) |
+| `workflow/`| Bab 8 tentang cara membuat, menilai, dan memeriksa setiap bagian (`01_base·04b_fullbody`·`02_hair_layers`·`03_eye_mouth_keys`·`04_physics_props`·`05_char_json`·`06_verify_regression`·`07_external_backend`). Di akhir setiap bab terdapat tabel gejala → penyebab → pengobatan |
+| `KNOWHOW.md`| Standar mutu, metode konfirmasi, kegagalan dan cara memperbaikinya |
+| `UPSCALER.md`| Mempersiapkan Real-ESRGAN untuk pembesaran |
+| `chars/usagi/`| Menyiapkan karakter model (seluruh tubuh/lembut) (`char.json`)·Teks instruksi untuk pembuatan gambar (`prompts/`)·Gambar asli (`src.png`) |
+| `chars/akuma/`·`chars/kuro/`| Pengaturan, instruksi, dan gambar asli dari dua figur yang disertakan (Akuma: seluruh tubuh dengan tambahan kaki, kombinasi otomatis; Kuro: ekspresi keren, ekor lebat) |
+| `chars/shiro/`·`chars/usagi_agy/`| Model seluruh tubuh Shiro keren. kelinci v2 adalah `chars/usagi/src.png` Edisi terpisah untuk dibagikan |
+| `chars/_template/`| Titik awal untuk karakter baru |
 
-## 要るもの
+## Apa yang Anda butuhkan
 
-| もの | 用途 | 入手 |
+| Hal | Kegunaan | Memperoleh |
 |---|---|---|
-| Python 3.10 以上 | 切り出し・書き出し | <https://www.python.org/downloads/>（3.10・3.12 で確かめた） |
-| Node.js 22 以上 | 確認の撮影（ヘッドレスのブラウザを動かす） | <https://nodejs.org/> |
-| Google Chrome か Microsoft Edge | 確認の撮影と、動かして見る画面 | 見つからなければ、環境変数 `AVATAR_CHROME` に実行ファイルを指定 |
-| Codex CLI（画像生成ができるもの） | 絵を描かせる（Codex 方式） | 下の「画像生成の 2 系統（Codex CLI / 内蔵画像生成）」 |
-| Real-ESRGAN（`realesrgan-ncnn-vulkan`） | 絵を 3 倍に拡大 | 下の「準備」のコマンドで、自動で取ってこられる（約 50MB）。Vulkan に対応した GPU が要る。くわしくは `UPSCALER.md` |
-| AI のコーディングエージェント | 作業を進めさせる | ファイルの読み書き・コマンドの実行・画像を見ることができるもの（Claude Code・Antigravity など） |
+| Python 3.10 atau lebih tinggi | Ekstrak/Ekspor |<https://www.python.org/downloads/>(Dikonfirmasi pada 3.10 dan 3.12) |
+| Node.js 22 atau lebih tinggi | Pemotretan konfirmasi (menjalankan browser tanpa kepala) |<https://nodejs.org/> |
+| Google Chrome atau Microsoft Edge | Ambil gambar untuk mengonfirmasi dan gerakkan layar untuk melihat | Jika Anda tidak dapat menemukannya, gunakan variabel lingkungan `AVATAR_CHROME` Tentukan file yang dapat dieksekusi |
+| Codex CLI (yang dapat menghasilkan gambar) | Menggambar (metode Codex) | "Dua sistem pembuatan gambar (Codex CLI / pembuatan gambar bawaan)" di bawah |
+| Real-ESRGAN(`realesrgan-ncnn-vulkan`) | Perbesar gambar 3 kali | Perintah "Siapkan" di bawah ini akan mengambilnya secara otomatis (kira-kira 50MB). Diperlukan GPU yang mendukung Vulkan. Secara terperinci `UPSCALER.md` |
+| Agen pengkodean AI | Mengizinkan pekerjaan dilanjutkan | Hal-hal yang dapat membaca dan menulis file, menjalankan perintah, dan melihat gambar (Claude Code, Antigravity, dll.) |
 
-**道具は Windows で作り、確かめています。** ほかの OS では確かめていません。
+**Alat dibuat dan diuji menggunakan Windows. ** Tidak dikonfirmasi pada OS lain.
 
-### 画像生成の 2 系統（Codex CLI / 内蔵画像生成）
+### Dua sistem pembuatan gambar (Codex CLI / pembuatan gambar bawaan)
 
-絵を描かせる段階は、次の 2 とおりのどちらでも進められます（拡大・切り出し・キーの形・モデルの書き出し・検証は、どちらも同じ道具をそのまま使います）。
+Tahap menggambar dapat dilakukan dengan salah satu dari dua cara berikut (alat yang sama digunakan untuk memperbesar, memotong, membentuk kunci, mengekspor model, dan memverifikasi).
 
-1. **Codex CLI 方式（Claude Code＋Codex など）**
-   - OpenAI の Codex を入れて、ログインします（利用には OpenAI の契約が要り、描かせた枚数に応じて使用量がかかります）。
-   - `pipeline.py draw`・`hairdraw.py key` / `draw` が `codex exec` を呼んで絵を描かせます。
-   - 作った時点（2026 年 11 月）で動いたのは、**Windows の Codex アプリに同梱の `codex.exe`**（`%LOCALAPPDATA%\OpenAI\Codex\bin\<ハッシュ>\codex.exe`。道具が自動で探します）。npm で入れた版と `~/.local/bin` の版は、画像生成が動きませんでした（Codex の版によって変わりえます）。macOS・Linux で描けるかは、確かめていません。
-   - 別の場所の Codex を使うときは、環境変数 `CODEX_EXE` に実行ファイルを指定します。
-   - `pipeline.py check` は、Codex が起動できるか（`codex --version`）までしか確かめません。**画像生成が使えるかは、最初に描かせる段階（段階 1 の `draw … 00`）で分かります。** 描けずに止まったら、作業フォルダの `_jobs/j00/out.txt`（Codex の記録）を見てください。
-2. **外部・内蔵画像生成方式（Codex CLI を使わない場合。Antigravity 等）**
-   - 準備の確認は `pipeline.py check --backend external` を使います（Codex CLI 無しでも ok になります）。
-   - 絵を描かせるときは、`draw` の代わりに **`prep`（見本画像と指示文・`job.json` を用意）→ エージェント内蔵・外部の画像生成で描く → `ingest`（取り込み）** の順に進めます（髪も `hairdraw.py <キャラ名> prep` → 生成 → `ingest`）。
-   - **透過 PNG 優先**: 指示文と `ingest` は **本物の透過 PNG（4ch RGBA）を最優先**します。すでに透過がある PNG を渡せば、そのまま透過を活かしつつ透明縁のノイズだけを整えて取り込みます。JPEG 出力固定など透過 PNG を出せないツールに限り、`prep` がキャラの色分布から安全な単色背景（緑 `#00FF00`・マゼンタ `#FF00FF`・青 `#0000FF`）を案内し、`ingest`（`partsgen/tools/imgutil.py`）がクロマキー透過抜き・縁の色かぶり除去（デスピル）・サイズ合わせを行います。
-   - **確かめた範囲（2026 年 12 月時点）**: Antigravity 内蔵の画像生成（JPEG 出力 → クロマキー透過抜き）で `usagi` の元絵から基本パーツ・表情差分（`21`〜`26`）・うさ耳（`42`/`43`）・目口キーシート（`61`〜`64`）・髪のキービジュアルと層の一部（`f_top`/`f_cheek_l`）までを `prep` → `ingest` し、クォータ上限で止まった髪の残り 7 層を Codex CLI（`HAIR_ONLY=...`）で補って `HD locks` → `upscale` → `place` → `face` → `keyshape.py` → `model`（107 パーツ・`calib FIX 0`）→ WebGL2 描画まで通しで動作確認しています（途中で別バックエンドへ切り替えるハイブリッド進行も確認済み。本物の透過 PNG を直接出力する外部ツールでの実機通しは未確認、単体テストのみ）。
+1. **Metode Codex CLI (Claude Code + Codex, dll.)**
+- Masukkan Kodeks OpenAI dan masuk (Anda memerlukan kontrak OpenAI untuk menggunakannya, dan biaya penggunaan akan tergantung pada jumlah gambar).
+   - `pipeline.py draw`·`hairdraw.py key` / `draw` Tetapi `codex exec` Ajaklah mereka untuk membuat gambar.
+- Pada saat pembuatan (November 2026), yang berfungsi adalah **yang disertakan dengan aplikasi Windows Codex. `codex.exe`**(`%LOCALAPPDATA%\OpenAI\Codex\bin\<ハッシュ>\codex.exe`. Alat ini akan mencari secara otomatis). Versi diinstal dengan npm dan `~/.local/bin` Pembuatan gambar tidak berfungsi pada versi ini (ini mungkin berbeda tergantung pada versi Codex). Saya belum memastikan apakah bisa digambar di MacOS/Linux.
+- Saat menggunakan Codex dari lokasi lain, atur variabel lingkungan `CODEX_EXE` Tentukan file yang dapat dieksekusi.
+   - `pipeline.py check` Apakah Codex dapat memulai (`codex --version`). **Kemampuan menggunakan pembuatan gambar bergantung pada tahap awal menggambar (tahap 1). `draw … 00`). **Jika tidak bisa menggambar dan berhenti, silahkan buka folder kerja. `_jobs/j00/out.txt` Lihat (Catatan Codex).
+2. **Metode pembuatan gambar eksternal/bawaan (bila tidak menggunakan Codex CLI, seperti Antigravity)**
+- Periksa persiapannya `pipeline.py check --backend external`(Juga berfungsi dengan baik tanpa Codex CLI).
+- Saat meminta siswa menggambar, `draw` alih-alih **`prep`(Contoh gambar dan instruksi/`job.json`(Persiapkan) → Menggambar dengan agen bawaan/pembuatan gambar eksternal →`ingest`(Impor)** Lanjutkan sesuai urutan (termasuk rambut). `hairdraw.py <nama karakter> prep`→ Generasi →`ingest`).
+- **Prioritas PNG Transparan**: arahan dan `ingest`**Mengutamakan PNG transparan asli (4ch RGBA)**. Jika Anda meneruskan PNG yang sudah memiliki transparansi, ia akan memanfaatkan transparansi tersebut dan hanya menyesuaikan noise di sekitar tepi transparan. Hanya untuk alat yang tidak dapat menghasilkan PNG transparan, seperti keluaran JPEG tetap, `prep` merupakan background warna solid (hijau) yang aman dari sebaran warna karakter. `#00FF00`·Magenta `#FF00FF`·Biru `#0000FF`), `ingest`(`partsgen/tools/imgutil.py`) melakukan penghapusan transparansi kunci kroma, penghapusan warna tepi (penghilangan), dan penyesuaian ukuran.
+- **Rentang yang dikonfirmasi (per Desember 2026)**: Pembuatan gambar bawaan Antigravity (output JPEG → penghapusan transparansi kunci kroma)`usagi` Perbedaan bagian dasar dan ekspresi wajah dengan gambar aslinya (`21`〜`26`)·Telinga kelinci (`42`/`43`)·Lembar kunci mata dan mulut (`61`〜`64`)·Visual kunci rambut dan beberapa lapisan (`f_top`/`f_cheek_l`) hingga `prep` → `ingest` Kemudian, gunakan Codex CLI (`HAIR_ONLY=... `) melengkapinya dengan `HD locks` → `upscale` → `place` → `face` → `keyshape.py` → `model`(107 bagian/`calib FIX 0`) → Pengoperasian telah dikonfirmasi dengan menjalankan WebGL2 hingga rendering (kemajuan hybrid di mana pengguna beralih ke backend lain di tengah proses juga telah dikonfirmasi. Proses dengan alat eksternal yang secara langsung menghasilkan PNG transparan nyata belum dikonfirmasi pada perangkat sebenarnya, hanya pengujian unit).
 
-### 作業フォルダ
+### Folder berfungsi
 
-- 描かせた絵・拡大した絵・確認の撮影は、リポジトリの外の「作業フォルダ」に置きます。既定は `%LOCALAPPDATA%\keshin2d_work\<キャラ名>`（Windows 以外は `~/keshin2d_work/<キャラ名>`）。キャラ 1 体で、数百 MB〜数 GB になります。
-- 絵を読む部品（OpenCV）と Real-ESRGAN が、日本語を含むパスを読めないので、作業フォルダは英数字だけのパスにします。**Windows のユーザー名が日本語の PC では、道具が、英数字だけの別の場所（`C:\Users\Public\keshin2d_work` など）を自動で選びます。** どこが使われるかは、`pipeline.py check` に出ます。
-- 自分で場所を決めるときは、環境変数 `KESHIN2D_WORK` に、英数字だけのパスのフォルダを指定します。
-- リポジトリそのものは、日本語や空白を含むパスに置いてもかまいません。
+- Tempatkan gambar yang digambar, gambar yang diperbesar, dan gambar konfirmasi di "folder kerja" di luar repositori. Standarnya adalah `%LOCALAPPDATA%\keshin2d_work\<nama karakter>`(Kecuali Windows)`~/keshin2d_work/<nama karakter>`). Satu karakter dapat berukuran mulai dari beberapa ratus MB hingga beberapa GB.
+- Komponen pembacaan gambar (OpenCV) dan Real-ESRGAN tidak dapat membaca jalur yang menyertakan karakter Jepang, jadi jadikan folder kerja sebagai jalur yang hanya berisi karakter alfanumerik. **Pada PC dengan nama pengguna Windows Jepang, alat mungkin ditempatkan di lokasi terpisah dengan hanya karakter alfanumerik (`C:\Users\Public\keshin2d_work` dll.) akan dipilih secara otomatis. ** Dimana digunakan? `pipeline.py check` Saya akan berada di sana.
+- Saat menentukan sendiri lokasinya, gunakan variabel lingkungan `KESHIN2D_WORK` Tentukan folder dengan jalur yang hanya terdiri dari karakter alfanumerik.
+- Repositori itu sendiri dapat ditempatkan di jalur yang menyertakan karakter atau spasi Jepang.
 
-## 準備
+## Persiapan
 
-リポジトリのいちばん上のフォルダで、次の 3 つを行います（Python・Node.js・Chrome か Edge・Codex CLI は、先に入れておきます）。
+Di folder teratas repositori, lakukan tiga hal berikut (letakkan Python, Node.js, Chrome, Edge, dan Codex CLI terlebih dahulu).
 
-1. Python の仮の環境（`.venv`）を作って、ライブラリを入れる
-2. Real-ESRGAN を取ってくる（配布元の GitHub から約 50MB。作業フォルダの置き場所に置かれます。手で置くときは `UPSCALER.md`）
-3. そろっているかを確かめる（足りない物と、入れ方が出ます）
+1. Lingkungan Python sementara (`.venv`) dan letakkan perpustakaan di dalamnya.
+2. Dapatkan Real-ESRGAN (kurang lebih 50MB dari sumber distribusi GitHub. Akan ditempatkan di folder kerja. Jika ditempatkan secara manual `UPSCALER.md`)
+3. Pastikan Anda memiliki segalanya (ini akan memberi tahu Anda apa yang hilang dan bagaimana cara memasukkannya)
 
-Windows（コマンドプロンプト・PowerShell）:
+Windows (Prompt Perintah/PowerShell):
 
-```bat
+"`bat
 py -3 -m venv .venv
 .venv\Scripts\python -m pip install -r tools\requirements.txt
 .venv\Scripts\python -I partsgen\tools\pipeline.py install-upscaler
 .venv\Scripts\python -I partsgen\tools\pipeline.py check
-```
+"`
 
-macOS・Linux（と、Windows の Git Bash）:
+macOS/Linux (dan Git Bash di Windows):
 
-```bash
+"`bash
 python3 -m venv .venv
-./.venv/bin/python -m pip install -r tools/requirements.txt          # Git Bash では ./.venv/Scripts/python
+./.venv/bin/python -m pip install -r tools/requirements.txt          # ./.venv/Scripts/python di Git Bash
 ./.venv/bin/python -I partsgen/tools/pipeline.py install-upscaler
 ./.venv/bin/python -I partsgen/tools/pipeline.py check
-```
+"`
 
-手順書（`WORKFLOW.md`）のコマンドは、`./.venv/Scripts/python.exe …` の形で、bash（Windows では Git Bash）の書き方で書いてあります（PowerShell では、変数の書き方が違います）。
+Panduan prosedur (`WORKFLOW.md`) perintahnya adalah `./.venv/Scripts/python.exe …` Itu ditulis dalam gaya bash (Git Bash di Windows) (variabel ditulis berbeda di PowerShell).
 
-`check` が全部 ok になったら、エージェントを、リポジトリのいちばん上のフォルダで開き、`MASTER_PROMPT.md` の「ここから」〜「ここまで」を貼って、**画像の場所とキャラ名の 2 行だけ**を書き換えて渡します。あとは、エージェントが、止まる所（下の表）で確かめながら進めます。
+`check` Setelah semuanya beres, buka agen di folder paling atas repositori, `MASTER_PROMPT.md` Tempel "Dari sini" ke "Ke sini", tulis ulang hanya dua baris **lokasi gambar dan nama karakter** dan teruskan. Setelah itu, agen akan melanjutkan sambil memeriksa titik titik henti (lihat tabel di bawah).
 
-## 流れと、人が決めること
+## Aliran dan keputusan orang
 
-| 段階 | 内容 | 人がすること |
+| Tahap | Konten | Apa yang dilakukan orang |
 |---|---|---|
-| 0〜1 | 元の絵を観察し、基準の絵（正面・腰から上）と、髪なしの絵を描かせる | **【止まる所 1】** 基準の絵が、そのキャラに見えるかを確かめる |
-| 2 | 髪・体の絵と、髪のキービジュアル 2 案 | **【止まる所 1b】** 髪の案を選ぶ |
-| 3〜6 | 拡大、顔の位置出し、顔のパーツの清書、目と口のキーの形、髪の房、モデルの書き出し、揺れ物 | （待つ間に進む） |
-| 7 | 動かして確認（9 方向・表情・目と口の拡大・動きの段・実際の時間の録画・揺れ物の揺れ・付いている物の付け根） | **【止まる所 2】** 自分で動かして見る。気になる所を伝える |
-| 8 | 仕上げ | 画面の「キャラを作る人向け」→「今の調整値を書き出す」で出した値を渡すと、モデルの初期値になる |
+| 0～1 | Amati gambar aslinya dan mintalah siswa menggambar gambar standar (tampak depan, dari pinggang ke atas) dan gambar tanpa rambut | **[Titik titik henti 1]** Periksa apakah gambar standar terlihat seperti karakter |
+| 2 | Gambar rambut/tubuh dan 2 visual utama untuk rambut | **[Tempat titik henti 1b]** Pilih ide rambut |
+| 3 sampai 6 | Pembesaran, pemosisian wajah, pembersihan bagian wajah, bentuk kunci mata dan mulut, helaian rambut, ekspor model, benda berayun | (lanjutkan sambil menunggu) |
+| 7 | Periksa dengan menggerakkan (9 arah, ekspresi wajah, pembesaran mata dan mulut, tahapan gerakan, pencatatan waktu sebenarnya, goyangan benda yang diguncang, pangkal benda yang menempel) | **[Tempat berhenti 2]** Bergerak dan lihat sendiri. Ceritakan apa yang Anda khawatirkan |
+| 8 | Penyelesaian | Jika Anda meneruskan nilai yang diperoleh dari "Untuk pembuat karakter" → "Ekspor nilai penyesuaian saat ini" di layar, itu akan menjadi nilai awal model |
 
-止まる所 2 では、`start_<キャラ名>.bat`（または `start.bat --model <キャラ名>`）で開いて、次を見てください:
-「おまかせ」（ひとり芝居）、表情のボタン、口パクデモ、「好みに合わせる」の中（動きの好みと飾りの揺れ、向きの上限 = 9 方向のボタン、母音の口の大きさ、マイクの口パク）。
-顔を大きく振ったとき・うなずいたときの、頭の上の毛や耳の飾りの揺れ方、飾りの付け根、上下いっぱいを向いたときの目のまわりも、見てください。
-止めた絵では分からない崩れは、どのキャラでも、ここで見つかりました。気になった所は、感じたままの言葉で伝えれば足ります（「紙のようにぺらぺらしている」「耳に通っていない感じがする」のような言葉から、エージェントが、原因を調べて直します）。
+Di Perhentian 2, `start_<nama karakter>.bat`(atau `start.bat --model <nama karakter>`) dan lihat:
+"Serahkan padaku" (single play), tombol ekspresi wajah, demo lip sync, " sesuaikan selera" (preferensi gerakan dan dekorasi ayunan, orientasi batas atas = 9 tombol arah, ukuran mulut vokal, sinkronisasi bibir mikrofon).
+Perhatikan bulu kepala dan anting-anting yang bergoyang saat anjing menggelengkan kepala atau mengangguk, pangkal penutup kepala, dan area sekitar mata saat anjing menoleh ke atas dan ke bawah.
+Di sinilah Anda dapat menemukan rincian apa pun yang tidak dapat Anda lihat dalam gambar yang dibekukan, apa pun karakternya. Yang harus Anda lakukan hanyalah memberi tahu kami apa yang Anda khawatirkan dengan kata-kata seperti "Itu datar seperti kertas" atau " Saya merasa seperti saya tidak dapat mendengar apa yang Anda dengarkan," dan agen akan menyelidiki penyebabnya dan memperbaikinya.
 
-## できたもの
+## Dibuat
 
-- モデル: `models/<キャラ名>/`（`model.json` と `parts/*.png`）。このフォルダを、ほかの Keshin2D の `models/` に置けば動きます。
-- 自分で作ったモデル・設定・起動用の bat（`models/<キャラ名>/`・`partsgen/chars/<キャラ名>/`・`start_<キャラ名>.bat`）は、`.gitignore` で git に入らないようにしてあります（このリポジトリを fork して公開しても、うっかり入らないように）。入れるときは `git add -f`。
-- 起動: `start_<キャラ名>.bat`（Windows）。どの OS でも `python tools/serve.py --model <キャラ名>`。
-- 設定と指示文: `partsgen/chars/<キャラ名>/`。作業フォルダ（既定 `%LOCALAPPDATA%\keshin2d_work\<キャラ名>`。上の「作業フォルダ」）は、作り直しに使うので消さずに残してください。
-- 同梱の `usagi`・`usagi_agy`・`akuma`・`kuro`・`shiro` は、モデル（`models/<名前>/`）と、設定・指示文・元の絵（`chars/<名前>/`）を入れてあります。usagi_agy の元の絵は `chars/usagi/src.png` を共用します。描かせた絵（作業フォルダの中身）は入れていないので、このリポジトリだけから作り直すことはできません（設定と指示文の書き方の手本として使います）。
-- 画面の上の「モデルを選ぶ欄」には、`python tools/serve.py`（`start.bat`・`start.sh`）で開いていれば、自分で作ったモデルも、自動で出ます。サーバーを使わない置き方（GitHub Pages など）で出すときは、`models/index.json` に、名前と表示名を 1 行足します。
+- Model: `models/<nama karakter>/`(`model.json` Dan `parts/*.png`). Simpan folder ini ke Keshin2D lainnya `models/` Ini akan berhasil jika Anda memakainya.
+- Berkas .bat (`models/<nama karakter>/`·`partsgen/chars/<nama karakter>/`·`start_<nama karakter>.bat`)gigi, `.gitignore` Saya telah memastikan bahwa itu tidak masuk ke git (sehingga tidak masuk secara tidak sengaja meskipun saya melakukan fork dan menerbitkan repositori ini). Saat Anda memasukkannya ke dalam `git add -f`.
+- boot: `start_<nama karakter>.bat`(jendela). OS apa pun `python tools/serve.py --model <nama karakter>`.
+- Pengaturan dan instruksi: `partsgen/chars/<nama karakter>/`. Folder kerja (default `%LOCALAPPDATA%\keshin2d_work\<nama karakter>`. "Folder Kerja" di atas) akan digunakan untuk membangun kembali, jadi mohon jangan menghapusnya.
+- Termasuk `usagi`·`usagi_agy`·`akuma`·`kuro`·`shiro` adalah modelnya (`models/<nama>/`) dan pengaturan, instruksi, dan gambar asli (`chars/<nama>/`) disertakan. Gambar asli oleh usagi_agy adalah `chars/usagi/src.png` akan dibagikan. Karena gambar yang digambar (isi folder kerja) tidak disertakan, tidak mungkin untuk membuatnya kembali dari repositori ini saja (ini akan digunakan sebagai model cara menulis pengaturan dan instruksi).
+- Di "Pilih bidang model" di bagian atas layar, `python tools/serve.py`(`start.bat`·`start.sh`), model yang Anda buat akan otomatis muncul. Saat menerbitkan dengan cara yang tidak menggunakan server (seperti Halaman GitHub), `models/index.json` Tambahkan satu baris untuk nama dan nama tampilan Anda.
 
-## 絵の権利について
+## Tentang hak gambar
 
-- 元にする絵は、自分が権利を持つ絵か、使う許可を得た絵にしてください。
-- 画像生成で描かせた絵の扱いは、使ったサービスの利用規約に従います。
-- 同梱の 5 体の設定・指示文は、手本にしてかまいません。5 体の絵（モデルの絵・元の絵）は、プログラムの MIT とは別の条件です（README の「ライセンス」）。
+- Harap pastikan bahwa gambar asli adalah gambar yang Anda miliki haknya atau Anda memiliki izin untuk menggunakannya.
+- Penanganan gambar yang diambil oleh pembuatan gambar tunduk pada ketentuan penggunaan layanan yang digunakan.
+- Anda dapat menggunakan pengaturan dan instruksi untuk 5 item yang disertakan sebagai model. Kelima gambar (gambar model/gambar asli) terpisah dari ketentuan program MIT (README "Lisensi").

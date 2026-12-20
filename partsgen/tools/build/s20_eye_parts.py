@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
-# build2.py の段階: 目のパーツの差し替え（大きく清書させた絵・閉じた目・笑った目）
-# build2.py が、ほかの段階と同じ名前の場所（globals）で、順に実行する（ここだけで単独には動かない）。
-# もとは build2.py の 81〜284 行目（Unlimited のリファクタリングの段階 1 で、書き方を変えずに分けた）
+# tahap build2.py: Penggantian bagian mata (gambar besar yang dipotong rapi, mata tertutup, mata tersenyum)
+# build2.py dijalankan secara berurutan di lokasi bernama sama (global) dengan tahapan lainnya (tidak berjalan secara independen di sini).
+# Awalnya baris 81 hingga 284 dari build2.py (dipisahkan pada tahap 1 dari refactoring Tanpa Batas tanpa mengubah gaya penulisan)
 
-# ---------- 目のパーツを「大きく清書させた絵」に差し替える（EYE_FRAME・IRIS_BASE）
-# 髪なしの絵から色で切り抜いた目のパーツは、上まつげの下端がギザつき、瞳のふちが角ばり、まつげに隠れた側の瞳は作り物の模様になる。
-# 片目を大きく描かせた絵（瞳なしの目の枠／瞳だけ）を、切り抜きで分かった左右の目の位置と大きさへ合わせて置く。
-# 切り抜いたパーツは、位置と大きさを知るためだけに使う。
+# ---------- Ganti bagian mata dengan "gambar besar dan rapi" (EYE_FRAME・IRIS_BASE)
+# Bagian mata dipotong berwarna dari gambar tanpa rambut, tepi bawah bulu mata bagian atas bergerigi, tepi mata bersudut, dan sisi mata yang tersembunyi di balik bulu mata berpola palsu.
+# Letakkan gambar salah satu mata yang diperbesar (bingkai mata tanpa pupil/hanya pupil), sejajarkan dengan posisi dan ukuran mata kiri dan kanan yang terdapat pada potongan.
+# Bagian yang dipotong hanya digunakan untuk menentukan lokasi dan ukurannya.
 def _place(pm, nw, nh, px0, py0):
     """乗算済み BGRA（float）を nw×nh に縮めて、全体のキャンバスの (px0, py0) に置く。色と不透明度を返す"""
     pm = cv2.resize(pm, (max(1, nw), max(1, nh)), interpolation=cv2.INTER_AREA)
@@ -37,16 +37,16 @@ def split_eye_frame(path):
     h_, w_ = a.shape
     _, S_, V_ = hsv_of(im[..., :3])
     cf = CHAR.get("eye_frame", {})
-    k = max(3, int(round(w_ / 170)) | 1)                     # 絵の大きさに合わせた、ならしの幅
+    k = max(3, int(round(w_ / 170)) | 1)                     # Meratakan lebar sesuai ukuran gambar
     W = (a > 0.5) & (V_ > cf.get("white_vmin", 0.55)) & (S_ < cf.get("white_smax", 0.30))
     W = largest(cv2.morphologyEx(W.astype(np.uint8), cv2.MORPH_OPEN, ell(k)))
     W = fill_holes(cv2.morphologyEx(W.astype(np.uint8), cv2.MORPH_CLOSE, ell(2 * k + 1)))
     Ws = soft(W, 1.0)
     line_a = a * (1 - Ws)
-    # 線の色: 白目との境目の画素は白と混ざっているので、線の芯の色で塗り直す（瞳の上に薄い白いふちが出ないように）
+    # Warna garis: Piksel yang berbatasan dengan bagian putih mata dicampur dengan warna putih, jadi cat ulang dengan warna inti garis (agar tepi putih tipis tidak muncul di atas mata)
     core = (line_a > 0.97) & ~(cv2.dilate(W.astype(np.uint8), ell(k)) > 0)
     line_rgb = extend_fill(rgb, core, line_a > 0.02)
-    # 上と下: 白目の、その列での上下のまん中より上を上まつげ、下を下まつげにする（目頭・目尻の外は、端の列の高さで分ける）
+    # Atas dan bawah: Bulu mata atas berada di atas dan di bawah bagian tengah putih mata pada baris tersebut, dan bulu mata bawah berada di bawah (pisahkan sudut luar dalam dan luar mata dengan tinggi baris tepi).
     cols = np.where(W.any(0))[0]
     mid = np.zeros(w_, np.float32)
     for x in cols:
@@ -56,20 +56,20 @@ def split_eye_frame(path):
     mid[cols.max() + 1:] = mid[cols.max()]
     mid = cv2.GaussianBlur(mid.reshape(1, -1), (0, 0), k).ravel()
     up = np.clip((mid[None, :] - np.arange(h_, dtype=np.float32)[:, None]) / 4.0 + 0.5, 0, 1)
-    # 目尻のはねなど、太い線が上下の境目をまたぐキャラは、境目で 2 枚とも半透明になり、肌が細い線になって透ける。
-    # eye_frame.seam_overlap（大きい絵での画素数）だけ、下まつげを上へ重ねて、境目を不透明にする（既定 0 は今までどおり）
+    # Untuk karakter yang garis tebal melintasi batas antara atas dan bawah, seperti sudut mata, kedua lembaran menjadi tembus cahaya di tepinya, dan kulit menjadi garis tipis yang menjadi transparan.
+    # Tumpang tindih bulu mata bagian bawah dengan eye_frame.seam_overlap (jumlah piksel dalam gambar besar) dan buat tepinya buram (defaultnya adalah 0 seperti sebelumnya)
     ov_ = float(cf.get("seam_overlap", 0))
     up_lo = np.clip((mid[None, :] - ov_ - np.arange(h_, dtype=np.float32)[:, None]) / 4.0 + 0.5, 0, 1) if ov_ else up
     up_a, lo_a = line_a * up, line_a * (1 - up_lo)
-    # 白目のふちに沿って残る、ごく薄い筋を落とす（線として太さのある所と、そのすぐそばだけ残す）
+    # Hilangkan guratan-guratan sangat tipis yang tertinggal di sepanjang tepi bagian putih mata (sisakan hanya bagian yang garisnya tebal dan tepat di sebelahnya)
     def _solid(a_):
         keep = cv2.dilate(cv2.morphologyEx((a_ > 0.5).astype(np.uint8), cv2.MORPH_OPEN, ell(3)), ell(2 * k + 1)) > 0
         return a_ * keep
     up_a, lo_a = _solid(up_a), _solid(lo_a)
-    # 白目は、上まつげの下へ少しもぐらせる（まつげと白目が別々に動いたとき、すき間から肌や瞳のふちが見えないように）
+    # Untuk bagian putih mata, gerakkan sedikit ke bawah bulu mata bagian atas (sehingga bila bulu mata dan bagian putih mata digerakkan secara terpisah, kulit atau tepi mata tidak dapat terlihat melalui celah tersebut)
     thick = cv2.erode((up_a > 0.9).astype(np.uint8), ell(3)) > 0
     Wx = W | ((cv2.dilate(W.astype(np.uint8), ell(4 * k + 1)) > 0) & thick)
-    Wx = (cv2.morphologyEx(Wx.astype(np.uint8), cv2.MORPH_CLOSE, ell(2 * k + 1)) > 0) & (a > 0.5)     # 白目と、もぐらせた部分の間のすき間を埋める
+    Wx = (cv2.morphologyEx(Wx.astype(np.uint8), cv2.MORPH_CLOSE, ell(2 * k + 1)) > 0) & (a > 0.5)     # Isi celah antara bagian putih mata dan bagian yang lepas
     w_rgb = extend_fill(rgb, cv2.erode(W.astype(np.uint8), ell(k)) > 0, Wx)
     return dict(W=W, white=(w_rgb, np.maximum(soft(Wx, 1.0) * (Wx | W), Ws * a)), upper=(line_rgb, up_a), lower=(line_rgb, lo_a))
 
@@ -80,8 +80,8 @@ if CLEAN_EYES:
     fr_ = split_eye_frame(os.environ["EYE_FRAME"])
     gx0, gx1, gy0, gy1 = _bbox(fr_["W"])
     fh_, fw_ = fr_["W"].shape
-    # 切り抜いた白目から使うのは「左右の端」と「下の端」だけ（上の端は、まつげの下へ塗り足してあって当てにならない）。
-    # 縦横は同じ倍率にし、左右の目で同じ大きさにする（倍率は左右の平均）
+    # Dari potongan bagian putih mata yang digunakan hanya tepi kiri dan kanan serta tepi bawah (tepi atas tidak bisa diandalkan karena ditambahkan di bawah bulu mata).
+    # Perbesar vertikal dan horizontal sama, dan ukuran mata kiri dan kanan sama (perbesaran adalah rata-rata mata kiri dan kanan)
     tb_ = {s_: _bbox(L["20_eye_white_" + s_][1] > 0.5) for s_ in "LR"}
     sc_ = float(np.mean([(tb_[s_][1] - tb_[s_][0]) / float(gx1 - gx0) for s_ in "LR"])) * CHAR.get("eye_frame", {}).get("scale", 1.0)
     nw_, nh_ = int(round(fw_ * sc_)), int(round(fh_ * sc_))
@@ -92,18 +92,18 @@ if CLEAN_EYES:
             r_, a_ = fr_[key_]
             pm_ = _premult(r_, a_)
             gcx = (gx0 + gx1) / 2.0
-            if s_ == "R":                                              # 描かせたのは画面左の目。画面右の目は左右を返して使う
+            if s_ == "R":                                              # Yang saya gambar adalah mata di sisi kiri layar. Gunakan mata di sisi kanan layar dengan memutarnya ke kiri dan ke kanan.
                 pm_ = pm_[:, ::-1]
                 gcx = fw_ - gcx
             sdx_ = EYE_DX if s_ == "L" else -EYE_DX
             L[nm_ + s_] = _place(pm_, nw_, nh_, int(round(tcx - gcx * sc_ + sdx_)), int(round(ty1 - gy1 * sc_ + EYE_DY)))
-        L["24_eyelid_crease_" + s_] = (np.zeros((Hh, Ww, 3), np.float32), np.zeros((Hh, Ww), np.float32))   # 二重の線は上まつげに含める
+        L["24_eyelid_crease_" + s_] = (np.zeros((Hh, Ww, 3), np.float32), np.zeros((Hh, Ww), np.float32))   # Sertakan garis ganda pada bulu mata bagian atas
         print("eye frame %s scale %.3f" % (s_, sc_))
-# ---------- 自動の合わせ（char.json の auto_calib。書かなければ、しない = 前と同じ）
-# 基準画像の目（目の枠の絵 31・瞳の記録）と、描かせたシート（目・口）を測って、手で書いていた値を決める。
-# char.json に、その項目を自分で書いてあれば、書いた値を使う（自動で上書きしない）。auto_calib: true で全部、{"eye_dy": false, ...} で、その項目だけ切る。
-# 項目: eye_dy（目の高さ key_eye_dy）・eye_rest（ふだんの目の開き key_eye_rest）・closed（閉じた目・細めた目の目頭 key_eye_adjust の dx）・
-#       mouth（口のキーの大きさ key_mouth_scale）・crease（二重の線の動く割合 keyEyeCreaseFollow）。決めた値は model_out.log と _check/auto_calib.json
+# ---------- Kalibrasi otomatis (auto_calib di char.json. Jika tidak ditulis jangan = sama seperti sebelumnya)
+# Ukur mata pada gambar standar (gambar bingkai mata 31/catatan murid) dan lembar yang Anda gambar (mata/mulut) untuk menentukan nilai yang telah Anda tulis dengan tangan.
+# Jika Anda telah menulis sendiri item tersebut di char.json, gunakan nilai yang tertulis (tidak akan ditimpa secara otomatis). auto_calib: true untuk memotong semua item, {"eye_dy": false, ...} untuk memotong item itu saja.
+# Item: eye_dy (tinggi mata key_eye_dy), eye_rest (bukaan mata normal key_eye_rest), tertutup (dx mata tertutup/sudut dalam mata menyipit key_eye_adjust),
+# mulut (ukuran kunci mulut key_mouth_scale), lipatan (kecepatan pergerakan garis ganda keyEyeCreaseFollow). Nilai yang ditentukan adalah model_out.log dan _check/auto_calib.json
 try:
     RAW_CHAR = json.load(open(os.environ["CHARCFG"], encoding="utf-8"))
 except Exception:
@@ -212,18 +212,18 @@ def iris_fit_lid_(circ_, nw0_, nh0_):
     kdy_ = int(round(float(CHAR.get("key_eye_dy", 0)))) + float(adj_.get("dy", 0.0))
     ko_ = ke_["keys"]["open"]
     cxL_, cyL_ = circ_["L"][0], circ_["L"][1]
-    # 瞳の中心の列（画面左の目。キーの絵は、瞳の中心を軸に縮めて置く: s21_keyshape.py と同じ）
+    # Barisan tengah pupil (mata di sisi kiri layar. Gambar utama diperkecil di sekitar tengah pupil: Sama seperti s21_keyshape.py)
     kx_ = ((cxL_ - float(adj_.get("dx", 0.0)) - cxL_) / ksx_ + cxL_ - kb_[0]) / sxk_ - 0.5
     xs_ = np.arange(ko_["xa"], ko_["xb"] + 1, dtype=np.float32)
     toy_ = lambda v: cyL_ + (kb_[1] + float(np.interp(kx_, xs_, np.asarray(v, np.float32))) * syk_ - cyL_) * ksy_ + kdy_
     Bo_, Lo_ = toy_(ko_["B"]), toy_(ko_["L"])
     rest_ = CHAR.get("key_eye_rest")
     if rest_ is not None and float(rest_) < 1:
-        Bo_ = Lo_ - float(rest_) * (Lo_ - Bo_)              # ふだんの目の開き（おおよそ。開きを rest 倍に）
+        Bo_ = Lo_ - float(rest_) * (Lo_ - Bo_)              # Pembukaan mata normal (kurang lebih. Tingkatkan pembukaan hingga waktu istirahat)
     tov_, bov_ = float(opt_.get("top_overlap", 4)), float(opt_.get("bot_overlap", 4))
     if opt_.get("mode") == "match_base" and CLEAN_EYES and "22_lash_upper_L" in L and "20_eye_white_L" in L:
-        # mode "match_base": 瞳が、まぶたにどれだけ隠れるかを、基準画像の目（瞳の記録の円と、目の枠の絵の上まつげの下のふち・白目の下のふち）と同じにする
-        #（三白眼・小さい瞳・上が大きく隠れる絵柄。書かなければ "touch_lids" = 上下のまぶたに top_overlap・bot_overlap だけかける）
+        # mode "match_base": Buatlah sejauh mana pupil yang tersembunyi oleh kelopak mata sama dengan mata pada gambar referensi (lingkaran catatan pupil, tepi bawah bulu mata atas dan tepi bawah bagian putih mata)
+        #(Mata Sanpaku, mata kecil, pola yang sebagian besar menyembunyikan bagian atas. Jika tidak ditulis, "touch_lids" = terapkan hanya top_overlap dan bot_overlap pada kelopak mata atas dan bawah)
         c_ = int(round(cxL_)); rad_ = float(circ_["L"][2])
         ua_ = np.where(L["22_lash_upper_L"][1][:, c_] > 0.5)[0]; wa_ = np.where(L["20_eye_white_L"][1][:, c_] > 0.5)[0]
         if len(ua_) and len(wa_):
@@ -248,8 +248,8 @@ if os.environ.get("IRIS_BASE"):
     bx0, bx1, by0, by1 = _bbox(v_[..., 3] > 127)
     v_ = v_[by0:by1, bx0:bx1].astype(np.float32)
     pmv = _premult(v_[..., :3], v_[..., 3] / 255)
-    # 元の絵の瞳は、上をまつげに、下を下まぶたに隠された大きな円。切り抜きのとき、見えているふちに当てはめた円
-    # （face/manifest.json の iris_circle_in_box）の中心と半径に合わせて置く。左右で同じ大きさにする（半径は左右の平均）
+    # Mata pada lukisan aslinya berbentuk lingkaran besar yang tersembunyi oleh bulu mata di bagian atas dan kelopak mata bawah di bagian bawah. Sebuah lingkaran diterapkan pada tepi yang terlihat saat memotong
+    # Sejajarkan dengan pusat dan radius (iris_circle_in_box di face/manifest.json). Buatlah ukuran sisi kiri dan kanan sama (jari-jari adalah rata-rata sisi kiri dan kanan)
     man_ = json.load(open(os.path.join(pdir, "manifest.json"), encoding="utf-8")) if os.path.isfile(os.path.join(pdir, "manifest.json")) else {}
     man_ = man_.get("notes", man_)
     circ_ = {}
@@ -258,13 +258,13 @@ if os.environ.get("IRIS_BASE"):
         if e_:
             cx_, cy_, r_ = e_["iris_circle_in_box"]; bx_ = e_["box"]
             sdx_ = EYE_DX if s_ == "L" else -EYE_DX
-            circ_[s_] = (((bx_[2] - cx_) if s_ == "R" else (bx_[0] + cx_)) + sdx_, bx_[1] + cy_ + EYE_DY, r_)   # 画面右の目は、左右を返した絵で測ってある
-        else:                                         # 記録が無いとき: 切り抜いた瞳の幅と、いちばん幅の広い行
+            circ_[s_] = (((bx_[2] - cx_) if s_ == "R" else (bx_[0] + cx_)) + sdx_, bx_[1] + cy_ + EYE_DY, r_)   # Mata pada sisi kanan layar diukur dengan memutar sisi kiri dan kanan gambar.
+        else:                                         # Bila tidak ada catatan: lebar pupil yang dipotong dan garis terlebar
             tx0, tx1, ty0, ty1 = _bbox(L["21_iris_" + s_][1] > 0.5)
             sdx_ = EYE_DX if s_ == "L" else -EYE_DX
             circ_[s_] = ((tx0 + tx1) / 2.0 + sdx_, ty0 + int(np.argmax((L["21_iris_" + s_][1][ty0:ty1] > 0.5).sum(1))) + EYE_DY, (tx1 - tx0) / 2.0)
-    # char.json の iris_scale: 数 1 つなら、縦横とも同じ倍率（前と同じ）。[横, 縦] なら、横と縦を別々の倍率にする
-    # （清書した瞳が丸く、基準画像の瞳が縦長の楕円で、上がまつげ・下が下まぶたに隠れる絵柄。usagi）
+    # iris_scale di char.json: Jika angkanya 1, perbesarannya sama baik dalam arah vertikal maupun horizontal (sama seperti sebelumnya). Jika [horizontal, vertikal], atur perbesaran horizontal dan vertikal secara terpisah
+    # (Pupil pada salinan bersih berbentuk bulat, dan pupil pada gambar referensi berbentuk oval memanjang vertikal, dengan bagian atas tersembunyi oleh bulu mata dan bagian bawah disembunyikan oleh kelopak mata bawah. usagi)
     isc_ = CHAR.get("iris_scale", 1.0)
     isx_, isy_ = (float(isc_[0]), float(isc_[1])) if isinstance(isc_, (list, tuple)) else (1.0, 1.0)
     sc_ = 2 * float(np.mean([circ_[s_][2] for s_ in "LR"])) * (1.0 if isinstance(isc_, (list, tuple)) else isc_) / float(v_.shape[1])
@@ -275,8 +275,8 @@ if os.environ.get("IRIS_BASE"):
     for s_ in "LR":
         cyi = circ_[s_][1]
         if CLEAN_EYES:
-            # 高さは、目の開いている範囲（上まつげの下端〜下まぶた）のまん中に瞳の中心を置く。
-            # 当てはめた円の中心は、見えているふちが左右の弧だけなので上下にずれやすい（クラゲちゃんでは、瞳孔より 0.22 半径ぶん上になった）
+            # Untuk tinggi badan, letakkan bagian tengah pupil di tengah rentang tempat mata terbuka (dari tepi bawah bulu mata atas hingga kelopak mata bawah).
+            # Bagian tengah lingkaran yang dipasang cenderung bergeser secara vertikal karena tepi yang terlihat hanyalah busur kiri dan kanan (pada Ubur-ubur, radiusnya 0,22 di atas pupil).
             col_ = np.where(L["20_eye_white_" + s_][1][:, int(round(circ_[s_][0]))] > 0.5)[0]
             if len(col_):
                 cyi = (col_.min() + col_.max()) / 2.0 + 3
@@ -284,16 +284,16 @@ if os.environ.get("IRIS_BASE"):
         if fit_:
             cyi = fit_["cy"][s_]
         circ_[s_] = (circ_[s_][0], cyi, circ_[s_][2])
-        # char.json の iris_mirror: 画面右の瞳は、左右を返した絵にする（書かなければ、左右とも同じ向き = 前と同じ）。
-        # 瞳孔や光が、瞳のまん中から鼻の側へ寄っている絵柄（左右の瞳が、鏡写し）で使う。同じ向きのままだと、画面右の目だけ、外を見ているように見える。
-        # 光が、左右の瞳で同じ側（光源の側）にある絵柄では、使わない
+        # iris_mirror di char.json : Pupil di sisi kanan layar adalah gambar dengan sisi kiri dan kanan terbalik (jika tidak ditulis, sisi kiri dan kanan searah = sama seperti sebelumnya).
+        # Gunakan dengan pola di mana pupil dan cahaya bergerak dari tengah pupil ke sisi hidung (pupil kiri dan kanan merupakan bayangan cermin). Jika mata tetap pada arah yang sama, hanya mata di sisi kanan layar yang tampak melihat ke luar.
+        # Jangan menggunakannya untuk gambar yang cahayanya berada pada sisi yang sama (sisi sumber cahaya) untuk pupil kiri dan kanan.
         pm_ = pmv[:, ::-1] if (s_ == "R" and CHAR.get("iris_mirror")) else pmv
         L["21_iris_" + s_] = _place(pm_, nw_, nh_, int(round(circ_[s_][0] - nw_ / 2.0)), int(round(cyi - nh_ / 2.0)))
     print("iris scale %.3f size %dx%d centers" % (sc_, nw_, nh_), [tuple(round(float(t), 1) for t in circ_[s_]) for s_ in "LR"])
     if CHAR.get("iris_hl_split"):
-        # char.json の iris_hl_split: true で、瞳の光（白に近い、色味の少ない所）を、瞳の絵から取り出して「ハイライト1」のレイヤーにする
-        # （書かなければ、光は瞳の絵の中のまま = 前と同じ）。エンジンは、model.json の hlFollow で、光を、下りてきた上まぶたの下へ押し下げる。
-        # 光が瞳の上の端に描かれた絵柄では、にこ（笑って細めた目）・ウインクで、光がまぶたに隠れて、目が怖く見えた（usagi）
+        # Dengan iris_hl_split: true di char.json, ekstrak cahaya mata (mendekati putih, dengan sedikit warna) dari gambar mata dan jadikan itu layer "Sorot 1".
+        # (Kalau tidak ditulis, cahayanya tetap di gambar mata = sama seperti sebelumnya). Mesin mendorong cahaya ke bawah ke bagian bawah kelopak mata bawah menggunakan hlFollow di model.json.
+        # Pada pola di mana cahaya digambar di tepi atas pupil, cahaya tersembunyi di balik kelopak mata dan mata tampak menakutkan (usagi) dengan senyuman (mata juling) atau mengedipkan mata.
         hs_ = CHAR["iris_hl_split"] if isinstance(CHAR["iris_hl_split"], dict) else {}
         lum_min_, sat_max_ = float(hs_.get("lum", 225)), float(hs_.get("sat", 0.2))
         for s_ in "LR":
@@ -302,18 +302,18 @@ if os.environ.get("IRIS_BASE"):
             lum_ = irgb_ @ np.array([0.299, 0.587, 0.114], np.float32)
             hm_ = ((lum_ > lum_min_) & ((mx_ - mn_) / np.maximum(mx_, 1) < sat_max_) & (ia_ > 0.5)).astype(np.uint8)
             iy_ = np.where((ia_ > 0.5).any(1))[0]
-            hm_[int((iy_.min() + iy_.max()) / 2):] = 0          # 瞳の上半分の光だけ（下の照り返しは、瞳の絵に残す）
+            hm_[int((iy_.min() + iy_.max()) / 2):] = 0          # Hanya cahaya di bagian atas mata saja (pantulan di bagian bawah akan tertinggal pada gambar mata)
             hm_ = cv2.morphologyEx(hm_, cv2.MORPH_OPEN, ell(3))
             ha_ = np.clip(cv2.GaussianBlur(cv2.dilate(hm_, ell(3)).astype(np.float32), (0, 0), 1.0), 0, 1) * ia_
-            # 光を抜いた所は、まわりの瞳の色で埋める（光が下へずれたとき、瞳に白い穴が残らないように）
+            # Isi area yang dihilangkan cahayanya dengan warna sekitar mata (sehingga saat cahaya digeser ke bawah, tidak ada lubang putih yang tertinggal pada mata)
             fill_ = cv2.inpaint(np.clip(irgb_, 0, 255).astype(np.uint8), cv2.dilate(hm_, ell(7)), 6, cv2.INPAINT_TELEA).astype(np.float32)
             L["hl_" + s_] = (irgb_.copy(), ha_)
             L["21_iris_" + s_] = (fill_, ia_)
             print("iris highlight %s: %d px" % (s_, int(hm_.sum())))
 
-# ---------- 片目の拡大の上に描かせた絵（閉じた目・笑って閉じた目・片目の涙）を、左右の目の位置へ置く
-# 見本（_eyec_ref.png）は、画面左の目のまわりを横 3:縦 2 で切り出したもの。描かせた絵は、それと同じキャンバス・同じ位置に描いてある。
-# 切り出した範囲（_eyec_ref.json）へ縮めて置き、画面右の目へは、左右を返して、瞳の中心を合わせて置く
+# ---------- Letakkan gambar yang digambar pada salah satu mata yang membesar (mata tertutup, mata tertutup tersenyum, sobek pada salah satu mata) pada posisi mata kiri dan kanan.
+# Sampel (_eyec_ref.png) merupakan potongan area sekitar mata di sisi kiri layar dengan perbandingan 3 horizontal dan 2 vertikal. Gambar yang saya buat digambar di atas kanvas yang sama dan dengan posisi yang sama.
+# Kecilkan ke dalam rentang potongan (_eyec_ref.json) dan letakkan, dan untuk mata di sisi kanan layar, putar ke kiri dan kanan dan sejajarkan bagian tengah pupil.
 def eye_canvas(env_name):
     path = os.environ.get(env_name)
     jp = os.path.join(os.environ.get("EXTRAS_DIR", ""), "_eyec_ref.json")
@@ -327,12 +327,12 @@ def eye_canvas(env_name):
     x0, y0, x1, y1 = ref["box"]
     cxL, cyL = ref["center"]
     eR = json.load(open(mp, encoding="utf-8"))["notes"]["eye_R"]
-    cxR, cyR = eR["box"][2] - eR["iris_circle_in_box"][0], eR["box"][1] + eR["iris_circle_in_box"][1]     # 画面右の目は、左右を返した絵で測ってある
+    cxR, cyR = eR["box"][2] - eR["iris_circle_in_box"][0], eR["box"][1] + eR["iris_circle_in_box"][1]     # Mata pada sisi kanan layar diukur dengan memutar sisi kiri dan kanan gambar.
     pm = _premult(v[..., :3].astype(np.float32), v[..., 3].astype(np.float32) / 255)
     nw, nh = x1 - x0, y1 - y0
     out = {"L": _place(pm, nw, nh, int(round(x0 + EYE_DX)), int(round(y0 + EYE_DY)))}
     out["R"] = _place(pm[:, ::-1], nw, nh, int(round(cxR - (x1 - cxL) - EYE_DX)), int(round(y0 + (cyR - cyL) + EYE_DY)))
-    for s_ in "LR":                                       # 帯から離れた小さなごみを落とす
+    for s_ in "LR":                                       # Singkirkan kotoran kecil yang tertinggal dari sabuk
         r_, a_ = out[s_]
         n_, lab_, st_, _ = cv2.connectedComponentsWithStats((a_ > 0.1).astype(np.uint8))
         keep_ = np.isin(lab_, [i for i in range(1, n_) if st_[i, cv2.CC_STAT_AREA] >= 60])
@@ -342,4 +342,4 @@ def eye_canvas(env_name):
 
 
 TEARS_EYE = eye_canvas("TEARS_EYE")
-# 清書した閉じ目（32・34）・差分シートの途中のコマ・口のコマ（前の作り方）は、段階 4 で外した。目と口は、キーの形（s21_keyshape.py）
+# Mata tertutup (32 dan 34), bingkai di tengah lembar selisih, dan bingkai mulut (metode sebelumnya) dihilangkan pada langkah 4. Mata dan mulut adalah bentuk kunci (s21_keyshape.py)

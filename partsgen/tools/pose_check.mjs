@@ -1,8 +1,8 @@
-// 体と頭の姿勢の計算（js/pose.js）の単体の確かめ。ブラウザは使わない（リファクタリング B2）。
+// Pemeriksaan tunggal perhitungan postur tubuh dan kepala (js/pose.js). Jangan menggunakan browser (Refactoring B2).
 //   node partsgen/tools/pose_check.mjs
-// 1. 前の render.js の式（下に写した）と、ビット単位で同じ数になるか（いろいろな入力で）
-// 2. 向き: 右を向く（yaw +）と、体のひねりも + / ボディトラッキングのひねりは上限で止まる / 体を読まないときは bt を見ない
-// 3. ばね: 止まった所から、ねらいの値へ行きすぎてから戻る / dt を刻んでも、まとめても、同じ所へ近づく
+// 1. Apakah ini menghasilkan jumlah bit yang sama dengan ekspresi render.js sebelumnya (disalin di bawah) (dengan berbagai masukan)?
+// 2. Orientasi : Bila anda berbelok ke kanan (yaw+), badan anda juga akan memutar + / Pelacakan tubuh akan berhenti memutar pada batas atas / Jangan melihat ke arah bt saat tidak membaca badan anda
+// 3. Pegas: Dari titik berhenti, pergi terlalu jauh ke nilai target lalu kembali/dekati titik yang sama baik Anda mengukir dt atau mengelompokkannya
 import { motionScale, spring, bodyTargets, hipTarget, shoulderTargets } from '../../js/pose.js';
 
 let fail = 0, n = 0;
@@ -11,7 +11,7 @@ const DEG = Math.PI / 180, TAU = Math.PI * 2;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 
-// ---- 前の式（render.js から、そのまま写した。比べるためだけ）
+// ---- Rumus sebelumnya (disalin langsung dari render.js, sekedar perbandingan)
 function oldBody(F, bt, btW, bm1, idle, time, uBody, yawMax) {
   const swayF = F.bodyX * 46 + F.yaw * 0.55, rollF = F.roll * DEG * 0.12 + F.bodyX * 0.02;
   const swayT = (btW > 0 ? lerp(swayF, bt.shiftX * 58 * bm1 + F.yaw * 0.25, btW) : swayF) + (idle ? Math.sin(time * 0.0007) * 4 * uBody : 0);
@@ -26,12 +26,12 @@ function oldHip(F, bt, btW, idle, time, uBody, yawMax, legSway, hipStatic) {
   const hipF = F.bodyX * 34 + Math.sin((F.yaw / 30) * yawMax * DEG) * 70;
   return legSway * hipStatic * ((btW > 0 ? lerp(hipF, bt.shiftX * 72 + bt.yaw * 36, btW) : hipF) + (idle ? Math.sin(time * 0.0014) * 16 * uBody : 0));
 }
-function oldSpring(o, target, f, d, dt) {   // 体のばね（sx・sv）の前の書き方
+function oldSpring(o, target, f, d, dt) {   // Cara menulis sebelum body spring (sx/sv)
   const om = TAU * f, nS = Math.max(1, Math.ceil(dt / 0.008)), hS = dt / nS;
   for (let i = 0; i < nS; i++) { o.sv += (om * om * (target - o.sx) - 2 * d * om * o.sv) * hS; o.sx += o.sv * hS; }
 }
 
-// 決まった並びの乱数（毎回同じ入力で確かめる）
+// Nomor acak dalam urutan tetap (periksa dengan input yang sama setiap kali)
 let seed = 12345;
 const rnd = (a, b) => { seed = (seed * 1103515245 + 12345) % 2147483648; return a + (b - a) * (seed / 2147483648); };
 let same = 0, N = 400;
@@ -52,7 +52,7 @@ for (let i = 0; i < 200; i++) {
 }
 ok(sameS === 200, `ばねが、前の式とビット単位で同じ（${sameS} / 200）`);
 
-// 向き・上限
+// Arah/batas atas
 const F0 = { yaw: 0, roll: 0, bodyX: 0 };
 ok(bodyTargets({ ...F0, yaw: 20 }, null, 0, 1, false, 0, 1, 30).twT > 0, '右を向く（yaw +）と、ひねりも +');
 ok(bodyTargets({ ...F0, yaw: -20 }, null, 0, 1, false, 0, 1, 30).twT < 0, '左を向く（yaw −）と、ひねりも −');
@@ -64,7 +64,7 @@ ok(sh.shLT === 46 && sh.shRT === 23 && shoulderTargets(null, 0, 1).shLT === 0, '
 ok(JSON.stringify(motionScale({ motionScale: { sway: 1.5, body: 0, bangs: 1 } })) === '{"sway":1.5,"body":1}' && JSON.stringify(motionScale({})) === '{"sway":1,"body":1}',
   'motionScale: 書いた正の数だけ使う（0・書かない は 1）');
 
-// ばねのふるまい
+// perilaku musim semi
 const s = { x: 0, v: 0 }; let peak = 0;
 for (let t = 0; t < 3; t += 1 / 60) { spring(s, 'x', 'v', 10, TAU * 1.5, 0.62, 1 / 60); peak = Math.max(peak, s.x); }
 ok(peak > 10 && peak < 13 && Math.abs(s.x - 10) < 0.05, `ばねは、少し行きすぎて（いちばん上 ${peak.toFixed(2)}）、3 秒で、ねらいの値に落ち着く（${s.x.toFixed(3)}）`);

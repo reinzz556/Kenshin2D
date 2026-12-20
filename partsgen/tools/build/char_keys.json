@@ -1,11 +1,11 @@
 {
  "_comment": [
-  "char.json の、一番上の項目の名前の一覧（道具とエンジンが読む物）。ここに無い名前は、書き出しのときに知らせる（止めない。pipeline.py）。",
-  "道具・エンジンに、char.json の新しい項目を足したら、ここにも足す（tools/check_repo.py が、道具が CHAR.get(\"…\") などで読む名前の登録もれと、",
-  "同梱の usagi・akuma・_template の char.json の知らない名前を確かめる）。",
-  "中の項目（tune・eyeTune・bodyY）の名前と、layer_ops の op の名前は、ここに書かない。エンジン（js/presets.js の TUNE・EYE_TUNE、js/ の bodyY の読み方）と、",
-  "道具（build/ops/ のファイル名）から読む（partsgen/tools/charfmt.py の known_keys）。",
-  "_ で始まる名前と note は、説明のための項目（知らせない）。hat_shift・ornament_shift・tears_shift・sweat_shift は、道具が名前を組み立てて読む。"
+  "Daftar nama item teratas di char.json (dibaca berdasarkan alat dan mesin). Jika namanya tidak ada di sini, akan diberitahukan saat mengekspor (tidak stop.pipeline.py).",
+  "Jika Anda menambahkan item baru char.json ke tools/engine, tambahkan juga di sini (tools/check_repo.py mungkin gagal mendaftarkan nama yang dibaca alat tersebut dengan CHAR.get(\"...\") dll.",
+  "Periksa nama yang tidak diketahui di char.json dari usagi, akuma, dan _template yang disertakan).",
+  "Jangan tulis nama item di dalamnya (tune, eyeTune, bodyY) dan nama op layer_ops di sini. Engine (TUNE/EYE_TUNE di js/presets.js, cara membaca bodyY di js/),",
+  "Baca dari alat (nama file di build/ops/) (known_keys di partsgen/tools/charfmt.py).",
+  "Nama yang dimulai dengan _ dan catatan adalah untuk penjelasan (bukan untuk memberi informasi). Pergeseran_topi, pergeseran_ornamen, pergeseran_air mata, dan pergeseran_keringat dibaca oleh nama alat yang merakit."
  ],
  "top": [
   "alpha_full", "auto_calib", "bang_shadow", "base_face_box", "blush_lines", "body_xmax", "body_ymax",

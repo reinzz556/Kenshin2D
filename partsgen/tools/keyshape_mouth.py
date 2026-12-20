@@ -8,7 +8,7 @@ import keyshape_common as K
 from keyshape_common import CW, CH, NM, dark_static, cells, best_shift, load_ref, static_lines, align, soft_rgba, matte_rgba, smooth1, med1
 
 
-# ---------------------------------------------------------------- 口
+# ---------------------------------------------------------------- Mulut
 def mouth_mask(c, skin_ref, static):
     diff = np.abs(c - skin_ref).max(2)
     non = (diff > 34).astype(np.uint8)
@@ -26,7 +26,7 @@ def mouth_mask(c, skin_ref, static):
     line = keep.copy()
     ff = keep.copy(); m = np.zeros((CH + 2, CW + 2), np.uint8); cv2.floodFill(ff, m, (0, 0), 2)
     keep = ((ff != 2) | (keep == 1))
-    inside = keep & (line == 0)                          # 線に囲まれた内側（口の中）
+    inside = keep & (line == 0)                          # Bagian dalam dikelilingi garis (di dalam mulut)
     return keep, int(inside.sum())
 
 
@@ -47,13 +47,13 @@ def do_mouth(work, sheet, grid, names, refjson, nohair):
         m, inside = mouth_mask(c, skin_ref, static)
         if m.sum() < 80:
             print("%s: 口が取れません" % name); tiles.append(np.hstack([c.astype(np.uint8), g.astype(np.uint8)])); continue
-        # 色のある所のうち、肌にごく近い薄い色（口の下の唇のつや）は、線と離れていれば落とす: いちばん大きい塊と、その幅の中の塊だけ
+        # Di antara area yang berwarna, hilangkan warna terang yang sangat dekat dengan kulit (lipgloss di bawah mulut) jika jauh dari garis: hanya benjolan terbesar dan benjolan dalam lebarnya.
         n, lab, st, cen = cv2.connectedComponentsWithStats(m.astype(np.uint8), connectivity=8)
         big = 1 + int(np.argmax(st[1:, 4]))
         m = lab == big
         if K.MOUTH_JOIN:
-            # 閉じた口の線が、まん中で切れている絵柄（左右 2 本の線）は、いちばん大きい塊だけだと、片側の線しか取れない（--mouth-join）。
-            # いちばん大きい塊と、横に MOUTH_JOIN 画素以内で並び、高さが重なる塊も、同じ口に入れる
+            # Untuk pola yang garis mulutnya yang tertutup dipotong di tengah (dua garis di kiri dan kanan), jika Anda hanya menggunakan potongan terbesar, Anda hanya dapat menghilangkan garis di satu sisi (--mouth-join).
+            # Masukkan potongan terbesar dan potongan yang sejajar secara horizontal dalam MOUTH_JOIN piksel dan memiliki tinggi yang sama ke dalam mulut yang sama.
             bx0, by0, bw, bh = st[big][:4]
             for k in range(1, n):
                 if k == big or st[k][4] < 60:
@@ -65,7 +65,7 @@ def do_mouth(work, sheet, grid, names, refjson, nohair):
         xsm = np.where(m.any(0))[0]
         xa, xb = int(xsm.min()), int(xsm.max())
         if K.MOUTH_JOIN:
-            # 切れ目の列（線の無い列）は、両側の線の高さを、まっすぐつなぐ
+            # Barisan putus (baris tanpa garis) menghubungkan tinggi garis pada kedua sisi lurus.
             cols = np.arange(xa, xb + 1); has = m[:, xa:xb + 1].any(0)
             U0 = np.array([np.where(m[:, x])[0].min() if h_ else np.nan for x, h_ in zip(cols, has)], np.float32)
             L0 = np.array([np.where(m[:, x])[0].max() + 1 if h_ else np.nan for x, h_ in zip(cols, has)], np.float32)
@@ -77,12 +77,12 @@ def do_mouth(work, sheet, grid, names, refjson, nohair):
         U, Lo = smooth1(med1(U, 3), 1.2), smooth1(med1(Lo, 3), 1.2)
         uu = np.linspace(0, len(U) - 1, NM)
         Us, Ls = np.interp(uu, np.arange(len(U)), U), np.interp(uu, np.arange(len(Lo)), Lo)
-        is_open = float((Ls - Us).max()) > 34          # 線だけの口は、高さ（線の太さ）が 10〜16
+        is_open = float((Ls - Us).max()) > 34          # Tinggi (ketebalan garis) untuk mulut yang hanya memiliki garis adalah 10 sampai 16.
         if name in K.MOUTH_OPEN:
-            is_open = True                             # --mouth-open: 浅くても、口の中が見える口（kuro の「う」30・small 33）
+            is_open = True                             # --mulut terbuka: Mulut di mana bagian dalam mulut dapat terlihat meskipun dangkal ("u" kuro 30・kecil 33)
         if K.MOUTH_FILL and is_open:
-            # 肌が白に近く、薄い上下の唇の線に横方向の途切れがあると、floodFill が歯の所へ抜けて欠ける。
-            # 水平に閉じた輪郭で内側を埋め、もとの口マスクと合わせて輪郭のシャープさを保ったまま歯・口内を完全に不透明にする
+            # Jika kulit Anda hampir putih dan terdapat diskontinuitas horizontal pada garis tipis bibir atas dan bawah, FloodFill akan masuk ke gigi Anda dan terkelupas.
+            # Mengisi bagian dalam dengan kontur tertutup horizontal, menjadikan gigi dan bagian dalam mulut benar-benar buram dengan tetap menjaga ketajaman kontur bila dipadukan dengan masker mulut asli.
             bridged_ = cv2.morphologyEx(m.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((5, 65), np.uint8))
             ff_ = bridged_.copy(); fm_ = np.zeros((CH + 2, CW + 2), np.uint8); cv2.floodFill(ff_, fm_, (0, 0), 2)
             m = m | (ff_ != 2)

@@ -1,20 +1,20 @@
-// 撮影用に起動するヘッドレスの Chrome の、プロファイルの場所と、終了のさせ方（shoot.mjs・uicheck.mjs・perfcheck.mjs・ref/probe.mjs が使う）。
+// Lokasi profil dan cara keluar dari Chrome tanpa kepala yang dimulai untuk pengambilan gambar (digunakan oleh shoot.mjs, uicheck.mjs, perfcheck.mjs, dan ref/probe.mjs).
 //
-//   const prof = profDir('shoot0')                 使い回すプロファイルのフォルダ（%LOCALAPPDATA%\keshin2d_work\_chrome_prof\shoot0。
-//                                                  環境変数 KESHIN2D_WORK があれば、その中の _chrome_prof\shoot0）
+// const prof = profDir('shoot0') Folder untuk profil yang digunakan kembali (%LOCALAPPDATA%\keshin2d_work\_chrome_prof\shoot0.
+// Jika ada variabel lingkungan KESHIN2D_WORK, _chrome_prof\shoot0 di dalamnya)
 //   spawn(CHROME, [...CHROME_FLAGS, '--user-data-dir=' + prof, …])
-//   await closeChrome(chrome, wsUrl)               chrome: spawn した子プロセス、wsUrl: 起動時に出る「DevTools listening on ws://…」
+// menunggu closeChrome(chrome, wsUrl) chrome: Proses anak yang muncul, wsUrl: “DevTools mendengarkan di ws://…” muncul saat startup
 //
-// **プロファイルは、作っては消さない。決まった場所を使い回す。** シークレットモード（--incognito）で起動するので、前の実行のキャッシュや
-// 保存値（localStorage）は、次の実行に持ち越されない（前は「古いエンジンを覚えさせない」ために、毎回新しいフォルダを %TEMP% に作って、終わりに消していた）。
-// 経緯:
-//   - %TEMP% に、撮影用のプロファイル（shoot_*・shotprof_*）が、消されずにたまっていた（3 日で約 25GB）。
-//   - 原因は、作った PC のセキュリティソフト。ブラウザーの保存データ（Login Data・Web Data・History など）を、ブラウザー以外のアプリが
-//     読む・消すのを拒否する。Chrome を 1〜2 分動かすと、そのプロファイルが保護の対象になり、道具（node）からもシェルからも「アクセスが拒否されました」で消せない
-//     （短い実行のプロファイルは消せるので、気づきにくい）。どの処理も、ファイルを開いてはいない。権限（ACL）も、ふつうの継承のまま。
-//   - 途中で「消えるまで繰り返す」作りにしたら、fs.rm の再試行（maxRetries）がファイル 1 個ごとに効いて、道具が終わらずに CPU を使い続けた（10 分以上）。
-//   - 保護を回避するのではなく、消す必要のない作りにした。**一時プロファイルを作って消す方式に戻さない。**
-// Chrome は、まず自分で終了させる（Browser.close）。残っていれば、子プロセスごと強制終了する（残ると CPU を使い続ける）。どの待ちにも上限時間がある。
+// **Jangan membuat dan menghapus profil. Gunakan kembali lokasi tetap. ** Dimulai dalam mode penyamaran (--penyamaran), jadi cache dari eksekusi sebelumnya dan
+// Nilai yang disimpan (Penyimpanan lokal) tidak dibawa ke eksekusi berikutnya (sebelumnya, untuk "tidak mengingat mesin lama", folder baru dibuat di %TEMP% setiap saat dan dihapus di akhir).
+// latar belakang:
+// - Profil pemotretan (shoot_*, shotprof_*) diakumulasikan dalam %TEMP% tanpa dihapus (sekitar 25GB dalam 3 hari).
+// - Penyebabnya adalah software keamanan pada PC yang saya buat. Jika data yang disimpan di browser (Data Login, Data Web, Riwayat, dll.) disimpan oleh aplikasi selain browser,
+// Menolak untuk membaca atau menghapus. Setelah menjalankan Chrome selama satu atau dua menit, profil menjadi terlindungi, dan saya tidak dapat menghapusnya baik dari node atau shell dengan pesan "Access Denied".
+// (Profil eksekusi pendek dapat dihapus, sehingga sulit untuk diperhatikan). Tidak ada proses yang membuka file. Izin (ACL) juga tetap seperti warisan biasa.
+// - Ketika saya mengaturnya ke "ulangi sampai hilang" di tengah, percobaan ulang fs.rm (maxRetries) diaktifkan untuk setiap file, dan alat terus menggunakan CPU (selama lebih dari 10 menit).
+// - Daripada menghindari perlindungan, kami membuatnya agar tidak perlu dihapus. **Jangan kembali membuat dan menghapus profil sementara. **
+// Pertama, tutup sendiri Chrome (Browser.close). Jika masih ada proses anak yang tersisa, proses tersebut akan dihentikan secara paksa (jika masih ada, proses tersebut akan terus menggunakan CPU). Setiap penantian mempunyai batas waktu maksimal.
 import { spawn } from 'node:child_process';
 import { mkdirSync, existsSync } from 'node:fs';
 import os, { tmpdir } from 'node:os';
@@ -22,8 +22,8 @@ import path from 'node:path';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-// 撮影に使うブラウザ（Chrome 系）の実行ファイル。環境変数 AVATAR_CHROME で指定できる（Edge・Chromium なども可）。
-// 指定が無ければ、Chrome → Edge → Chromium の順に、よくある場所を探す。見つからなければ null
+// File browser yang dapat dieksekusi (tipe Chrome) yang digunakan untuk pengambilan gambar. Itu dapat ditentukan dengan variabel lingkungan AVATAR_CHROME (juga dimungkinkan untuk Edge, Chromium, dll.).
+// Jika tidak ditentukan, ia akan mencari lokasi umum dalam urutan Chrome → Edge → Chromium. batal jika tidak ditemukan
 export function findChrome() {
   if (process.env.AVATAR_CHROME) return existsSync(process.env.AVATAR_CHROME) ? process.env.AVATAR_CHROME : null;
   const pf = [process.env.ProgramFiles, process.env['ProgramFiles(x86)'], process.env.LOCALAPPDATA].filter(Boolean);
@@ -36,32 +36,32 @@ export function findChrome() {
 }
 export const CHROME = findChrome();
 
-// ---- PC を重くしない撮り方（撮る絵の質は落とさずに、撮影の間も PC を普通に使えるように）
-// 1. 描画は GPU で（既定）。前は、ソフトウェア描画（SwiftShader）で、Chrome 1 つが CPU を何スレッドも使い切っていた（4 つ並べると、全部の CPU が埋まる）。
-//    環境変数 AVATAR_SHOOT_SW=1 で、前のソフトウェア描画に戻る（GPU の無い PC、または、前にソフトウェア描画で撮った絵と画素で比べるとき）。
-//    **GPU とソフトウェア描画の絵は、ふちの画素がわずかに違う。画素で比べる 2 組は、同じ方式で撮る。**
-// 2. 道具（node）と Chrome の優先度を「通常以下」に下げる（lowPriority）。PC を使っている人の操作が、いつも先に処理される。
-//    Windows では、この優先度は、あとから起動する子プロセス（Chrome と、その子）へ引き継がれる。AVATAR_SHOOT_NICE=0 で、下げない。
-// 3. 撮影の終わりに、その間の PC 全体の CPU の使用率を出す（cpuMeter）。重さを、数字で見張る。
+// ---- Cara memotret tanpa membuat PC Anda berat (sehingga Anda dapat menggunakan PC secara normal saat memotret tanpa mengurangi kualitas gambar yang Anda ambil)
+// 1. Render pada GPU (default). Sebelumnya, saat menggunakan gambar perangkat lunak (SwiftShader), satu thread Chrome menggunakan banyak thread CPU (jika Anda menyusun empat thread, semua CPU akan terisi).
+// Gunakan variabel lingkungan AVATAR_SHOOT_SW=1 untuk kembali ke gambar perangkat lunak sebelumnya (pada PC tanpa GPU, atau saat membandingkan piksel dengan gambar yang diambil sebelumnya menggunakan gambar perangkat lunak).
+// **Piksel di tepi GPU dan gambar yang digambar perangkat lunak sedikit berbeda. Kedua himpunan yang akan dibandingkan berdasarkan piksel diambil dengan menggunakan metode yang sama. **
+// 2. Turunkan prioritas alat (node) dan Chrome ke "di bawah normal" (prioritas rendah). Operasi yang dilakukan oleh orang yang menggunakan PC selalu diproses terlebih dahulu.
+// Di Windows, prioritas ini diwarisi oleh proses anak (Chrome dan anak-anaknya) yang dimulai kemudian. AVATAR_SHOOT_NICE=0, jangan turunkan.
+// 3. Di akhir pengambilan gambar, hitung tingkat penggunaan CPU seluruh PC selama waktu tersebut (cpuMeter). Perhatikan bobot dalam angka.
 export const SOFT = process.env.AVATAR_SHOOT_SW === '1';
 export const RENDER_FLAGS = SOFT ? ['--disable-gpu', '--enable-unsafe-swiftshader'] : ['--enable-gpu', '--ignore-gpu-blocklist'];
 export function lowPriority() {
   if (process.env.AVATAR_SHOOT_NICE === '0') return false;
   try { os.setPriority(os.constants.priority.PRIORITY_BELOW_NORMAL); return true; } catch (e) { return false; }
 }
-// 引き継がれた優先度のうち、Chrome は、2 つだけ自分で付け直す（表のタブの処理 = 通常、GPU の処理 = 通常以上）。ほかの子プロセスは、低いまま。
-// この 2 つを、あとから道具（node）で下げることは、この PC では出来なかった（os.setPriority が ERR_SYSTEM_ERROR で拒否される。原因は調べていない。深追いしない）。
-// だから、同時に動かす Chrome を 2 つまでにして、「通常」の優先度で動く処理を 2 つに抑える（shoot.mjs の --jobs の既定）。
+// Dari prioritas yang diwariskan, Chrome hanya menetapkan ulang dua prioritas saja (pemrosesan tab tabel = normal, pemrosesan GPU = di atas normal). Proses anak lainnya masih rendah.
+// Tidak mungkin menurunkan kedua nilai ini nanti menggunakan alat (node) di PC ini (os.setPriority ditolak dengan ERR_SYSTEM_ERROR. Saya belum menyelidiki penyebabnya. Saya tidak akan menyelidiki lebih lanjut).
+// Oleh karena itu, batasi jumlah aplikasi Chrome yang berjalan secara bersamaan menjadi dua, dan batasi jumlah proses yang berjalan pada prioritas "normal" menjadi dua (default untuk --jobs di shoot.mjs).
 export function cpuMeter() {
   const snap = () => { let idle = 0, tot = 0; for (const c of os.cpus()) { for (const k in c.times) tot += c.times[k]; idle += c.times.idle; } return [idle, tot]; };
   const a = snap();
   return () => { const b = snap(); const dt = b[1] - a[1]; return dt > 0 ? Math.round(100 * (1 - (b[0] - a[0]) / dt)) : 0; };
 }
 
-// 起動時に足す指定。シークレットモード + 裏での通信・更新・同期をしない（プロファイルに余計な物を書かせない。CPU も使わせない）
+// Spesifikasi ditambahkan saat startup. Mode rahasia + Tidak ada komunikasi rahasia, pembaruan, atau sinkronisasi (Jangan menulis hal-hal yang tidak perlu ke profil. Jangan gunakan CPU)
 export const CHROME_FLAGS = ['--incognito', '--no-first-run', '--no-default-browser-check', '--disable-component-update', '--disable-background-networking', '--disable-sync', '--disable-extensions'];
 
-// 使い回すプロファイルのフォルダ。同じ名前を、同時に 2 つの Chrome で使わない（撮影は同時に走らせない）
+// Folder untuk profil yang digunakan kembali. Jangan menggunakan nama yang sama di dua Chrome secara bersamaan (jangan menjalankan pemotretan secara bersamaan)
 export function profDir(name) {
   const d = path.join(process.env.KESHIN2D_WORK || path.join(process.env.LOCALAPPDATA || tmpdir(), 'keshin2d_work'), '_chrome_prof', name);
   mkdirSync(d, { recursive: true });
@@ -70,20 +70,20 @@ export function profDir(name) {
 
 export async function closeChrome(chrome, wsUrl) {
   const gone = new Promise((r) => { if (chrome.exitCode !== null || chrome.signalCode !== null) r(); else chrome.once('exit', r); });
-  // 1. 自分で終了させる
+  // 
   try {
     await Promise.race([new Promise((resolve) => {
       const w = new WebSocket(wsUrl);
       w.onopen = () => { try { w.send(JSON.stringify({ id: 1, method: 'Browser.close' })); } catch (e) { resolve(); } };
       w.onmessage = () => resolve(); w.onerror = () => resolve(); w.onclose = () => resolve();
     }), sleep(3000)]);
-  } catch (e) { /* つながらなければ、強制終了へ */ }
+  } catch (e) { /*Jika tidak terhubung, tutup paksa*/ }
   await Promise.race([gone, sleep(5000)]);
-  // 2. 残っていれば、子プロセスごと落とす
+  // 2. Hilangkan semua proses anak jika masih ada
   if (process.platform === 'win32') {
     await Promise.race([new Promise((r) => { const k = spawn('taskkill', ['/F', '/T', '/PID', String(chrome.pid)], { stdio: 'ignore' }); k.once('exit', r); k.once('error', r); }), sleep(8000)]);
   } else if (chrome.exitCode === null && chrome.signalCode === null) {
-    try { chrome.kill('SIGKILL'); } catch (e) { /* もう終わっている */ }
+    try { chrome.kill('SIGKILL'); } catch (e) { /*Ini sudah berakhir*/ }
   }
   await Promise.race([gone, sleep(3000)]);
 }

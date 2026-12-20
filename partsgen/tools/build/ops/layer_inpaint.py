@@ -1,26 +1,26 @@
 # -*- coding: utf-8 -*-
-# layer_ops の処理「layer_inpaint」: レイヤーの、楕円（か多角形）の中を、まわりの色で埋める
-# 実行役は build/s70_layer_ops.py（char.json の layer_ops の順に呼ぶ）。ほかの段階と同じ名前の場所（globals）で動く（spec・CHAR・np・cv2 など）。
-# 前は s70_layer_ops.py の、いちばん外のループだった（Unlimited のリファクタリングの段階 2 で、中身を変えずに関数にした。continue → return）
+# layer_ops process "layer_inpaint": mengisi bagian dalam elips (atau poligon) layer dengan warna di sekitarnya
+# Pelaksananya adalah build/s70_layer_ops.py (panggil dalam urutan layer_ops dari char.json). Berjalan di lokasi (global) dengan nama yang sama dengan tahapan lainnya (spec, CHAR, np, cv2, dll.).
+# Sebelumnya ini adalah loop terluar dari s70_layer_ops.py (pada tahap 2 refactoring Unlimited, saya menjadikannya fungsi tanpa mengubah isinya. lanjutkan → kembali)
 
-# ---------- レイヤーの、楕円（か多角形）の中を、まわりの明るい色から、なめらかに埋める（char.json の layer_ops の {"op": "layer_inpaint", ...}、前の書き方では layer_inpaint。書かなければ、しない = 前と同じ）
-#   [{"layer": "胸リボン", "oval": [x0, y0, x1, y1]（3 倍の絵）か "poly": [[x, y], ...], "iters": 90, "ring_lum_min": 180}]
-#   まわりの、明るい所（ring_lum_min より明るい。外の輪郭線は使わない）の色を初めの値にして、まわりの値の平均をくり返し入れる（ラプラスの埋め方）。
-#   胸のうさぎのブローチの顔（中途半端に残った線と、紫のにじみ）を消して、顔なしにした（usagi）。確認の絵: 作業フォルダの _check/inpaint_<番号>.png
-#   髪のレイヤー（房・層に分けた髪）にも使える。そのときは、layer_ops の {"op": "hair"} より後ろに書く。座標は、どちらも 3 倍の絵
-#   書いたときだけ効く項目（書かなければ、前と同じ埋め方）:
-#     "keep_dark": 明るさ  … これより暗い所（輪郭線）は埋めず、埋める色の元にもしない（透明な所も使わない）。輪郭線をまたぐ線を消すとき
-#     "axis": "y"          … 上と下の色だけから埋める（縦の毛筋をぼかさない）。横に走る線を消すとき
-#     "use_lum_min": 明るさ … 埋める所の外は、これより明るい所の色だけを使う（埋める所は、暗くても全部埋める）。
-#                            黒い影・継ぎ目を、まわりの肌で埋めるとき（外の輪郭線の黒が、にじんで入らない）。kuro の首の黒い帯・首輪の下のくさび
-#   前髪の上に透けて描かれた眉の線を消した（akuma の前髪右）
+# ---------- Isi dengan mulus bagian dalam elips (atau poligon) layer dari warna-warna cerah di sekitarnya ({"op": "layer_inpaint", ...} dari layer_ops char.json, layer_inpaint pada cara penulisan sebelumnya. Jika tidak ditulis jangan = sama seperti sebelumnya)
+# [{"layer": "pita dada", "oval": [x0, y0, x1, y1] (3x gambar) atau "poli": [[x, y], ...], "iters": 90, "ring_lum_min": 180}]
+# Tetapkan warna area terang di sekitarnya (lebih terang dari ring_lum_min, jangan gunakan garis luar) sebagai nilai pertama, dan ulangi rata-rata nilai di sekitarnya (metode pengisian Laplace).
+# Saya menghapus bagian depan bros kelinci di bagian dada (garis setengah jadi dan luntur ungu) agar tidak berwajah (usagi). Gambar konfirmasi: _check/inpaint_<番号>.png di folder kerja
+# Dapat juga digunakan untuk rambut layer (rambut terbagi menjadi rambut/lapisan). Dalam hal ini, tuliskan setelah {"op": "hair"} dari layer_ops. Koordinat keduanya 3x gambar
+# Butir-butir yang efektif hanya jika ditulis (jika tidak tertulis, isi dengan cara yang sama seperti sebelumnya):
+# "keep_dark": Kecerahan... Area yang lebih gelap dari ini (garis luar) tidak diisi, dan tidak digunakan sebagai dasar warna isian (area transparan juga tidak digunakan). Saat menghapus garis yang melintasi garis luar
+# "axis": "y" ... Isi hanya warna atas dan bawah saja (jangan mengaburkan garis rambut vertikal). Saat menghapus garis horizontal
+# "use_lum_min": Kecerahan...Hanya warna yang lebih terang dari ini yang digunakan di luar area yang akan diisi (semua area yang akan diisi akan diisi meskipun gelap).
+# Saat mengisi bayangan dan jahitan hitam dengan kulit di sekitarnya (garis luar yang hitam tidak akan luntur). Pita hitam di sekitar leher/baji Kuro di bawah kerah
+# Menghapus garis alis transparan yang tergambar di poni (poni Akuma di sebelah kanan)
 def op_layer_inpaint(ip_, ii_):
     names_ = [n_ for n_, *_ in spec]
     if ip_["layer"] not in names_ or spec[names_.index(ip_["layer"])][2] is None:
         print("layer_inpaint: %s はありません" % ip_["layer"]); return
     j_ = names_.index(ip_["layer"])
     sp_ = spec[j_][2] if isinstance(spec[j_][2], Sparse) else None
-    if sp_ is not None:                  # 髪のレイヤー: 切り出した絵（左上が sp_.x, sp_.y）の中で埋める
+    if sp_ is not None:                  # Lapisan rambut: isi gambar potongan (kiri atas sp_.x, sp_.y)
         cr_, ca_ = sp_.rgb, sp_.a
         ox_, oy_ = sp_.x, sp_.y
     else:
@@ -54,7 +54,7 @@ def op_layer_inpaint(ip_, ii_):
             nb_ = (np.roll(sub_, 1, 0) + np.roll(sub_, -1, 0) + np.roll(sub_, 1, 1) + np.roll(sub_, -1, 1)) * 0.25
             sub_[msub_] = nb_[msub_]
     else:
-        # 使える色（埋める所と、その外の、不透明で、輪郭線より明るい所）だけの平均で埋める
+        # Isi dengan rata-rata warna yang tersedia saja (area pengisian dan area di luarnya yang buram dan lebih terang dari garis luarnya)
         lsub_ = lum_[by0_:by1_, bx0_:bx1_]
         thr_ = ip_["use_lum_min"] if ip_.get("use_lum_min") is not None else (kd_ if kd_ is not None else -1)
         use_ = msub_ | ((ca_[by0_:by1_, bx0_:bx1_] > 0.9) & (lsub_ >= float(thr_)))

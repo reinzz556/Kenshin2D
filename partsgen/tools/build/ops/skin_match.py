@@ -1,13 +1,13 @@
 # -*- coding: utf-8 -*-
-# layer_ops の処理「skin_match」: レイヤーの肌の色を、基準のレイヤーの色にそろえる
-# 実行役は build/s70_layer_ops.py（char.json の layer_ops の順に呼ぶ）。ほかの段階と同じ名前の場所（globals）で動く（spec・CHAR・np・cv2 など）。
-# 前は s70_layer_ops.py の、いちばん外のループだった（Unlimited のリファクタリングの段階 2 で、中身を変えずに関数にした。continue → return）
+# layer_ops process "skin_match": Cocokkan warna kulit layer dengan warna layer standar
+# Pelaksananya adalah build/s70_layer_ops.py (panggil dalam urutan layer_ops dari char.json). Berjalan di lokasi (global) dengan nama yang sama dengan tahapan lainnya (spec, CHAR, np, cv2, dll.).
+# Sebelumnya ini adalah loop terluar dari s70_layer_ops.py (pada tahap 2 refactoring Unlimited, saya menjadikannya fungsi tanpa mengubah isinya. lanjutkan → kembali)
 
-# ---------- 指定したレイヤーの肌の色を、基準のレイヤー（顔の肌）の色にそろえる（char.json の skin_match。書かなければ、しない = 前と同じ）
-#   [{"layers": ["前腕左", "前腕右"], "ref": "輪郭ベース", "strength": 1.0, "rb_min": 5, "rg_min": 4, "lum_min": 165}]
-#   肌の画素（R − B・R − G・明るさの 3 つの条件のやわらかい重み）だけを、白（255）からの距離に倍率を掛けて、基準の肌の中央値の色へ寄せる
-#   （ハイライトが白く飛ばず、指先の淡いピンクや影の濃さの比が保たれる）。袖の白・水色・輪郭線は、重みが 0 なので変わらない。
-#   確認の絵: 作業フォルダの _check/skin_match.png（左: 顔の肌、中: 直す前、右: 直したあと）
+# ---------- Cocokkan warna kulit layer yang ditentukan dengan warna layer standar (kulit wajah) (skin_match di char.json. Jika tidak ditulis jangan = sama seperti sebelumnya)
+# [{"layers": ["Lengan Bawah Kiri", "Lengan Bawah Kanan"], "ref": "Berbasis Kontur", "kekuatan": 1.0, "rb_min": 5, "rg_min": 4, "lum_min": 165}]
+# Hanya piksel kulit (bobot lunak dari tiga kondisi R − B, R − G, dan kecerahan) yang dibawa ke warna median kulit standar dengan mengalikan jarak dari putih (255) dengan faktor pembesaran.
+# (Sorotan tidak terlihat putih, dan warna merah muda pucat pada ujung jari serta rasio kepadatan bayangan tetap dipertahankan.) Warna putih, biru muda, dan garis tepi lengan memiliki bobot 0, sehingga tidak berubah.
+# Gambar konfirmasi: _check/skin_match.png di folder kerja (kiri: kulit wajah, tengah: sebelum perbaikan, kanan: setelah perbaikan)
 def skin_med_(bgr_, a_, rb_min_, rg_min_, lum_min_):
     f_ = bgr_.astype(np.float32); b_, g_, r_ = f_[..., 0], f_[..., 1], f_[..., 2]
     lum_ = 0.114 * b_ + 0.587 * g_ + 0.299 * r_
@@ -42,7 +42,7 @@ def op_skin_match(sm_, k_):
         spec[idx_] = it_[:2] + ((out_, a_),) + it_[3:]
         aft_, _ = skin_med_(out_, a_, rb_min_, rg_min_, lum_min_)
         print("skin_match: %s RGB %s -> %s（基準 %s）" % (ln_, src_bgr_[::-1].round(1).tolist(), (aft_[::-1].round(1).tolist() if aft_ is not None else None), ref_bgr_[::-1].round(1).tolist()))
-        # 確認の絵: 肌の画素のある所（手）のまわり
+        # Gambar konfirmasi: Di ​​sekitar area piksel kulit (tangan)
         ys_, xs_ = np.where(w_[..., 0] > 0.3)
         if len(xs_):
             cy_, cx_ = int(np.median(ys_)), int(np.median(xs_))

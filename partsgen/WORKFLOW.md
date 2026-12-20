@@ -1,451 +1,451 @@
-# キャラクター画像 1 枚から、動かせるアバターを作る流れ
+# Proses membuat avatar bergerak dari satu gambar karakter
 
-**同梱モデルの保護**　新しいキャラには `usagi`・`usagi_agy`・`akuma`・`kuro`・`shiro` 以外の名前を使う。`cool` の手本は `kuro` と `shiro`。公開前の検査は `workflow/06_verify_regression.md` の「回帰テスト」に従い、基準を作っただけの項目と未実施の項目を区別する。
+**Perlindungan model yang dibundel** Gunakan nama selain `usagi`, `usagi_agy`, `akuma`, `kuro`, dan `shiro` untuk karakter baru. Contoh `cool` adalah `kuro` dan `shiro`. Inspeksi pra-publikasi mengikuti "pengujian regresi" `workflow/06_verify_regression.md` untuk membedakan antara item yang standarnya telah dibuat dan item yang belum diterapkan.
 
-新規ひな形では creation.style_review が有効です。基準画の承認時に線・色・陰影の特徴を creation.style_notes に記録します。段階7では従来の6枚に加え、_check/00_style_compare.png も目視し、PY review 名前 style "確認した点と判断" を記録してから最終確認に進みます。
+Creation.style_review berlaku untuk template baru. Catat karakteristik garis, warna, dan bayangan di Creation.style_notes ketika gambar standar disetujui. Pada tahap 7, selain 6 gambar sebelumnya, kami juga memeriksa secara visual _check/00_style_compare.png, mencatat gaya nama ulasan PY "poin dan penilaian yang dikonfirmasi", dan kemudian melanjutkan ke konfirmasi akhir.
 
-## 新規作成で抜かさない確認
+## Pastikan Anda tidak melewatkan apa pun saat membuat yang baru
 
-1. 段階0で `creation` を決める。`scope` は full / bust、`legs` は全身なら通常 ik、胸像なら none。全身で static / none なら reason に理由を書く。`features` は該当なしなら []、例は `[{"label":"長い尾","layers":["しっぽ"],"motion":"tail"}]`。motion は動かすときだけ指定。`traits` に元絵の顔、耳、髪・肌・服の色や影、補う範囲を文字列の一覧で記録。工程別に `PY todo 名前 --stage 0 --all` を使う。
-2. full は 00f → 00 → 01 の順に用意し、拡大後に fullfit。止まる所1で利用者が選んだら `PY review 名前 base "選んだ案と理由"`。生成で崩れたら [基準画像の戻し方](workflow/01_base.md) を読む。段階2で必要な絵と番号を全身の章に沿って列挙。髪の選択は止まる所1bで行う。
-3. 段階4〜5で `PY draw 名前 26 --refs-only`、`PY fidelity 名前`。`_check/eyes.png` の緑の検出枠と瞳、`_eyec_ref.png` のまつげ・隣の目・鼻を確認。問題があれば eyeL.box や eyec_ref_shift / eyec_ref_scale を直し再作成。警告が意図した余白だけなら生成時に --accept-crop。`PY review 名前 eyes "左右の比較結果"` を記録する。
-4. 正面の絵は任意で creation.landmarks に `{"src":{"face":[20,120,120],"L":[50,60],"R":[90,60]}}` の形で src・00f_full・00_base・01_base_nohair の点を指定できる。各元サイズの画素で face は顔の左端x・右端x・あごy、L/R は画面左・右の瞳中心。赤が指定点。`_check/eyes.json` の差は顔幅に対する百分率で右・下が正。斜め顔の点は省略し目視する。自動で似顔を判定する値ではない。
-   段階5cで左右の開き目と閉じ目（open・closed）の線と絵を確認する。閉じ目が欠けると通常のまつげも消える。
-5. 段階6〜6cを終えたら再度 PY model。同名で `PY verify 名前 --full --strict` → `PY ready 名前`。FIX は直す。警告は絵で確認し、問題のないものだけ `PY review 名前 warn番号 "理由"`。6シート全コマ、首・胴の単体、足先、髪、目と口、実時間の動きを見て `PY review 名前 final "確認結果"`。最後に ready を再実行し成功してから止まる所2へ。設定や素材を変えたら該当工程から確認し直す。旧モデルは creation を足さず従来の verify で検査できる。
+1. Tentukan `creation` pada tahap 0. `scope` full/bust, `legs` normal ik untuk seluruh tubuh, tidak ada untuk bust. Jika seluruh badan statis/tidak ada, tuliskan alasannya pada alasannya. `features` adalah [] jika tidak berlaku, contohnya adalah `[{"label":"長い尾","layers":["しっぽ"],"motion":"tail"}]`. Tentukan gerakan hanya saat bergerak. Rekam warna dan bayangan gambar asli wajah, telinga, rambut, kulit, dan pakaian, serta rentang yang akan dilengkapi sebagai daftar string karakter di `traits`. Gunakan `PY todo <nama> --stage 0 --all` untuk setiap proses.
+2. Full disiapkan dalam urutan 00f → 00 → 01, dan fullfit dilakukan setelah ekspansi. Jika pengguna memilih `PY review <nama> base "alasan dan pilihan"` di stop 1. Jika pembuatan gagal [Baca cara mengembalikan gambar referensi ](workflow/01_base.md). Pada langkah 2, buatlah daftar gambar dan nomor yang diperlukan di sepanjang bab seluruh tubuh. Pemilihan rambut dilakukan di titik henti 1b.
+3. `PY draw <nama> 26 --refs-only`, `PY fidelity <nama>` pada tahap 4-5. Periksa bingkai deteksi hijau dan mata `_check/eyes.png`, serta bulu mata, mata di sebelahnya, dan hidung `_eyec_ref.png`. Jika ada masalah, perbaiki dan buat ulang eyeL.box dan eyec_ref_shift / eyec_ref_scale. Jika peringatan hanya pada margin yang diinginkan, gunakan --accept-crop saat membuatnya. Rekam `PY review <nama> eyes "hasil perbandingan kiri-kanan"`.
+4. Untuk gambar depan, Anda dapat menentukan titik src, 00f_full, 00_base, dan 01_base_nohair secara opsional di Creation.landmarks dalam bentuk `{"src":{"face":[20,120,120],"L":[50,60],"R":[90,60]}}`. Dalam piksel setiap ukuran aslinya, wajah adalah tepi kiri x, tepi kanan x, dan dagu y wajah, dan L/R adalah pusat pupil di sisi kiri dan kanan layar. Merah adalah titik yang ditunjuk. Selisih `_check/eyes.json` merupakan persentase lebar muka dan bertanda positif pada sisi kanan dan bawah. Hilangkan titik-titik pada sisi miring dan periksa secara visual. Ini bukanlah nilai yang secara otomatis menentukan kemiripan.
+Pada langkah 5c, periksa garis dan gambar mata terbuka dan tertutup di kiri dan kanan. Saat bulu mata tertutup, bulu mata normal juga ikut hilang.
+5. Setelah menyelesaikan langkah 6-6c, jalankan kembali model PY. Nama yang sama `PY verify <nama> --full --strict` → `PY ready <nama>`. Perbaiki PERBAIKI. Periksa gambar untuk melihat peringatan, dan periksa hanya gambar yang aman. `PY review <nama> warn<nomor> "alasan"`. Semua 6 lembar, leher dan badan saja, kaki, rambut, mata dan mulut, melihat gerakan real-time `PY review <nama> final "hasil pemeriksaan"`. Terakhir, jalankan kembali siap dan jika berhasil lanjutkan ke titik berhenti 2. Jika Anda mengubah pengaturan atau bahan, periksa kembali dari proses terkait. Model lama dapat diverifikasi menggunakan verifikasi konvensional tanpa menambahkan kreasi.
 
-キャラクターの画像 1 枚から、このリポジトリのエンジン（`js/`）で動かせるモデルを作るまでの、手順の本筋を書いてある（部品ごとの作り方・値・確かめ方は `partsgen/workflow/` の章。「章の一覧」）。
-この流れを、AI のコーディングエージェントに 1 回の指示で進めさせる指示文は `MASTER_PROMPT.md`。人向けの説明（要るもの・準備）は `README.md`。時間の目安は、下の「流れ」の表と、`MASTER_PROMPT.md` の末尾。
+Ini menjelaskan langkah-langkah utama untuk membuat model yang dapat dijalankan dengan mesin (`js/`) di repositori ini dari satu gambar karakter (cara membuat, menilai, dan memeriksa setiap bagian ada di bab `partsgen/workflow/`. "Daftar bab").
+Teks instruksi yang memungkinkan agen pengkodean AI untuk melanjutkan proses ini dengan satu instruksi adalah `MASTER_PROMPT.md`. Penjelasan untuk orang (barang/persiapan yang dibutuhkan) adalah `README.md`. Perkiraan waktu ditunjukkan pada tabel "Aliran" di bawah dan di akhir `MASTER_PROMPT.md`.
 
-- ノウハウ集（確認のしかた・守ること・失敗と直し方）: `KNOWHOW.md`
-- 拡大に使う Real-ESRGAN の用意とライセンス: `UPSCALER.md`
-- 手本のキャラ: `chars/usagi/`（`char.json`・`prompts/`・元の絵 `src.png`。全身・ふわふわ）と `chars/akuma/`（脚を描き足した全身・羽としっぽ・キバ・自動の合わせ `auto_calib`）、クール系は `chars/kuro/`（`"style": "cool"`・ねこ耳とアホ毛の `"preset"`・ふさふさのしっぽ）。できたモデルは `../models/usagi/`・`../models/akuma/`・`../models/kuro/`
+- Koleksi pengetahuan (cara memeriksa, apa yang harus dilindungi, kegagalan dan cara memperbaikinya): `KNOWHOW.md`
+- Persiapan dan lisensi Real-ESRGAN untuk perluasan: `UPSCALER.md`
+- Karakter model: `chars/usagi/` (`char.json`, `prompts/`, gambar asli `src.png`. Seluruh tubuh, berbulu halus) dan `chars/akuma/` (seluruh tubuh dengan tambahan kaki, sayap, ekor, taring, kombinasi otomatis `auto_calib`), tipe yang keren adalah `chars/kuro/` (`"style": "cool"`, telinga kucing dan ahoge) `"preset"`·tebal ekor). Model yang telah selesai adalah `../models/usagi/`·`../models/akuma/`·`../models/kuro/`
 
-**今の作り方の手本は `usagi`（Unlimited の書き方 `"format": 2`。全身・ふわふわ）。** 新しいキャラは、同じ作り（目と口はキーの形、向きの上限は 左右 30°・上 16°・下 28°・かしげ 25°）で作る。目と口のキーの形の作りは、もとの Keshin2D の `kurage02` で作り込んだ物。
+**Model cara pembuatannya sekarang adalah `usagi` (cara menulis Unlimited `"format": 2`. Seluruh tubuh/lembut). ** Buat karakter baru menggunakan struktur yang sama (mata dan mulut berbentuk seperti kunci, dan batas atas orientasinya adalah 30° kiri dan kanan, 16° atas, 28° bawah, dan 25° searah). Bentuk mata dan tombol mulut dibuat menggunakan `kurage02` asli Keshin2D.
 
-**文中のキャラ名について**: `kurage`・`tomari`・`tomari02`・`bara`・`mikaze`・`chara2`・`pink02`・`neon`・`hayate`・`kurochiwa` は、この仕組みを作る途中で作ったキャラ（このリポジトリには入っていない）。`kurage02`・`chiwa` は、もとの Keshin2D（ろてじんさん）に同梱されていたモデル（このリポジトリには入っていない。`chiwa` は、この工程表で、絵 1 枚から通して作った）。文中の `chars/kurage02/…`・`chars/chiwa/…` のファイルは、もとの Keshin2D にある物。文中の値は、そのキャラで決めた**例**で、新しいキャラでは測って決め直す。「前の作り方」は、キーの形より前の作り方（清書した閉じ目・式で描く口・狭い向きの上限）と、髪を細い毛束・房の寄せ集めで作る方式。どれも Unlimited の段階 4 で外した（エンジンは、目と口のキー `keyEye`・`keyMouth` の無いモデルを開かない）。文中に残る「前の作り方」は、なぜ今の作り方にしたかの経緯として読む。「クラゲちゃん」は、`kurage`・`kurage02` のキャラの呼び名。
+**Tentang nama karakter dalam teks**: `kurage`, `tomari`, `tomari02`, `bara`, `mikaze`, `chara2`, `pink02`, `neon`, `hayate`, `kurochiwa` adalah karakter yang saya buat selama proses pembuatan sistem ini (tidak termasuk dalam repositori ini). `kurage02` dan `chiwa` adalah model yang disertakan dalam Keshin2D (Rotejin) asli (tidak disertakan dalam repositori ini. `chiwa` dibuat menggunakan bagan proses ini, dimulai dengan satu gambar). File `chars/kurage02/…` dan `chars/chiwa/…` dalam teks ada di Keshin2D asli. Nilai dalam teks **contoh** ditentukan untuk karakter tersebut, dan akan diukur dan ditentukan lagi untuk karakter baru. "Metode sebelumnya" adalah metode untuk membuat bentuk kunci sebelumnya (mata tertutup yang digambar rapi, mulut yang digambar dengan rumus, dan batas atas yang sempit), dan metode membuat rambut dengan menggunakan kumpulan helai dan jumbai rambut tipis. Semuanya telah dihapus pada tahap 4 Unlimited (mesin tidak membuka model tanpa kunci mata dan mulut ` keyEye `/` keyMouth `). " Metode sebelumnya" yang tertinggal dalam teks dapat dibaca sebagai alasan mengapa teks tersebut dibuat seperti sekarang. "Jellyfish-chan" adalah nama karakter `kurage` dan `kurage02`.
 
-**「最初のモデル（パーツ分け済みの PSD）」について**: この仕組みを作り始めたときに手本にした、人が手でパーツ分けした絵のモデル（このリポジトリには入っていない）。エンジンの座標（頭頂 y=111・あご先 y=1167・中心 x=1500）と、髪の房の考え方は、そこから来ている。
+**Tentang "model pertama (PSD dengan bagian-bagian sudah dibagi)"**: Model gambar (tidak termasuk dalam repositori ini) yang dipisahkan menjadi beberapa bagian dengan tangan, yang saya gunakan sebagai model ketika saya mulai membuat sistem ini. Koordinat mesin (bagian atas kepala y=111, ujung dagu y=1167, pusat x=1500) dan konsep helaian rambut berasal dari sana.
 
-**この文書の育て方**: 新しい手法が成功したら、そのつど更新する。うまくいった手法は、専用の章を足すだけでなく、工程表（段階 0〜8）・`MASTER_PROMPT.md`・ひな形（`chars/_template`）・合格の目安にも入れる（指示文 1 つで通したとき、その作りになるように）。なぜそうするか・何を見落としたかは `KNOWHOW.md` に書く。試しただけ・確かめていない物は、そう書いて、成功した手法と混ぜない。
+**Cara mengembangkan dokumen ini**: Perbarui seiring keberhasilan metode baru. Metode yang berhasil tidak hanya ditambahkan ke babnya sendiri, tetapi juga disertakan dalam bagan proses (tahap 0 hingga 8), `MASTER_PROMPT.md`, template (`chars/_template`), dan pedoman kelulusan (sehingga ketika instruksi dilewatkan hanya dengan satu instruksi, begitulah cara melakukannya). Tuliskan mengapa Anda melakukannya dan apa yang Anda abaikan di `KNOWHOW.md`. Jika Anda baru mencoba sesuatu atau belum mengonfirmasinya, tulislah seperti itu dan jangan gabungkan dengan metode yang berhasil.
 
-## 目次
+## Daftar isi
 
-1. **準備**: 全体の考え方 → 要るもの → 置き場所 → 実行のしかた → 絵の番号
-2. **工程表**: 流れ（段階 0〜8 と、止まる所 1・1b・2）
-3. **章の一覧**（部品ごとの作り方・値・確かめ方は `partsgen/workflow/` の章。下の「章の一覧」）
-4. **落とし穴**（全体に関わる物）
+1. **Persiapan**: Ide keseluruhan → Apa yang Anda butuhkan → Di mana meletakkannya → Bagaimana melakukannya → Nomor gambar
+2. **Bagan proses**: Alur (tahap 0 hingga 8 dan titik henti 1, 1b, 2)
+3. **Daftar Bab** (Cara membuat, menilai, dan memeriksa setiap bagian ada di bab `partsgen/workflow/`. "Daftar Bab" di bawah)
+4. **Perangkap** (terkait dengan semuanya)
 
-## 章の一覧（段階の中で「〜の章」と書いてある所）
+## Daftar bab (di mana tertulis "bab" di panggung)
 
-本筋（このファイル）は、段階 0〜8 の順番・各段階の確かめ・止まる所だけ。部品ごとの作り方・値・確かめ方は、`partsgen/workflow/` の章にある。**最初に読むのは、`MASTER_PROMPT.md`・このファイル・`KNOWHOW.md`。章は、その段階・その部品があるキャラのときに読む。**
+Cerita utama (file ini) hanyalah urutan langkah 0 hingga 8, konfirmasi setiap langkah, dan di mana harus berhenti. Cara membuat, menilai, dan memeriksa setiap bagian ada di bab `partsgen/workflow/`. **Hal pertama yang dibaca adalah `MASTER_PROMPT.md`·File ini·`KNOWHOW.md`. Bacalah satu bab ketika karakter memiliki tahapan/bagian itu. **
 
-| 章（見出しの名前） | ファイル | いつ読むか |
+| Bab (nama judul) | Berkas | Kapan membaca |
 |---|---|---|
-| 基準画像と描き直し | [基準画像](workflow/01_base.md) | 段階 1 |
-| 全身の設計・組み立て | [全身](workflow/04b_fullbody.md) | 段階 2・6a |
-| 髪（重ねる層で作る）・髪のふち・髪・頭の飾りの割り当て | `workflow/02_hair_layers.md` | 段階 2・5b |
-| キーの取り方の指定・表情の差分シート・キーの形・まつげの張り出し・瞳の動き・口と口パク・表情のスタイル | `workflow/03_eye_mouth_keys.md` | 段階 5c・6c |
-| 段階 6b の詳しい所・揺れ物（アホ毛・ケモ耳・揺らさない髪）・硬い小物 | `workflow/04_physics_props.md` | 段階 6b（その部品があるキャラ） |
-| 置き場所（道具の一覧）・横を向いたときの鼻と口・レイヤーの後処理（`layer_ops`）・動きの味付け・操作パネル・デモ・Unlimited の書き方・キャラごとに置き直す値 | `workflow/05_char_json.md` | 段階 0・6・設定を直すとき |
-| 自動の合わせと PY calib・段階 6 の見比べ・段階 7 の撮り方と、見る所・合格の目安・見比べと速さの道具・回帰テスト・分かっている限界 | `workflow/06_verify_regression.md` | 段階 6・7・エンジンや道具を変えたとき |
-| 外部・内蔵の画像生成 | `workflow/07_external_backend.md` | Codex CLI を使わない方式のとき |
+| Gambar referensi dan gambar ulang | [Gambar referensi ](workflow/01_base.md) | Tahap 1 |
+| Desain dan perakitan seluruh bodi | [Seluruh tubuh ](workflow/04b_fullbody.md) | Tahapan 2 dan 6a |
+| Penataan rambut (dibuat dengan lapisan yang tumpang tindih), pinggiran rambut, hiasan rambut, dan kepala | `workflow/02_hair_layers.md` | Tahapan 2 dan 5b |
+| Menentukan cara mengambil kunci, lembar perbedaan ekspresi wajah, bentuk kunci, ekstensi bulu mata, gerakan mata, sinkronisasi mulut dan bibir, gaya ekspresi wajah | `workflow/03_eye_mouth_keys.md` | Tahapan 5c dan 6c |
+| Detail Tahap 6b, Benda Goyang (Ahoge, Telinga Berbulu, Rambut Tidak Bergoyang), Aksesoris Keras | `workflow/04_physics_props.md` | Tahap 6b (karakter dengan bagian-bagiannya) |
+| Lokasi (daftar alat), hidung dan mulut saat berbelok ke samping, pemrosesan pasca lapisan (`layer_ops`), penyedap gerakan, panel operasi, demo, cara menulis Tidak terbatas, mengubah posisi nilai untuk setiap karakter | `workflow/05_char_json.md` | Tahapan 0, 6, dan saat koreksi setting |
+| Penyelarasan otomatis dan kalib PY, perbandingan tahap 6, cara memotret tahap 7, apa yang harus dicari, pedoman kelulusan, alat perbandingan dan kecepatan, uji regresi, batasan yang diketahui | `workflow/06_verify_regression.md` | Tahapan 6 dan 7, saat mengganti mesin atau alat |
+| Pembuatan gambar eksternal/bawaan | `workflow/07_external_backend.md` | Untuk metode yang tidak menggunakan Codex CLI |
 
-どの章にも、終わりに「症状 → 原因 → 直し方」の表がある（前は `KNOWHOW.md` の 5 章の 1 つの表）。
+Di akhir setiap bab, terdapat tabel "gejala → penyebab → solusi" (sebelumnya satu tabel di bab 5 `KNOWHOW.md`).
 
-## 全体の考え方
+## Ide keseluruhan
 
-1. **パーツ 1 つ 1 つの質が、モデルの質を決める。** 重ねた絵がきれいでも、パーツ単体のふちがギザついていたり切れ端が残っていたりすると、動かしたときに見える。パーツは必ず単体で、緑の背景に拡大して見る。
-2. **難しい切り抜きはしない。きれいに作れる絵を、画像生成で用意する。** 色のしきい値で細かく切り抜いた目・眉・耳・頭は、どれも粗が残った。「そのパーツだけを大きく清書させた絵」に替えたら、どれも 1 回できれいになった。
-3. **位置を合わせて描かせるより、大きく描かせて道具で置く。** 小さく正確な位置に描かせると、位置が数画素ずれ、絵も甘い。1 つを大きく描かせ、切り抜きで分かった位置と大きさへ道具が合わせる。左右あるものは片方を描かせ、左右を返して使う。
-4. **切り抜きは、位置と大きさを知るためだけに使う。** 目の開いている範囲、瞳の円、眉・耳・頭の範囲、口の線の位置。
-5. **隠れた部分は、描かせる。** 髪に隠れた額、あごに隠れた首、頭に隠れた後ろ髪と耳の付け根。色を延ばして埋めると、動かしたときに破綻する。
-6. **つながっているものは 1 枚で描かせてから分ける。** 首だけ別に描かせると、体と色・影がつながらなかった。
-7. **別々に動くパーツの下には、すき間から見える下地を敷く。** 前髪と横髪の下の髪の下地、上まつげの下へもぐらせた白目。
-8. **確認は、拡大した画像で、直す前後を同じ姿勢で見比べる。「前と一致」は「きれい」の確認にならない。** 前の版と画素単位で一致していても、前の版に同じ粗があった。
-9. **原因は推測せず、確かめる。** 問題の画素で全パーツの値を並べる、変更を 1 つずつ戻して撮る、実際のブラウザで動かして見る。
-10. **「崩れていない」と「元の絵に似ている」は別。** パーツ単体の点検（`PY audit`）と姿勢の撮影（`PY shots`）は、元の絵と違っていても通る。以前のキャラ（`tomari02`）では、全項目 ok のまま、髪が黒から茶色に、ぱっつん前髪がとがった房になった。元の絵・基準画像・モデルを同じ大きさで並べた絵（`PY fidelity`）で、項目ごとに見比べる。
-11. **描き直すたびに、色は少しずつずれる。** 絵を渡して描き直させると、明るさと色合いが数 % ずれ、それを渡して次を描かせると積み重なる（髪: 元 58,55,58 → `03b` 71,56,58。カーディガン: 元 248,230,212 → `11` 252,225,206 → `46` 254,220,199）。色を合わせる先は、いつも基準画像（`00_base`）にする。指示文の色の言葉も、見た印象（「黒茶」）ではなく、測った色に合わせて書く（無彩色の黒なら「黒」）。
+1. **Kualitas setiap bagian menentukan kualitas model. ** Meskipun gambar yang dilapis terlihat indah, jika tepi masing-masing bagian bergerigi atau ada sisa, gambar tersebut akan terlihat saat Anda memindahkannya. Selalu lihat bagian-bagiannya satu per satu dan perbesar dengan latar belakang hijau.
+2. **Jangan melakukan pemotongan yang sulit. Siapkan gambar-gambar indah menggunakan pembuatan gambar. ** Mata, alis, telinga, dan kepala yang dipotong menggunakan ambang warna semuanya tetap kasar. Ketika saya menggantinya dengan versi pembersihan yang besar hanya pada bagian-bagian itu, semuanya dibersihkan sekaligus.
+3. **Daripada menyesuaikan posisi dan menggambarnya, gambarlah lebih besar dan letakkan dengan alat. ** Jika Anda menggambar pada posisi yang kecil dan presisi, posisinya akan melenceng beberapa piksel dan kualitas gambar akan buruk. Gambarlah satu bagian besar dan sesuaikan alat dengan posisi dan ukuran yang ditentukan oleh potongan. Jika ada sisi kiri dan kanan, mintalah anak menggambar salah satu sisinya lalu memutar sisi kiri dan kanannya.
+4. **Gunakan potongan hanya untuk menentukan lokasi dan ukuran. ** Rentang bukaan mata, lingkaran pupil, rentang alis/telinga/kepala, dan posisi garis mulut.
+5. **Mintalah siswa menggambar bagian yang tersembunyi. ** Dahi tersembunyi oleh rambut, leher tersembunyi oleh dagu, rambut di belakang kepala dan pangkal telinga. Jika Anda memanjangkan warna dan mengisinya, warna tersebut akan runtuh saat Anda memindahkannya.
+6. **Mintalah siswa menggambar benda-benda yang terhubung dalam satu halaman dan kemudian memisahkannya. ** Ketika saya meminta siswa menggambar lehernya secara terpisah, warna dan bayangannya tidak nyambung dengan badannya.
+7. **Di bawah bagian yang bergerak terpisah, letakkan alas yang dapat dilihat melalui celahnya. ** Pangkal rambut di bawah poni dan rambut samping, serta bagian putih mata terselip di bawah bulu mata bagian atas.
+8. **Untuk konfirmasi, bandingkan gambar yang diperbesar sebelum dan sesudah perbaikan pada posisi yang sama. "Sama seperti sebelumnya" tidak mengonfirmasi "bersih". ** Kalaupun ada kecocokan piksel demi piksel dengan versi sebelumnya, versi sebelumnya memiliki kekasaran yang sama.
+9. **Jangan menebak-nebak penyebabnya, cek. ** Sejajarkan nilai semua bagian pada piksel yang dimaksud, batalkan perubahan satu per satu dan ambil gambar, atau lihat aksinya di browser sebenarnya.
+10. **“Tidak terputus” dan “menyerupai lukisan asli” itu berbeda. **Memeriksa setiap bagian (`PY audit`) dan memotret postur tubuh (`PY shots`) akan tetap dilakukan meskipun berbeda dari gambar aslinya. Pada karakter sebelumnya (`tomari02`), semua item tetap baik-baik saja, namun rambut berubah dari hitam menjadi coklat dan poni menjadi helai runcing. Bandingkan setiap item menggunakan gambar (`PY fidelity`) yang gambar asli, gambar referensi, dan model disusun dalam ukuran yang sama.
+11. **Setiap kali Anda menggambar ulang, warnanya sedikit berubah. ** Jika Anda memberikan gambar dan membiarkannya digambar ulang, kecerahan dan rona akan berkurang beberapa persen, dan jika Anda memberikannya dan membiarkannya menggambar gambar berikutnya, gambar tersebut akan menumpuk (Rambut: Asli 58,55,58 → `03b` 71,56,58. Cardigan: Asli 248,230,212 → `11` 252,225,206 → `46` 254.220.199). Selalu gunakan gambar referensi (`00_base`) untuk mencocokkan warna. Kata warna dalam teks instruksi juga ditulis berdasarkan warna yang diukur (untuk warna hitam akromatik, akan menjadi "hitam") dan bukan berdasarkan kesan visual (" hitam coklat").
 
-## 要るもの
+## Apa yang Anda butuhkan
 
-| もの | 用途 | 備考 |
+| Hal | Kegunaan | Catatan |
 |---|---|---|
-| Codex CLI または内蔵画像生成（Antigravity 等） | 絵を描かせる | Codex CLI を使う場合: 環境変数 `CODEX_EXE` → Codex アプリ（Windows）同梱の `%LOCALAPPDATA%\OpenAI\Codex\bin\<ハッシュ>\codex.exe` → `PATH` の `codex` の順で探す。Antigravity など内蔵の画像生成を使う場合は Codex CLI 不要（`PY check --backend external`・`PY prep` / `PY ingest`・`HD prep` / `HD ingest`） |
-| Real-ESRGAN（`realesrgan-ncnn-vulkan`） | 3 倍に拡大 | `PY install-upscaler` で、配布元から取ってきて置ける（約 50MB。1 回だけ）。手で置くときは `UPSCALER.md`。Photoshop は要らない |
-| Python 3.10 以上（`.venv` を作る） | 切り出し、書き出し | `numpy`・`opencv-python`・`pillow`（`tools/requirements.txt`）。`-I` を付けて実行する |
-| Node.js 22 以上 | 確認の撮影（`shoot.mjs` ほか） | 追加のパッケージは要らない |
-| Chrome か Edge | 確認の撮影（ヘッドレス）と、実際に動かす画面 | 見つからなければ、環境変数 `AVATAR_CHROME` に実行ファイルを指定 |
+| Codex CLI atau pembuatan gambar bawaan (Antigravity, dll.) | Buatlah gambar | Saat menggunakan Codex CLI: Cari berdasarkan urutan variabel lingkungan `CODEX_EXE` → `%LOCALAPPDATA%\OpenAI\Codex\bin\<ハッシュ>\codex.exe` yang disertakan dalam aplikasi Codex (Windows) → `PATH` dan `codex`. Codex CLI tidak diperlukan saat menggunakan pembuatan gambar bawaan seperti Antigravity (`PY check --backend external`·`PY prep` / `PY ingest`·`HD prep` / `HD ingest`) |
+| ESRGAN Nyata (`realesrgan-ncnn-vulkan`) | Diperbesar 3 kali | `PY install-upscaler` Anda dapat mengambil dari sumber distribusinya dan menaruhnya di sana (kurang lebih 50MB. Hanya sekali). Saat meletakkannya dengan tangan, gunakan `UPSCALER.md`. Tidak diperlukan Photoshop |
+| Python 3.10 atau lebih tinggi (buat `.venv`) | Ekstrak, ekspor | `numpy`, `opencv-python`, `pillow` (`tools/requirements.txt`). Jalankan dengan `-I` |
+| Node.js 22 atau lebih tinggi | Pemotretan konfirmasi (`shoot.mjs` dll.) | Tidak diperlukan paket tambahan |
+| Chrome atau Tepi | Pemotretan konfirmasi (tanpa kepala) dan layar pengoperasian sebenarnya | Jika tidak ditemukan, tentukan file yang dapat dieksekusi di variabel lingkungan `AVATAR_CHROME` |
 
-そろっているかは `PY check` で確かめる（足りない物と、入れ方を出す。作業フォルダの置き場所も出る）。
+Gunakan `PY check` untuk memeriksa apakah Anda memiliki semuanya (ini akan memberi tahu Anda apa yang hilang dan bagaimana memasukkannya. Ini juga akan memberi tahu Anda di mana meletakkan folder kerja).
 
-## 置き場所
+## Lokasi
 
-フォルダと道具の一覧（`partsgen/tools/` の道具ごとの役目）は、`workflow/05_char_json.md` の「置き場所」。キャラごとの物は `partsgen/chars/<キャラ名>/`（`char.json`・`prompts/`・`src.png`）、描かせた絵と中間の物は作業フォルダ（`PY status <キャラ名>` の 1 行目）、できたモデルは `models/<モデル名>/`。
+Daftar folder dan alat (peran masing-masing alat di `partsgen/tools/`) adalah "lokasi" `workflow/05_char_json.md`. Item untuk setiap karakter adalah `partsgen/chars/<nama karakter>/` (`char.json`, `prompts/`, `src.png`), gambar yang digambar dan item perantara ada di folder kerja (baris pertama `PY status <nama karakter>`), dan model yang telah selesai adalah `models/<nama model>/`.
 
-## 実行のしかた
+## Cara mengeksekusi
 
-リポジトリのいちばん上のフォルダで実行する。`PY` は `./.venv/Scripts/python.exe -I partsgen/tools/pipeline.py`（Windows 以外は `./.venv/bin/python`）、`HD` は `./.venv/Scripts/python.exe -I partsgen/tools/hairdraw.py <キャラ名>`。`.venv` の作り方は `README.md`。
-コマンドは、bash（Windows では Git Bash）の書き方で書いてある。`W` は、そのキャラの作業フォルダ（`PY status <キャラ名>` の 1 行目に出る。bash では `W="<その場所>"` と書いてから使う）。
+Jalankan di folder teratas repositori. `PY` adalah `./.venv/Scripts/python.exe -I partsgen/tools/pipeline.py` (`./.venv/bin/python` untuk non-Windows), `HD` adalah `./.venv/Scripts/python.exe -I partsgen/tools/hairdraw.py <nama karakter>`. Cara membuat `.venv` adalah `README.md`.
+Perintah ditulis dalam gaya bash (Git Bash di Windows). `W` adalah folder kerja karakter (muncul di baris pertama `PY status <nama karakter>`. Di bash, tulis `W="<lokasinya>"` sebelum digunakan).
 
-| 実行 | 内容 |
+| Eksekusi | Isi |
 |---|---|
-| `PY check [--backend external]` | 要るもの（Python のライブラリ・Node.js・Chrome・Codex CLI・Real-ESRGAN・作業フォルダ）がそろっているかを出す（`--backend external` は Codex CLI なしで確認） |
-| `PY install-upscaler` | 拡大に使う Real-ESRGAN を、配布元から取ってきて、作業フォルダの置き場所の `_tools/` に置く（1 回だけ。約 50MB。チェックサムを確かめてから置く） |
-| `PY status <キャラ名>` | 作業フォルダの場所と、どの絵・どの指示文があるかを出す |
-| `PY draw <キャラ名> <番号>... [--dry-run]` | Codex に描かせる。番号を並べると同時に走る（独立な絵は並べてよい）。1 枚 1〜2.5 分、7 分で打ち切り。やり直すと、前の絵は `_tries/<名前>_try<番号>.png` に残る。緑の背景に重ねた絵が `_check/` に出る。描けた絵は、取り込み（ingest）と同じ目で確かめ、透過が無い・縦横比がちがう・内側の穴があると「注意:」を出す（絵は変えない）。`--dry-run` は、渡す指示文と絵だけを `_jobs/j<番号>/` に用意し、描かせない |
-| `PY prep <キャラ名> <番号>... [--bg auto\|green\|magenta\|blue]` | 外部・内蔵の画像生成（Antigravity など）向けに、見本画像・指示文・`job.json` だけを `_jobs/j<番号>/` へ用意する（Codex は起動しない）。指示文のファイルは Codex 向けに書いてあるので、Codex だけに向けた言い方（「作業フォルダに保存」「保存した場所を報告」など）を直してから渡す（`genlib.external_prompt`。直しきれない言い方が残ると「注意:」を出す）。透過が必要な番号には **透過 PNG 優先**の案内を付け、透過出力できないツール向けのフォールバック背景色も `00_base`（無ければ `src`）の色分布から自動選択する |
-| `PY ingest <キャラ名> <番号>=<画像>... [--bg …] [--size WxH] [--force-key]` | 外部・内蔵の画像生成で作った絵を作業フォルダの正式な名前へ取り込む（透過 PNG は透過を優先維持し透明縁ノイズのみ整理、非透過は単色クロマキー透過抜き・デスピル・サイズ合わせ。市松模様や縦横比違いは止める。**背景が白・明るい灰色の絵は、自動では抜かずに止める**（白い髪・耳まで抜けるため。抜いてよいと確かめたときだけ `--bg 255,255,255` などで色を明示）。成功してから既存絵を `_tries/` へ退避し、`_check/v_*.png` を出力） |
-| `PY upscale <キャラ名>` | まだ拡大していない絵を 3 倍にする（大きく描かせた絵は拡大しない） |
-| `PY fidelity <キャラ名> [モデル名 または key]` | 元の絵・`00_base`・モデルの正面を、同じ大きさで並べる（`_check/fidelity.png`）。モデルがまだ無ければ、元の絵と `00_base` だけ。`key` と書くと、髪のキービジュアルの案を並べる。**先に、`char.json` に、頭の範囲 `src_face_box`（元の絵）と `base_face_box`（`00_base`）を書く**（段階 1。書かないと、元の絵は全体のまま、`00_base` は、ひな形の値で切り出される） |
-| `PY fullfit <キャラ名>` | 全身の基準画像（00f）と基準画像（00）の重ね合わせ（倍率と位置）を求める。`_full_fit.json`・`_check/full_fit.png`。`ref` の `from` が `00f_full` の追加の絵は、`PY place` が、これで 00 の座標へ置く |
-| `PY place <キャラ名> [番号...]` | 追加で描かせた絵（揺れ物など。`char.json` の `extras`）を、もとの絵の中の位置へ置く。番号を書かなければ、描けている絵を全部（キーの形のシート = `"sheet": true` の絵は除く）。確認画像は `_check/p_<番号>.png` |
-| `PY face <キャラ名>` | 髪なしの絵から、目（`eye/`）と顔（`face/`）を切り出す |
-| `HD key` / `HD guide <部分>` / `HD draw <部分>` / `HD prep` / `HD ingest` / `HD locks` | 髪を重ねる層で作る（「髪」の章。`--work <フォルダ>` は PY と同じ。`HD key`・`HD draw` の `--dry-run` は、指示文と絵だけを `hair/jobs/` に用意する。前の絵は `hair/_tries/<名前>_try<番号>.png` に残る。`hair.ref_bg` を書いていないのに髪のあたりが白っぽいと「注意:」を出す。外部・内蔵の画像生成を使うときは `HD prep key` / `HD prep front back [--bg …]` → 生成 → `HD ingest <名前>=<画像>... [--bg …] [--size WxH] [--force-key]`。`prep` でも `HAIR_ONLY`・`HAIR_KEY_N` が効く） |
-| `PY model <キャラ名> [モデル名]` | モデルを書き出す。作業フォルダにある絵を自動で使う。成功したときだけ `models/<モデル名>` を差し替え、`start_<モデル名>.bat` が無ければ作る |
-| `PY audit <キャラ名> [モデル名]` | 各パーツを単体で緑の背景に出す（`_audit/`。顔の小さなパーツを並べた `face_parts.png`、頭の消し跡を強調した `head_diff.png`） |
-| `PY shots <キャラ名> [モデル名]` | 決まった 64 姿勢を撮る（`_shots/`。約 30 秒） |
-| `PY verify <キャラ名> [モデル名] [--full] [--strict]` | 動かしたときに崩れないかを、決まった順に確かめる（段階 7。止まる所 2 の前は `--full`）。モデルも `char.json` も変えない。`_verify/report.txt`（FIX・WARN と直し方の候補）・`sheets/`（拡大のシート 6 枚）。`--full` なしで約 1〜2 分、`--full` で約 3〜4 分。`--strict` は、FIX があれば終了コード 1 |
-| `PY key <キャラ名> [eye] [mouth] [--dry-run] [--out <フォルダ>]` | 目・口の差分シート（61〜64）を、キーの形（絵 + 線）にする（段階 5c。`char.json` の `key_extract` の順に `keyshape.py` を走らせる。前のキーは `_tries/key_try<番号>/` へ。`--out` は、別のフォルダの `key/` に取る = 今のキーと比べるとき） |
-| `PY draw`・`PY prep`・`PY try` の `--from-src` | 00f・00 を、元の絵から描き直す（`job_inputs` の前の絵 `front1` などを渡さない）。00f・00 では、どの絵をもとに描かせるか（元の絵か、前の絵か）を、描かせる前に出す |
-| `PY fidelity <キャラ名> full` | 元の絵（00f に渡した見本の位置）・00f・2 つを重ねた絵を並べ、頭 1 つごとの線を引く（`_check/fidelity_full.png`。頭身の見比べ） |
-| `PY try <キャラ名> <番号> [--count N]` / `--from <画像>...` / `--pick <k>` | 案を何枚か描かせて、1 枚の見比べの絵（`_try/<番号>/compare.png`。左が今の絵）にする。正式な絵は、`--pick` で選ぶまで変えない。Codex は `--count` 枚を同時に（1 枚ずつ使用量を使う）、外部・内蔵の画像生成は、描いた絵を `--from` で取り込む（`ingest` と同じ透過抜き・サイズ合わせ）。`--pick` で、前の絵は `_tries/` へ、3 倍の絵は消える（`PY upscale` からやり直す） |
-| `PY todo <キャラ名> [done\|undo <番号>...]` | やること・決めることの一覧（`partsgen/tools/build/todo.json`。前は、ひな形の `char.json` の `_todo`）の、残りを出す。`char.json` の項目・作業フォルダのファイルで済んだと分かる物は、道具が見る。見て決めた項目は `done <番号>` で印を付ける（作業フォルダの `_todo.json`） |
-| `PY snapshot <キャラ名> [メモ]` / `--list` | `char.json` と、確かめの結果（`_check/calib.txt`・`_verify/report.txt`・`model_out.log`）を `_snap/<日時>_<メモ>/` に写し、前の写しから変わった項目を出す。作業フォルダの `_log/intervene.md` に、手を入れた記録の 1 行を足す（段階・読んだ章・分類は、あとで書き足す）。区切りごと（止まる所・直す前後）に取る |
-| `./.venv/Scripts/python.exe -I partsgen/tools/keyshape.py eye / mouth …` | `PY key` が呼ぶ、キーの形を取る道具（「キーの形」の章。手で走らせるのは、指定を試すときだけ。決めた指定は `key_extract` に書く） |
-| `./.venv/Scripts/python.exe -I partsgen/tools/fidscale.py <キャラ名> <モデル名>[,…] <出力.png> [--box …]` | 基準画像（`00_base`）とモデルを、同じ縮尺・同じ位置で並べる |
+| `PY check [--backend external]` | Periksa apakah Anda memiliki semua yang Anda butuhkan (Perpustakaan Python, Node.js, Chrome, Codex CLI, Real-ESRGAN, folder kerja) (Periksa `--backend external` tanpa Codex CLI) |
+| `PY install-upscaler` | Dapatkan Real-ESRGAN yang digunakan untuk pembesaran dari sumber distribusi dan letakkan di `_tools/` folder kerja (hanya sekali. Kurang lebih 50MB. Periksa checksum sebelum menempatkan) |
+| `PY status <nama karakter>` | Menampilkan lokasi folder kerja dan gambar serta instruksinya |
+| `PY draw <nama karakter> <nomor>... [--dry-run]` | Biarkan Codex menggambarnya. Jalankan pada saat yang sama saat Anda menyusun angka-angka (gambar independen dapat disusun). 1 hingga 2,5 menit per lembar, potong setelah 7 menit. Jika Anda memulai dari awal, gambar sebelumnya akan tetap berada di `_tries/<nama>_try<nomor>.png`. Gambar yang ditumpangkan pada latar belakang hijau muncul di `_check/`. Periksa gambar yang digambar dengan mata yang sama seperti yang diambil, dan jika tidak ada transparansi, rasio aspek berbeda, atau ada lubang di dalamnya, "Perhatian:" akan ditampilkan (gambar tidak akan diubah). `--dry-run` hanya memberikan instruksi dan gambar kepada `_jobs/j<nomor>/`, dan tidak mengizinkan `_jobs/j<nomor>/` menggambar |
+| `PY prep <nama karakter> <nomor>... [--bg auto\|green\|magenta\|blue]` | Siapkan hanya gambar sampel, teks instruksi, dan `job.json` hingga `_jobs/j<nomor>/` untuk pembuatan gambar eksternal/internal (seperti Antigravity) (Codex tidak akan dimulai). File instruksi ditulis untuk Codex, jadi perbaiki kata-kata yang dimaksudkan hanya untuk Codex (seperti "simpan di folder kerja" dan "laporkan lokasi yang disimpan") sebelum menyerahkannya (`genlib.external_prompt`. Jika ada kata-kata yang tidak dapat diperbaiki, "peringatan:" akan ditampilkan). Angka yang memerlukan transparansi ditandai dengan **Prioritas PNG Transparan**, dan warna latar belakang pengganti untuk alat yang tidak dapat menghasilkan keluaran secara transparan akan dipilih secara otomatis dari distribusi warna `00_base` (atau `src` jika tidak tersedia) |
+| `PY ingest <nama karakter> <nomor>=<gambar>... [--bg …] [--size WxH] [--force-key]` | Impor gambar yang dibuat oleh pembuatan gambar eksternal/bawaan ke dalam nama resmi folder kerja (PN Transparan menjaga transparansi dan hanya membersihkan noise tepi transparan, non-transparan: kunci kroma warna tunggal Penghapusan transparansi, penghilangan, dan penyesuaian ukuran. Pola kotak-kotak dan perbedaan dalam rasio aspek dihentikan. ** Gambar dengan latar belakang putih atau abu-abu terang secara otomatis dihentikan tanpa dihapus** (Ini juga akan menghilangkan rambut dan telinga putih. Hanya jika Anda yakin tidak masalah untuk menghapusnya) Tentukan warna dengan `--bg 255,255,255`, dll.) Setelah berhasil, simpan gambar yang ada ke `_tries/` dan output `_check/v_*.png`) |
+| `PY upscale <nama karakter>` | Tiga kali lipat ukuran gambar yang belum diperbesar (jangan diperbesar gambar yang sudah diperbesar) |
+| `PY fidelity <nama karakter> [<nama model> または key]` | Susun bagian depan gambar asli, `00_base`, dan model dengan ukuran yang sama (`_check/fidelity.png`). Kalau belum punya modelnya, cukup gambar aslinya dan `00_base` saja. Jika Anda menulis `key`, ide untuk visual utama untuk rambut akan dicantumkan. **Pertama, tulis rentang kepala `src_face_box` (gambar asli) dan `base_face_box` (`00_base`) di `char.json`** (Langkah 1. Jika tidak ditulis, gambar asli akan tetap utuh, dan `00_base` akan terpotong menggunakan nilai templat) |
+| `PY fullfit <nama karakter>` | Tentukan superposisi (perbesaran dan posisi) gambar referensi seluruh tubuh (00f) dan gambar referensi (00). `_full_fit.json`·`_check/full_fit.png`. `from` `ref` adalah `00f_full` gambar tambahannya adalah `PY place`, sekarang letakkan pada koordinat 00 |
+| `PY place <nama karakter> [<nomor>...]` | Tempatkan gambar tambahan (objek gemetar, dll. `extras` dari `char.json`) pada gambar aslinya. Jika tidak ditulis nomornya, semua gambar dapat digambar (tidak termasuk lembar berbentuk kunci = gambar `"sheet": true`). Gambar konfirmasinya adalah `_check/p_<nomor>.png` |
+| `PY face <nama karakter>` | Gunting mata (`eye/`) dan wajah (`face/`) dari gambar tanpa rambut |
+| `HD key` / `HD guide <bagian>` / `HD draw <bagian>` / `HD prep` / `HD ingest` / `HD locks`| Membuat rambut dengan melapisi (Bab "Rambut")`--work <folder>`sama dengan PY. ` HD key `·` HD draw `dari`--dry-run `, hanya instruksi dan gambar` hair/jobs/`Bersiaplah untuk. Gambar sebelumnya adalah` hair/_tries/<nama>_try<nomor>.png `tetap masuk` hair.ref_bg `Jika area sekitar rambut berwarna keputihan meskipun tidak ada tulisannya, akan ditampilkan "Peringatan:". Saat menggunakan pembuatan gambar eksternal/bawaan` HD prep key ` / ` HD prep front back [--bg …]`→ Generasi →` HD ingest <nama>=<gambar>... [--bg …] [--size WxH] [--force-key]`. ` prep `Tetapi` HAIR_ONLY `·` HAIR_KEY_N`) |
+| `PY model <nama karakter> [<nama model>]` | Ekspor modelnya. Secara otomatis menggunakan gambar di folder kerja. Ganti `models/<nama model>` hanya jika berhasil, dan buat `start_<nama model>.bat` jika tidak ada |
+| `PY audit <nama karakter> [<nama model>]` | Setiap bagian ditampilkan satu per satu dengan latar belakang hijau (`_audit/`. `face_parts.png` dengan bagian-bagian kecil pada wajah berbaris, `head_diff.png` dengan penekanan pada tanda yang terhapus di kepala) |
+| `PY shots <nama karakter> [<nama model>]` | Ambil 64 postur tetap (`_shots/`. Sekitar 30 detik) |
+| `PY verify <nama karakter> [<nama model>] [--full] [--strict]` | Periksa dalam urutan tetap untuk melihat apakah ia roboh saat Anda memindahkannya (Langkah 7. `--full` sebelum menghentikan titik 2). Baik model maupun `char.json` tidak berubah. `_verify/report.txt` (PERBAIKI/PERINGATAN dan kemungkinan perbaikan), `sheets/` (6 lembar diperbesar). Sekitar 1-2 menit tanpa `--full`, sekitar 3-4 menit dengan `--full`. `--strict` memiliki kode keluar 1 dengan FIX |
+| `PY key <nama karakter> [eye] [mouth] [--dry-run] [--out <folder>]` | Buatlah lembar perbedaan mata/mulut (61 hingga 64) menjadi bentuk kunci (gambar + garis) (Langkah 5c. Jalankan `keyshape.py` sesuai urutan `key_extract` dari `char.json`. Kunci sebelumnya menuju ke `_tries/key_try<nomor>/`. `--out` dibawa ke `key/` di folder lain = Saat membandingkan dengan kunci saat ini) |
+| Gambar ulang `--from-src` | 00f dan 00 dari `PY draw`, `PY prep`, dan `PY try` dari gambar aslinya (jangan berikan gambar sebelum `job_inputs`, seperti `front1`). 00f·00 Sekarang, sebelum membiarkan mereka menggambar, beri tahu mereka berdasarkan gambar mana yang akan digambar (gambar asli atau gambar sebelumnya).
+| `PY fidelity <nama karakter> full` | Susunlah gambar asli (posisi sampel diberikan pada 00f), 00f, dan dua gambar yang ditumpangkan dan buat garis untuk setiap kepala (`_check/fidelity_full.png`. Bandingkan kepala dan badan) |
+| `PY try <nama karakter> <nomor> [--count N]` / `--from <gambar>... ` / `--pick <k>` | Mintalah siswa menggambar beberapa denah dan membuat satu gambar perbandingan (`_try/<nomor>/compare.png`. Gambar saat ini ada di sebelah kiri). Gambar resmi tidak akan berubah sampai Anda memilihnya dengan `--pick`. Codex menggunakan lembar `--count` secara bersamaan (penggunaan digunakan untuk setiap lembar), dan pembuatan gambar eksternal/internal mengimpor gambar yang digambar dengan `--from` (transparansi dan pencocokan ukuran yang sama seperti `ingest`). Dengan `--pick`, gambar sebelumnya berpindah ke `_tries/`, dan tiga kali gambar menghilang (dimulai dari `PY upscale`) |
+| `PY todo <nama karakter> [done\|undo <nomor>...]` | Keluarkan sisa daftar hal yang harus dilakukan/putuskan (`partsgen/tools/build/todo.json`. Sebelumnya, `_todo` dari template `char.json`). Alat akan melihat item yang dapat dilihat sebagai item/file `char.json` di folder kerja. Tandai item yang telah Anda lihat dan putuskan dengan `done <nomor>` (`_todo.json` di folder kerja) |
+Salin | `PY snapshot <nama karakter> [メモ]` / `--list` | `char.json` dan hasil konfirmasi (`_check/calib.txt`, `_verify/report.txt`, `model_out.log`) menjadi `_snap/<waktu>_<catatan>/`, dan mencantumkan item yang telah berubah dari salinan sebelumnya. Tambahkan satu baris dari catatan yang diedit ke `_log/intervene.md` di folder kerja (tambahkan tahapan, bab yang dibaca, dan klasifikasi nanti). Ambil setiap bagian (tempat berhenti, sebelum dan sesudah koreksi) |
+| `./.venv/Scripts/python.exe -I partsgen/tools/keyshape.py eye / mouth …` | Alat yang disebut `PY key` berbentuk kunci (Bab "Bentuk Kunci". Dijalankan dengan tangan hanya saat mencoba spesifikasi. Tulis spesifikasi yang ditentukan di ` key_extract`) |
+| `./.venv/Scripts/python.exe -I partsgen/tools/fidscale.py <nama karakter> <nama model>[,…] <<output.png>> [--box …]` | Susunlah gambar referensi (`00_base`) dan model pada skala dan posisi yang sama |
 
-作業フォルダの置き場所を変えるのは、環境変数 `KESHIN2D_WORK`（どの道具にも効く）。`PY` の `--work <フォルダ>` は、その道具だけ、キャラ 1 体のフォルダを変える（`HD` は受け取らないので、ふつうは使わない。試すときは、`chars/<キャラ名>` と作業フォルダを `<キャラ名>_test` として写す）。
+Untuk mengubah lokasi folder kerja, gunakan variabel lingkungan `KESHIN2D_WORK` (berfungsi untuk alat apa pun). `--work <folder>` dari `PY` hanya mengubah folder alat itu dan satu karakter (`HD` tidak diterima, jadi biasanya tidak digunakan. Saat mencobanya, salin `chars/<nama karakter>` dan folder yang berfungsi sebagai `<nama karakter>_test`).
 
-## 絵の番号
+## Nomor gambar
 
-### キャラごとに指示文を書くもの（`chars/<キャラ名>/prompts/`）
+### Instruksi penulisan untuk setiap karakter (`chars/<nama karakter>/prompts/`)
 
-基準と同じ位置・同じ大きさで描かせ（縦長 1024×1536）、3 倍に拡大して使う。
+Gambarlah dengan posisi dan ukuran yang sama dengan referensi (secara vertikal 1024 x 1536) dan perbesar 3 kali.
 
-| 番号 | 絵 | 渡す絵 | 内容 |
+| Nomor | Gambar | Gambar yang akan diberikan | Isi |
 |---|---|---|---|
-| 00 | `00_base` | 元の絵（作業フォルダに `src.png` として置く） | 正面・腰から上・腕を下ろした姿勢に描き直す |
-| 01 | `01_base_nohair` | 00 | 髪と頭の飾りを取り除き、隠れていた額・耳・眉・肩を描き足す |
-| 03 | `03_front_hair` | 00・01 | 髪なし + 前の髪（前髪・頭頂・横髪）だけ |
-| 03b | `03b_front_hair_only` | 03 | 03 から髪だけを透過で残す（髪の下地になる） |
-| 09 | `09_bangs_only` | 03b | 前髪と頭頂だけ（アホ毛があるキャラは、アホ毛を外して、隠れていた頭頂の髪を描き足させる） |
-| 10 | `10_side_hair_only` | 03b | 左右の横髪だけ（根元を描き足す） |
-| 04 | `04_back_hair` | 00・01 | 後ろ髪だけ（頭の裏まで） |
-| 05 | `05_twintails` | 00・01 | 結んだ髪と髪飾りだけ（あるキャラだけ） |
-| 11 | `11_neck_down` | 01 | 頭を消して首から下だけ（首の上を丸く描き足す） |
-| 12 | `12_hat` | 00・01 | 帽子など、頭にかぶるものだけ（あるキャラだけ） |
-| 13 | `13_ornament` | 00・01 | 髪飾りだけ（あるキャラだけ） |
+| 00 | `00_base` | Gambar asli (ditempatkan di folder kerja sebagai `src.png`) | Gambar ulang dari depan, dari pinggang ke atas, dengan tangan ke bawah |
+| 01 | `01_base_nohair` | 00 | Hapus hiasan rambut dan kepala dan tambahkan dahi, telinga, alis, dan bahu yang tersembunyi |
+| 03 | `03_front_hair` | 00·01 | Tanpa rambut + rambut depan saja (poni, ubun-ubun, rambut samping) |
+| 03b | `03b_front_hair_only` | 03 | Biarkan rambut transparan saja dari 03 (menjadi pangkal rambut) |
+| 09 | `09_bangs_only` | 03b | Hanya poni dan bagian atas kepala (untuk karakter dengan rambut bodoh, hilangkan rambut bodoh tersebut dan tambahkan rambut tersembunyi di bagian atas kepala) |
+| 10 | `10_side_hair_only` | 03b | Rambut samping kiri dan kanan saja (tambah akarnya) |
+| 04 | `04_back_hair` | 00·01 | Rambut punggung saja (sampai belakang kepala) |
+| 05 | `05_twintails` | 00·01 | Hanya rambut diikat dan hiasan rambut (hanya untuk karakter tertentu) |
+| 11 | `11_neck_down` | 01 | Hapus bagian kepala dan hanya area di bawah leher (tambahkan lingkaran di atas leher) |
+| 12 | `12_hat` | 00·01 | Hanya benda yang dikenakan di kepala seperti topi (hanya untuk karakter tertentu) |
+| 13 | `13_ornament` | 00·01 | Hiasan rambut saja (hanya untuk karakter tertentu) |
 
-### 共通の指示文で描けるもの（`partsgen/tools/codex/`）
+### Hal-hal yang dapat digambar menggunakan instruksi umum (`partsgen/tools/codex/`)
 
-20・21 のほかは、**1 つを大きく描かせて、道具が置く**。見本（片目・片眉・片耳・頭の拡大）は `draw` が作る。
+Selain 20 dan 21, **Gambar satu yang besar dan letakkan alatnya**. Sampel (satu mata, satu alis, satu telinga, kepala diperbesar) dibuat oleh `draw`.
 
-| 番号 | 絵 | 見本 | 内容 |
+| Nomor | Gambar | Contoh | Isi |
 |---|---|---|---|
-| 30 | `30_iris_base` | 片目の拡大 | 瞳を 1 つ、欠けのない丸で大きく清書 |
-| 31 | `31_eye_frame` | 片目の拡大 | 瞳を取り除いた目（上まつげ・白目・下まつげ）を大きく清書 |
-| 33 | `33_brow` | 片眉の拡大 | 眉を 1 本、大きく清書 |
-| 35 | `35_ear` | 片耳の拡大 | 耳を 1 つ、頭に隠れる付け根の側まで大きく清書 |
-| 36 | `36_head` | 頭の拡大 | 頭だけ（耳・目・眉・鼻・口・首なし）。輪郭線が一周つながった形で大きく清書 |
-| 21 | `21_sweat` | 01 | 汗だけ（01 と同じ位置） |
-| 22〜25 | `22_iris_heart`・`23_iris_star`・`24_iris_swirl`・`25_iris_dark` | 片目の拡大 | 表情差分の瞳（ハート・キラキラ・ぐるぐる・闇）を 1 つ、大きく |
-| 26 | `26_tears_eye` | 片目のまわり（3:2） | 片目の涙（下まぶたに沿う涙と、しずく 1 つ）。全体の絵に描かせる 20 の代わり |
+| 30 | `30_iris_base` | Pembesaran satu mata | Satu murid, diperbesar dengan lingkaran sempurna |
+| 31 | `31_eye_frame` | Pembesaran satu mata | Memperbesar mata (bulu mata atas, putih, bulu mata bawah) dengan pupil dihilangkan |
+| 33 | `33_brow` | Pembesaran satu alis | Satu alis lebih besar |
+| 35 | `35_ear` | Pembesaran satu telinga | Perbesar salah satu telinga ke sisi yang disembunyikan oleh kepala |
+| 36 | `36_head` | Pembesaran kepala | Hanya kepala (tidak ada telinga, mata, alis, hidung, mulut, atau leher). Salinan bersih besar dengan garis garis terhubung di sekeliling |
+| 21 | `21_sweat` | 01 | Hanya keringat (posisi sama dengan 01) |
+| 22～25 | `22_iris_heart`·`23_iris_star`·`24_iris_swirl`·`25_iris_dark` | Memperbesar satu mata | Memperbesar satu mata dengan ekspresi wajah yang berbeda (hati, kilauan, pusaran, kegelapan) |
+| 26 | `26_tears_eye` | Sekitar satu mata (3:2) | Air mata di satu mata (satu air mata di sepanjang kelopak mata bawah dan satu tetes). 20 Alternatif untuk Melukis Gambaran Keseluruhan |
 
-指示文の末尾には `partsgen/tools/codex/rules.txt`（瞳は `rules_iris.txt`）の決まりを付ける。
+Tambahkan aturan `partsgen/tools/codex/rules.txt` (muridnya adalah `rules_iris.txt`) di akhir arahan.
 
-### キーの形のシート（目と口。`char.json` の `extras.jobs` に書いて描かせる。段階 5c）
+### Lembar bentuk kunci (mata dan mulut. Tulis dan gambar `extras.jobs` dari `char.json`. Langkah 5c)
 
-| 番号 | 絵 | 見本 | 共通の指示文（`partsgen/tools/codex/`。自動で使われる） | コマ |
+| Nomor | Gambar | Contoh | Instruksi umum (`partsgen/tools/codex/`. Digunakan secara otomatis) | Panel |
 |---|---|---|---|---|
-| 61 | `61_key_eye1` | 片目のまわり（3:2。`_eyec_ref.json` と同じ範囲） | `key_eye1.txt` | 3×3: 開き / 7 割 / 半目 / ほぼ閉じ / 閉じ / 笑って細め / 見開き / 困り / 笑って閉じ。**瞳は描かせない** |
-| 63 | `63_key_eye2` | 同じ | `key_eye2.txt` | 2×2: 開き / ジト目 / にらみ / ぎゅっと閉じ |
-| 62 | `62_mouth_sheet` | 鼻の下〜あご先（3:2） | `sheet_mouth.txt` | 3×3: 閉じ / あ / い / う / え / お / 小さく開いた口 / 声を出して笑う口 / への字 |
-| 64 | `64_mouth_sheet2` | 同じ | `key_mouth2.txt` | 3×3: （空き）/ ω / 波 / 歯を見せた にっ / 逆三角 / 小さな丸 / にやり / とがらせた口 / 四角 |
+| 61 | `61_key_eye1` | Sekitar satu mata (3:2. Kisaran sama dengan `_eyec_ref.json`) | `key_eye1.txt` | 3×3 : Terbuka / 70% / Setengah mata / Hampir tertutup / Tertutup / Tersenyum dan menyipitkan mata / Terbuka lebar / Bermasalah / Tersenyum dan tertutup. **Jangan biarkan aku menarik perhatian** |
+| 63 | `63_key_eye2` | Sama | `key_eye2.txt` | 2×2 : terbuka / menatap / menatap / tertutup rapat |
+| 62 | `62_mouth_sheet` | Di bawah hidung sampai ujung dagu (3:2) | `sheet_mouth.txt` | 3×3: Tertutup / A / I / U / E / O / Mulut terbuka kecil / Mulut tertawa terbahak-bahak / Karakter |
+| 64 | `64_mouth_sheet2` | Sama | `key_mouth2.txt` | 3×3: (kosong) / ω / gelombang / seringai bergigi / segitiga terbalik / lingkaran kecil / seringai / mulut lancip / persegi |
 
-**`char.json` に `"style": "cool"` と書くと**、62・66 と 64・68 は、`partsgen/tools/codex/styles/cool/` の `sheet_mouth.txt`・`key_mouth2.txt`（横長の浅い舟形の口・八重歯なし。必要ならキャラ個別の指示で追加）が使われ、64 のコマは「（空き）/ 閉じた微笑み / 波 / にしし / 横長の開き笑い / 小さな丸 / にやり / 食いしばり / 呆れ」になる（`PY status` の「指示文」に `○（共通 cool: …）` と出る）。探す順は、キャラの `prompts/` → `codex/styles/<style>/` → `codex/`。
+**Jika `char.json` ditulis sebagai `"style": "cool"`**, 62, 66 dan 64, 68 akan menjadi `sheet_mouth.txt`, `key_mouth2.txt` dari `partsgen/tools/codex/styles/cool/` (mulut berbentuk perahu dangkal horizontal, tidak ada gigi ganda. Jika perlu, tambahkan sesuai instruksi individual untuk karakter), dan frame ke-64 akan menjadi "(kosong) / senyum tertutup / lambaian / ikan haring / " Senyum terbuka horizontal / lingkaran kecil / seringai / mengepal / tertegun" (`○(共通 cool: …)` muncul dalam "instruksi" ` PY status `). Urutan pencariannya adalah karakter ` prompts/` → ` codex/styles/<style>/` → ` codex/`.
 
-案を 2 つずつ描かせて選ぶ（同じ指定で、番号を 65〜68 にする。ひな形の `extras.jobs` に、61〜68 が入っている）。`chars/<キャラ名>/prompts/prompt_<番号>.txt` が無ければ、上の共通の指示文が使われる（保存する名前は、指示文の中の `{OUT}` を、道具がその絵の名前に置き換えて渡す）。キャラ特有の事情を書き足すときだけ、共通の指示文を `prompts/prompt_<番号>.txt` へ写して直す（`{OUT}` は、そのままでよい）。くわしくは「キーの形」の章。
+Mintalah siswa menggambar dan memilih dua ide (dengan sebutan yang sama, nomor 65 sampai 68. `extras.jobs` pada templat berisi nomor 61 sampai 68). Jika `chars/<nama karakter>/prompts/prompt_<nomor>.txt` tidak ada, arahan umum di atas akan digunakan (nama yang akan disimpan akan diteruskan ke alat dengan mengganti `{OUT}` dalam arahan dengan nama gambar). Hanya ketika menambahkan keadaan khusus karakter, salin instruksi umum ke `prompts/prompt_<nomor>.txt` dan perbaiki (`{OUT}` dapat dibiarkan apa adanya). Untuk detailnya, lihat bab "Bentuk Kunci".
 
-**髪を重ねる層で作る今の手順では、09・10 は描かせない**（層が前髪・横髪のレイヤーに置き換わるので、使われない）。03・03b・04 は要る（03b は色合わせの範囲とアホ毛などの見本、03・04 は書き出しが読む）。
+**Dengan prosedur membuat rambut berlapis-lapis saat ini, 09 dan 10 tidak dapat ditarik** (lapisan diganti dengan lapisan poni/rambut samping, sehingga tidak digunakan). 03, 03b, dan 04 wajib diisi (03b adalah contoh rentang pencocokan warna dan ahoge, dll., dan 03/04 adalah awal penulisan).
 
-## 流れ
+## Mengalir
 
-止まる所は 3 か所（1: 基準画像、1b: 髪のキービジュアル 2 案、2: 完成確認）。段階の番号は、実行する順。
+Ada 3 titik henti (1: Gambar referensi, 1b: 2 visual kunci untuk rambut, 2: Konfirmasi penyelesaian). Nomor tahapan sesuai dengan urutan pelaksanaannya.
 
-> **外部・内蔵の画像生成（Codex CLI を使わない方式）での読み替え**: 本文中の `PY draw <番号>` は `PY prep <番号>` → 画像生成 → `PY ingest <番号>=<画像>` に読み替える（`PY draw --refs-only` で見本を先に見る所も、`PY prep` で同じ見本ができる）。髪の `HD key` は `HD prep key` → 生成 → `HD ingest key_1=<画像> key_2=<画像>` と進め、選んだ案を `hair/src/key.png` に写す（または `HD ingest key=<画像>`）。`HD draw <部分>` は `HD prep <部分>` → 生成 → `HD ingest <層id>=<画像>...` と読み替える（`HAIR_ONLY`・`HAIR_KEY_N` も同様に効く）。
+> **Penggantian dengan pembuatan gambar eksternal/bawaan (metode yang tidak menggunakan Codex CLI)**: `PY draw <nomor>` dalam teks harus dibaca sebagai `PY prep <nomor>` → pembuatan gambar → `PY ingest <nomor>=<gambar>` (di mana `PY draw --refs-only` menampilkan sampel terlebih dahulu, `PY prep` menghasilkan sampel yang sama). Untuk rambut `HD key`, lanjutkan sebagai `HD prep key` → Generate → `HD ingest key_1=<gambar> key_2=<gambar>`, dan salin rencana yang dipilih ke `hair/src/key.png` (atau `HD ingest key=<gambar>`). `HD draw <bagian>` dapat dibaca sebagai `HD prep <bagian>` → Generasi → `HD ingest <層id>=<gambar>... ` (`HAIR_ONLY` dan `HAIR_KEY_N` juga efektif).
 
-| 段階 | 内容 | 目安の時間（開発中のキャラ `tomari02` での実績） |
+| Tahap | Isi | Perkiraan waktu (pencapaian dengan karakter `tomari02` dalam pengembangan) |
 |---|---|---|
-| 0 | 元の絵を観察する・準備 | 数分 |
-| 1 | 全身の基準画像（00f。全身のキャラ）→ 基準画像 2 枚（00 → 01）→ 重ね合わせ（`PY fullfit`）→ 見比べ →【止まる所 1】 | 9 分 |
-| 2 | 00・01 を拡大 → 髪・体の絵（03・03b・04・11 ほか）と、**髪のキービジュアル 2 案（同時に走らせる）**→【止まる所 1b】 | 絵は同時に走らせて 5〜8 分 |
-| 3・4 | 残りの絵を 3 倍に拡大、顔の位置出し | 5 分 |
-| 5 | 顔のパーツと表情差分（11 枚を同時に。**32・34 は描かせない**） | 6 分 |
-| **5c** | **キーの形: 目と口の差分シート（61〜64。案を 2 つずつ）を描かせ、`keyshape.py` でキーの絵と線にする** | 絵は同時に走らせて 3〜5 分 + 確認 |
-| 5b | 髪を重ねる層で作る（`HD guide` → `HD draw` → `HD locks`） | 層の数による（`akuma` は 7 層） |
-| 6 | モデルの書き出し、パーツ単体の点検、**元の絵との見比べ（同じ縮尺で）**、目のキーの位置合わせ | 15 分 |
-| 6b・6c | 揺れ物、口（キーの形の口の確認） | 10 分 |
-| 7 | 動かして確認（9 方向・表情・目と口の拡大・動きの段・顔のパーツの位置）→【止まる所 2】 | 見る時間が大半 |
-| 8 | 仕上げ | — |
+| 0 | Amati dan siapkan lukisan aslinya | Beberapa menit |
+| 1 | Gambar referensi seluruh tubuh (00f. Karakter seluruh tubuh) → 2 gambar referensi (00 → 01) → Hamparan (`PY fullfit`) → Bandingkan → [Titik berhenti 1] | 9 menit |
+| 2 | Perbesar 00 dan 01 → Gambar rambut dan tubuh (03, 03b, 04, 11, dst.) dan **Dua visual utama untuk rambut (dijalankan secara bersamaan)** → [Titik titik henti 1b] | Jalankan gambar secara bersamaan selama 5 sampai 8 menit |
+| 3·4 | Perbesar sisa gambar sebanyak 3 kali dan posisikan wajah | 5 menit |
+| 5 | Perbedaan bagian wajah dan ekspresi (11 gambar sekaligus. **32 dan 34 tidak boleh digambar**) | 6 menit |
+| **5c** | **Bentuk kunci: Mintalah mereka menggambar lembar perbedaan untuk mata dan mulut (61 hingga 64, masing-masing dua gambar), dan gunakan `keyshape.py` untuk membuat gambar dan garis utama** | Jalankan pengundian secara bersamaan selama 3 sampai 5 menit + konfirmasi |
+| 5b | Buat rambut berlapis (`HD guide` → `HD draw` → `HD locks`) | Tergantung jumlah layer (`akuma` ada 7 layer) |
+| 6 | Ekspor model, periksa masing-masing bagian, **bandingkan dengan gambar asli (pada skala yang sama)**, sejajarkan tombol mata | 15 menit |
+| 6b·6c | Benda gemetar, mulut (cek mulut berbentuk kunci) | 10 menit |
+| 7 | Periksa dengan menggerakkan (9 arah, ekspresi wajah, pembesaran mata dan mulut, langkah gerakan, posisi bagian wajah) → [Titik berhenti 2] | Sebagian besar waktu dihabiskan untuk mencari |
+| 8 | Penyelesaian | — |
 
-止まる所 1b の返事を待つ間に、段階 3〜5c を進めてよい（髪のキービジュアルは、顔のパーツに影響しない）。5c と 5b は、どちらを先にしてもよい（たがいに独立）。
-モデルの書き出しと点検（段階 6）は、髪の房と、キーの形（`key/`）ができてから 1 回で済ませる（前は、髪を作り直す前と後で 2 回やっていた）。
-時間の目安は、`tomari02` の実績に、`kurage02` の 5c のぶんを足したもの。**5c を入れた通しの時間は、測っていない。**
+Sambil menunggu jawaban Stop 1b, Anda dapat melanjutkan ke langkah 3-5c (visual kunci rambut tidak mempengaruhi fitur wajah). 5c dan 5b dapat ditempatkan terlebih dahulu (keduanya independen).
+Mengekspor dan memeriksa model (Tahap 6) dapat dilakukan satu kali setelah helai rambut dan bentuk kunci (`key/`) dibuat (sebelumnya dilakukan dua kali, sebelum dan sesudah membuat ulang rambut).
+Perkiraan waktu adalah hasil dari `tomari02` ditambah 5c dari `kurage02`. **Waktu berjalan dengan 5c tidak diukur. **
 
-### 段階 0: 元の絵を観察する・準備
+### Tahap 0: Mengamati dan menyiapkan lukisan aslinya
 
-- キャラの特徴を書き出す: 髪型（前髪・横髪・後ろ髪・結んだ髪・アホ毛・髪飾り）、目の色、肌の色、服、アクセサリー、顔の印（ほくろ等）、メガネの有無。
-- **表情のスタイルを決める**（`char.json` の `"style"`。「Unlimited の書き方」の「表情のスタイル」）: `cute`（かわいい・女の子寄り。書かなければこれ。`usagi`）か `cool`（かっこいい・男の子やクール系。`kuro`）。指示文に書いていなければ、ユーザーに聞いて決める。口シートの指示文・表情の 12 個・カメラの口・眉・動き・おまかせのデモが、まとめて切り替わる。
-- 描かせる絵の一覧を決める（「絵の番号」）。髪は 03・03b（前の髪）と 04（後ろ髪）を基本に、結んだ髪（05）・帽子（12）・髪飾り（13）があれば足す。
-- **アホ毛（頭に立つ毛）があるキャラ**: アホ毛を、髪の層に入れない。**別に 1 枚描かせて、揺れ物（`type: "sprout"`）にする**（「揺れ物」の章の「アホ毛」。`chiwa` で確かめた）。頭頂の層の `note` に「アホ毛は描かない」と書く（描かせると、頭頂の土台に、動かない写しが残る）。
-- **生え際の編み込み・お団子があるキャラ**: 今の手順（髪を重ねる層で作る）で、これらを別に動かすやり方は、**まだ確かめていない**。「揺れ物」の章の「揺らさない髪」は、前の作り方（09 を描かせる）での手順。まず、層の 1 つ（`hair.front.layers`）として作り、動かして見て不自然なら、止まる所 2 でユーザーに伝える。
-- 絵柄を書く: 線の太さ（太い線の絵柄は neck_grow を大きくする）、塗り（影の少ないセル塗りは head_tone を 0 にする）、服の色（白〜クリーム色の服は tone_rg_min が要る）。
-- 色の条件は、段階 4 で実測して置き直す（作ったキャラは、どれも薄い肌。瞳は紫系・琥珀色・青緑、髪はピンク・薄紫・ターコイズ・黒・紫）。ここでは、見て分かる違い（瞳の色、瞳に太い黒のふちがあるか、目が縦に大きいか、服が白いか）を書いておく。
+- Tuliskan ciri-ciri tokoh: gaya rambut (poni, rambut samping, rambut belakang, rambut diikat, ahoge, hiasan rambut), warna mata, warna kulit, pakaian, aksesoris, tanda wajah (tahi lalat, dll), ada tidaknya kacamata.
+- **Tentukan gaya ekspresi wajah** (`"style"` dari `char.json`. "Gaya ekspresi wajah" dari " Cara menulis Tanpa Batas"): `cute` (imut/genit. Kalau tidak ditulis, ini dia. `usagi`) atau `cool` (keren/kekanak-kanakan/keren. `kuro`). Jika tidak tertulis dalam instruksi, tanyakan kepada pengguna dan putuskan. Petunjuk pada lembar mulut, 12 ekspresi wajah, kamera mulut, alis, gerakan, dan demonstrasi perubahan otomatis semuanya berubah sekaligus.
+- Tentukan daftar gambar yang akan digambar ("Nomor Gambar"). Rambut didasarkan pada 03/03b (rambut depan) dan 04 (rambut belakang), dan bila ada rambut diikat (05), topi (12), atau hiasan rambut (13), dijumlahkan.
+- **Karakter dengan ahoge (rambut yang berdiri di atas kepala)**: Jangan sertakan ahoge pada lapisan rambut. **Buat gambar terpisah dan jadikan benda goyang (`type: "sprout"`)** ("Ahoge" di bab " benda goyang". Dikonfirmasi dengan `chiwa`). Tulis "Jangan menggambar rambut bodoh" di ` note` pada lapisan atas (jika Anda menggambarnya, salinan stasioner akan tetap berada di dasar bagian atas kepala).
+- **Karakter dengan kepang/sanggul garis rambut**: **Saya belum mengonfirmasi** cara memindahkannya secara terpisah menggunakan prosedur saat ini (membuat rambut berlapis-lapis). "Rambut yang tidak bergetar" pada bab " Item Gemetar" sama dengan cara sebelumnya (draw 09). Pertama, buatlah sebagai salah satu lapisan (`hair.front.layers`), dan jika terlihat tidak wajar saat Anda memindahkannya, beri tahu pengguna di titik perhentian 2.
+- Gambarlah: Ketebalan garis (leher_tumbuh besar untuk gambar garis tebal), isi (atur head_tone ke 0 untuk pengisian sel dengan sedikit bayangan), warna pakaian (tone_rg_min diperlukan untuk pakaian berwarna putih hingga krem).
+- Kondisi warna diukur dan diganti pada langkah 4 (semua karakter yang dibuat memiliki kulit pucat. Mata berwarna ungu, kuning, dan biru-hijau; rambut berwarna merah muda, ungu muda, pirus, hitam, dan ungu). Di sini tuliskan perbedaan-perbedaan yang terlihat (warna mata, apakah terdapat tepi hitam tebal pada mata, apakah mata besar secara vertikal, apakah pakaian berwarna putih).
 
-準備:
+Persiapan:
 
-- partsgen/chars/_template を partsgen/chars/<キャラ名> として写す（char.json のひな形）。prompts/ は、ひな形には無いので、`chars/<キャラ名>/prompts/` を作って書く。自分で書くのは、番号 00・01・03・03b・04・11（あるキャラは 05・12・13。全身のキャラは 00f）と hair_key.txt。chars/usagi/prompts・chars/akuma/prompts の同じ名前の物を手本に、このキャラの髪型・服・飾りの言葉で書く（手本の髪型・房の数・飾りを、そのまま写さない）。21〜36 と 61〜68 は、共通の指示文が自動で使われるので、書かなくてよい。
-  - **00（元の絵 1 枚 → 正面の基準画像）の手本は、`chars/_template/prompt_example_00.txt`（もとの Keshin2D の `kurage02` の物）。** 小物が小さい全身の絵なら、小物を拡大した見本（`items.png`）も渡す `chars/usagi/prompts/prompt_00.txt` を手本にする（`char.json` の `job_inputs`）。
-  - 決まった番号の絵に渡す絵を足す・替えるのは、`char.json` の `"job_inputs": {"00": {"src": "src", "front": "front"}}`（指示文の中での名前: 作業フォルダの絵の名前）。ふつうは使わない（`kurage02` は、先に決めてあった正面の絵を基準にするために使った）。
-  - hair_key.txt は、保存する名前を `{OUT}.png` と書く（`HD` が、`key_1`・`key_2` に置き換える）。
-- `PY todo <キャラ名>` が、このキャラ用に置き直す項目の残りを出す（一覧は `partsgen/tools/build/todo.json`。`hair.back` の範囲は段階 2、目の箱・種の点・色の条件は段階 4、キーの形のシートの範囲は段階 5c、hair のほかの項目は段階 5b、目のキーの位置と `view` は段階 6）。唇に色があるキャラは lip を足す。道具が見て分からない項目は、置き直したら `PY todo <キャラ名> done <番号>` で印を付ける。
-- **ひな形は、今の作り方（キーの形・広い向きの上限）の値になっている**: `tune` の向きの上限（左右 30・上 16・下 28・かしげ 25）と、広い上限で要る項目（`lash`・`browBounce`・`faceFit`・`mouthFit`・`eyeFit`・`headTilt`・`faceDown`）、`lashOver` 0、`lidShadow`、眉を髪の上に透かす `params.browShow`、キーの形のシートの `extras.jobs`（61〜68。範囲は段階 5c で置き直す）。意味は「キャラごとに置き直す値」の 2 つ目の表。
-- pad_top（頭頂より上の余白）は、帽子・アホ毛・大きな髪飾りなど、頭頂より上へ大きく出る物があれば残す（無いと、上が切れる）。view（最初の表示の中心と大きさ）は、段階 6 の正面の絵を見て、いちばん上の物まで入るように直す。
-- talkDemo（「口パクデモ」のせりふ）を、このキャラの名前に直す。
-- 残してよい項目（`kurage` で、動かしながら決めた値。新しいキャラの出発点にする）: tune のうち 髪の揺れ・鼻と口の立体感・振り向きの髪の流れ・髪の房ごとのばらつき・表情の切り替わりのはずみ・まゆ・下まぶたの連動・体の動き、params、eyeTune（瞳の動きの強さ）。mouthShapes（母音ごとの口の開き・幅。口パクで、口のキーを混ぜる量に使う）。
-- **向きの上限（左右 30・上 16・下 28・かしげ 25）は、`kurage02` で、9 方向の顔を見ながら決めた値**（`kurage` で、崩れない範囲として決めたのは 左右 14・上 5・下 4・かしげ 20）。止まる所 2 で、9 方向ボタンで見てもらい、好みの値に置き換える。
-- 実行は、リポジトリのいちばん上のフォルダで `./.venv/Scripts/python.exe -I partsgen/tools/pipeline.py <段階> <キャラ名>`（以下 PY）。`PY status <キャラ名>` で、作業フォルダの場所と、そろっている絵が出る。
-- 元の絵を、作業フォルダへ src.png として写す。
-- 拡大に使う Real-ESRGAN が見つからないと言われたら、`PY install-upscaler` で取ってくる（配布元の GitHub から約 50MB を取ってくることを、ユーザーに一言伝えてから）。取ってこられないときは、partsgen/UPSCALER.md の手順をユーザーに伝えて止まる。
+- Salin partsgen/chars/_template sebagai partsgen/chars/<nama karakter> (template char.json). prompts/ tidak disertakan dalam template, jadi buat dan tulis `chars/<nama karakter>/prompts/`. Saya menulis angka 00, 01, 03, 03b, 04, 11 (05, 12, 13 untuk satu karakter, 00f untuk semua karakter) dan hair_key.txt. Menggunakan chars/usagi/prompts dan chars/akuma/prompts sebagai model dengan nama yang sama, tuliskan gaya rambut, pakaian, dan dekorasi karakter dengan kata-kata (jangan meniru gaya rambut model, jumlah jumbai, dan dekorasi). 21-36 dan 61-68 tidak perlu ditulis karena instruksi umum akan digunakan secara otomatis.
+- Model untuk **00 (1 gambar asli → gambar referensi depan) adalah `chars/_template/prompt_example_00.txt` (aslinya dari `kurage02` Keshin2D). **Jika gambar seluruh badan dengan aksesoris kecil, berikan juga contoh aksesoris yang diperbesar (`items.png`). Gunakan `chars/usagi/prompts/prompt_00.txt` sebagai model (`job_inputs` dari `char.json`).
+- Menambah atau mengganti gambar ke gambar dengan nomor tetap adalah `"job_inputs": {"00": {"src": "src", "front": "front"}}` dari `char.json` (nama dalam instruksi: nama gambar di folder kerja). Saya biasanya tidak menggunakannya (saya menggunakan `kurage02` untuk menggunakan gambar depan yang saya putuskan sebelumnya sebagai referensi).
+- Untuk hair_key.txt, tulis nama simpan sebagai `{OUT}.png` (`HD` menggantikan `key_1` dan `key_2`).
+- `PY todo <nama karakter>` menampilkan sisa item yang akan diganti untuk karakter ini (daftarnya adalah `partsgen/tools/build/todo.json`. Kisaran `hair.back` adalah tahap 2, kondisi kotak mata/titik benih/warna adalah tahap 4, kisaran lembar bentuk kunci adalah tahap 5c, item selain rambut adalah tahap 5b, posisi kunci mata dan `view` adalah tahap 6). Untuk karakter dengan bibir berwarna, tambahkan bibir. Untuk item yang tidak dapat dipahami dengan melihat alatnya, tandai dengan `PY todo <nama karakter> done <nomor>` setelah menggantinya.
+- **Templat memiliki nilai metode saat ini (bentuk kunci, batas atas arah lebar)**: Batas atas arah `tune` (kiri dan kanan 30, 16 atas, 28 bawah, penutup) 25), item yang diperlukan dengan batas atas lebar (`lash`, `browBounce`, `faceFit`, `mouthFit`, `eyeFit`, `headTilt`, `faceDown`), `lashOver` 0, `lidShadow`, alis terlihat di atas rambut `params.browShow`, lembaran berbentuk kunci `extras.jobs` (61-68; kisaran diganti pada tahap 5c). Artinya adalah "nilai yang akan diganti untuk setiap karakter" pada tabel kedua.
+- Pad_top (ruang di atas ubun-ubun kepala) sebaiknya dibiarkan jika ada sesuatu yang menonjol di atas ubun-ubun, seperti topi, ahoge, atau hiasan rambut berukuran besar (jika tidak, bagian atasnya akan terpotong). Untuk tampilan (bagian tengah dan ukuran tampilan awal), lihat gambar di depan Anda pada langkah 6 dan sesuaikan hingga pas ke atas.
+- Ubah talkDemo (baris dari "Lip Sync Demo") menjadi nama karakter ini.
+- Item yang dapat dibiarkan (nilai ditentukan saat bergerak dengan `kurage`. Digunakan sebagai titik awal untuk karakter baru): Di antara nada: ayunan rambut, efek tiga dimensi hidung dan mulut, aliran rambut saat berputar, variasi setiap helai rambut, momentum perubahan ekspresi wajah, keterkaitan alis dan kelopak mata bawah, gerakan tubuh, params, eyeTune (kekuatan gerakan mata). MouthShapes (bukaan/lebar mulut untuk setiap vokal. Digunakan untuk jumlah kunci mulut yang tercampur dalam sinkronisasi bibir).
+- **Batas atas orientasi (30 kiri dan kanan, 16 atas, 28 bawah, 25 tegak) ditentukan oleh `kurage02` sambil melihat wajah ke 9 arah.** (Pada `kurage`, rentang yang tidak akan runtuh ditentukan menjadi 14 kiri dan kanan, 5 atas, 4 bawah, dan hingga 20). Di titik titik henti 2, gunakan tombol 9 arah untuk melihatnya dan ganti dengan nilai favorit Anda.
+- Jalankan `./.venv/Scripts/python.exe -I partsgen/tools/pipeline.py <tahap> <nama karakter>` (selanjutnya disebut PY) di folder teratas repositori. `PY status <nama karakter>` menunjukkan lokasi folder kerja dan gambar yang disertakan.
+- Salin gambar asli ke folder kerja Anda sebagai src.png.
+- Jika Anda diberitahu bahwa Anda tidak dapat menemukan Real-ESRGAN untuk digunakan untuk ekspansi, gunakan `PY install-upscaler` untuk mengambilnya (setelah memberi tahu pengguna bahwa Anda akan mengambil sekitar 50MB dari GitHub, sumber distribusi). Jika tidak dapat diambil, ia akan memberi tahu pengguna langkah-langkah untuk partsgen/UPSCALER.md dan berhenti.
 
-### 段階 1: 基準画像 2 枚（`PY draw <キャラ名> 00`、続けて `01`）
+### Tahap 1: 2 gambar referensi (`PY draw <nama karakter> 00`, diikuti oleh `01`)
 
-- **全身のキャラは、先に、全身の基準画像（00f_full）を描かせる**（`PY draw <キャラ名> 00f`。指示文の手本は `chars/_template/prompt_example_00f.txt`。元の絵の最小限の手直しとして描かせる: 頭身・ポーズ・服のしわと陰影・線の密度は元の絵のまま、顔を正面・垂直に起こす・顔と首の前の手や小物をどける・脚の交差を軽く離す、だけを直す）。頭から足の先まで、元の絵の頭身のまま。**元の絵が 2:3 でない（1:2 などの縦長）ときは、道具が、元の絵を縮めずに 2:3 のキャンバスのまん中に置いた見本（`_src_full.png`）を、`src.png` として渡す**（1:2 の絵をそのまま渡すと、2:3 に収めようとして、頭身が変わる。やめるなら `char.json` に `"full_pad": false`）。描けたら `PY fidelity <キャラ名> full`（`_check/fidelity_full.png`）で、元の絵と 00f を同じ座標で重ね、頭・えり・すそ・ひざ・足の先の高さと、頭身を見比べる（`char.json` に `src_head_y`・`full_head_y` = [髪のてっぺん, あご先] を書くと、頭 1 つごとの線と頭身の数が出る）。元の絵に脚が無ければ、ここで脚のデザインも決める。00f があると、`PY draw <キャラ名> 00` は、00f を `full.png` として一緒に渡す（指示文は、`prompt_example_00.txt` の「full.png」の段落を足す: 00f の頭〜太ももを、比率を変えずに大きく清書）。顔の描写は細かいほうがよいので、00 は、顔を大きく描いたまま（00 に全身を入れると、顔が今の約 7 割になり、目・口・眉の見本が粗くなる）。`PY upscale` のあと、`PY fullfit <キャラ名>` で、00f と 00 の重ね合わせ（倍率と位置。`_full_fit.json`）を求め、`_check/full_fit.png`（右の、交互に重ねた絵）で、顔・肩・すそが、ます目の境でつながっているかを見る。ずれていたら、00 を、00f の清書として描き直す（頭身が変わっている）。脚・しっぽなど 00 の外の物は、`extras.jobs` の `ref` を `"from": "00f_full"`（範囲は 00f の 3 倍の絵の座標）にすると、`PY place` が、この重ね合わせで 00 の座標へ写して置く（手で置く `place` も、00f の 3 倍の絵の座標で書く。確認の絵 `_check/p_<番号>.png` の左は、00 の外を 00f で埋めた絵。倍率を推測しない。`akuma` は 00f が無く、00 の頭が元の絵より小さくなって、脚を 2 案描かせて選んだ）。胸から上だけのキャラ（`usagi` のように、元の絵に脚が無く、全身にもしない）は、00f を描かない（今までどおり）。
-- 00_base: 顔は正面・腰から上・縦長 2:3（1024×1536）・透過背景。顔の中心を左右中央に。ポーズ・服のしわと陰影は、00f（無ければ元の絵）のまま（腕を下ろすのは、腕を別に揺らすキャラだけ）。元の絵の絵柄と特徴を保つ。
-- 01_base_nohair: 00_base から髪と頭の飾りを取り除く。隠れていた額・耳・眉・肩を描き足す。顔・体の位置は 00_base と同じ。
-- 確認: 元の絵と同じキャラに見えるか（拡大して顔を見比べる）。正面か。01 と 00 の顔・体の位置ずれ（`./.venv/Scripts/python.exe -I partsgen/tools/align.py <00_base.png> <01_base_nohair.png> <x0 y0 x1 y1>…`。範囲は、顔・体など、両方の絵に同じ物が写っている所。0.5 画素以内。**前髪が目にかかるキャラは、目の箱では測れない**（00 の方に髪が写り、応答が 0.7 前後・ずれが 1 画素を超えて出る）。髪のかからない所（鼻・口・あごのまん中の帯、体、えり）で測り、目は、00 と 01 を並べた絵で見る）。
-- **元の絵との見比べ（`PY fidelity <キャラ名>`）**: 先に、`char.json` に、頭の範囲を 2 つ書く。`src_face_box`（元の絵 `src.png` の画素）と、`base_face_box`（`00_base.png` = 1024×1536 の画素）。どちらも、髪・髪飾り・アホ毛まで入る `[x0, y0, x1, y1]` で、縦横の比をそろえる（同じ大きさで並び、下の段に、目・鼻・口の拡大が出る）。座標は、`grid.py` で目盛りを付けた絵（例: `grid.py src.png _check/g_src.png 0 0 <幅> <高さ> 1 100`）から読む。元の絵が設定画（全身や後ろ姿が並んだ絵）のときは、`src_face_box` に、顔アップの頭を書く。**書かないと、元の絵は全体のまま（拡大も出ない）で、`00_base` は、ひな形に入っている手本のキャラの位置（`build.seed_head`・`hair.head_r`）で切り出され、頭の上や横が切れる**（道具が、その旨を出す）。そのうえで `_check/fidelity.png` を見て、道具が出す 10 項目（鼻、髪の色、前髪の形、横髪・後ろ髪の長さと外形、瞳、まつげ・二重・眉、輪郭と目鼻口の位置、肌と印、髪飾り、服）を、1 つずつ「同じ／違う: どう違うか」で書く。違う所は、指示文を直して描き直す。
-- 髪・肌・服の色を `probe.py` で測り、元の絵の同じ所と比べる（ここでずれていると、あとの全部がずれる）。
-- **元の絵の小物が小さいとき（小物を拡大した見本を渡す）・基準画像を直すとき（止まる所 1 で直しを言われた）**: `workflow/01_base.md` の「基準画像の小物と、直し方」。
+- **Untuk karakter seluruh badan, gambar terlebih dahulu gambar referensi (00f_full)** (`PY draw <nama karakter> 00f`. Contoh instruksinya adalah `chars/_template/prompt_example_00f.txt`. Mintalah anak menggambar gambar aslinya dengan penyesuaian minimal: kepala, pose, kerutan dan bayangan pakaian, serta kerapatan garis tetap sama dengan gambar aslinya; koreksinya hanya dengan mengangkat wajah ke depan dan vertikal, menggerakkan tangan dan benda-benda kecil di depan wajah dan leher, serta memisahkan sedikit persilangan kaki). Dari ujung kepala sampai ujung kaki, kepala dan badannya tetap seperti pada lukisan aslinya. **Jika lukisan aslinya bukan 2:3 (potret, misalnya 1:2), alat akan menampilkan contoh yang ditempatkan di tengah kanvas 2:3 tanpa mengecilkan lukisan aslinya (`_src_full.png`)dari, `src.png` Berikan sebagai ** (Jika Anda meneruskan gambar 1:2 apa adanya, kepala dan badan akan berubah agar sesuai menjadi 2:3. Jika Anda ingin berhenti `char.json` ke `"full_pad": false`). Jika Anda bisa menggambar `PY fidelity <nama karakter> full`(`_check/fidelity_full.png`), letakkan gambar asli dan 00f pada koordinat yang sama, dan bandingkan tinggi kepala, kerah, ujung, lutut, dan jari kaki, serta kepala dan badan (`char.json` ke `src_head_y`·`full_head_y` Jika ditulis = [rambut bagian atas, ujung dagu], maka akan diperoleh garis tiap kepala beserta jumlah kepala dan badannya). Jika gambar aslinya tidak memiliki kaki, Anda juga dapat menentukan desain kakinya di sini. Dengan 00f, `PY draw <nama karakter> 00` adalah 00f `full.png`(Petunjuknya adalah `prompt_example_00.txt` Tambahkan paragraf "full.png": kepala 00f hingga paha, diperbesar tanpa mengubah proporsi). Semakin detail wajah, semakin baik, jadi 00 akan membuat wajah digambar menjadi besar (jika Anda menyertakan seluruh tubuh dalam 00, ukuran wajah akan menjadi sekitar 70% dari ukurannya saat ini, dan sampel mata, mulut, dan alis akan menjadi lebih kasar). `PY upscale` Setelah, `PY fullfit <nama karakter>` Jadi superposisi 00f dan 00 (perbesaran dan posisi). `_full_fit.json`), `_check/full_fit.png`(Lihat gambar bergantian di sebelah kanan) untuk melihat apakah muka, bahu, dan ujungnya terhubung pada batas persegi. Jika tidak aktif, gambar ulang 00 sebagai salinan bersih 00f (kepala dan badan telah berubah). Item di luar 00, seperti kaki dan ekor, adalah `extras.jobs` dari `ref` dari `"from": "00f_full"`(Rentangnya 3 kali koordinat gambar 00f), lalu `PY place` Namun dengan superposisi ini, salin ke koordinat 00 (letakkan dengan tangan)`place` Tulis juga koordinat gambar tiga kali lebih besar dari 00f. gambar konfirmasi `_check/p_<nomor>.png` Sebelah kiri adalah gambar yang bagian luarnya 00 diisi dengan 00f. Jangan menebak pembesarannya. `akuma`(00f hilang, kepala 00 lebih kecil dari gambar aslinya, dan saya harus menggambar dua versi kaki dan memilihnya). Karakter yang hanya dari dada ke atas (`usagi` Misalnya, jika gambar asli tidak memiliki kaki dan tidak ada seluruh badan, maka 00f tidak akan digambar (seperti sebelumnya).
+- 00_base: Wajah depan, dari pinggang ke atas, potret 2:3 (1024 x 1536), latar belakang transparan. Pusatkan wajah dari kiri ke kanan. Kerutan dan bayangan pada pose dan pakaian tetap 00f (gambar asli jika tidak) (karakter yang menurunkan lengannya hanya karakter yang mengayunkan lengannya secara terpisah). Mempertahankan pola dan ciri lukisan aslinya.
+- 01_base_nohair: Menghapus rambut dan hiasan kepala dari 00_base. Tambahkan dahi, telinga, alis, dan bahu yang tersembunyi. Posisi wajah/badan sama dengan 00_base.
+- Cek : Apakah karakternya sama dengan gambar aslinya (memperbesar dan membandingkan wajah)? Apakah itu bagian depan? Ketidakselarasan wajah dan badan 01 dan 00 (`./.venv/Scripts/python.exe -I partsgen/tools/align.py <00_base.png> <01_base_nohair.png> <x0 y0 x1 y1>…`. Kisaran adalah di mana hal yang sama tercermin dalam kedua gambar, misalnya wajah dan badan. Dalam 0,5 piksel. **Karakter yang poninya menutupi mata tidak dapat diukur dengan kotak mata** (Rambut dipantulkan ke arah 00, dan responsnya sekitar 0,7 dan deviasinya 1. (melebihi piksel). Ukur di area yang tidak ditutupi rambut (hidung, mulut, garis tengah dagu, badan, kerah). Untuk mata, lihat gambar dengan angka 00 dan 01 berjajar).
+- **Perbandingan dengan gambar asli (`PY fidelity <nama karakter>`)**: Pertama, tulis dua rentang kepala di `char.json`. `src_face_box` (piksel gambar asli `src.png`) dan `base_face_box` (piksel `00_base.png` = 1024×1536). Keduanya adalah `[x0, y0, x1, y1]`, yang meliputi rambut, hiasan rambut, dan ahoge, serta rasio aspeknya sama (berjajar dalam ukuran yang sama, dan mata, hidung, dan mulut diperbesar di baris bawah). Koordinat dibaca dari gambar yang bertanda `grid.py` (misalnya `grid.py src.png _check/g_src.png 0 0 <lebar> <tinggi> 1 100`). Jika gambar aslinya adalah gambar setting (gambar seluruh badan atau punggung), tulislah kepala dengan wajah close-up di `src_face_box`. **Jika Anda tidak menulis, gambar asli akan tetap utuh (dan tidak akan diperbesar), dan `00_base` akan terpotong pada posisi karakter model yang disertakan dalam templat (`build.seed_head`/`hair.head_r`), dan bagian atas dan samping kepala akan terpotong** (alat akan menunjukkan ini). Kemudian, lihat `_check/fidelity.png` dan tuliskan 10 item (hidung, warna rambut, bentuk poni, panjang dan garis rambut samping/belakang, mata, bulu mata/ganda/alis, garis dan posisi mata, hidung dan mulut, kulit dan tanda, hiasan rambut, dan pakaian) satu per satu menggunakan "Sama/Berbeda: Apa perbedaannya?" Jika ada perbedaan, perbaiki petunjuknya dan gambar ulang.
+- Ukur warna rambut, kulit, dan pakaian dengan `probe.py` dan bandingkan dengan bagian yang sama pada gambar aslinya (jika di sini tidak ada, yang lainnya juga akan hilang).
+- **Jika aksesori pada gambar asli berukuran kecil (berikan contoh aksesori yang diperbesar)/Saat memasang gambar referensi (Anda diminta untuk memperbaikinya di stop 1)**: `workflow/01_base.md` "Aksesori pada gambar referensi dan cara memperbaikinya".
 
-**【止まる所 1】** `fidelity.png`（元の絵と `00_base`）と `01_base_nohair`（全身のキャラは、`00f_full`・`_check/fidelity_full.png`（頭身）・`_check/full_fit.png` も）を見せて、キャラが合っているかをユーザーに確かめる。項目ごとの見比べの結果も添える。ここが違うと全部やり直しになる。**次を、3 つの選びとして聞く**: ① このまま進める ② この絵をもとに、一部だけ直す（小物・細かい所） ③ 元の絵から直す（頭身・ポーズ・絵の密度を、元の絵に寄せて描き直す。`--from-src`）。直し方は `workflow/01_base.md` の「基準画像を直すとき」。
+**[Tempat Pemberhentian 1]** Tampilkan `fidelity.png` (gambar asli dan `00_base`) dan `01_base_nohair` (untuk karakter seluruh tubuh, `00f_full`, `_check/fidelity_full.png` (kepala dan badan), dan `_check/full_fit.png`) dan tanyakan kepada pengguna apakah karakter tersebut cocok. Hasil perbandingan masing-masing item juga terlampir. Jika ini salah, semuanya harus diulang. **Dengarkan tiga pilihan berikut**: ① Lanjutkan apa adanya ② Perbaiki hanya beberapa bagian berdasarkan gambar ini (bagian kecil/detail) ③ Perbaiki dari gambar aslinya (Gambar ulang dengan mendekatkan kepala, badan, pose, dan kepadatan gambar ke gambar aslinya. `--from-src`). Cara memperbaikinya adalah "Saat memperbaiki gambar referensi" di `workflow/01_base.md`.
 
-### 段階 2: 髪・体の絵と、髪のキービジュアル
+### Tahap 2: Gambar rambut/tubuh dan visual utama rambut
 
-最初に、00・01 を拡大する（`PY upscale <キャラ名>`。約 20 秒）。`HD key` は、3 倍の絵（`00_base_3x.png`）から見本を切り出すので、拡大の前には動かない。
-続けて、`char.json` の `hair.back` の `box` を、このキャラの値に置く: `00_base_3x.png` で、頭のまわりの全体（後ろ髪の全体と、帽子・髪飾り）が入り、余白が 1 割ほどの、横 3:縦 2 の範囲（`grid.py` で見て決める。3 倍の絵の広い範囲は、倍率を小数にして 1 枚で見る。例: `grid.py "$W/00_base_3x.png" "$W/_check/g_head.png" 0 0 3072 2400 0.4 200`。ひな形には `kurage02` の値が入っている。`hair` のほかの項目は、段階 5b で置く）。**髪が、絵の幅いっぱい・絵の上の端まであるキャラ（大きく広がる髪、高いアホ毛）は、余白を 1 割取ると、範囲が絵からはみ出す。はみ出してよい**（`box` に、負の値や、絵の幅より大きい値を書く。外は、見本の背景色で埋まる。例: 3072×4608 の絵で `[-242, -100, 3313, 2270]`）。`prompts/hair_key.txt` も書く（「髪」の章）。**髪が白・白銀・ごく薄い色のキャラは、`char.json` の `hair` に `"ref_bg": [R, G, B]` を書く**（キービジュアルとデザインに渡す、完成絵の見本の背景色。書かなければ白。白い背景では、白い髪の毛先・はねた毛が、背景に溶けて読み取れない。キャラの絵に無い色で、髪より暗く、服より明るい色にする。例: 白銀の髪・紺の服・水色の差し色のキャラで、くすんだ緑 `[157, 184, 160]`。`hair_key.txt` の「背景は白」も、その色に書き換える）。
+Pertama, perbesar 00·01 (`PY upscale <nama karakter>`. Sekitar 20 detik). `HD key` memotong sampel dari gambar 3x (`00_base_3x.png`), sehingga tidak berpindah sebelum diperbesar.
+Melanjutkan, `char.json` dari `hair.back` dari `box` dengan nilai karakter ini: `00_base_3x.png` Seluruh area sekitar kepala (seluruh bagian belakang rambut, topi, dan hiasan rambut) disertakan, dan marginnya sekitar 10%, dengan luas 3 lebar: 2 tinggi (`grid.py` Lihatlah dan putuskan. Untuk melihat gambar 3x dalam area luas, gunakan perbesaran desimal dan lihat dalam satu gambar. contoh: `grid.py "$W/00_base_3x.png" "$W/_check/g_head.png" 0 0 3072 2400 0.4 200`. Di alat tulis `kurage02` mengandung nilai `hair` item lainnya ditempatkan di langkah 5b). **Untuk karakter yang rambutnya membentang sepanjang lebar gambar atau mencapai tepi atas gambar (rambut menyebar besar, rambut tumpul tinggi), jika Anda mengambil 10% margin, area tersebut akan melampaui gambar. Ini mungkin menonjol** (`box` Tuliskan nilai negatif atau nilai yang lebih besar dari lebar gambar. Area luar diisi dengan sampel warna latar belakang. Contoh: Dengan gambar 3072×4608 `[-242, -100, 3313, 2270]`). `prompts/hair_key.txt` Saya juga menulis (bab tentang “Rambut”). **Karakter dengan rambut berwarna putih, perak, atau sangat terang `char.json` dari `hair` ke `"ref_bg": [R, G, B]`** (Warna background dari contoh gambar yang sudah selesai untuk diberikan pada key visual dan desain. Jika tidak ditulis maka akan berwarna putih. Pada background putih, ujung rambut yang berwarna putih dan rambut yang beterbangan akan menyatu dengan background dan tidak terbaca. Gunakan warna yang tidak ada pada gambar karakter, lebih gelap dari rambut dan lebih terang dari pakaian. Contoh: Untuk karakter dengan rambut perak, pakaian biru tua, dan warna aksen biru muda, warnanya akan menjadi hijau kusam. `[157, 184, 160]`. `hair_key.txt"`Latar belakang berwarna putih" juga akan ditulis ulang menjadi warna tersebut).
 
-そのあと、同時に走らせる（どれも 00 と 01 だけを使う）:
+Kemudian jalankan secara bersamaan (semuanya hanya menggunakan 00 dan 01):
 
-1. `PY draw <キャラ名> 03 04 11`（と、あれば `05 12 13`）
-2. `HD key`（髪のキービジュアル 2 案。「髪」の章。1 枚 3〜5 分）
-3. 03 が描けたら `03b`（03b は 03 を渡すので、順に）。**09・10 は描かせない。**
-   - **11（首から下）の指示文の「あごの下の影」は、絵柄に合わせて書く。** 手本（`kurage02`）は「上へ行くほど薄くして、なめらかにつなげる」。影を、境目のはっきりした 1 色で塗る絵柄（セル塗り）で、そのまま使うと、首の影が、ぼかした薄い影に描き替わる（`chiwa`: 基準画像は、濃い肌色の V 字の影。描かせた絵は、丸いぼかし）。「`nohair.png` と同じ、濃い肌色 1 色の、境目のはっきりした影のまま。描き足した首の上側も、同じ影の色 1 色で塗る。ぼかさない」と書く。**影の下の端の位置も、書く**（「影の下の端（浅い V 字の境目）は、`nohair.png` とぴったり同じ高さ・同じ形。影を、下へ広げない。影の色も、`nohair.png` と同じ」）。「1 色のまま・ぼかさない」とだけ書いたら、描き足した首の上側と一緒に、影そのものが、下へ 1 倍の絵で約 18 画素 広がり、色もオレンジへ寄った（`kurochiwa`。位置ずれの確かめ `align.py` は、体・えりで 0.2 画素以内で、気づけない）。描けたら、顔のまん中の列で、影から明るい肌へ変わる行を、01 と 11 の 3 倍の絵で測って比べる。
-4. 待つ間に、段階 4 の拡大図と色の実測を進める。
+1. `PY draw <nama karakter> 03 04 11` (dan `05 12 13` jika tersedia)
+2. `HD key` (2 ide untuk visual kunci rambut. Bab “Rambut”. Masing-masing 3-5 menit)
+3. Jika bisa draw 03 maka `03b` (03b akan lolos 03, jadi sesuai urutannya). **09/10 tidak dapat diundi. **
+- **Tuliskan “bayangan di bawah dagu” pada teks instruksi 11 (dari leher ke bawah) sesuai pola. ** Model (`kurage02`) "membuatnya lebih tipis saat Anda naik dan menghubungkannya dengan lancar." Ini adalah pola di mana bayangan dilukis dalam satu warna dengan batas yang jelas (lukisan sel), dan jika digunakan apa adanya, bayangan di leher akan diganti dengan bayangan tipis dan buram (`chiwa`: Gambar referensi adalah bayangan berbentuk V dengan warna kulit gelap. Gambar yang digambar berbentuk bulat buram). "Sama seperti ` nohair.png `, pertahankan bayangan dengan satu warna kulit gelap dan batas yang jelas. Bagian atas leher yang ditambahkan juga harus dicat dengan warna bayangan yang sama. Jangan buram." **Tuliskan posisi tepi bawah bayangan** (" Tepi bawah bayangan (batas berbentuk V dangkal) sama tinggi dan bentuknya dengan `nohair.png`. Bayangan tidak memanjang ke bawah. Warna bayangan juga sama dengan `nohair.png`.") Ketika saya baru saja menulis "Biarkan dalam satu warna dan jangan diburamkan," bayangan itu sendiri menyebar ke bawah sekitar 18 piksel pada pembesaran 1x, bersamaan dengan penambahan bagian atas leher, dan warnanya bergeser ke arah oranye (` kurochiwa `. Memeriksa deviasi posisi ` align.py` berada dalam jarak 0,2 piksel pada badan dan kerah, jadi Anda tidak dapat menyadarinya). Setelah Anda menggambarnya, ukur dan bandingkan baris di tengah wajah tempat perubahan kulit dari bayangan menjadi kulit cerah menggunakan 01 dan 11 kali ukuran gambar.
+4. Sambil menunggu, lanjutkan ke langkah 4 yaitu memperbesar dan mengukur warna.
 
-1 枚ごとの確認:
-- `draw` が出す「不透明・半透明の割合と範囲」と、`_check/` の緑の背景の絵。位置ずれ（`align.py <基準の絵> <描かせた絵> <x0 y0 x1 y1>…`。体・顔の箱で 0.5 画素以内）。**髪飾り（13）・帽子（12）だけの絵は、`draw` が出す「範囲」を、基準画像の同じ物の範囲と見比べる**（小さな飾りは `align.py` では測れず、位置がずれて描かれやすい。ずれていたら、`ornament_shift`・`hat_shift`。「キャラごとに置き直す値」の表）。
-- 拡大して見る: 指定したものだけか。房が途中で切れていないか。描き足した所が、見えている所と同じ密度か。絵柄が同じか。
-- 髪は、髪なしの絵に重ねて頭に合っているか。前の髪と後ろ髪を重ねて、00_base の髪型に見えるか。
+Periksa setiap bagian:
+- "Rasio dan jangkauan buram/transparan" `draw` dan gambar latar belakang hijau `_check/`. Deviasi posisi (`align.py <gambar acuan> <gambar yang digambar> <x0 y0 x1 y1>…`. Dalam 0,5 piksel di kotak badan/wajah). **Untuk gambar hiasan rambut saja (13) dan topi (12), bandingkan "rentang" yang dihasilkan oleh `draw` dengan kisaran objek yang sama pada gambar standar ** (Ornamen kecil tidak dapat diukur dengan `align.py` dan cenderung ditarik keluar dari posisinya. Jika keluar dari posisinya, `ornament_shift`/`hat_shift`. Tabel "Nilai penggantian untuk setiap karakter").
+- Perbesar: Hanya yang ditentukan? Apakah rumbainya dipotong di tengah? Apakah luas area yang ditambahkan mempunyai kepadatan yang sama dengan luas area tampak? Apakah gambarnya sama?
+- Apakah rambutnya cocok dengan kepala dengan melapisinya pada gambar tanpa rambut? Apakah terlihat seperti gaya rambut 00_base dengan melapisi rambut depan dan belakang?
 
-**【止まる所 1b】** `PY fidelity <キャラ名> key` で、元の絵・`00_base`・キービジュアルの 2 案を並べた絵を作り、ユーザーに見せて選んでもらう。**元の絵と変わった所（前髪の毛先の形、長さ、房の数）を、言葉でも伝える。** 選ばれた絵（`hair/src/key_1.png` か `key_2.png`）を、`hair/src/key.png` という名前で写して置く（使うのは髪だけ）。返事を待つ間に、段階 3〜5c を進める。
+**[Tempat Pemberhentian 1b]** Dengan `PY fidelity <nama karakter> key`, buat gambar yang menyejajarkan gambar asli, `00_base`, dan visual utama, lalu tunjukkan kepada pengguna dan minta mereka memilih. **Sampaikan dengan kata-kata apa yang berubah dari gambar aslinya (bentuk, panjang, jumlah poni). ** Copy dan letakkan gambar yang dipilih (`hair/src/key_1.png` atau `key_2.png`) dengan nama `hair/src/key.png` (yang digunakan hanya bagian rambutnya saja). Sambil menunggu respon, lanjutkan ke langkah 3-5c.
 
-### 段階 3: 3 倍に拡大（`PY upscale`）
+### Tahap 3: Ekspansi 3x (`PY upscale`)
 
-Real-ESRGAN で 4 倍にしてから 3 倍へ縮める（`UPSCALER.md`）。10 枚で約 1 分半。拡大済みの絵（段階 2 の 00・01）は、とばす。
+Kalikan dengan 4 lalu kurangi menjadi 3 dengan Real-ESRGAN (`UPSCALER.md`). Kurang lebih 1 setengah menit untuk 10 lembar. Lewati gambar yang diperbesar (00 dan 01 di tahap 2).
 
-### 段階 4: 顔の位置出し（`PY face`）
+### Tahap 4: Pemosisian wajah (`PY face`)
 
-顔のパーツそのものは段階 5 で清書した絵に替える。ここで要るのは位置と大きさだけなので、ふちのギザつきや切れ端は気にしなくてよい。
+Bagian wajahnya sendiri akan diganti dengan gambar yang sudah dibersihkan pada langkah 5. Yang penting di sini adalah posisi dan ukurannya, jadi Anda tidak perlu khawatir tepinya bergerigi atau tergores.
 
-- 最初に色を実測する: `python -I partsgen/tools/probe.py <作業フォルダ>/01_base_nohair_3x.png 肌=x,y 首の影=x,y 服=x,y 白目=x,y 瞳=x,y まつげ=x,y 眉=x,y`。出た値から、「キャラごとに置き直す値」の表に従って、色の条件を決める。不透明な所の不透明度が 254 なら（1 行目の「不透明な所の中央値」と、点ごとの A。3 倍に拡大した絵は、最大だけが 255 のことがある）、char.json に alpha_full: 250 を入れる。**肌の影（あごの下の首・耳の中）と、白目の明るい所・影の所も測る**（肌の影の B が 130 以下なら `tone_bmin`。白目がクリーム色なら `skin_rg_min`・`eye_open_simple` の `white_smax`、段階 5c の `--white-warm`。下の表）。**血色の薄い白い肌（肌の R が 238 に届かない・影の R が 200 に届かない）なら `skin_rmin`・`tone_rmin`、下まぶたの線が、彩度の低いピンクがかった灰色なら `eye_line_smin`、瞳が灰色（彩度が 0.2 に届かない）なら、瞳の円を拡大図から読んで `iris_circle` に書く**（`hayate`。白い髪・白い肌・灰色の瞳で、どれも要った）。
-- partsgen/tools/grid.py で、目・眉・鼻・口・目尻と輪郭線の交わる所を、座標つきで拡大して見る（`./.venv/Scripts/python.exe -I partsgen/tools/grid.py <絵> <出力.png> <x0> <y0> <x1> <y1> <倍率> <目盛りの間隔>`。例: `… "$W/01_base_nohair_3x.png" "$W/_check/g_eyes.png" 1000 1400 2100 2000 2 50`）。目盛りの数字は、線のすぐ右に書いてある（数字の左の線が、その値）。読み違えないよう、座標は「切り出しの左上 + 画面の画素 ÷ 倍率」で計算する。
-- char.json の eyeL・eyeR（箱と折れ線）、build（種の点、眉・鼻・口の箱）、色の条件を置き直す。箱は、まつげのはね・二重の線・下まつげまで入る大きさにする。折れ線は、顔の輪郭線と耳を外すためのもので、まつげのはねに掛からないようにする（はねの上と下で 1 本ずつ）。
-- 目の開きは、初期値の eye_open_simple（白目の白・瞳の色・瞳の中の濃い線をつないだ形。2026-12 から初期値）で取る（前の方法は、瞳の中の線をまつげと見なし、白目の端まで届かないことがあった）。eye/eye?_dbg.png で、白（と水色）の範囲が、白目と瞳を合わせた目の開きの全体になっていることを見る。
-- 次が取れていることを確かめる（eye/eye?_sheet.png、face/ の各パーツ、face/manifest.json）:
-  - 白目の左右の端と下端（目の枠の大きさと位置になる）
-  - 瞳の円の中心と半径（瞳の大きさと位置になる）
-  - 眉の範囲、耳が左右 2 つ、頭の左右の端・てっぺん・あご先
-  - 口の線（口の位置と幅の基準になる。口の形は、段階 5c のキーの形）
-  - 鼻と唇の色（これは切り抜いたものをそのまま使うので、単体で汚れが無いかも見る）
-  - 首（face/40_neck.png）に、えりや服が入っていないこと。入っていたら、服が肌の条件を通っている（tone_rg_min を、肌と服の R-G の間にする）
+- Ukur terlebih dahulu warnanya : `python -I partsgen/tools/probe.py <folder kerja>/01_base_nohair_3x.png 肌=x,y 首の影=x,y 服=x,y 白目=x,y 瞳=x,y まつげ=x,y 眉=x,y`. Berdasarkan nilai yang diperoleh, tentukan kondisi warna sesuai tabel “Nilai pengganti setiap karakter”. Jika opasitas area buram adalah 254 ("nilai median area buram" pada baris pertama dan A untuk setiap titik. Untuk gambar yang diperbesar 3 kali, hanya maksimum yang boleh 255), masukkan alpha_full: 250 di char.json. **Ukur bayangan kulit (di leher di bawah dagu dan di dalam telinga) serta area terang dan bayangan di bagian putih mata** (`tone_bmin` jika B bayangan kulit 130 atau kurang. Jika bagian putih mata berwarna krem, `white_smax` untuk `skin_rg_min`/`eye_open_simple`, dan `--white-warm` untuk tahap 5c. Tabel di bawah). **Jika kulit Anda putih pucat (skin R tidak mencapai 238/shadow R tidak mencapai 200), gunakan `skin_rmin`/`tone_rmin`. Jika garis kelopak mata bawah berwarna abu-abu merah muda dengan saturasi rendah, gunakan `eye_line_smin`. Jika mata Anda berwarna abu-abu (saturasinya tidak mencapai 0,2), baca lingkaran pupil dari gambar yang diperbesar dan gunakan `iris_circle`. Tulis di ** (`hayate`. Rambut putih, kulit putih, mata abu-abu, saya membutuhkan semuanya).
+- Gunakan partsgen/tools/grid.py untuk memperbesar dan melihat perpotongan mata, alis, hidung, mulut, dan sudut luar mata dengan koordinat (`./.venv/Scripts/python.exe -I partsgen/tools/grid.py <絵> <<output.png>> <x0> <y0> <x1> <y1> <倍率> <目盛りの間隔>`. Contoh: `… "$W/01_base_nohair_3x.png" "$W/_check/g_eyes.png" 1000 1400 2100 2000 2 50`). Angka-angka pada skala ditulis tepat di sebelah kanan garis (garis di sebelah kiri angka adalah nilainya). Untuk menghindari kesalahan pembacaan, hitung koordinatnya sebagai "kiri atas potongan + piksel layar perbesaran".
+- Menyusun ulang eyeL/eyeR (kotak dan polyline), build (titik benih, kotak alis/hidung/mulut), dan kondisi warna char.json. Kotaknya harus cukup besar untuk memuat bulu mata, garis ganda, dan bulu mata bagian bawah. Garis lipatan dimaksudkan untuk menghilangkan kontur wajah dan telinga, dan tidak boleh tumpang tindih dengan bulu mata (satu di atas dan satu lagi di bawah bulu mata).
+- Bukaan mata ditentukan oleh nilai awal eye_open_simple (bentuk yang menghubungkan bagian putih mata, warna mata, dan garis gelap di dalam mata. Nilai default dari 2026-12) (metode sebelumnya memperlakukan garis di dalam mata sebagai bulu mata, dan terkadang tidak mencapai tepi bagian putih mata). Di eye/eye?_dbg.png, Anda dapat melihat bahwa rentang putih (dan biru muda) adalah keseluruhan bukaan mata, termasuk bagian putih mata dan pupil.
+- Pastikan Anda memiliki yang berikut (mata/mata?_sheet.png, bagian wajah/, wajah/manifest.json):
+- Tepi kiri dan kanan serta tepi bawah bagian putih mata (ukuran dan posisi bingkai mata)
+- Pusat dan jari-jari lingkaran pupil (ini akan menjadi ukuran dan posisi pupil)
+- Kisaran alis, dua telinga di kiri dan kanan, ujung kepala kiri dan kanan, bagian atas kepala, dan ujung dagu
+- Garis mulut (digunakan sebagai acuan posisi dan lebar mulut. Bentuk mulut merupakan bentuk kunci pada tahap 5c)
+- Warna hidung dan bibir (kita akan menggunakan bagian yang dipotong apa adanya, jadi periksa apakah sudah bersih)
+- Tidak boleh ada kerah atau pakaian di bagian leher (face/40_neck.png). Jika ya, pakaian tersebut melewati kondisi kulit (atur tone_rg_min antara R-G kulit dan pakaian)
 
-取れたものの使い道:
+Cara menggunakan apa yang Anda dapatkan:
 
-| 取れていること | 使い道 |
+| Apa yang bisa Anda dapatkan | Cara menggunakannya |
 |---|---|
-| 白目の左右の端と下端 | 目の枠（31）の大きさと位置 |
-| 瞳の円（中心の左右位置と半径）。`face/manifest.json` | 瞳（30・22〜25）の大きさと位置 |
-| 眉の範囲 | 眉（33）の大きさと位置 |
-| 耳が左右 2 つ、外側の端と上下の端 | 耳（35）の大きさと位置 |
-| 頭の左右の端・てっぺん・あご先 | 頭（36）の大きさと位置、エンジンの座標への合わせ |
-| 口の線 | 口の位置と幅の基準（口の形は、キーの形） |
-| 鼻、唇の色 | これは切り抜いたものをそのまま使う（小さく、粗が出にくい） |
+| Tepi kiri dan kanan serta tepi bawah bagian putih mata | Ukuran dan posisi bingkai mata (31) |
+| Lingkaran murid (posisi dan radius tengah kiri dan kanan). `face/manifest.json` | Ukuran dan posisi pupil (30, 22-25) |
+| Rentang alis | Ukuran dan posisi alis (33) |
+| Dua telinga di kiri dan kanan, tepi luar serta tepi atas dan bawah | Ukuran dan posisi telinga (35) |
+| Ujung kiri dan kanan, atas, dan dagu kepala | Ukuran dan posisi kepala (36), sejajar dengan koordinat mesin |
+| Garis mulut | Standar posisi dan lebar mulut (bentuk mulut seperti bentuk kunci) |
+| Warna hidung dan bibir | Gunakan guntingan apa adanya (kecil dan tidak terlihat kasar) |
 
-`PY face` は、作り直す前に `face/` の古い絵を消す（設定を変えて作られなくなったパーツを、書き出しが拾わないように）。`eye/` の瞳の絵（`eye?_iris.png`）は、同じ道具でも走らせるたびに少し変わる（モデルには使わない）。
+`PY face` menghapus gambar lama `face/` sebelum dibuat ulang (sehingga ekspor tidak mengambil bagian yang tidak lagi dibuat karena perubahan pengaturan). Gambar mata `eye/` (`eye?_iris.png`) sedikit berubah setiap kali Anda menjalankan alat yang sama (tidak digunakan dalam model).
 
-### 段階 5: 顔のパーツと表情差分を描かせる
+### Langkah 5: Gambar bagian wajah dan perbedaan ekspresi
 
-PY draw <キャラ名> 30 31 33 35 36 22 23 24 25 26（10 枚。同時に走らせる数が多いと、1 枚 6 分ほどかかり、時間切れになることがある。`akuma` では 12 枚同時で接続が切れた。2〜4 枚ずつに分けると速い）→ PY upscale
+PY draw <nama karakter> 30 31 33 35 36 22 23 24 25 26 (10 kartu. Jika ada banyak kartu yang berjalan secara bersamaan, mungkin diperlukan waktu sekitar 6 menit untuk setiap kartu, dan waktunya mungkin habis. Dengan `akuma`, koneksi terputus ketika 12 kartu dijalankan secara bersamaan. Lebih cepat jika dibagi menjadi 2 hingga 4 lembar) → PY upscale
 
-- 30 瞳、31 目の枠（瞳を除いた目）、33 眉、35 耳、36 頭、22〜25 表情の瞳（ハート・キラキラ・ぐるぐる・闇）、26 片目の涙。指示文は partsgen/tools/codex/ の共通のものが使える。見本の絵（片目・片眉・片耳・頭の拡大）は draw が作る。
-- **21（汗）は、描かなくてよい**（任意）。Unlimited の標準の 12 表情（`format2_defaults.json` の `exprHide`）は、汗を使わない（`ぐるぐる` も、汗なし）。`exprHide` を書き換えて、汗の出る表情を出すキャラだけ描かせる。
-- **`"style": "cool"` のキャラは、22 ハート・23 星・24 ぐるぐるの瞳と 21 の汗を省いてよい**（cool の標準の 12 表情は使わない。`format2_style_cool.json` の `exprHide`）。25 闇の瞳（「闇」「蔑む」で使う）・26 涙は、キャラに合わせて描かせる。
-- 閉じた目・半目・笑った目は、段階 5c のシート（61・63）のコマから、キーの形として作る（開いた目と同じ絵師の同じまつげになり、間を変形でつなげる）。清書した閉じ目（32・34）で作る目（前の作り方）は、外した。
-- 26 は、片目のまわりを横 3:縦 2 で切り出した見本（_eyec_ref.png）と同じキャンバス・同じ位置に描かせ、道具が、左右の目の位置へ置く（画面右の目へは返して置く）。全体の絵に位置を合わせて描かせる涙（20）は、ずれるので使わない。**26 を描かせると、見本の範囲 `_eyec_ref.json` ができる。段階 5c の目のシートは、これと同じ範囲を使う。** 描かせたら、見本 `_eyec_ref.png` を見る: 右の端に、もう片方の目が写っていないか（写っていたら `eyec_ref_shift`・`eyec_ref_scale` を置いて、26 を描き直す。「キャラごとに置き直す値」の表）。
-- 1 枚ごとに _check/ の絵を見る:
-  - 瞳: 欠けのない丸か（横長になっていないか）。もとの瞳と同じ色・模様か。
-  - 目の枠: 瞳が残っていないか。白目が目の開きの全部を埋めているか。白目の外形が、段やくびれのない、なめらかな 1 つの形か（瞳の下だけがふくらんだ形だと、視線を動かしたとき、瞳がその段で角ばって切れる）。まつげのはねが切れていないか。左右が反転していないか。
-  - 眉・耳: 不透明か。ふちがなめらかか。耳は付け根の側まで描けているか。
-  - 頭: 輪郭線が一周つながっているか。耳・目鼻口・首が残っていないか。顔の形が元と同じか。
-  - 片目の涙（26）: 見本に重ねて、下まぶたの線にぴったり沿っているか。
-  - 汗: 01_base_nohair に重ねて位置を見る。ずれていたら char.json の sweat_shift で直す（描き直しを重ねない）。涙は tears_shift。 **頬ではなく、あごの下（服の上）に描かれることがある**（`kurochiwa`: 粒が、あごの線の外。髪の下に隠れて、表情の絵では、気づきにくい）。汗の出る表情（ぐるぐる）を、正面と横で撮って確かめる。
-- 駄目な絵は、指示文のどこが足りなかったかを考えて、その番号だけ描き直す。キャラ特有の事情（眼帯、片目が髪で隠れる、ケモ耳など）で共通の指示文が合わないときは、chars/<キャラ名>/prompts/ に同じ番号の指示文を置く（そちらが優先される）。
-- 顔に、左右で違う印（ほくろ・傷・フェイスペイント）があるキャラは、頭（36）の共通の指示文のままだと印が消えることがある。`chars/<キャラ名>/prompts/prompt_36.txt` に、共通の `partsgen/tools/codex/prompt_36.txt` を写して、印（どちらの目の下に、どんな形の物があるか）を残す指示を書き足したものを置く。
+- 30 Pupil, 31 Bingkai Mata (mata tidak termasuk pupil), 33 Alis, 35 Telinga, 36 Kepala, 22-25 Mata Ekspresif (hati, kilau, lingkaran, kegelapan), 26 Air mata di satu mata. Untuk arahan, arahan umum dari partsgen/tools/codex/ dapat digunakan. Contoh gambar (satu mata, satu alis, satu telinga, kepala diperbesar) dibuat dengan cara menggambar.
+- **21 (keringat) tidak perlu ditarik** (opsional). 12 ekspresi standar Unlimited (`exprHide` dari `format2_defaults.json`) tidak menggunakan keringat (`ぐるぐる` juga tidak menggunakan keringat). Tulis ulang `exprHide` untuk menggambar hanya karakter dengan ekspresi berkeringat.
+- **Karakter `"style": "cool"` dapat menghilangkan 22 hati, 23 bintang, 24 mata bulat, dan 21 keringat** (jangan gunakan 12 ekspresi wajah standar keren. `exprHide` dari `format2_style_cool.json`). 25 Mata gelap (digunakan untuk "kegelapan" dan "hina") dan 26 Air mata digambar untuk mencocokkan karakter.
+- Mata tertutup, mata setengah, dan mata tersenyum dibuat sebagai bentuk kunci dari bingkai pada lembaran (61 dan 63) pada tahap 5c (mereka menjadi bulu mata yang sama dari seniman yang sama dengan mata terbuka, dan dihubungkan melalui transformasi). Saya menghilangkan mata (cara sebelumnya) yang dibuat dengan mata tertutup (32 dan 34) yang saya buat.
+- 26 digambar pada kanvas yang sama dan pada posisi yang sama dengan sampel (_eyec_ref.png) yang dipotong dengan perbandingan 3 horizontal dan 2 vertikal di sekitar satu mata, dan alat ditempatkan pada posisi mata kiri dan kanan (terbalik dan letakkan di mata kanan pada layar). Jangan gunakan air mata (20), yang digambar sejajar dengan gambar keseluruhan, karena akan menjadi tidak sejajar. Gambar **26 untuk membuat rentang sampel `_eyec_ref.json`. Lembar mata tahap 5c menggunakan rentang yang sama. **Setelah menggambar, lihat contoh `_eyec_ref.png`: Apakah ada mata lain di tepi kanan? (Jika sudah, letakkan `eyec_ref_shift` dan `eyec_ref_scale` dan gambar ulang 26. Tabel "Nilai pengganti setiap karakter").
+- Lihat _cek/ gambar satu per satu:
+- Mata: Apakah bulat sempurna (tidak lonjong)? Apakah warna dan coraknya sama dengan mata aslinya?
+- Bingkai mata: Apakah masih ada pupil yang tersisa? Apakah bagian putih mata Anda memenuhi seluruh lebar mata Anda? Apakah bentuk bagian luar bagian putih mata berbentuk tunggal, halus, tidak ada undakan atau penyempitan (jika hanya bagian bawah pupil saja yang menonjol, maka pupil akan menjadi bersudut dan terpotong pada langkah tersebut saat Anda menggerakkan pandangan)? Apakah bulu matanya patah? Apakah sisi kiri dan kanannya terbalik?
+- Alis/telinga: Buram? Apakah pinggirannya halus? Apakah Anda bisa menggambar telinga sampai ke dasarnya?
+- Kepala: Apakah garis konturnya terhubung seluruhnya? Apakah masih ada telinga, mata, hidung dan mulut yang tersisa? Apakah bentuk wajahmu sama seperti sebelumnya?
+- Air mata di satu mata (26): Letakkan pada sampel dan pastikan mengikuti garis kelopak mata bawah Anda.
+- Keringat: Periksa posisinya dengan melapisinya pada 01_base_nohair. Jika bergeser, gunakan sweat_shift di char.json untuk memperbaikinya (jangan ulangi menggambar ulang). Air mata adalah air mata_shift. **Terkadang digambar di bawah dagu (pada pakaian) dan bukan di pipi** (`kurochiwa`: Butirannya berada di luar garis rahang. Tersembunyi di bawah rambut dan sulit terlihat pada gambar ekspresi wajah). Periksa ekspresi berkeringat dengan memotret dari depan dan samping.
+- Untuk gambar yang tidak berfungsi, pikirkan kekurangan instruksinya dan gambar ulang nomor tersebut. Jika instruksi umum tidak cocok karena keadaan karakter tertentu (penutup mata, satu mata tersembunyi oleh rambut, telinga berbulu, dll.), tempatkan instruksi dengan nomor yang sama di chars/<nama karakter>/prompts/ (yang mana yang diutamakan).
+- Jika karakter mempunyai tanda yang berbeda di sisi kiri dan kanan wajahnya (tahi lalat, bekas luka, cat wajah), tanda tersebut dapat hilang jika menggunakan teks perintah yang sama di kepala (36). Tempatkan salinan `partsgen/tools/codex/prompt_36.txt` umum di `chars/<nama karakter>/prompts/prompt_36.txt` dan tambahkan instruksi untuk meninggalkan tanda (di bawah mata yang mana dan bentuk objeknya).
 
-### 段階 5c: キーの形（目と口の差分シート → `keyshape.py`）
+### Tahap 5c: Bentuk kunci (lembar perbedaan mata dan mulut → `keyshape.py`)
 
-目の開閉・笑い・ジト目・にらみと、口の形（母音・表情の口）を、**同じ絵師が 1 枚に描いた差分シート**から作る。くわしい中身（絵の分け方、エンジンの動き、落とし穴）は「キーの形」の章。シートの指示文の考え方は「表情の差分シート」の章の「指示文の書き方」。手本は `chars/usagi`（`char.json` の `extras.jobs` の 61〜68 と、`key_` で始まる項目。シートの指示文は `partsgen/tools/codex/` の共通の物）。
+Membuka dan menutup mata, tertawa, menatap, menatap, dan bentuk mulut (vokal dan ekspresi wajah) tercipta dari **lembar perbedaan yang digambar oleh seniman yang sama**. Isi detailnya (cara membagi gambar, cara kerja mesin, jebakan) ada di bab "Bentuk Kunci". Ide instruksi lembar didasarkan pada "Cara menulis instruksi" pada bab " Lembar Perbedaan Ekspresi Wajah". Modelnya adalah `chars/usagi` (61-68 dari `extras.jobs` dari `char.json` dan item dimulai dengan `key_`. Petunjuk pada lembar tersebut umum untuk `partsgen/tools/codex/`).
 
-1. **範囲を書く**: `char.json` の `extras.jobs` の 61・63・65・67（目）の `ref.box` を、`_eyec_ref.json` の `box` と同じ値にする（段階 5 で 26 を描かせると出来ている。`"format": 2` の `eyec_ref_scale` の初期値は 1.4 = 目の箱の幅の 1.4 倍。前の 1.25 では、上まつげのはねが、コマの上のふちに触れて、まつげが取れないことがあった）。62・64・66・68（口）の `ref.box` は、髪なしの 3 倍の絵（`01_base_nohair_3x.png`）で、鼻の下〜あご先を、横 3:縦 2 で囲む範囲（例: `kurage02` は `[1249, 1790, 1849, 2190]`、`tomari02` は `[1246, 1290, 1846, 1690]`）。どちらも、動かない線（輪郭線・耳・鼻）が少し入る大きさにする（コマのずれを直す目印になる）。ひな形には、`kurage02` の値が入っているので、必ず置き直す。
-2. **指示文**: 共通の指示文は、Unlimited の標準の表情（`usagi` で決めた、ふんわり丸い口・やさしい目）で描かせる: 口は、**幅を閉じた口以下**にし、上唇を丸いアーチ形にして、下へ開く。口角をとがらせない。**歯を描かない**。口の中は明るいピンク。目は、上まつげのはねをコマの上のふちに触れさせず、形を大きく変えすぎない（カートゥーン風の大げさな口・目にしない。前の指示文は、横に広い口・白い歯の帯・食いしばった歯・逆三角・四角の口を頼んでいて、`usagi` では、あとから歯を消し、幅を縮めて直した）。何も置かなければ、共通の指示文が使われる（61・65 = `partsgen/tools/codex/key_eye1.txt`、63・67 = `key_eye2.txt`、62・66 = `sheet_mouth.txt`、64・68 = `key_mouth2.txt`。保存する名前は、指示文の中の `{OUT}` を、道具が置き換えて渡す）。`PY status <キャラ名>` の「指示文」の欄で、どれが使われるかが分かる。キャラ特有の事情があるときだけ、共通の指示文を `prompts/prompt_<番号>.txt` へ写して、書き足す（`{OUT}` は、そのままでよい）。
-   - キャラ特有の口（キバ・八重歯・ギザ歯）の書き足し方と、キバ・八重歯の描かせ方（Unlimited の標準）: `workflow/03_eye_mouth_keys.md` の「段階 5c の指示文と、目の位置（詳しい所）」。
-3. **描かせる**: `PY draw <キャラ名> 61 63` → `PY draw <キャラ名> 62 64`（2 枚ずつ。1 枚 3 分ほど）。2 案を見比べたいときは、続けて `65 67`・`66 68`（`akuma`: 8 枚以上を同時に走らせると、接続が切れて、1 枚 7 分を超え、時間切れになった）。
-4. **選ぶ**: 目は、まつげの描き方がコマごとに変わっていない案、開いた目が基準画像（`01_base_nohair`）の目に近い案、はねがコマの上のふちに触れていない案。口は、そのキャラの画風で、形がはっきり違う案。**カートゥーン風でないか・口角がとがっていないか・開いた口の幅が、閉じた口を超えていないか**も見る。**好みの判断なので、選んだ理由を書き、選ばなかった案は消さずに残して、止まる所 2 で両方を見せる**（ここでは止まらない）。選んだ番号を、下のコマンドの 61〜64 の所に使う。
-5. **キーにする**（`PY key`。案を選び直したときも、そのまま取り直せる）:
+1. **Tulis rentangnya**: Atur `ref.box` dari 61, 63, 65, 67 (mata) dari `extras.jobs` dari `char.json` ke nilai yang sama dengan `box` dari `_eyec_ref.json` (ini dilakukan dengan menggambar 26 pada langkah 5. Nilai awal `eyec_ref_scale` dari `"format": 2` adalah 1,4 = 1,4 kali lebar kotak mata. Pada 1,25 sebelumnya, cipratan bulu mata bagian atas menyentuh tepi atas bingkai, sehingga bulu mata tidak dapat dilepas). `ref.box` ukuran 62, 64, 66, 68 (mulut) adalah gambar 3 kali lebih besar dari gambar tanpa rambut (`01_base_nohair_3x.png`), dan area dari bawah hidung hingga ujung dagu dikelilingi oleh 3 secara horizontal dan 2 secara vertikal (misalnya, `kurage02` adalah `[1249, 1790, 1849, 2190]`, `tomari02` adalah `[1246, 1290, 1846, 1690]`). Buat kedua ukuran cukup besar untuk memasukkan garis-garis yang tidak bergerak (garis luar, telinga, hidung) (ini akan berfungsi sebagai tanda untuk memperbaiki ketidaksejajaran bingkai). Template berisi nilai `kurage02`, jadi pastikan untuk menggantinya.
+2. **Instruksi**: Instruksi umum adalah menggambar ekspresi wajah standar Unlimited (mulut lembut, bulat, dan mata ramah ditentukan oleh `usagi`): Mulut harus **tidak lebih lebar dari mulut tertutup**, dan bibir atas harus berbentuk lengkungan membulat, terbuka ke bawah. Jangan cemberut. **Jangan mencabut gigi**. Bagian dalam mulut berwarna merah muda cerah. Untuk mata, jangan biarkan penutup bulu mata bagian atas menyentuh tepi atas bingkai, dan jangan terlalu banyak mengubah bentuk (hindari mulut dan mata bergaya kartun yang berlebihan. Instruksi sebelumnya meminta mulut lebar secara horizontal, pita gigi putih, gigi terkatup, dan mulut segitiga atau persegi terbalik, dan di `usagi`, gigi kemudian dihapus dan lebarnya diperpendek.) Jika tidak ada yang ditempatkan, arahan umum akan digunakan (61·65 = `partsgen/tools/codex/key_eye1.txt`, 63·67 = `key_eye2.txt`, 62·66 = `sheet_mouth.txt`, 64·68 = `key_mouth2.txt`. Nama yang akan disimpan diteruskan dengan mengganti `{OUT}` di direktif). Anda dapat melihat mana yang digunakan di kolom "teks instruksi" ` PY status <nama karakter>`. Hanya jika ada keadaan khusus untuk suatu karakter, salin instruksi umum ke ` prompts/prompt_<nomor>.txt ` dan tambahkan (`{OUT}` dapat dibiarkan apa adanya).
+- Cara menambahkan mulut khusus karakter (fantasi, gigi ganda, gigi bergerigi) dan cara menggambar taring dan gigi ganda (standar untuk Tidak Terbatas): "Petunjuk Tahap 5c dan posisi mata (detail)" `workflow/03_eye_mouth_keys.md`.
+3. **Biarkan mereka menggambar**: `PY draw <nama karakter> 61 63` → `PY draw <nama karakter> 62 64` (masing-masing 2 gambar. Setiap gambar membutuhkan waktu sekitar 3 menit). Jika Anda ingin membandingkan dua paket, gunakan `65 67` dan `66 68` (`akuma`: Jika Anda menjalankan 8 kartu atau lebih secara bersamaan, koneksi akan terputus dan setiap kartu akan memakan waktu lebih dari 7 menit, dan waktunya akan habis).
+4. **Pilih**: Untuk mata, metode menggambar bulu mata tidak berubah dari bingkai ke bingkai, mata terbuka dekat dengan mata pada gambar referensi (`01_base_nohair`), dan percikan tidak menyentuh tepi atas bingkai. Bentuk mulutnya jelas berbeda-beda tergantung gaya gambar karakternya. **Periksa apakah mulutnya terlihat kartun, apakah sudut mulutnya lancip, dan apakah lebar mulut yang terbuka lebih lebar dari mulut yang tertutup**. **Ini adalah keputusan pribadi, jadi tuliskan alasan pilihan Anda, tinggalkan ide yang tidak Anda pilih, dan tunjukkan keduanya di titik titik henti 2** (jangan berhenti di sini). Gunakan nomor yang Anda pilih untuk nomor 61 hingga 64 pada perintah di bawah ini.
+5. **Jadikan itu kunci** (`PY key`. Meskipun Anda memilih ulang paket, Anda dapat mengubahnya apa adanya):
 
-```bash
-PY key <キャラ名> --dry-run    # 走らせる keyshape.py の指定を出す（シート・コマ名・指定）
-PY key <キャラ名>              # 目と口の両方を取る（前のキーは _tries/key_try<k>/ へ）。PY key <キャラ名> eye だけ・mouth だけ、もできる
-```
+"`bash
+PY key <nama karakter> --dry-run    # Tentukan keyshape.py yang akan dijalankan (nama lembar/bingkai/spesifikasi)
+PY key <nama karakter>              # Ambil kedua mata dan mulut (kunci sebelumnya menuju ke _tries/key_try<k>/). Kunci PY <nama karakter> Anda juga dapat menggunakan mata dan mulut saja.
+"`
 
-   `PY key` は、`char.json` の `key_extract` の順に `keyshape.py` を走らせる。書かなければ、上の標準の 4 枚（61 → 63、62 → 64。64 のコマ名は、`style` の初期値: cute は `-,omega,wavy,grin,tri,round,smug,pout,square`、`"style": "cool"` は `-,smile,wavy,grin,tri,round,smug,clench,square`）。**絵柄で足す指定は、`key_extract` に書く**（どの指定で取ったかが、`char.json` に残る。前は、作業ノートにしか残らず、取り直すと違うキーになった）:
+`PY key` menjalankan `keyshape.py` dalam urutan `key_extract` dari `char.json`. Jika tidak ditulis, standar empat kartu di atas (61 → 63, 62 → 64. Nilai awal nama frame 64 adalah `style`: lucu adalah `-,omega,wavy,grin,tri,round,smug,pout,square`, `"style": "cool"` adalah `-,smile,wavy,grin,tri,round,smug,clench,square`). **Tulis sebutan yang akan ditambahkan dengan gambar di `key_extract`** (Penunjukan mana yang ditambahkan tetap ada di `char.json`. Sebelumnya hanya tersisa di buku kerja, dan ketika ditambahkan menjadi kunci yang berbeda):
 
-```json
+"`json
 "key_extract": {"eye": {"options": ["--lower-rim", "8", "--soft-lines", "--dark-static", "--crease-dark"]},
                 "mouth": {"options": ["--mouth-join", "40"]}}
-```
+"`
 
-   コマごとに指定を変えるときは、`steps` に段を並べる（`akuma`: 61 を `--lash-rb 85` で取り、笑って閉じた目だけ `--dark-static`、開いた目・見開いた目と 63 を `--lash-rb 110` で取り直す。`"keep_crease": true` の段は、二重の線を取り直さず、前の段の線のまま）。`partsgen/chars/akuma/char.json` の `key_extract` が手本。`eye`・`mouth` の中は、書いた項目（`options`・`steps`）だけが入れ替わる。
+Saat mengubah penunjukan setiap frame, susun barisnya sebagai `steps` (`akuma`: Ambil 61 dengan `--lash-rb 85`, ambil kembali hanya mata tertutup yang tersenyum dengan `--dark-static`, mata terbuka dan mata terbuka, dan 63 dengan `--lash-rb 110`. Untuk baris `"keep_crease": true`, jangan menggambar ulang garis ganda, tetapi tinggalkan garis baris sebelumnya). `key_extract` dari `partsgen/chars/akuma/char.json` adalah sebuah model. Di dalam `eye`/`mouth`, hanya item tertulis (`options`/`steps`) yang akan diganti.
 
-   絵柄によって `key_extract.eye.options`・`mouth.options` に足す指定（`--dark-static`・`--white-shade`・`--lash-fill`・`--lower-rim`・`--mouth-join`・`--lash-rb`・`--soft-lines`・`--crease-dark` など。書かなければ前と同じ）と、その決め方は、`workflow/03_eye_mouth_keys.md` の「キーの取り方の指定」。
+Spesifikasi yang akan ditambahkan pada `key_extract.eye.options`/`mouth.options` tergantung desainnya (`--dark-static`, `--white-shade`, `--lash-fill`, `--lower-rim`, `--mouth-join`, `--lash-rb`, `--soft-lines`, `--crease-dark`, dll. Jika tidak ditulis sama seperti sebelumnya) dan cara menentukannya adalah `workflow/03_eye_mouth_keys.md` "Menentukan cara mengambil kunci".
 
-6. **見る**（`key/_eye_check_*.png`・`_mouth_check_*.png`。右半分が、緑の背景に、取り出した絵と線）: まつげがちぎれていないか。輪郭線・耳の線が混じっていないか。線（赤 T = 帯の上のふち・黄 B = 帯の下のふち・青 L = 下まぶた）が、帯のふちと白目のふちに乗っているか。口は、外形の上下の線が、口のふちに乗っているか。駄目なコマは、指示文のそのコマを書き直して、そのシートだけ描き直す。
-7. `key/` があれば、段階 6 の `PY model` が、キーの絵をレイヤー（`目キー_<名前>R/L`・`口キー_<名前>`）に、線を `model.json` の `keyEye`・`keyMouth` に入れる。**`key/eye.json`・`key/mouth.json` が無いと、`PY model` は止まって知らせる**（目と口は、キーの形でしか作らない）。
-8. **目の位置を、基準画像と同じ縮尺で測って合わせる**（段階 6 のあと。`fidscale.py <キャラ名> <モデル名> <出力> --box "<左の目の正方形>;<右の目の正方形>" --cell 800`）。
-   - 合わせる値（`key_eye_scale`・`key_eye_dy`・`key_eye_rest`・`key_eye_slope`・`key_eye_trim`・`iris_dy`・瞳の高さの測り方）: `workflow/03_eye_mouth_keys.md` の「段階 5c の指示文と、目の位置（詳しい所）」。
+6. **Lihat** (`key/_eye_check_*.png`·`_mouth_check_*.png`. Bagian kanan menunjukkan gambar yang digambar dan garis-garis pada latar belakang hijau): Apakah bulu mata robek? Apakah garis kontur dan garis telinga tercampur? Apakah garis (T merah = tepi atas obi, kuning B = tepi bawah obi, L biru = kelopak mata bawah) bertumpu pada tepi obi dan bagian putih mata? Untuk mulut, apakah garis atas dan bawah garis tepi sejajar dengan tepi mulut? Jika Anda menemukan bingkai yang tidak berfungsi, tulis ulang bingkai tersebut dalam instruksi dan gambar ulang lembar tersebut.
+7. Jika `key/` ada, `PY model` pada langkah 6 menempatkan gambar utama di lapisan (`目キー_<nama>R/L`·`口キー_<nama>`) dan garis di `keyEye`·`keyMouth` milik `model.json`. **Jika `key/eye.json`/`key/mouth.json` hilang, `PY model` akan berhenti dan memberi tahu Anda** (Mata dan mulut hanya dapat dibuat dalam bentuk kunci).
+8. **Ukur dan cocokkan posisi mata dengan skala yang sama dengan gambar referensi** (setelah langkah 6. `fidscale.py <nama karakter> <nama model> <output> --box "<左の目の正方形>;<右の目の正方形>" --cell 800`).
+- Nilai yang cocok (`key_eye_scale`, `key_eye_dy`, `key_eye_rest`, `key_eye_slope`, `key_eye_trim`, `iris_dy`, cara mengukur tinggi pupil): "Petunjuk langkah 5c dan posisi mata (detail)" `workflow/03_eye_mouth_keys.md`.
 
-### 段階 5b: 髪を重ねる層で作る（`HD guide` → `HD draw` → `HD locks`）
+### Langkah 5b: Buat lapisan rambut (`HD guide` → `HD draw` → `HD locks`)
 
-`workflow/02_hair_layers.md` の「髪」の章に従う。【止まる所 1b】で選ばれた `hair/src/key.png`（キービジュアル）から始める。`char.json` の `hair.front.layers`・`hair.back.layers` に層を書き（手本は `usagi`・`akuma`）、`HD guide` で見本と目印を見てから、`HD draw` で描かせ、`HD locks` で組む。`HD locks` は、前の土台の、前髪のすき間からおでこへのぞく所も抜く（`hair_base_clip_gaps`。確認の絵 `hair/layers/_layers_base_clip.png`）。
+Ikuti bab "Rambut" di `workflow/02_hair_layers.md`. Mulailah dengan `hair/src/key.png` (key visual) yang dipilih di [Stop 1b]. Gambarlah layer pada `hair.front.layers` dan `hair.back.layers` dari `char.json` (modelnya adalah `usagi` dan `akuma`), lihat sampel dan tandai pada `HD guide`, gambar dengan `HD draw`, dan rakit dengan `HD locks`. `HD locks` juga menghilangkan bagian pangkal depan yang menonjol dari celah antara poni hingga dahi (`hair_base_clip_gaps`. Gambar konfirmasi `hair/layers/_layers_base_clip.png`).
 
-### 段階 6: モデルの書き出しと、パーツ単体の点検（`PY model` → `PY calib` → `PY audit` → `PY fidelity`）
+### Tahap 6: Mengekspor model dan memeriksa masing-masing bagian (`PY model` → `PY calib` → `PY audit` → `PY fidelity`)
 
-**自動の合わせ（`"auto_calib": true`）・目頭の段・`PY calib`**: `PY model` のたびに `PY calib <キャラ名>`（基準画像とモデルの数字の照らし合わせ）を走らせ、FIX を 0 に、WARN を 1 つずつ見て決める。中身と、直し方の候補の読み方は `workflow/06_verify_regression.md` の「自動の合わせと PY calib」。
+**Penyelarasan otomatis (`"auto_calib": true`), baris sudut dalam, `PY calib`**: Jalankan `PY calib <nama karakter>` (bandingkan gambar referensi dan nomor model) setiap kali `PY model`, setel FIX ke 0, dan centang PERINGATAN satu per satu untuk memutuskan. Cara membaca konten dan kemungkinan perbaikannya adalah "Penyelarasan otomatis dan kalib PY" `workflow/06_verify_regression.md`.
 
-`build2.py` がすること:
+Apa yang dilakukan `build2.py`:
 
-| パーツ | 置き方 | 位置と大きさ |
+| Bagian | Bagaimana menempatkan | Posisi dan ukuran |
 |---|---|---|
-| 頭（36） | 切り抜いた頭の範囲へぴったり合わせる（縦横は別々の倍率）。肌のゆるやかな色合い（頬の赤み、濃淡）は元の絵へ戻す | 左右の端・てっぺん・あご先 |
-| 瞳（30） | 独立した丸い 1 枚を左右に置く | 大きさ: 当てはめた円の半径（左右の平均）。高さ: 目の開いている範囲のまん中 |
-| 目の枠（31） | 白目・上まつげ・下まつげに分ける（大きくきれいな絵の上で、明るさと彩度で分けるだけ）。白目は上まつげの下へ少しもぐらせる。画面右は左右を返す | 大きさ: 白目の幅（左右の平均）。位置: 白目の左右の中心と下端 |
-| 眉（33） | 1 本を左右に置く（右は返す） | 大きさ: 眉の幅（左右の平均）。位置: 範囲の中心 |
-| 耳（35） | 1 つを左右に置く（右は返す）。頭の後ろに重なる | 大きさ: 耳の高さ（左右の平均）。位置: 外側の端と上下の中心 |
-| 表情の瞳（22〜25） | 左右の瞳をすっかり覆う大きさで置き、外形とふちは瞳（30）へなめらかに戻す | 瞳（30）と同じ |
-| 涙・汗（20・21） | そのまま表情差分にする | ずれたら `char.json` の `tears_shift`・`sweat_shift` |
-| 髪・帽子・髪飾り・首から下 | 描かせた絵をそのまま使う | 描かせた位置 |
-| 前髪の影、赤面、青ざめ・黒・蔑む | 計算で作る | — |
+| Kepala (36) | Cocok persis dengan kisaran kepala yang dipotong (perbesaran vertikal dan horizontal berbeda). Mengembalikan rona lembut kulit (kemerahan pada pipi, bayangan) ke gambar aslinya | Tepi kiri dan kanan, atas, dan ujung dagu |
+| Murid (30) | Tempatkan satu putaran independen di kiri dan kanan | Ukuran: Jari-jari lingkaran pas (rata-rata kiri dan kanan). Tinggi: rentang tengah mata terbuka |
+| Bingkai mata (31) | Bagilah menjadi bagian putih mata, bulu mata bagian atas, dan bulu mata bagian bawah (bagi saja berdasarkan kecerahan dan saturasi pada gambar yang besar dan indah). Gambarlah bagian putih mata Anda sedikit di bawah bulu mata bagian atas. Sisi kanan layar kembali ke kiri dan kanan | Ukuran : Lebar bagian putih mata (rata-rata kiri dan kanan). Lokasi: Kiri dan kanan tengah dan tepi bawah bagian putih mata |
+| Alis (33) | Tempatkan satu di setiap sisi (belok ke kanan) | Ukuran: Lebar alis (rata-rata kiri dan kanan). Posisi: Pusat jangkauan |
+| Telinga (35) | Tempatkan satu di setiap sisi (balikkan yang kanan). Tumpang tindih di bagian belakang kepala | Ukuran: Tinggi telinga (rata-rata sisi kiri dan kanan). Lokasi: Tepi luar dan tengah atas dan bawah |
+| Mata ekspresif (22-25) | Tempatkan pupil kiri dan kanan dalam ukuran yang menutupi seluruhnya, dan garis luar serta tepinya kembali mulus ke pupil (30) | Sama seperti murid (30) |
+| Air Mata/Keringat (20/21) | Buatlah ekspresi wajah apa adanya | Jika mati, `tears_shift`/`sweat_shift` dari `char.json` |
+| Rambut, topi, hiasan rambut, dari leher ke bawah | Gunakan gambar yang digambar apa adanya | Posisi ditarik |
+| Bayangan poni, merona, pucat, hitam, hina | Dibuat dengan perhitungan | — |
 
-そのあと、顔を「頭頂 y=111・あご先 y=1167・中心 x=1500」（エンジンの座標）に合わせて縮小・配置し、`model.json` に調整の初期値（`tune`）、口の初期値（`params`）、表示範囲（`view`）、帽子の揺れ（`hat`）を入れる。
+Setelah itu, kecilkan dan atur mukanya sesuai dengan "Atas kepala y=111, Ujung dagu y=1167, Tengah x=1500" (koordinat mesin), dan masukkan nilai penyesuaian awal (`tune`), nilai awal mulut (`params`), rentang tampilan (`view`), dan ayunan topi (`hat`) di `model.json`.
 
-点検:
+Inspeksi:
 
-- 出力の head ratio（頭の高さ ÷ 半幅）が 2.55〜2.69 から大きく外れるときは、その旨を報告する（エンジンの節点が合わない恐れがある）。
-- 結んだ髪やアホ毛など、build2.py が知らないパーツがあるときは、char.json の項目で切り替えられる形で build2.py に足す。
-- _audit/ の絵を、1 枚ずつ自分の目で見る（ここがいちばん大事）:
-  - face_parts.png: 上まつげ・白目・下まつげ・瞳・眉・鼻・唇・耳。ふちがなめらかか。切れ端・白っぽい筋・半透明の抜けが無いか。
-  - head_diff.png: 頭に、頬の赤みのほかの線や点（消し跡）が無いか。輪郭線が途切れていないか。目尻の高さの左右に暗いしみがあったら、切り抜いた頭に残ったまつげの跡が、色合いの移しで入ったもの（セル塗りのキャラは head_tone: 0 で移しをやめる）。
-  - 髪・帽子・髪飾り・首から下: ふちに切れ端や、基準に無いものが付いていないか。
-  - 髪のパーツ（前髪・横髪・髪の下地）は、濃い背景と肌色の背景の両方に重ねて見る。毛先が半透明でないか、層のあいだに半透明のもやが無いか（重ねる層の髪は、描かせた形のまま置く。char.json の hair_soft_edge・hair_base_grow は、09・10 を描かせる前の作り方の髪だけに効く）。
-- 粗があったら直す。大きさや位置が合わないだけなら char.json の eye_frame.scale・iris_scale・iris_dy・brow_scale・ear_scale・head_tone。パーツそのものが汚いなら、そのパーツを清書させる絵を足す（partsgen/tools/codex/ の prompt_30.txt〜prompt_36.txt が手本）。
-- 重ねた絵（model_out/_composite.png）が 00_base のキャラに見えるか。
-- **撮って見比べる**（正面・髪なしの顔・目の拡大・横髪を揺らした拡大・`PY fidelity`・`fidscale.py` の同じ縮尺の見比べ・キーの形のモデルでここで決める値・顔まわりの必ず見る所 11 項目・首）: `workflow/06_verify_regression.md` の「段階 6 の見比べ」。
+- Jika rasio tekanan keluaran (tinggi kepala ½ lebar) menyimpang secara signifikan dari 2,55 ke 2,69, laporkan fakta tersebut (node ​​mesin mungkin tidak cocok).
+- Jika ada bagian yang tidak diketahui build2.py, seperti rambut diikat atau rambut bodoh, tambahkan ke build2.py sedemikian rupa sehingga dapat dialihkan menggunakan item char.json.
+- Lihat gambar _audit/ satu per satu dengan mata kepala sendiri (ini bagian terpenting):
+- face_parts.png: Bulu mata bagian atas, bagian putih mata, bulu mata bagian bawah, pupil, alis, hidung, bibir, telinga. Apakah pinggirannya halus? Apakah ada serpihan, guratan keputihan, atau lubang tembus pandang?
+- head_diff.png: Apakah ada garis atau titik (tanda penghapusan) di kepala Anda selain kemerahan di pipi Anda? Apakah garis besarnya tidak terputus? Jika terdapat bintik hitam pada kelopak mata sisi kiri dan kanan, hal ini disebabkan karena bekas bulu mata yang tertinggal pada kepala yang dipotong telah berpindah warna (untuk karakter yang dilukis dengan sel, perpindahan dihentikan dengan head_tone: 0).
+- Rambut, topi, hiasan rambut, dari leher ke bawah: Apakah ada potongan atau barang yang tidak memenuhi standar di bagian tepinya?
+- Bagian rambut (poni, rambut samping, pangkal rambut) dilihat dilapis pada latar belakang gelap dan latar belakang berwarna kulit. Apakah ujung rambut tidak tembus cahaya, atau ada kabut tembus pandang di antara lapisannya? (Rambut di lapisan yang tumpang tindih dibiarkan seperti yang digambar. hair_soft_edge dan hair_base_grow char.json hanya berfungsi pada rambut yang dibuat sebelum menggambar 09 dan 10.)
+- Perbaiki segala kekasaran. Jika ukuran dan posisinya tidak cocok, gunakan eye_frame.scale, iris_scale, iris_dy, brow_scale, ear_scale, dan head_tone char.json. Jika bagian itu sendiri kotor, tambahkan gambar untuk membersihkan bagian tersebut (prompt_30.txt hingga prompt_36.txt di partsgen/tools/codex/ adalah contohnya).
+- Apakah gambar yang ditumpangkan (model_out/_composite.png) terlihat seperti karakter 00_base?
+- **Foto dan bandingkan** (Tampak depan, wajah tanpa rambut, pembesaran mata, pembesaran dengan rambut samping bergoyang, perbandingan `PY fidelity` dan `fidscale.py` pada skala yang sama, nilai yang ditentukan di sini untuk model berbentuk kunci, 11 area yang harus dilihat di sekitar wajah, leher): "Perbandingan Tahap 6" dari `workflow/06_verify_regression.md`.
 
-### 段階 6a 全身の組み立て
+### Tahap 6a Perakitan seluruh bodi
 
-full は [全身の章](workflow/04b_fullbody.md) を開き、段階2で列挙した脚・腰・服・耳・尾の一つずつを実際の出力と照合する。PY todo 名前 --stage 6a --all で t13 を確認し、PY audit と全身画像で足先と膝を確認する。bust だけ対象外。しっぽなどを動かす指定は6bで接続する。
+full membuka [Bab seluruh tubuh ](workflow/04b_fullbody.md) dan membandingkan masing-masing kaki, pinggang, pakaian, telinga, dan ekor yang tercantum di langkah 2 dengan keluaran sebenarnya. Nama tugas PY --tahap 6a --semua untuk memeriksa t13, audit PY dan gambaran seluruh tubuh untuk memeriksa jari kaki dan lutut. Hanya payudara yang dikecualikan. Untuk menentukan pergerakan ekor dll, sambungkan dengan 6b.
 
-### 段階 6b: 揺れ物（帽子・髪飾りの鎖・リボンなど、髪のほかに揺らす物があるキャラだけ）
+### Tahap 6b: Mengguncang benda (hanya karakter yang memiliki sesuatu yang berayun selain rambutnya, seperti topi, rantai rambut, pita, dll.)
 
-`workflow/04_physics_props.md` の「揺れ物」の章に従う。手本は chars/usagi/char.json の extras と、prompts/prompt_42〜58（耳・髪の房・服・脚）。
+Ikuti bab "Objek Gemetar" di `workflow/04_physics_props.md`. Contohnya adalah tambahan chars/usagi/char.json dan prompts/prompt_42-58 (telinga, helai rambut, pakaian, kaki).
 
-- 揺らす物と分け方を決める。絵の中でなめらかにつながっている所では切らない（1 枚のまま、jelly で場所ごとに揺れ方を変える。元からあるレイヤー（12 の帽子など）をそのまま揺らすときは、`extras.physics` に `"base": true` を付ける。付けないと、その揺れ物は入らない）。線や折り返しで区切られている所だけ、別の絵にする。
-- 分けるパーツは切り抜かず、見本を渡して「そのパーツだけ」を大きく清書させる。下に敷く絵（飾りを取った体、垂れを取った帽子）も描かせる。左右で対の物は、片方を描かせて返して使う（extras.jobs の mirror）。
-- アホ毛・体の飾り（胸のタイ・リボン）・パーカーの紐・置いたあとの仕上げ（`bg_key`・`patch`）: `workflow/04_physics_props.md` の「段階 6b の詳しい所」と「揺れ物」。
-- PY draw → `PY place <キャラ名> <番号>…` → _check/p_<番号>.png で位置を見る（合わなければ extras.jobs.<番号>.place で置く）→ extras.layers・extras.physics を書く → PY model → PY audit。
-- 止めた絵で確かめる（regress.py shoot の --poses。どれにも `yaw=0` などの向きの指定を付ける）: 正面、physPhi=±0.25（下から元の飾りがのぞかないか、付け根が離れないか）、かしげ（鎖が真下へ垂れるか）、動きの途中のコマ（mode=demo&sim=3.0〜3.3）。
-- 揺れの大きさ・速さは、止まる所 2 で、ユーザーに、画面の「好みに合わせる」→「飾りごとに決める」（大きさ）か、「キャラを作る人向け」→「揺れ物」（大きさ・速さ・止まりやすさ）で、好みに直してもらう。**ただし、渡す前に、実際の時間で録って、揺れの回数と、止まるまでの秒を数える**（段階 7 の `livecap.mjs … --probe` と `physstat.py`）。数えずに渡したアホ毛は、「薄い板・薄い紙のように、ぺらぺらしている」と言われた（`chiwa`。根元 ±7〜12°に対し、先だけが最大 ±29°で、1 秒たっても ±14°で揺れていた）。
-- 下に敷く体の描き直し・ケモ耳・硬い小物・髪の間を通る硬い物・下がっている飾り・どのレイヤーにも入っていない飾り・飾りの形の違い: `workflow/04_physics_props.md` の「段階 6b の詳しい所」「硬い小物」「ケモ耳」。
+- Putuskan apa yang akan diguncang dan bagaimana membaginya. Jangan memotong di area yang terhubung mulus dalam gambar (sisakan satu lapisan dan gunakan jeli untuk mengubah cara guncangannya di setiap lokasi. Jika Anda ingin menggoyang lapisan yang sudah ada (seperti topi di 12) apa adanya, tambahkan `"base": true` ke `extras.physics`. Jika tidak, objek yang diguncang tidak akan disertakan). Buatlah hanya area yang dipisahkan oleh garis atau lipatan menjadi gambar tersendiri.
+- Jangan memotong bagian yang ingin Anda pisahkan, berikan sampelnya dan mintalah mereka membuat salinan besar dari bagian itu saja. Mintalah anak-anak membuat gambar untuk diletakkan di bawahnya (badan dengan hiasan dilepas, topi dengan bagian terkulai dilepas). Untuk item berpasangan kiri dan kanan, gambar satu dan putar kembali untuk digunakan (mirror di extras.jobs).
+- Ahoge, dekorasi badan (dasi dada, pita), tali hoodie, sentuhan akhir setelah penempatan (`bg_key`, `patch`): "Detail tahap 6b" `workflow/04_physics_props.md` dan "objek gemetar".
+- PY draw → `PY place <nama karakter> <nomor>…` → Cek posisi dengan _check/p_<nomor>.png (kalau tidak cocok taruh di extras.jobs.<nomor>.place) → tulis extras.layers/extras.physics → PY model → PY audit.
+- Periksa dengan gambar beku (--pose pemotretan regress.py. Tambahkan spesifikasi orientasi seperti `yaw=0` ke masing-masing gambar): depan, physPhi=±0,25 (apakah dekorasi asli tidak mengintip dari bawah, atau apakah alasnya tidak terpisah?), bayangan (apakah rantai menggantung lurus ke bawah), bingkai di tengah gerakan (mode=demo&sim=3.0-3.3).
+- Untuk ukuran dan kecepatan guncangan, di Titik Perhentian 2, minta pengguna untuk menyesuaikannya sesuai keinginan dengan memilih "Sesuai dengan preferensi" di layar → " Tentukan berdasarkan dekorasi" (ukuran), atau "Untuk pembuat karakter" → " Objek yang diguncang" (ukuran, kecepatan, kemudahan berhenti). **Tetapi sebelum menyerahkannya, catat secara real time dan hitung jumlah guncangan dan detik hingga berhenti** (`livecap.mjs … --probe` dan `physstat.py` di tahap 7). Ahoge yang saya berikan kepadanya tanpa dihitung dikatakan "sangat tipis seperti piring tipis atau selembar kertas" (` chiwa`. Alasnya ±7 hingga 12 derajat, tetapi hanya ujungnya yang maksimum ±29 derajat, dan bahkan setelah satu detik berayun pada ±14 derajat).
+- Menggambar ulang badan bagian bawah, telinga berbulu, benda keras, benda keras yang menembus rambut, hiasan gantung, hiasan yang tidak termasuk dalam lapisan apa pun, perbedaan bentuk hiasan: "Detail Tahap 6b" `workflow/04_physics_props.md`, "Aksesori keras", dan "telinga selanjutnya".
 
-### 段階 6c: 口
+### Tahap 6c: Mulut
 
-口は、段階 5c のキー（閉じ・あ・い・う・え・お・小さく開いた口・笑う口・への字・ω・波・にっ・逆三角・丸・にやり・とがらせた口・四角）を、線の変形でつないで動かす。確かめるのは、次の絵:
+Mulut digerakkan dengan menyambungkan tombol dari tahap 5c (tertutup, a, i, u, e, o, mulut terbuka kecil, mulut tersenyum, huruf ω, gelombang, ni, segitiga terbalik, lingkaran, seringai, mulut lancip, persegi) dengan cara mentransformasikan garis-garisnya. Periksa gambar berikut:
 
-- 顔全体（`hair=1&sim=4&zoom=1.9&cx=1500&cy=800&yaw=0`）に `vowel=a`・`i`・`u`・`e`・`o` を付けた 5 枚と、付けない 1 枚（閉じた口）。話している顔として、かわいいか。口が顔の中心からずれていないか、あごからはみ出さないか。
-- 口の開き（`mouthOpen=0.3`・`0.7`・`1`）、表情の口（`exp=笑顔`・`わーい`・`にしし`・`にやり`・`ω`・`困り`・`怒り`・`ジト目`・`びっくり`）。
-- **左右いっぱい（`yaw=±30`）と斜め 4 方向でも、開いた口と表情の口を見る**（閉じた口の線だけでは、開いた口の底が向いた側へ突き出る崩れに気づけない。「横を向いたときの鼻と口」の章）。
-- 話している途中（`talkdemo=1&sim=0.3`〜`1.95` を 0.15 秒刻み）。
-- 口の開閉の段（`seqshoot.py … --sweep mouthOpen:0:1`）。**開き 0.2〜0.6 を、5 倍に拡大して見る**（中が見える口どうしの切り替えで、歯が二重に透けていないか）。
-- **閉じた口にも歯が見える絵柄**（`neon` のギザ歯）・**開いた口にキバが 1 本ある絵柄**（`chiwa`）: `mouthKeySharp: 8`（中が見える口どうしは、重みの大きい方の絵を優先する）を入れる。入れないと、開く途中（開き 0.5〜0.7）で、歯・キバが二重に透ける。重みがちょうど半々の点だけは、少し透ける（通りすぎる一瞬）。
-- 母音ごとの口の形は、止まる所 2 で、ユーザーに、画面の「好みに合わせる」→「母音の口の大きさ」（母音を押してから、開き・幅・上下の位置）で決めてもらい、書き出しの `keyMouthShapes` を `char.json` に入れる。
-- 下を向いたときの口: あごが細くなるのに口の大きさが同じだと、口が大きく見える（`neon` で、動かして見て分かった）。`tune.mouthDownSize`（口を小さくする。`neon` 0.8）・`tune.mouthPitchBend`（顔の丸みに沿って曲げる。`neon` 0.3）。口の位置（`faceFit`）は変えない。
+- 5 foto dengan `vowel=a`, `i`, `u`, `e`, `o` menempel seluruh wajah (`hair=1&sim=4&zoom=1.9&cx=1500&cy=800&yaw=0`), dan 1 foto tanpa (mulut tertutup). Bukankah dia lucu saat wajahnya sedang berbicara? Apakah mulut Anda tidak sejajar dengan bagian tengah wajah Anda? Apakah itu menonjol dari dagu Anda?
+- Pembukaan mulut (`mouthOpen=0.3`·`0.7`·`1`), ekspresi wajah mulut (`exp=笑顔`·`わーい`·`にしし`·`にやり`·`ω`·`困り`·`怒り`·`ジト目`·`びっくり`).
+- **Lihatlah mulut yang terbuka dan mulut dengan ekspresi wajah baik dari kiri maupun kanan (`yaw=±30`) dan dalam 4 arah diagonal** (Jika hanya melihat garis mulut yang tertutup, Anda tidak akan dapat melihat keruntuhan bagian bawah mulut terbuka yang menonjol ke arah samping yang Anda hadapi. Bab "Hidung dan Mulut Saat Memutar ke Samping").
+- Sambil berbicara (`talkdemo=1&sim=0.3` ~ `1.95` dalam kelipatan 0,15 detik).
+- Langkah membuka dan menutup mulut (`seqshoot.py … --sweep mouthOpen:0:1`). **Lihat bukaan 0,2 hingga 0,6 dengan pembesaran 5x** (Apakah ada gigi yang terlihat dua kali saat mulutnya diputar sehingga Anda dapat melihat bagian dalamnya?)
+- **Gambar dengan gigi terlihat meski mulut tertutup** (Gigi bergerigi `neon`) / **Gambar dengan satu taring di mulut terbuka** (`chiwa`): Masukkan `mouthKeySharp: 8` (Untuk mulut yang memperlihatkan bagian dalam, utamakan gambar dengan bobot lebih besar). Jika tidak dimasukkan, gigi dan taring Anda akan menjadi dua kali lipat transparan saat dibuka (bukaan 0,5 hingga 0,7). Hanya titik di mana beratnya tepat setengah setengahnya yang sedikit transparan (untuk sesaat ketika lewat).
+- Untuk bentuk mulut setiap vokal, di perhentian 2, minta pengguna menentukan layar dengan memilih "Sesuaikan dengan preferensi" → "Ukuran mulut vokal" (setelah menekan vokal, buka/lebar/posisi vertikal), dan masukkan `keyMouthShapes` di `char.json`.
+- Mulut saat melihat ke bawah: Jika dagunya sempit tetapi ukuran mulutnya sama, maka mulutnya terlihat lebih besar (seperti yang saya perhatikan saat saya menggerakkannya di `neon`). `tune.mouthDownSize` (membuat mulut lebih kecil. `neon` 0.8), `tune.mouthPitchBend` (membungkuk sepanjang kebulatan muka. `neon` 0.3). Posisi mulut (`faceFit`) tidak berubah.
 
-### 段階 7: 動かして確認（`PY shots`）
+### Langkah 7: Jalankan dan periksa (`PY shots`)
 
-64 姿勢を撮り、regress.py sheet で 1 コマ 800px に並べて、全部を自分の目で見る。
+Ambil 64 postur, atur dalam 800px per frame pada lembar regress.py, dan lihat semuanya dengan mata kepala sendiri.
 
-**まず、決まった確かめを通す（`PY verify <キャラ名>`。止まる所 2 の前に、必ず `--full` を付けて通す）**。`partsgen/tools/verify_model.py` が、モデルも `char.json` も変えずに、次の順に確かめて、作業フォルダの `_verify/`（`report.txt`・`report.json`・`sheets/`）に出す。直している途中は、`--full` なしで回す（Chrome を 2 回使って、2 分ほど）。
+**Pertama, lewati konfirmasi tetap (`PY verify <nama karakter>`.Pastikan untuk menambahkan `--full` sebelum titik titik henti 2)**. `partsgen/tools/verify_model.py` memeriksa urutan berikut tanpa mengubah model atau `char.json`, dan mengirimkannya ke folder kerja `_verify/` (`report.txt`, `report.json`, `sheets/`). Saat saya memperbaikinya, saya menjalankannya tanpa `--full` (menggunakan Chrome dua kali selama sekitar 2 menit).
 
-1. 止めた絵と数字（Chrome なし）: 基準画像との照らし合わせ（`base_calib.py`）、**顔の輪郭のまん中と、目鼻口のまん中のずれ**（8 画素で WARN、12 画素で FIX → `head_fit_jaw`）、**輪郭ベースの肌の中の暗いしみ**（もとの絵の、人の耳の影の残りなど。`spots.png`）、**髪のレイヤーの、輪郭線の無い、まっすぐ切れた端**（描かせた枠の端で切れた房。上の層に隠れない所だけ。`hair_cut.png`）、全身のモデルで `tune.bodyTurn`・`legSway` が 0 でないか、**パーツのふちの緑かぶり**（クロマキーの抜き残し）、**肌・胴・髪の土台のパーツ（輪郭ベース・首・胴・頭頂ベース・後頭部）の内側の穴**、**目のキーの下まつげ・二重の線が無い**。`base_calib.py` は、閉じた口の高さも、基準画像の記録と比べる（`key_mouth_adjust` の `closed` の `dy` で動かした分は除く）。
-2. 15 の姿勢（左右 −30・−15・0・15・30 × 上下 25・0・−25。**正面の下向きも入る**）で、**両目の、白目・上まつげ・下まつげ・目尻の線・眉**が、顔の輪郭からどれだけはみ出すか（`probe.mjs` の `pgrid=1` で、エンジンが実際に使う変形を受け取って、`ref/eyeedge.py` が、レイヤーの絵の外形を写して測る。`tune.lash` と `eyeLineClip` で、輪郭で切られる物は、はみ出しに数えない）。
-3. 拡大のシート 6 枚（1 コマ 800 画素）: `01_face9_hair1`（顔 9 方向・髪あり）・`02_face9_hair0`（髪なし。**いちばん大事**。目・眉・肌のしみ）・`03_expr_diag`（斜め下と横の表情。モデルが出す表情を撮る = `cool` は 微笑・笑い・ジト目・蔑む・闇 なども）・`04_eye_mouth_extreme`（視線・まばたき・口・その組み合わせ。終わりの 4 コマは、片目の開き 1・0.7・0.5・0.3 を髪なしで 5.5 倍。目頭のまつげが折れていないか）・`05_head_body_motion`（頭・首・全身。首の拡大は、かしげ ±25° も）・`06_hair_sway`（髪を左右に揺らす。`sway=−0.12・0・0.12` で、おでこの拡大と頭の全体、横を向いて揺らしたおでこ。終わりの 2 コマは、揺らした絵で、前の土台が揺らして新しく見えてきた所を赤（止まっているときから見えている所は塗らない）、前髪の影を青で塗った物。赤が、おでこ・目のまわりの肌の上に出ていたら、房の下の土台がすじに見えている（`hair_base_trim`）。青が、前髪のふちから離れて、ほほ・目のまわりに広がっていたら、影が房とずれている（`bang_shadow` の `split`）。頭の上の、房のすき間の小さな赤は、すき間の奥の髪なので、もとの絵で確かめる）。段 1 は、前髪の影が 1 枚・土台を削っていないとき、WARN で知らせる。
-4. `--full` のとき: 動きの段（`seqshoot.py`。まばたき・口の開き・左右）、揺れ物の揺れ（`livecap.mjs --probe` → `physstat.py`）、画面の操作（`uicheck.mjs`）。
+1. Gambar dan angka tetap (tanpa Chrome): Perbandingan dengan gambar referensi (`base_calib.py`), **Perbedaan antara bagian tengah garis wajah dan bagian tengah mata, hidung, dan mulut** (PERINGATAN pada 8 piksel, FIX pada 12 piksel → `head_fit_jaw`), **bintik hitam pada kulit berdasarkan kontur** (sisa bayangan telinga orang pada gambar asli, dll., `spots.png`), **potongan tepi rambut lurus lapisan tanpa garis kontur** (potong rambut di tepi bingkai yang digambar. Hanya area yang tidak tersembunyi oleh lapisan atas. `hair_cut.png`), `tune.bodyTurn` dan `legSway` bernilai 0 untuk model keseluruhan bodi. Jika tidak, terdapat **warna hijau di tepi bagian** (sisa dari kunci kroma), **lubang di bagian dasar kulit, badan, dan rambut (dasar kontur, leher, badan, pangkal ubun-ubun, tengkuk)**, **bulu mata bagian bawah hilang dan garis ganda di tuts mata**. `base_calib.py` juga membandingkan tinggi mulut yang tertutup dengan gambar referensi yang direkam (tidak termasuk jumlah pergerakan `dy` dari `closed` dari `key_mouth_adjust`).
+2. Dalam 15 postur (kiri dan kanan -30, -15, 0, 15, 30 × atas dan bawah 25, 0, -25. **Termasuk juga menghadap ke bawah**), seberapa menonjol bagian putih mata, bulu mata atas, bulu mata bawah, garis sudut luar, dan alis** dari garis luar wajah (`probe.mjs` dari `pgrid=1` Kemudian, mesin menerima transformasi yang sebenarnya akan terjadi digunakan, dan `ref/eyeedge.py` menyalin dan mengukur garis luar gambar lapisan. Hal-hal yang terpotong oleh garis besar di `tune.lash` dan `eyeLineClip` tidak dihitung sebagai overhang).
+3. 6 lembar yang diperbesar (800 piksel per bingkai): `01_face9_hair1`(Wajah ke 9 arah/dengan rambut)·`02_face9_hair0`(Tidak ada rambut. **Paling penting**. Bintik-bintik di mata, alis, kulit)·`03_expr_diag`(Ekspresi wajah secara diagonal ke bawah dan ke samping. Menangkap ekspresi wajah yang dibuat model =`cool`(Tersenyum, tertawa, menatap, menghina, kegelapan, dll.)·`04_eye_mouth_extreme`(Tatapan, kedipan, mulut, kombinasi keduanya. 4 frame terakhir adalah 1, 0,7, 0,5, 0,3 untuk setiap mata, dikalikan 5,5 tanpa rambut. Apakah bulu mata di sudut dalam mata patah?)`05_head_body_motion`(Kepala, leher, seluruh tubuh. Leher dapat melebar hingga ±25°)·`06_hair_sway`(Ayunkan rambutmu dari sisi ke sisi. `sway=−0.12·0·0.12` Jadi, dahi membesar dan seluruh kepala, dahi menoleh ke samping dan bergoyang. Dua bingkai terakhir adalah gambar sosok yang sedang diguncang, dengan area yang baru terlihat akibat guncangan pada alas sebelumnya dicat merah (area yang terlihat sejak dihentikan tidak dicat), dan bayangan poni dicat dengan warna biru. Jika muncul warna merah pada kulit sekitar dahi dan mata, pangkal di bawah jumbai akan terlihat seperti guratan (`hair_base_trim`). Jika warna biru menyebar jauh dari tepi poni dan menyebar ke sekitar pipi dan mata, bayangannya tidak sejajar dengan rambut (`bang_shadow` dari `split`). Warna merah kecil di celah antara rambut di kepala adalah rambut di belakang celah, jadi periksa gambar aslinya). Level 1 memberi tahu Anda dengan PERINGATAN ketika hanya ada satu bayangan poni dan alasnya belum dicukur.
+4. Saat `--full`: Langkah gerakan (`seqshoot.py`. Berkedip, membuka mulut, kiri dan kanan), gemetar benda yang bergetar (`livecap.mjs --probe` → `physstat.py`), pengoperasian layar (`uicheck.mjs`).
 
-**`report.txt` の FIX が 0 になるまで直す**（残すときは、理由を、止まる所 2 で伝える）。WARN は、絵を見て決める。数字が全部 ok でも、6 枚のシートは、1 コマずつ自分の目で見る（数字で測っていない崩れがある）。しきい値は、同梱の `usagi`・`akuma` で FIX が出ず、直す前の `kuro`（開発中に作ったキャラ。このリポジトリには入っていない）で、目のはみ出し・肌のしみ・髪の切れ目・輪郭のずれが見つかるように決めた。
+**Perbaiki hingga FIX `report.txt` menjadi 0** (Jika dibiarkan, sampaikan alasannya pada titik titik henti 2). PERINGATAN diputuskan dengan melihat gambar. Meskipun semua angkanya oke, lihatlah masing-masing dari enam lembar dengan mata kepala Anda sendiri (mungkin ada distorsi yang tidak diukur dengan angkanya). Nilai ambang batas ditetapkan sehingga perbaikan tidak dapat diterapkan pada `usagi` dan `akuma` yang disertakan, dan mata yang menonjol, bintik-bintik kulit, potongan rambut, dan penyimpangan garis besar dapat ditemukan di `kuro` (karakter yang dibuat selama pengembangan, tidak termasuk dalam repositori ini) sebelum perbaikan.
 
-**撮り方（PC を重くしない）・キーの形のモデルで足して見る所・どのモデルでも見るもの**: `workflow/06_verify_regression.md` の「段階 7 の撮り方と、見る所」。`PY verify` のシートで足りない所は、そこの一覧で撮って見る。
+**Cara mengambil gambar (tidak membuat PC Anda berat), apa yang dapat Anda lihat dengan model berbentuk kunci, apa yang dapat Anda lihat dengan model apa pun**: "Cara mengambil gambar dan apa yang harus dilihat di Tahap 7" dari `workflow/06_verify_regression.md`. Jika lembar `PY verify` hilang, ambil gambarnya dari daftar.
 
-**【止まる所 2】** ここまでの結果（確認画像の場所、合格の目安ごとの結果、直せなかった所、確認していない所）を報告し、start_<キャラ名>.bat でユーザーに動かして見てもらう。止めた画像では分からない崩れは、どのキャラでもここで見つかった。調整の値は、画面の「キャラを作る人向け」→「今の調整値を書き出す」で出したものを貼ってもらう（「好みに合わせる」で決めた、向きの上限と、母音の口の大きさも、ここに入る）。
-見てもらう所を、具体的に伝える: (0) 動かし方の「おまかせ」（約 14 秒のひとり芝居）で、動き・テンポ・表情が自然か。表情ボタンを順に押して、口の位置が動かず口角が自然か (1) 「口パクデモ」と、「好みに合わせる」→「母音の口の大きさ」の「あいうえお と言わせる」で、話している顔がかわいいか (2) 「母音の口の大きさ」で、母音ごとの形（母音を押してから、開き・幅・上下の位置） (3) 「好みに合わせる」→「動きの好み」（まとめボタンを押すと、ためしに顔を振る）と、揺れ物があるキャラは「飾りごとに決める」で、揺れ方 (4) 「好みに合わせる」→「向きの上限」（9 方向のボタンで、上限いっぱいの顔を見る。向きの上限は、こちらが決めた値なので、好みの値に直してもらう）。「キャラを作る人向け」→「顔の動き・髪の揺れ（くわしく）」の「上下の向きで、鼻と口を目と一緒に動かす」「横向きで、口の形を左右に崩さない」「横向きで、目と眉を、あご先に合わせて動かす」「斜めで、顔の中心線を傾ける」は、0 にすると前の動き・1 で今の動き（その場で見比べられる）。「瞳の動き」は「まばたきさせる」を押して、瞳のぷるんを見る (5) マイクの口パク（「マイクで口パク」。合わなければ、「好みに合わせる」→「マイクの口パク」の「声を覚えさせる」） (6) **顔を大きく振ったとき・うなずいたときの、揺れ物**（頭の上の毛・耳の飾り・リボン）が、重さのある物に見えるか。**付いている物の付け根**（ピアスと耳たぶ、アホ毛の根元）が、付いて・通って見えるか。**上下いっぱいを向いたとき**の、目のまわり（ほほの印・涙・汗）。`chiwa` では、ここを伝えていなかったが、動かして見た人は、この 3 つに気づいた。配置は、ドラッグとホイールで変えられる。
-キーの形のモデルでは、段階 5c で選ばなかったシートの案も見せる（目・口の絵の好みは、ユーザーが決める）。
-最後に、`PY fidelity` の絵と、項目ごとの見比べの結果も見せる（元の絵と変わった所を、隠さず伝える）。
+**[Titik Perhentian 2]** Laporkan hasilnya sejauh ini (lokasi gambar konfirmasi, hasil setiap pedoman kelulusan, area yang tidak dapat diperbaiki, area yang belum dikonfirmasi) dan minta pengguna menjalankannya dan melihatnya menggunakan start_<nama karakter>.bat. Keruntuhan yang tidak dapat dilihat pada gambar yang dibekukan ditemukan di sini untuk semua karakter. Untuk nilai penyesuaian, mintalah mereka menempelkan nilai yang mereka temukan di layar di bawah "Untuk pembuat karakter" → " Tuliskan nilai penyesuaian saat ini" (batas atas orientasi dan ukuran mulut vokal yang Anda putuskan "Sesuai dengan preferensi Anda" juga disertakan di sini).
+Beri tahu mereka secara spesifik apa yang Anda ingin mereka lihat: (0) Apakah gerakan, tempo, dan ekspresi wajah natural, dengan "permainan satu orang" berdurasi sekitar 14 detik? Tekan tombol ekspresi untuk melihat apakah posisi mulut tidak bergerak dan sudut mulut terlihat natural. (1) "Demo sinkronisasi bibir" dan "Sesuaikan dengan selera" → "Ukuran mulut vokal" dan "Buat aku mengucapkan Aiueo" untuk melihat apakah wajah yang berbicara itu lucu. " Atur sesuka Anda" → "Preferensi gerakan" (saat Anda menekan tombol ringkasan, ia akan menggoyangkan wajahnya sebagai percobaan), dan untuk karakter dengan objek yang berayun, " Tentukan berdasarkan dekorasi", cara ia menggoyangkannya (4) "Atur sesuka Anda" → " Orientasi maksimum" (Gunakan tombol 9 arah untuk melihat jumlah maksimum wajah. Batas atas untuk orientasi adalah nilai yang telah Anda putuskan, jadi mintalah mereka menyesuaikannya preferensi Anda). "Untuk pencipta karakter" → " Gerakan wajah/gerakan rambut (detail)" "Gerakkan hidung dan mulut beserta mata saat menghadap ke atas dan ke bawah" " Saat menghadap ke samping, gerakkan bentuk mulut ke kiri dan ke kanan" "Saat menghadap ke samping, gerakkan mata dan alis sejajar dengan ujung dagu" " Secara miring, miringkan garis tengah wajah" Untuk 0, gerakan sebelumnya, dan 1, gerakan saat ini gerakan (Anda dapat membandingkannya di tempat). Untuk "Gerakan Mata", tekan "Berkedip" untuk melihat mata bergetar. **Apakah pangkal benda yang menempel** (anting, daun telinga, akar ahoge) terlihat menempel atau tembus? Sekitar mata (bekas pipi, air mata, keringat) saat melihat **atas dan bawah**. `chiwa` tidak memberi tahu Anda hal ini, tetapi mereka yang melihatnya beraksi memperhatikan tiga hal ini. Susunannya dapat diubah dengan menyeret dan memutar.
+Untuk model berbentuk kunci, kami juga memperlihatkan ide lembar yang tidak dipilih pada langkah 5c (pengguna memutuskan bagaimana mereka menyukai mata dan mulut).
+Terakhir, tampilkan gambar `PY fidelity` dan hasil perbandingan tiap item (jangan sembunyikan perbedaan dengan gambar aslinya).
 
-### 段階 8: 仕上げ
+### Tahap 8: Penyelesaian
 
-- ユーザーが貼った値を、char.json（tune・params・hat・physics_tune・keyMouthShapes・eyeTune のうち、出てきた物）に入れ、PY model で書き出し直す。**入れる前に、貼られた値を、今の char.json・エンジンの初期値と、1 項目ずつ比べて、変わった項目を書き出す**（変わっていない項目は、その人が、さわっていない値）。指摘を受けて、エンジンの初期値を直した項目（揺れ物の速さなど）を、貼られた「直す前の初期値」で上書きしない（`chiwa`: 貼られたアホ毛の値は、直す前の初期値そのものだった）。入れたあと、書き出しの前後の `model.json` を比べて、入れた項目だけが変わったことを確かめる。入れたあと、閉じた口と母音 5 つの顔全体の絵を撮って、反映を確かめる（撮影用の Chrome は、保存した値を持たないので、モデルの初期値の確かめになる）。**`params` は、書き出しに入っている項目（`mouthForm`・`mouthWidth`）だけを置き換え、書き出しに無い項目（`browShow` など）は消さない。**
-- 起動スクリプト（`start.bat`・`start_<キャラ名>.bat`）は `tools/serve.py`（キャッシュさせないサーバー）で配る。前の版の js が使われると、直したエンジンが効かない（強制更新でも、後から読み込む `keyshape.js` は前の版のままだった）。ユーザーが「効かない」と言ったら、撮影用の Chrome だけで判断せず、その人のブラウザの画面で確かめる（ブラウザを操作できるエージェントの道具があれば、それで。無ければ、画面を見せてもらう）。
-- 調整の値は、ブラウザに保存した値が、モデルの初期値より優先される（口の色・瞳の動き・揺れ物の大きさと速さと止まりやすさは、モデルの初期値が変わると、前に保存した値を使わない）。ユーザーの画面と、こちらの撮った絵が違うときは、まずこれを疑う。
-- ユーザーの指摘を受けて直すたびに、直す前後の画像と、確認できていないことを報告する。指摘されたパーツだけでなく、同じ作り方をしたほかのパーツにも同じ粗が無いかを見る。**進め方は、`KNOWHOW.md` の「6. 動かして見た人の指摘を直すときの進め方」**: 言われた言葉をそのまま記録 → その物が大きく写る絵と録画を、直す前に撮る → 元の絵・基準画像の同じ所と並べる → 原因を数字で切り分ける → 絵を描き直す前に、動かし方・重ね方・分け方で直せないかを見る → 前後を、同じ姿勢・同じ台本で並べる → 変えていない所が変わっていないことを確かめる → 手順書へ。
-- 画面の「キャラを作る人向け」のいちばん下にある「今の調整値を書き出す」を押すと、`tune`・`params`・`hat`（帽子があって揺れ物に入れていないモデル）・`physics_tune`・`keyMouthShapes`・`eyeTune` のうち、そのモデルにある物が、貼り付けられる形で出る。`params` の口の形・口の幅は、「手で動かす」で動かしているときは、そのスライダーの値、それ以外（マウス・カメラ・おまかせ）では、今の初期値が出る（前は、動いている最中の値を拾った。「おまかせ」のほほえみの途中で押すと、`mouthForm` が −0.1 → −0.02 になり、入れると、閉じた口の初期の形が変わる所だった）。
-- 作業の記録（元の絵と変わった所、置き直した値、道具に足した項目、直せなかった所）を `chars/<キャラ名>/NOTES.md` に書く。git で管理しているなら、区切りごとに、コミットしてよいかを、ユーザーに聞く。作業フォルダは消さずに残す（描き直しや作り直しに使う）。
+- Masukkan nilai yang ditempelkan pengguna ke char.json (nilai yang muncul tidak selaras, params, hat, Physics_tune, keyMouthShapes, eyeTune) dan tulis ulang dengan model PY. **Sebelum menginput, bandingkan nilai yang ditempel dengan nilai awal mesin char.json saat ini satu per satu, dan tuliskan item yang mengalami perubahan.** (Item yang tidak berubah adalah nilai yang belum disentuh orang tersebut.) Item yang nilai awal mesinnya telah dikoreksi (seperti kecepatan mengguncang benda) tidak akan ditimpa dengan "nilai awal sebelum koreksi" yang diposting (`chiwa`: Nilai yang ditempel dari idiot itu persis nilai awal sebelum koreksi). Setelah menambahkan, bandingkan `model.json` sebelum dan sesudah ekspor untuk memastikan bahwa hanya item yang ditambahkan yang berubah. Setelah memasukkannya, ambil gambar seluruh wajah dengan mulut tertutup dan lima vokal untuk memeriksa pantulan (Chrome untuk pemotretan tidak memiliki nilai yang disimpan, sehingga Anda dapat memeriksa nilai awal model). **`params` hanya menggantikan item yang termasuk dalam ekspor (`mouthForm`, `mouthWidth`), dan tidak menghapus item yang tidak termasuk dalam ekspor (`browShow`, dll.). **
+- Mendistribusikan skrip startup (`start.bat`/`start_<nama karakter>.bat`) pada `tools/serve.py` (server yang tidak melakukan cache). Jika versi js sebelumnya digunakan, mesin yang diperbaiki tidak akan berfungsi (bahkan dengan pembaruan paksa, `keyshape.js` yang dimuat kemudian tetap menjadi versi sebelumnya). Jika pengguna mengatakan, "Tidak berfungsi," jangan hanya mengandalkan Chrome untuk memotret, periksa layar browser orang tersebut (jika Anda memiliki alat agen yang memungkinkan Anda mengoperasikan browser, gunakan itu. Jika tidak, minta mereka untuk menunjukkan layarnya kepada Anda).
+- Untuk nilai penyesuaian, nilai yang disimpan di browser didahulukan dari nilai awal model (untuk warna mulut, pergerakan mata, ukuran, kecepatan, dan kemudahan menghentikan objek yang bergetar, jika nilai awal model berubah, nilai yang disimpan sebelumnya tidak digunakan). Ketika layar pengguna dan gambar yang saya ambil berbeda, saya menduga ini dulu.
+- Setiap kali pengguna menunjukkan masalah dan melakukan koreksi, laporkan gambar sebelum dan sesudah koreksi, serta apa pun yang tidak dapat dikonfirmasi. Periksa tidak hanya bagian yang Anda tunjukkan tetapi juga bagian lain yang dibuat dengan cara yang sama untuk melihat apakah memiliki kekasaran yang sama. **Cara melanjutkannya adalah "6 ` KNOWHOW.md`. Cara yang dilakukan saat mengoreksi poin-poin yang dibuat oleh orang yang memindahkan benda tersebut" **: Catat dengan tepat apa yang diucapkan → Ambil gambar dan video benda tersebut dengan ukuran lebih besar sebelum diperbaiki → Sejajarkan dengan bagian yang sama dengan gambar/gambar referensi asli → Pisahkan penyebabnya dengan angka → Sebelum menggambar ulang gambar, lihat apakah dapat diperbaiki dengan cara dipindahkan, dilapis, atau dibagi → Susun bagian depan dan belakang dengan postur yang sama dan skrip yang sama → Periksa apakah bagian yang tidak diubah tidak berubah → Buka manual prosedur.
+- Saat Anda menekan "Ekspor nilai penyesuaian saat ini" di bagian bawah " Untuk pembuat karakter" di layar, item untuk model tersebut antara `tune`, `params`, `hat` (model dengan topi dan bukan objek berayun), `physics_tune`, `keyMouthShapes`, dan `eyeTune` akan ditampilkan dalam bentuk yang dapat ditempel. Untuk bentuk mulut dan lebar mulut `params`, saat bergerak dengan "bergerak dengan tangan", nilai penggeser akan ditampilkan, dan untuk kasus lain (mouse, kamera, otomatis), nilai awal saat ini ditampilkan (sebelumnya, nilai diambil saat sedang bergerak. Jika Anda menekannya di tengah tersenyum dengan "otomatis", `mouthForm` akan berubah dari −0.1 menjadi −0.02 , dan saat dimasukkan, bentuk awal mulut yang tertutup berubah).
+- Tulis catatan pekerjaan Anda (tempat yang berbeda dari gambar aslinya, nilai yang diganti, item yang ditambahkan ke alat, tempat yang tidak dapat diperbaiki) di `chars/<nama karakter>/NOTES.md`. Jika Anda mengelola dengan git, tanyakan kepada pengguna apakah mereka dapat melakukan commit pada setiap jeda. Jangan hapus folder kerja (gunakan untuk menggambar ulang atau membuat ulang).
 
-## 落とし穴
+## Jebakan
 
-- **Codex は透過を見誤る。** 透明な画素に残った色を「背景に光が残った」と判断して描き直しに入り、時間切れになった。指示文に「アルファが 0 なら透過。描き直さない」と書く（`rules.txt` の 6）。こちらで見るときも、緑の背景に重ねて見る。
-- **打ち切られても、描けた絵は残っている。** `~/.codex/generated_images/<セッション>/`。`draw` が 1 枚だけ走らせていたときは自動で拾う。
-- **位置を合わせて描かせると、ずれる・小さい・基準に無いものが付く。** 全体の絵に描かせた涙は、左右の目からずれた（片目の拡大の上に描かせる 26 に替えた）。汗は 3 回描かせて 3 回とも指示より下、耳は 5 画素下で絵も甘かった。位置が要るもの（涙・汗）は `*_shift` で直し、形が要るもの（耳など）は大きく描かせて道具で置く。
-- **大きく描かせる絵は、形の指示をはっきり書く。** 1 回目のハートの瞳は横長になった（「横長のだ円にはしない」で直った）。
-- **切り抜いた範囲は、当てにならない端がある。** 白目の上の端（まつげの下へ塗り足してある）、瞳の円の上下の位置（見えているふちが左右の弧だけ）、半透明に抜けた眉の範囲。当てになる端だけ使う。
-- **描かせた絵は、色合いが少し変わる。** 頭は頬の赤みが薄く出た。肌のゆるやかな色合いだけ、元の絵から移す。
-- **白目の、まつげの影で色の付いた所を「線」にしない。** まつげの下に白っぽい筋になって出た。
-- **描かせた絵の不透明度は、最大が 254 のことがある。** そのまま重ねると、全レイヤーが 0.4% 透け、顔の下の首の形が、顔を透かしてうっすら見える（等倍では気づきにくい。コントラストを上げると分かる）。`char.json` の `alpha_full: 250`。`kurage` にも、あごの下に同じ線がごく薄く出ていた。
-- **白目が、瞳の下だけふくらんだ形に描かれることがある**（下まぶたの線が短く、瞳が白目より下まである絵）。視線を動かすと、瞳がその段で角ばって切れる。31 の指示文に「段のない、なめらかな 1 つの形」と書いてある。
-- **切り抜いた頭に残ったまつげの跡が、色合いの移しで頭に入る**（目尻の左右の暗いしみ）。セル塗りのキャラは `head_tone: 0`。
-- **髪の下地（03b）に、別に揺らす物（アホ毛）が残る。** `cut_from` で抜く。
-- **拡大方法を変えたら、段階 4 の確認をやり直す。** 線の太さと色が変わる。
-- **ブラウザは古いエンジンやモデルを覚える。** `start.bat`・`tools/serve.py` で開けば、キャッシュさせないので、いつも新しい版が読まれる。別のサーバー（`python -m http.server` など）で配ると、Ctrl+F5 でも、後から読み込む `keyshape.js` は前の版のままになることがある。
-- **エンジンの画面に、最初から文字入力欄（`textarea`）を置かない。** ヘッドレス Chrome での撮影が、姿勢によって時々固まった。
-- **止めたはずの撮影やサーバーが、裏で生き残ることがある。** 撮影が急に遅くなったら、まずそれを疑う（ポートで探して止める）。複数の撮影を順に並べたスクリプトを途中で止めると、親が生き残って続きの撮影を始める（`regress.py` とスクリプトをコマンドラインで探して止める）。撮影のあとは、いつも、残っている処理が無いことを数える（PowerShell の `Get-CimInstance Win32_Process` で、コマンドラインに `_chrome_prof`・`shoot.mjs`・`regress.py` などを含む chrome・node・python と、その子。ユーザー自身の Chrome は落とさない。数える道具は `powershell -NoProfile -ExecutionPolicy Bypass -File partsgen/tools/procs.ps1`）。
-- **セキュリティソフトによっては（作った PC で起きた）、Chrome のプロファイルと処理を、ブラウザー以外のアプリが変えるのを拒否する**（1〜2 分動かしたプロファイルを、消せない）。Chrome の処理の優先度も、道具（node）から、あとからは変えられなかった（`os.setPriority` が拒否される。原因は調べていない）。どちらも、回避しない。撮影用のプロファイルは、作っては消さず、決まった場所を使い回す（`partsgen/tools/chromeclose.mjs` に経緯）。
-- **道具が、色を合わせる先に、描き直した絵を使っていないか見る。** 描き直した絵は、それ自体がずれている。合わせる先は `00_base`。
+- **Codex salah menilai transparansi. ** Warna yang tersisa dalam piksel transparan ditentukan sebagai "sisa cahaya di latar belakang" dan saya mulai menggambar ulang, tetapi waktu habis. Tulis "Jika alpha adalah 0, maka transparan. Jangan menggambar ulang" di teks instruksi (6 dari ` rules.txt`). Saat Anda melihatnya di sini, Anda dapat melihatnya ditumpangkan pada latar belakang hijau.
+- **Meskipun dihentikan, gambar yang dibuat akan tetap ada. **`~/.codex/generated_images/<セッション>/`. Jika hanya satu `draw` yang berjalan, maka akan diambil secara otomatis.
+- **Jika Anda mencoba menggambar pada posisi yang benar, benda akan tidak sejajar, kecil, atau tidak sesuai standar. **Air mata yang tergambar pada keseluruhan gambar digeser dari mata kiri dan kanan (diganti dengan 26, dimana air mata diambil pada salah satu mata yang membesar). Saya menyuruhnya menggambar keringat tiga kali, dan ketiga kali itu berada di bawah instruksi, dan telinganya berada 5 piksel di bawah, jadi gambarnya buruk. Benda yang memerlukan posisi (air mata, keringat) dikoreksi dengan `*_shift`, dan benda yang memerlukan bentuk (telinga, dll) digambar besar dan ditempatkan menggunakan alat.
+- **Untuk gambar besar, tunjukkan bentuknya dengan jelas. ** Pupil jantung pertama menjadi panjang secara horizontal (diperbaiki dengan "Jangan membuatnya menjadi oval panjang secara horizontal").
+- **Area yang dipotong memiliki tepi yang tidak dapat diandalkan. ** Tepi atas bagian putih mata (ditambahkan ke bagian bawah bulu mata), posisi lingkaran pupil atas dan bawah (hanya terlihat busur kiri dan kanan), dan area alis semi transparan. Gunakan hanya bagian tepi yang dapat Anda andalkan.
+- **Warna gambar yang Anda gambar akan sedikit berubah. ** Kepala memiliki sedikit rona merah di pipinya. Hanya warna kulit lembut yang dipindahkan dari lukisan aslinya.
+- **Jangan membuat “garis” pada bagian putih mata yang diwarnai oleh bayangan bulu mata. ** Tampak garis-garis keputihan di bawah bulu mata saya.
+- **Opasitas maksimum gambar yang digambar mungkin 254. ** Saat dilapis apa adanya, semua lapisan transparan 0,4%, dan bentuk leher di bawah wajah dapat dilihat melalui wajah (sulit dilihat pada perbesaran sebenarnya; Anda dapat melihatnya dengan meningkatkan kontras). `alpha_full: 250` dari `char.json`. `kurage` juga memiliki garis samar yang sama di bawah dagunya.
+- **Bagian putih mata boleh digambar dalam bentuk menonjol tepat di bawah pupil** (gambar dengan garis kelopak mata bawah pendek dan pupil memanjang di bawah bagian putih mata). Saat Anda menggerakkan pandangan, pupil Anda menjadi bersudut. Instruksi untuk nomor 31 mengatakan, "Satu bentuk mulus tanpa tangga."
+- **Bekas bulu mata yang tertinggal di kepala yang terpotong masuk ke kepala karena perpindahan warna** (noda gelap di sisi kiri dan kanan sudut luar mata). Karakter yang dilukis dengan sel adalah `head_tone: 0`.
+- **Sesuatu yang bergetar (rambut bodoh) tertinggal di pangkal rambut (03b). ** Hapus dengan `cut_from`.
+- **Jika Anda mengubah metode pembesaran, ulangi langkah 4. ** Ketebalan garis dan perubahan warna.
+- **Browser mengingat mesin dan model lama. ** Jika Anda membukanya dengan `start.bat`/`tools/serve.py`, itu tidak akan di-cache, jadi versi baru akan selalu terbaca. Jika didistribusikan di server lain (misalnya `python -m http.server`), `keyshape.js` yang dimuat nanti mungkin tetap versi sebelumnya meskipun Anda menggunakan Ctrl+F5.
+- **Jangan letakkan kolom input karakter (`textarea`) di layar mesin dari awal. ** Memotret dengan Chrome tanpa kepala terkadang terhenti tergantung postur.
+- **Terkadang pengambilan gambar atau server yang seharusnya dihentikan mungkin masih bertahan di balik layar. ** Jika pengambilan gambar tiba-tiba melambat, curigai terlebih dahulu (cari portnya dan hentikan). Jika Anda menghentikan skrip yang mengurutkan beberapa pengambilan gambar di tengah, induk akan bertahan dan memulai pengambilan gambar berikutnya (cari `regress.py` dan skrip pada baris perintah dan hentikan). Setelah memotret, saya selalu menghitung sisa pemrosesan (`Get-CimInstance Win32_Process` PowerShell, dan baris perintah mencakup `_chrome_prof`, `shoot.mjs`, `regress.py`, dll., dan chrome, node, python, dan turunannya. Chrome milik pengguna tidak dihapus. Alat penghitungnya adalah `powershell -NoProfile -ExecutionPolicy Bypass -File partsgen/tools/procs.ps1`).
+- **Tergantung pada perangkat lunak keamanan (ini terjadi pada PC yang saya buat), Chrome menolak untuk mengubah profil Chrome dan diproses oleh aplikasi selain browser** (Profil yang telah berjalan selama 1-2 menit tidak dapat dihapus). Prioritas pemrosesan Chrome nantinya tidak dapat diubah dari alat (node) (`os.setPriority` ditolak. Saya belum menyelidiki penyebabnya). Keduanya tidak bisa dihindari. Buat profil untuk pemotretan dan jangan hapus, tetapi gunakan kembali lokasi tetap (inilah kisah di balik `partsgen/tools/chromeclose.mjs`).
+- **Periksa apakah alat menggunakan gambar yang digambar ulang sebelum mencocokkan warna. ** Gambar yang digambar ulang itu sendiri tidak pada tempatnya. Tujuan yang akan dicocokkan adalah `00_base`.

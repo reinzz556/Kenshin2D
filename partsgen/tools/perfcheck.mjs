@@ -1,13 +1,13 @@
-// 実際の GPU で動かしたときの、1 コマごとの時間を測る（カクつきの確認）。
+// Ukur waktu untuk setiap frame saat dijalankan pada GPU sebenarnya (periksa apakah ada kegagapan).
 //
-//   node partsgen/tools/perfcheck.mjs <モデル名> [モデル名...] [--sec 6] [--query "URL に足す指定"] [--size 1300x1000] [--uncap]
+// node partsgen/tools/perfcheck.mjs <モデル名> [Nama model...] ​​[--detik 6] [--query "Spesifikasi untuk ditambahkan ke URL"] [--ukuran 1300x1000] [--uncap]
 //
-// ヘッドレス Chrome を GPU つきで起動し、ふつうの画面（マウス追従・自動まばたき）を数秒動かして、
-// コマの間隔の平均・95% 点・最大と、間隔が 25ms を超えたコマの数（60fps で 1 コマ落ち）を出す。
-// 「JS」は、1 コマの計算と描画の指示にかかった時間（頂点の変形・WebGL の呼び出し。GPU が絵を描き終える時間は入らない）。
-// --uncap: 画面の更新の上限（60Hz）を外して、描けるだけ描かせる。このときのコマの間隔が、1 コマに実際かかる時間（計算 + GPU）。
-//          16.7ms より十分小さければ、60fps に余裕がある。--size で、画面の大きさを変えて測る（大きい画面ほど、GPU の仕事が増える）。
-// 撮影（regress.py）は、姿勢を止めて 1 枚ずつ撮るので、速さの確認には使えない。
+// Mulai Chrome tanpa kepala dengan GPU, gerakkan layar normal (pelacakan mouse, kedipan otomatis) selama beberapa detik,
+// Hitung rata-rata, titik 95%, dan interval bingkai maksimum, serta jumlah bingkai dengan interval melebihi 25 mdtk (1 bingkai dijatuhkan pada 60 fps).
+// "JS" adalah waktu yang diperlukan untuk menghitung dan menggambar satu frame (deformasi simpul dan memanggil WebGL; waktu yang dibutuhkan GPU untuk menyelesaikan gambar tidak termasuk).
+// --uncap: Hapus batas atas pembaruan layar (60Hz) dan gambar sebanyak yang Anda bisa. Interval antar frame saat ini adalah waktu sebenarnya yang dibutuhkan untuk satu frame (perhitungan + GPU).
+// Jika cukup lebih kecil dari 16,7ms, ada banyak ruang untuk 60fps. Gunakan --size untuk mengukur dengan mengubah ukuran layar (semakin besar layar, semakin banyak pekerjaan yang harus dilakukan GPU).
+// Pemotretan (regress.py) menghentikan postur dan mengambil foto satu per satu, sehingga tidak dapat digunakan untuk memeriksa kecepatan.
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
 import { readFile, mkdtemp, rm } from 'node:fs/promises';
@@ -36,7 +36,7 @@ const server = createServer(async (req, res) => {
 });
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const port = server.address().port;
-const prof = profDir('perf');   // 使い回すプロファイル（chromeclose.mjs に経緯）
+const prof = profDir('perf');   // Profil yang dapat digunakan kembali (riwayat chromeclose.mjs)
 const chrome = spawn(CHROME, ['--headless=new', ...CHROME_FLAGS, '--hide-scrollbars', '--window-size=' + SIZE, '--enable-gpu', '--ignore-gpu-blocklist',
   ...(UNCAP ? ['--disable-gpu-vsync', '--disable-frame-rate-limit'] : []),
   '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--remote-debugging-port=0', '--user-data-dir=' + prof, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
@@ -56,7 +56,7 @@ const cdp = (method, params = {}) => new Promise((resolve, reject) => {
 });
 const ev = async (expr) => (await cdp('Runtime.evaluate', { expression: expr, returnByValue: true, awaitPromise: true })).result.value;
 await cdp('Runtime.enable'); await cdp('Page.enable');
-// エンジンの 1 コマ（requestAnimationFrame で呼ばれる関数）にかかった時間を記録する。計測用のループは、もとの関数（__raf0）を使う
+// Catat waktu yang dibutuhkan untuk satu frame mesin (fungsi yang disebut dengan requestAnimationFrame). Loop pengukuran menggunakan fungsi asli (__raf0)
 await cdp('Page.addScriptToEvaluateOnNewDocument', { source: `(() => { const raf = window.requestAnimationFrame.bind(window); window.__raf0 = raf; window.__js = [];
   window.requestAnimationFrame = (cb) => raf((t) => { const a = performance.now(); cb(t); window.__js.push(performance.now() - a); }); })();` });
 const [SW, SH] = SIZE.split(',').map(Number);
@@ -81,8 +81,8 @@ for (const model of models) {
     window.__raf0(f); })`);
   console.log(`${model.padEnd(16)} ${r.w}x${r.h}${UNCAP ? ' 上限なし' : ''}  ${SEC} 秒で ${r.n} コマ  間隔 平均 ${r.avg.toFixed(1)}ms  中央 ${r.p50.toFixed(1)}ms  95% ${r.p95.toFixed(1)}ms  最大 ${r.max.toFixed(1)}ms  25ms 超 ${r.slow} コマ  JS 中央 ${r.js50.toFixed(1)}ms  95% ${r.js95.toFixed(1)}ms  最大 ${r.jsMax.toFixed(1)}ms  [${r.gpu}]`);
 }
-try { ws.close(); } catch (e) { /* 閉じられなくてもよい */ }
+try { ws.close(); } catch (e) { /*Tidak harus ditutup*/ }
 server.close();
-// Chrome に自分で終了させ、残っていれば子プロセスごと落とす（プロファイルは使い回すので、消さない。chromeclose.mjs に経緯）
+// Biarkan Chrome menghentikannya dengan sendirinya, dan hapus semua proses turunan jika masih ada (profil akan digunakan kembali, jadi jangan hapus. Lihat chromeclose.mjs)
 await closeChrome(chrome, wsUrl);
 process.exit(0);

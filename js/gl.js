@@ -5,7 +5,7 @@ export function setupGL(env) {
   // ---- WebGL -----------------------------------------------------------------
   const view = $('#view');
   const gl = view.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: true });
-  if (!gl) { status('WebGL2 が使えません'); throw new Error('no webgl2'); }
+  if (!gl) { status('WebGL2 tidak bisa dipakai'); throw new Error('no webgl2'); }
   const prog = (() => {
     const sh = (type, src) => {
       const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);

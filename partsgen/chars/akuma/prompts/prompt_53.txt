@@ -1,28 +1,28 @@
-添付した絵は 1 枚です。
-- body.png: あるキャラクター（淡いピンクとラベンダーの長い髪に、黒っぽい紺色のツノの女の子）の、パーカーの絵です。黒っぽい灰紺色のオーバーサイズのパーカーで、首には黒いチョーカー、胸に金色のコウモリの柄と「HARA HETTA」の文字、おなかにポケット、すそに金色の帯があります。首元の左右の金色の丸いハトメ（紐穴）から、金色のパーカーの紐が 2 本、まっすぐ下へ垂れていて、先に小さな結び目があります（くすんだ緑は背景です）。
+Hanya ada satu gambar yang terlampir.
+- body.png : Ini adalah gambar hoodie dengan karakter tertentu (seorang gadis dengan rambut panjang berwarna pink pucat dan lavender serta tanduk berwarna biru tua). Merupakan hoodie oversized berwarna abu-abu tua dan biru tua, dengan kalung hitam di sekeliling leher, pola kelelawar emas dan tulisan ``HARA HETTA'' di dada, saku di perut, dan ikat pinggang emas di ujungnya. Dua tali hoodie berwarna emas digantung lurus ke bawah pada lubang tali bulat emas di sisi kiri dan kanan leher, masing-masing dengan simpul kecil di ujungnya (latar belakang hijau kusam adalah latar belakangnya).
 
-画像生成ツール（image generation）を使って、次の絵を 1 枚だけ描き、作業フォルダに {OUT}.png という名前で保存してください。
+Gunakan alat pembuat gambar untuk menggambar gambar berikut dan simpan sebagai {OUT}.png di folder kerja Anda.
 
-## 描く絵: {OUT}（body.png と同じキャンバス・同じ位置で、パーカーの紐 2 本だけを取り除いた絵）
+## Gambar yang akan digambar: {OUT} (Kanvas yang sama dan posisi yang sama dengan body.png, dengan hanya melepas dua tali hoodie)
 
-2D アバターのパーツにします。紐は別の絵にして、この絵の上に重ねて揺らします。紐が揺れたとき、下の絵に、紐の消し残りが見えないようにするための絵です。
+Jadikan itu menjadi bagian avatar 2D. Buatlah tali itu menjadi gambar terpisah dan letakkan di atas gambar ini untuk membuatnya berayun. Ini adalah gambarnya agar ketika senarnya diayunkan, sisa-sisa senar yang terhapus tidak akan terlihat pada gambar di bawah ini.
 
-### 取り除く物
+### Hal-hal yang perlu dihapus
 
-- 首元の左右のハトメから垂れている、金色の紐 2 本と、その先の結び目（キャンバスの左から約 455〜470・上から約 625〜790 と、左から約 560〜575・上から約 625〜790 の、細い縦の 2 本）。
+- Dua tali emas tergantung pada lubang tali di sisi kiri dan kanan leher, serta simpul di ujungnya (dua tali vertikal tipis, sekitar 455-470 dari kiri kanvas dan sekitar 625-790 dari atas, dan sekitar 560-575 dari kiri dan sekitar 625-790 dari atas).
 
-### 残す物（変えない）
+### Hal-hal yang ditinggalkan (tidak diubah)
 
-- **首元の、金色の丸いハトメ（紐穴）2 つは、そのまま残します**（左から約 465・上から約 625 と、左から約 559・上から約 625）。穴から紐が出ているように見せるためです。
-- 紐と結び目の裏に隠れていた所は、まわりと同じ、暗い灰紺色のパーカーの生地と、しわで、違和感なく補って描きます。結び目が重なっていた、金色のコウモリの柄の上のふちも、まわりの形のとおりにつなげます。
-- **チョーカー・首元の肌・フード・胸のコウモリの柄・「HARA HETTA」の文字・ポケット・袖・すその金色の帯・パーカーの外形と位置は、少しも変えません。**
+- **Biarkan dua lubang tali emas bundar (lubang tali) di bagian leher apa adanya** (kira-kira 465 dari kiri dan 625 dari atas, dan kira-kira 559 dari kiri dan 625 dari atas). Hal ini dilakukan agar tali terlihat seperti keluar dari lubang.
+- Area yang tersembunyi di balik tali dan simpul diisi dengan kain hoodie berwarna abu-abu tua-biru tua dan kerutan yang sama dengan area sekitarnya. Hubungkan tepi atas gagang kelelawar emas, tempat simpulnya saling tumpang tindih, sesuai dengan bentuk sekitarnya.
+- **Bentuk luar dan posisi choker, kulit leher, tudung, pola kelelawar di dada, tulisan "HARA HETTA", saku, lengan, pita emas di ujung, dan hoodie tidak akan berubah sedikit pun. **
 
-## 決まり
+## Aturan
 
-1. 必ず画像生成ツール（image generation）で描いてください。Python などのコードで切り抜く・貼り合わせる・塗りつぶす・図形を描く方法は使わないでください。コードを使ってよいのは、生成された画像ファイルを指定の名前で保存し直すときだけです。
-2. キャンバスは body.png と同じ（幅 1024 × 高さ 1536）です。拡大・縮小・ずらし・左右の反転をしないでください。
-3. 背景は、body.png と同じ、くすんだ緑（RGB 157, 184, 160）の 1 色にします。パーカーの外に、ほかの物を描かないでください。
-4. 線と塗りは、body.png と同じ絵柄で、なめらかにきれいにします。ふちのにじみ・ざらつき・ギザギザを入れないでください。
-5. 描くのは 1 回だけです。
+1. Pastikan untuk menggambar menggunakan alat pembuat gambar. Harap jangan menggunakan metode seperti memotong, menempel, mengisi, atau menggambar bentuk menggunakan kode seperti Python. Kode tersebut hanya dapat digunakan untuk menyimpan file gambar yang dihasilkan dengan nama yang ditentukan.
+2. Kanvasnya sama dengan body.png (lebar 1024 x tinggi 1536). Harap jangan memperbesar, memperkecil, menggeser, atau membalik secara horizontal.
+3. Latar belakang harus memiliki warna yang sama dengan body.png, hijau kusam (RGB 157, 184, 160). Harap jangan menggambar apa pun di bagian luar hoodie Anda.
+4. Gunakan pola yang sama seperti body.png untuk garis dan isian, sehingga halus dan bersih. Jangan menambahkan noda, kekasaran, atau tepi bergerigi.
+5. Hanya menggambar sekali.
 
-最後に、保存したファイルの場所を 1〜2 行で報告してください。ほかのファイルは作らないでください。
+Terakhir, laporkan lokasi file yang disimpan dalam satu atau dua baris. Tolong jangan membuat file lain.

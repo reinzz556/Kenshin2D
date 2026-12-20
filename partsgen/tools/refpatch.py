@@ -1,14 +1,13 @@
 # -*- coding: utf-8 -*-
-"""refpatch.py <土台の絵> <もらう絵> <出力.png> <x0,y0,x1,y1> [ふちを ぼかす幅（既定 8）]
-土台の絵の、その範囲だけを、もらう絵の同じ範囲に置き換えた「見本」を作る（2 枚は、同じ大きさ・同じ構図の絵）。
+"""refpatch.py <土台の絵> <もらう絵> <出力.png> <x0,y0,x1,y1> [Lebar untuk mengaburkan tepi (default 8)]
+Buatlah ``sampel'' dengan mengganti luas lukisan dasar saja dengan luas lukisan yang akan Anda terima (kedua lukisan tersebut berukuran sama dan komposisinya sama).
 
-描かせ直すための見本を作る道具。**出来上がりの絵としては使わない**（継ぎはぎの跡が残る。見本として渡して、「そのまま写す。
-はめ込みの跡だけ、まわりになじませる」と描かせる）。
+Alat untuk membuat sampel untuk menggambar ulang. **Jangan digunakan sebagai lukisan yang sudah jadi** (Akan ada bekas tambal sulam. Berikan sebagai sampel dan katakan, ``Salin persis seperti apa adanya.''
+Mintalah mereka menggambar hanya jejak inset, menyatu dengan lingkungan sekitar.)
 
-使いどころ（WORKFLOW.md の段階 1）: ほぼ良い基準画像の、小さな 1 か所（髪飾りの形など）だけを、前に描かせた絵の形に戻したいとき。
-「この見本の形にして」と、言葉と拡大の見本で頼むだけでは、今の絵の形が残って、戻らないことがある（もとの絵の中の形の方が、強く効く）。
-見本そのものを直しておけば、「変えない」で通る。
-"""
+Kapan menggunakannya (Langkah 1 dari WORKFLOW.md): Saat Anda ingin mengembalikan hanya satu bagian kecil (seperti bentuk hiasan rambut) dari gambar referensi yang hampir bagus ke bentuk gambar yang digambar sebelumnya.
+Jika Anda hanya meminta seseorang untuk membuatnya menjadi contoh bentuk ini dengan kata-kata dan contoh yang diperbesar, bentuk gambar saat ini akan tetap ada dan mungkin tidak kembali (bentuk pada gambar asli lebih efektif).
+Jika Anda memperbaiki sampelnya sendiri, sampel tersebut akan dianggap ``tidak ada perubahan''."""
 import sys
 from PIL import Image, ImageFilter
 

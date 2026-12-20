@@ -1,13 +1,12 @@
 # -*- coding: utf-8 -*-
-"""genlib.py と imgutil.py の、画像生成まわりの単体の確かめ（画像生成・ブラウザは使わない。数秒）。
-  python -I partsgen/tools/genlib_check.py      全部 ok なら終了コード 0
-確かめる物:
-  ・外部・内蔵の方式の指示文から、Codex だけに向けた言い方（作業フォルダ・報告）が消える。同梱の指示文の全部で、残る行が無い
-  ・白い背景の絵を「単色背景」として自動で抜こうとしたら止まる（白い髪・耳まで抜けるため）。--bg で白を明示すれば抜ける。緑の背景は前と同じに抜ける
-  ・描けた絵の確かめ（透過が無い・縦横比・内側の穴）・前の絵の退避の名前・白っぽい画素の割合
-  ・全身の基準画像（00f）の見本（fullref.py）: 2:3 でない元の絵を、縮めずに 2:3 のまん中に置く。前に描いた絵の見分けと --from-src。
-    渡す絵の組み立て（pipe_draw._inputs）。頭身の見比べの絵（fidelity.py full）が作れる
-"""
+"""Memeriksa pembuatan gambar genlib.py dan imgutil.py (pembuatan gambar dan browser tidak digunakan. Beberapa detik).
+  python -I partsgen/tools/genlib_check.py Jika semuanya baik-baik saja, kode keluarnya adalah 0
+Hal-hal yang perlu diperiksa:
+  ・Kata-kata yang ditujukan hanya untuk Codex (folder kerja, laporan) akan hilang dari instruksi untuk metode eksternal dan bawaan. Tidak ada baris tersisa di semua instruksi yang disertakan.
+  - Jika Anda mencoba menghapus secara otomatis gambar dengan latar belakang putih sebagai "latar belakang satu warna", itu akan berhenti (karena akan menghilangkan rambut dan telinga putih). Anda dapat keluar dengan menentukan warna putih dengan --bg. Latar belakang hijau muncul seperti sebelumnya.
+  - Periksa gambar yang diambil (tidak ada transparansi, rasio aspek, lubang dalam) - Nama evakuasi gambar sebelumnya - Rasio piksel keputihan
+  ・Contoh gambar referensi seluruh tubuh (00f) (fullref.py): Tempatkan gambar asli yang bukan 2:3 di tengah 2:3 tanpa memperkecilnya. Mengidentifikasi gambar sebelumnya dan --from-src.
+    Merakit gambar untuk dilewati (pipe_draw._inputs). Anda dapat membuat gambar perbandingan kepala dan badan (fidelity.py lengkap)"""
 import glob, io, os, sys, tempfile
 import numpy as np
 from PIL import Image, ImageDraw
@@ -32,7 +31,7 @@ def say(ok, what):
         bad += 1
 
 
-# ---- 指示文
+# ---- Teks arahan
 src = ("添付した 1 枚（eye.png。作業フォルダにも同じものがあります）は、片目の絵です。\n"
        "画像生成ツール（image generation）を使って、次の絵を 1 枚だけ描き、作業フォルダに 22_x.png という名前で保存してください。\n"
        "1. 必ず画像生成ツールで描いてください。コードを使ってよいのは、生成された画像ファイルを指定の名前で保存し直すときだけです。\n"
@@ -50,7 +49,7 @@ for p in files:
 say(not rest, "指示文: 手元の %d ファイルで、Codex 向けの言い方が残らない%s" % (len(files), "（" + " / ".join(rest[:3]) + "）" if rest else ""))
 
 
-# ---- 白い背景（C6）
+# ---- Latar belakang putih (C6)
 def figure(bg, body, size=(240, 360)):
     """背景 bg に、濃いふちの付いた body 色の丸と、白い耳のような三角を描いた絵"""
     im = Image.new("RGB", size, bg)
@@ -81,7 +80,7 @@ dark = figure((40, 40, 60), (245, 245, 248))
 rgba, desc = imgutil.chromakey_rgba(dark, "auto")
 say(rgba[5, 5, 3] == 0 and "外周単色" in desc, "暗い単色の背景: 前と同じに、外周の単色として抜く")
 
-# ---- 描けた絵・退避・白っぽさ
+# ---- Gambar yang dilukis, evakuasi, putih
 with tempfile.TemporaryDirectory() as td:
     p = os.path.join(td, "a.png")
     Image.fromarray(white).save(p)
@@ -106,7 +105,7 @@ say(genlib.light_ratio(w4) > 0.8 and genlib.light_ratio(k4) == 0.0, "白っぽ�
 g4 = np.zeros((10, 10, 4), np.uint8); g4[..., 3] = 255; g4[..., :3] = (160, 180, 160)
 say(genlib.near_ratio(g4, (157, 184, 160)) == 1.0 and genlib.near_ratio(w4, (157, 184, 160)) == 0.0 and genlib.near_ratio(k4, (157, 184, 160)) == 0.0, "背景色に近い画素の割合")
 
-# ---- 全身の基準画像（00f）の見本・--from-src・頭身の見比べ
+# ---- Perbandingan sampel gambar referensi seluruh tubuh (00f), --from-src, dan kepala dan tubuh
 import fullref
 say(fullref.needs_pad(1552, 3104) and fullref.needs_pad(1000, 2000) and not fullref.needs_pad(1024, 1536) and not fullref.needs_pad(1030, 1536),
     "00f の見本: 1:2 は余白を足す・2:3（とほぼ 2:3）は足さない")
@@ -130,7 +129,7 @@ with tempfile.TemporaryDirectory() as td:
     fa = np.zeros((1536, 1024, 4), np.uint8); fa[60:1500, 400:620] = (200, 60, 60, 255)
     Image.fromarray(fa, "RGBA").save(os.path.join(td, "00f_full.png"))
     Image.fromarray(fa, "RGBA").save(os.path.join(td, "_tries", "00f_full_try1.png"))
-    Image.fromarray(fa, "RGBA").save(os.path.join(td, "front1.png"))          # 前に描いた絵を写した物
+    Image.fromarray(fa, "RGBA").save(os.path.join(td, "front1.png"))          # Salinan gambar sebelumnya
     say(fullref.is_drawn(td, "front1", ["00f_full"]) and not fullref.is_drawn(td, "items", ["00f_full"]) and fullref.is_drawn(td, "00_base", ["00_base"]),
         "前に描いた絵の見分け: _tries/ の絵と同じ中身の front1 は描いた絵・items は見本")
     keep = dict(pipe_common.JOBS)

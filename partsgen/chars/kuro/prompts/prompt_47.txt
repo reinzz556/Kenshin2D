@@ -1,23 +1,23 @@
-添付した lower.png は、あるキャラクター（黒いネコの耳の、パンクな服の少年）の全身の絵の、腰から下を切り出したものです。いちばん上に、シャツの上に締めた横向きの黒いベルト（銀の四角いバックル）があり、その下は、全部、黒くてだぼっとした、裂け目のあるズボンです: 斜めに掛けた黒いベルト（銀のバックルと、大きな銀の輪のカラビナ）、カラビナから下がる銀の鎖（3 本の弧）、ぎざぎざに裂けた布のふち、画面左の脚の太ももの包帯と、太ももに巻いた黒いベルト（銀のバックル）、画面右の脚の大きな裂け目からのぞく素肌、すそを絞ったズボン、黒い厚底のブーツ（ベルト・バックル・鎖の飾り）。両脇には、大きな黒い袖と、黒い指なし手袋の両手が下がっていて、画面右の脚の後ろからは、黒とオリーブ緑のしっぽが垂れています。くすんだ青灰色は背景です。
+Gambar bawah.png terlampir adalah gambar seluruh tubuh dari karakter (anak laki-laki dengan telinga kucing hitam dan pakaian punk) yang dipotong dari pinggang ke bawah. Di bagian atas terdapat ikat pinggang hitam menyamping (gesper persegi perak) yang diikatkan di atas kemeja, dan di bawahnya semuanya berwarna hitam, celana longgar dan robek: ikat pinggang hitam digantung secara diagonal (gesper perak dan karabiner dengan simpul perak besar), rantai perak tergantung di karabiner (3 Lengkungan buku), tepi kain bergerigi, balutan di paha kaki sebelah kiri layar, ikat pinggang hitam (gesper perak) melilit paha, kulit telanjang menyembul dari yang besar celah kaki di sebelah kanan layar, celana dengan ujung terikat, dan sepatu bot hitam tebal (ikat pinggang, gesper, dan hiasan rantai). Lengan hitam besar dan sarung tangan hitam tanpa jari menggantung di kedua sisi, dan ekor hitam dan hijau zaitun menggantung di bagian belakang kaki di sisi kanan layar. Warna biru keabu-abuan kusam menjadi latar belakangnya.
 
-画像生成ツール（image generation）を使って、次の絵を 1 枚だけ描き、作業フォルダに {OUT}.png という名前で保存してください。
+Gunakan alat pembuat gambar untuk menggambar gambar berikut dan simpan sebagai {OUT}.png di folder kerja Anda.
 
-## 描く絵: {OUT}（lower.png と同じキャンバス・同じ位置で、ズボンとブーツだけを描いた絵）
+## Gambar: {OUT} (Kanvas yang sama dan posisi yang sama dengan yang lebih rendah.png, hanya menggambar celana dan sepatu bot)
 
-2D アバターのパーツにします。この絵を、体（シャツ・袖・手）の後ろに重ね、ひざで分けて、脚を動かします。
+Jadikan itu menjadi bagian avatar 2D. Letakkan gambar ini di bagian belakang tubuh Anda (baju, lengan, tangan), pisahkan di bagian lutut, dan gerakkan kaki Anda.
 
-- **描くもの（lower.png と、同じ形・同じ位置・同じ大きさ・同じ色）**: 横向きのベルトより下の、ズボンの全部。斜めのベルトとバックル、カラビナの輪、銀の鎖 3 本。ぎざぎざに裂けた布のふち。画面左の太ももの包帯と、太ももの黒いベルトとバックル。画面右の脚の裂け目からのぞく素肌（包帯は無い）。すそを絞ったズボン。両足の黒いブーツ（ベルト・バックル・鎖の飾り、厚い靴底）。ずらしたり、大きさを変えたり、形を変えたりしないでください。
-- **描かないもの（透明にする）**: 横向きのベルト（銀の四角いバックルのベルト）と、それより上のシャツ。両脇の大きな袖。両手（黒い指なし手袋と指）。しっぽ（黒い毛と、オリーブ緑の毛先）。背景。
-- **描き足すもの（大事）**: 袖・両手・しっぽに隠れていた所のズボンも、隠れる直前と同じ描き方・同じ色で、ズボンの続きとして描き足し、欠けのないズボンにします（あとで、それらを前に重ねるので、隠れていた所が欠けていると、穴が見えます）。ズボンの上の端は、横向きのベルトの下の端で終わらせず、ベルトの後ろへ、ベルトの太さの半分ほど上まで、ズボンの黒い布として描き足します。
-- 絵柄（線の太さ・色・塗り方・影の付け方）は、lower.png と同じにします。
+- **Yang digambar (bentuk sama, posisi sama, ukuran sama, warna sama seperti di bawah.png)**: Semua celana di bawah ikat pinggang horizontal. Sabuk dan gesper diagonal, lingkaran carabiner, dan tiga rantai perak. Tepi sepotong kain bergerigi. Perban di paha di sisi kiri layar, dan ikat pinggang hitam serta gesper di paha. Kulit telanjang (tanpa perban) mengintip dari celah kaki di sisi kanan layar. Celana dengan keliman menyempit. Sepatu bot hitam di kedua kaki (ikat pinggang, gesper, hiasan rantai, sol tebal). Jangan dipindahkan, diubah ukurannya, atau diubah bentuknya.
+- **Barang yang tidak digambar (jadikan transparan)**: Sabuk samping (ikat pinggang persegi warna silver) dan baju diatasnya. Lengan besar di kedua sisi. Kedua tangan (sarung tangan dan jari tanpa jari berwarna hitam). Ekor (rambut hitam dan ujung hijau zaitun). latar belakang.
+- **Hal yang perlu ditambahkan (penting)**: Gambarlah bagian celana yang disembunyikan di bagian lengan, tangan, dan ekor dengan cara dan warna yang sama seperti sebelumnya, dan tambahkan sebagai kelanjutan celana untuk memastikan tidak ada yang terkelupas. Untuk tepi atas celana, jangan berakhir di tepi bawah ikat pinggang yang menyamping, tetapi tambahkan pada bagian belakang ikat pinggang, kira-kira setengah lebar ikat pinggang, sebagai bahan kain hitam pada celana.
+- Pola (ketebalan garis, warna, cara pengisian, dan cara arsiran) harus sama dengan lower.png.
 
-## 決まり
+## Aturan
 
-1. 必ず画像生成ツール（image generation）で描いてください。Python などのコードで切り抜く・貼り合わせる・塗りつぶす・図形を描く方法は使わないでください。コードを使ってよいのは、生成された画像ファイルを指定の名前で保存し直すときだけです。
-2. キャンバスは縦長（幅 1024 × 高さ 1536）で、lower.png と同じ大きさです。lower.png の上に重ねたとき、ズボンとブーツがぴったり重なるように描きます。拡大・縮小・ずらしをしないでください。
-3. 背景は透過にしてください。くすんだ青灰色は背景なので、描かないでください。影・文字・光のにじみ・床・地面の影は入れないでください。
-4. 左右を反転しないでください。
-5. 線と塗りは、なめらかできれいにします。ふちのにじみ・ざらつき・欠けを入れないでください（ぎざぎざに裂けた布のふちは、デザインとして描きます）。
-6. 描くのは 1 回だけです。生成された画像のアルファ（不透明度）が 0 の所は、色が残っていても透過です。
+1. Pastikan untuk menggambar menggunakan alat pembuat gambar. Harap jangan menggunakan metode seperti memotong, menempel, mengisi, atau menggambar bentuk menggunakan kode seperti Python. Kode tersebut hanya dapat digunakan untuk menyimpan file gambar yang dihasilkan dengan nama yang ditentukan.
+2. Kanvasnya vertikal (lebar 1024 x tinggi 1536) dan ukurannya sama dengan lower.png. Gambarlah celana dan sepatu botnya sehingga saling tumpang tindih dengan sempurna saat dilapiskan di atas bagian bawah.png. Mohon untuk tidak memperbesar, memperkecil, atau menggeser gambar.
+3. Jadikan latar belakang transparan. Jangan menggambar warna biru-abu-abu kusam karena itu adalah latar belakangnya. Harap jangan menyertakan bayangan, teks, luntur cahaya, bayangan lantai atau tanah.
+4. Jangan membalik ke kiri dan ke kanan.
+5. Garis dan isian harus halus dan bersih. Jangan menyertakan noda, kekasaran, atau serpihan apa pun pada bagian tepinya (gambarlah tepi bergerigi pada kain yang sobek sebagai bagian dari desain Anda).
+6. Hanya menggambar sekali. Jika alpha (opacity) dari gambar yang dihasilkan adalah 0, gambar akan tetap transparan meskipun ada warna yang tersisa.
 
-最後に、保存したファイルの場所を 1〜2 行で報告してください。ほかのファイルは作らないでください。
+Terakhir, laporkan lokasi file yang disimpan dalam satu atau dua baris. Tolong jangan membuat file lain.

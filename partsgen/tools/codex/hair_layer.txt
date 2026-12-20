@@ -1,30 +1,30 @@
-添付した {COUNT} 枚の絵は、同じキャラクターの絵の、同じ範囲・同じ大きさの切り出しです。
-- chara.png は形・位置・毛の流れの見本です。色・線の太さ・線の色・塗り・影・ハイライトは {PAINT}.png に合わせます。
-- guide.png: chara.png と同じ絵に、今回描く髪のパーツ「{NAME}」の範囲を、薄いピンクと点線で示したものです（ピンクと点線は目印です。描かないでください）。
+{COUNT} gambar terlampir adalah potongan gambar karakter yang sama di area dan ukuran yang sama.
+- chara.png adalah contoh bentuk, posisi, dan aliran rambut. Cocokkan warna, ketebalan garis, warna garis, isian, bayangan, dan sorotan ke {PAINT}.png.
+- guide.png: Pada gambar yang sama dengan chara.png, rentang bagian rambut "{NAME}" yang akan digambar kali ini ditunjukkan dengan garis merah muda terang dan garis putus-putus (garis merah muda dan titik putus-putus adalah penanda. Mohon jangan menggambarnya).
 
-画像生成ツール（image generation）を使って、次の絵を 1 枚だけ描き、作業フォルダに {OUT}.png という名前で保存してください。
+Gunakan alat pembuat gambar untuk menggambar gambar berikut dan simpan sebagai {OUT}.png di folder kerja Anda.
 
-## 描く絵: {OUT}（chara.png と同じキャンバス {W} × {H}・同じ位置で、髪のパーツ「{NAME}」だけを描いた、背景が透明な絵）
+## Gambar: {OUT} (Kanvas yang sama {W} × {H} dengan chara.png, posisi yang sama, hanya menggambar bagian rambut "{NAME}", latar belakang transparan)
 
-2D アバター（髪が揺れる）のパーツにします。パーツを重ねたときに、chara.png と同じ見た目に戻るように描きます。
+Jadikan itu bagian avatar 2D (rambut berayun). Gambarlah sehingga saat Anda menumpuk bagian-bagiannya, tampilannya akan kembali sama seperti chara.png.
 
 {ROLE}
 
-### このパーツについての注文
+### Pesan untuk bagian ini
 {NOTE}
 
-## 描き方の決まり
+## Aturan menggambar
 
-1. **描くのは、guide.png でピンクに示した髪のパーツ 1 つだけです。** 顔・目・眉（前髪の上から透けて描かれた眉の線も描かず、髪だけにします）・耳・角・ケモノの耳・帽子・髪留め・服・体・ほかの髪のパーツ・背景は描かないでください。それ以外は全部透明にします。
-2. **位置・大きさ・向きを、chara.png と同じにします。** 拡大・縮小・回転・ずらし・左右の反転をしないでください。見えている所の形は、chara.png の髪をそのまま写します。
-3. **線の強弱を、{PAINT}.png と同じにします。**
-   - パーツの外側の輪郭線は、{PAINT}.png の髪の外側の輪郭線と同じ色・同じ太さ。
-   - パーツの内側の毛筋の線は、{PAINT}.png と同じ、細くて淡い線。**{PAINT}.png に無い、太くて濃い線で、パーツの内側を区切らないでください。**
-4. **隠れる根元（上の層の髪・頭頂・後頭部・髪留めの裏に入る側）には、輪郭線を引きません。** 丸く太い線で閉じたり、細くとがらせたりせず、幅を保ったまま、同じ色で、隠れる側へ自然に塗り伸ばして、線なしで終わらせます（透明へ、やわらかく消えてもかまいません）。輪郭線を描くのは、見えている外側と、毛先の側だけです。
-5. **毛先は、chara.png で見えている毛先の位置・本数・細さ・カーブを、そのまま写します。** 毛先を勝手に 2 つに割る・はねた毛を足す・太い葉っぱの形にまとめる、をしないでください。
-6. **ほかの物の裏に隠れていた所**（となりの髪・髪留め・顔・服の裏）は、揺れたときにすき間が開かないよう、同じ絵柄・同じ色のまま、少し広めに、自然に描き足します。
-7. 色は {PAINT}.png と同じ明るさにします（暗くしない・濃い影を足さない）。線と塗りは、なめらかできれいにします。ふちのにじみ・ざらつき・ギザギザ・欠けを入れないでください。
-8. 必ず画像生成ツール（image generation）で描いてください。Python などのコードで切り抜く・貼り合わせる・塗りつぶす方法は使わないでください。コードを使ってよいのは、生成された画像ファイルを指定の名前で保存し直すときだけです。
-9. 描くのは 1 回だけです。生成された画像のアルファ（不透明度）が 0 の所は、色が残っていても透過です。
+1. **Anda hanya perlu menggambar satu bagian rambut, ditunjukkan dengan warna pink di guide.png. ** Mohon jangan menggambar wajah, mata, alis (jangan menggambar garis alis yang terlihat melalui poni, hanya rambutnya), telinga, tanduk, telinga berbulu, topi, jepit, pakaian, badan, bagian rambut lainnya, atau latar belakang. Jadikan semuanya transparan.
+2. **Jadikan posisi, ukuran, dan orientasi sama dengan chara.png. ** Mohon jangan memperbesar, memperkecil, memutar, menggeser, atau membalik secara horizontal. Bentuk yang terlihat sama dengan rambut di chara.png.
+3. **Buat kekuatan garis sama dengan {PAINT}.png. **
+- Garis luar bagian tersebut memiliki warna dan ketebalan yang sama dengan garis luar rambut di {PAINT}.png.
+- Garis rambut di bagian dalam adalah garis tipis dan pucat, sama seperti {PAINT}.png. **Jangan pisahkan bagian dalam dengan garis tebal dan gelap yang tidak ada di {PAINT}.png. **
+4. **Jangan membuat outline pada akar yang tersembunyi (lapisan atas rambut, bagian atas kepala, bagian belakang kepala, bagian samping belakang jepit rambut). **Jangan menutupnya dengan garis bulat dan tebal, atau membuatnya tipis dan tajam. Pertahankan lebar yang sama dan aplikasikan warna yang sama secara alami pada sisi yang tersembunyi, akhiri tanpa garis (tidak masalah apakah menjadi transparan atau menghilang dengan lembut). Gambarlah garis luarnya hanya pada sisi luar dan ujung rambut yang terlihat.
+5. **Untuk ujung rambut, salin posisi, jumlah, ketipisan, dan lekukan ujungnya seperti pada chara.png. **Jangan sembarangan membelah ujung rambut menjadi dua, menambah bulu-bulu yang tersesat, atau mengumpulkannya menjadi bentuk daun yang tebal.
+6. Untuk area yang tersembunyi di balik benda lain (rambut di sebelah, jepit rambut, wajah, dan belakang baju), usahakan pola dan warnanya tetap sama, namun tambahkan secara natural, buat sedikit lebih lebar agar tidak ada celah saat diguncang.
+7. Buatlah warna dengan kecerahan yang sama dengan {PAINT}.png (jangan menggelapkannya atau menambahkan bayangan gelap). Garis dan isian harus halus dan bersih. Harap jangan menambahkan noda, kekasaran, tepi bergerigi, atau keripik pada tepinya.
+8. Pastikan untuk menggambar menggunakan alat pembuat gambar. Mohon untuk tidak menggunakan cara seperti memotong, menempel, dan mengisi menggunakan kode seperti Python. Kode tersebut hanya dapat digunakan untuk menyimpan file gambar yang dihasilkan dengan nama yang ditentukan.
+9. Hanya menggambar sekali. Jika alpha (opacity) dari gambar yang dihasilkan adalah 0, gambar akan tetap transparan meskipun ada warna yang tersisa.
 
-最後に、保存したファイルの場所を 1〜2 行で報告してください。ほかのファイルは作らないでください。
+Terakhir, laporkan lokasi file yang disimpan dalam satu atau dua baris. Tolong jangan membuat file lain.

@@ -1,25 +1,25 @@
-添付した 1 枚（head.png。作業フォルダにも同じものがあります）は、あるキャラクターの頭を拡大した絵です（正面・髪なし）。
+Gambar terlampir (head.png, yang juga ada di folder kerja) adalah gambar kepala karakter tertentu yang diperbesar (tampak depan, tanpa rambut).
 
-画像生成ツール（image generation）を使って、次の絵を 1 枚だけ描き、作業フォルダに 36_head.png という名前で保存してください。
+Gunakan alat pembuat gambar untuk menggambar gambar berikut dan simpan sebagai 36_head.png di folder kerja Anda.
 
-## 描く絵: 36_head（頭だけを、大きくきれいに描いた絵）
+## Gambar yang akan digambar: 36_head (gambar besar dan bersih hanya bagian kepala)
 
-添付の絵の頭から、耳・目・眉・鼻・口・首を取り除いて、「頭の形と肌だけ」を大きく清書したものです。アバターの頭のパーツとして使います（耳・目・眉・鼻・口・首は、別のパーツを重ねます）。
+Telinga, mata, alis, hidung, mulut, dan leher telah dihilangkan dari kepala pada gambar terlampir, dan "hanya bentuk kepala dan kulit" yang merupakan salinan besar dan bersih. Gunakan itu sebagai bagian kepala avatar (hamparkan bagian lain untuk telinga, mata, alis, hidung, mulut, dan leher).
 
-- 残すもの: 頭と顔の形（頭の丸み、ほおの線、あごの形）、輪郭線、肌の色と見本にある陰影だけ、頬の赤み（ほお紅）。形・色・輪郭線の太さと色は、添付の絵と同じにします。別の顔の形に描き替えないでください。
-- 取り除くもの: 左右の耳、両目（まつげ・二重の線・白目・瞳）、両方の眉、鼻、口、首、体、服。
-- 消した所の埋め方:
-  - 目・眉・鼻・口があった所は、まわりの肌と同じ色・同じなめらかな濃淡で埋めます。線の跡・色むら・しみを残さないでください。
-  - 耳が付いていた所と、首がつながっていた所は、顔の輪郭線を自然につなげて描きます。輪郭線は、頭のてっぺんからあご先まで、途切れずに一周つながった、見本の線の強弱を保った輪郭にします。
-- 頭は不透明に塗ります。頭の外側は全部透明にします。
-- 線と塗りは、なめらかできれいにします。ふちのにじみ・ざらつき・ギザギザ・欠け・切れ端を入れないでください。
+- Yang perlu diperhatikan: Hanya bentuk kepala dan wajah (kebulatan kepala, garis pipi, bentuk dagu), outline, warna kulit dan arsiran pada sampel, serta kemerahan pada pipi (flushness). Bentuk, warna, ketebalan garis dan warnanya harus sama dengan gambar terlampir. Harap jangan menggambar ulang ke bentuk wajah yang berbeda.
+- Hal-hal yang harus dihilangkan: telinga kiri dan kanan, kedua mata (bulu mata, garis ganda, bagian putih mata, pupil), kedua alis, hidung, mulut, leher, badan, dan pakaian.
+- Cara mengisi area yang terhapus:
+- Isi area bekas mata, alis, hidung, dan mulut dengan warna dan arsiran halus yang sama dengan kulit di sekitarnya. Jangan meninggalkan bekas garis, warna tidak rata, atau noda.
+- Di tempat telinga dipasang dan leher dihubungkan, gambarlah kontur wajah untuk menghubungkannya secara alami. Garis besarnya harus bersambung dari atas kepala hingga ujung dagu, menjaga kekuatan dan kelemahan garis sampel.
+- Cat kepalanya buram. Jadikan seluruh bagian luar kepala transparan.
+- Garis dan isian harus halus dan bersih. Harap jangan menambahkan noda, kekasaran, tepi bergerigi, keripik, atau potongan apa pun pada tepinya.
 
-## 決まり
+## Aturan
 
-1. 必ず画像生成ツール（image generation）で描いてください。Python などのコードで切り抜く・貼り合わせる・塗りつぶす・図形を描く方法は使わないでください。コードを使ってよいのは、生成された画像ファイルを指定の名前で保存し直すときだけです。
-2. キャンバスは縦長（幅 1024 × 高さ 1536）です。頭を 1 つだけ、キャンバスの中央に、てっぺんからあご先までがキャンバスの高さの約 85% になる大きさで描いてください。正面向きのまま、傾けないでください。
-3. 絵柄（線の太さの比率、塗り方、色）は添付の絵と同じにしてください。
-4. 背景は透過にしてください。影・文字・光のにじみは入れないでください。
-5. 描くのは 1 回だけです。生成された画像のアルファ（不透明度）が 0 の所は、色が残っていても透過です。背景に光やもやが見えても、それは透明な画素の色が表示されているだけなので、描き直さないでください。
+1. Pastikan untuk menggambar menggunakan alat pembuat gambar. Harap jangan menggunakan metode seperti memotong, menempel, mengisi, atau menggambar bentuk menggunakan kode seperti Python. Kode tersebut hanya dapat digunakan untuk menyimpan file gambar yang dihasilkan dengan nama yang ditentukan.
+2. Kanvasnya potret (lebar 1024 x tinggi 1536). Gambarlah satu kepala di tengah kanvas, berukuran sedemikian rupa sehingga dari atas ke dagu kira-kira 85% dari tinggi kanvas. Jaga agar tetap menghadap ke depan dan jangan dimiringkan.
+3. Harap gunakan pola yang sama (rasio ketebalan garis, metode pengisian, warna) seperti gambar terlampir.
+4. Jadikan latar belakang transparan. Harap jangan menyertakan bayangan, teks, atau luntur cahaya.
+5. Hanya menggambar sekali. Jika alpha (opacity) dari gambar yang dihasilkan adalah 0, gambar akan tetap transparan meskipun ada warna yang tersisa. Meskipun Anda melihat cahaya atau kabut di latar belakang, itu hanyalah warna piksel transparan, jadi jangan menggambar ulang.
 
-最後に、保存したファイルの場所を 1〜2 行で報告してください。ほかのファイルは作らないでください。
+Terakhir, laporkan lokasi file yang disimpan dalam satu atau dua baris. Tolong jangan membuat file lain.

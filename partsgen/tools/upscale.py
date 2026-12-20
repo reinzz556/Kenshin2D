@@ -1,20 +1,19 @@
 # -*- coding: utf-8 -*-
-"""upscale.py <画像 or フォルダ>... [--scale 3] [--out フォルダ] [--force]
-upscale.py --install                 Real-ESRGAN を取ってきて、作業フォルダの置き場所に置く（pipeline.py install-upscaler と同じ）
+"""upscale.py <画像 or フォルダ>... [--skala 3] [--folder keluar] [--force]
+upscale.py --install Get Real-ESRGAN dan letakkan di folder kerja (sama seperti pipeline.py install-upscaler)
 
-絵を拡大して <名前>_3x.png を書く（Photoshop の代わり）。
-Real-ESRGAN (realesrgan-ncnn-vulkan、モデル realesrgan-x4plus-anime) で 4 倍にしてから、
-Lanczos で目的の倍率へ縮める。透過は「色」と「不透明度」を別々に拡大して合わせる
-（透明な画素に残った色が、ふちににじまないようにするため）。
+Perbesar gambar dan tulis <名前>_3x.png (bukan Photoshop).
+4x dengan Real-ESRGAN (realesrgan-ncnn-vulkan, model realesrgan-x4plus-anime), lalu
+Kurangi hingga perbesaran yang diinginkan menggunakan Lanczos. Untuk transparansi, perbesar "warna" dan "opasitas" secara terpisah dan cocokkan.
+(Untuk mencegah warna yang tersisa dalam piksel transparan merembes ke tepinya).
 
-Real-ESRGAN の場所は、次の順で探す:
-  1. 環境変数 REALESRGAN_ROOT
-  2. partsgen/upscaler.json の "root"
-  3. partsgen/vendor/realesrgan-ncnn-vulkan
-  4. <作業フォルダの置き場所>/_tools/realesrgan-ncnn-vulkan（--install が置く場所。置き場所の決め方は kenv.py）
-そのフォルダに realesrgan-ncnn-vulkan.exe（Windows 以外は realesrgan-ncnn-vulkan）と models/realesrgan-x4plus-anime.{bin,param} が要る。
-入手先とライセンスは partsgen/UPSCALER.md。
-"""
+Temukan lokasi Real-ESRGAN dengan urutan berikut:
+  1. Variabel lingkungan REELESRGAN_ROOT
+  2. "root" dari partsgen/upscaler.json
+  3. suku cadang/vendor/realesrgan-ncnn-vulkan
+  4. <作業フォルダの置き場所>/_tools/realesrgan-ncnn-vulkan (lokasi di mana --install meletakkannya. Cara menentukan di mana meletakkannya adalah kenv.py)
+Anda memerlukan realesrgan-ncnn-vulkan.exe (realesrgan-ncnn-vulkan untuk non-Windows) dan models/realesrgan-x4plus-anime.{bin,param} di folder itu.
+Dimana mendapatkannya dan lisensinya adalah partsgen/UPSCALER.md."""
 import sys, os, json, glob, shutil, subprocess, argparse, hashlib, zipfile
 import numpy as np
 from PIL import Image
@@ -29,8 +28,8 @@ for _f in (sys.stdout, sys.stderr):
     except (AttributeError, ValueError):
         pass
 MODEL = "realesrgan-x4plus-anime"
-# --install が取ってくる物: Real-ESRGAN の配布元（GitHub の xinntao/Real-ESRGAN）の v0.2.5.0 にある、OS ごとの zip。
-# チェックサム（SHA-256）は、2026-11-24 に取ってきた物の値。違っていたら、置かずに止まる
+# --install mengambil: zip untuk setiap OS di v0.2.5.0 dari sumber distribusi Real-ESRGAN (xinntao/Real-ESRGAN di GitHub).
+# Checksum (SHA-256) adalah nilai yang diambil pada 24-11-2026. Jika salah, hentikan tanpa menempatkannya.
 RELEASE = "https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/realesrgan-ncnn-vulkan-20220424-%s.zip"
 ZIPS = {"win32": ("windows", "abc02804e17982a3be33675e4d471e91ea374e65b70167abc09e31acb412802d"),
         "linux": ("ubuntu", "e5aa6eb131234b87c0c51f82b89390f5e3e642b7b70f2b9bbe95b6a285a40c96"),
@@ -104,7 +103,7 @@ def install():
         if h.hexdigest() != sha:
             sys.exit("取ってきた物のチェックサムが、控えと違います（置いていません）。\n  控え: %s\n  今回: %s\n配布物が変わった可能性があります。partsgen/UPSCALER.md の手順で、手で置いてください。" % (sha, h.hexdigest()))
         with zipfile.ZipFile(zp) as z:
-            # 使う物だけを出す: 実行ファイル、その DLL、モデル realesrgan-x4plus-anime、配布元の説明（README_*.md）。どれも zip の直下か models/ の直下
+            # Lepaskan hanya apa yang akan Anda gunakan: file yang dapat dieksekusi, DLL-nya, model realesrgan-x4plus-anime, dan deskripsi sumber distribusi (README_*.md). Semua langsung di bawah zip atau model/
             want = [n for n in z.namelist() if "\\" not in n and (
                 ("/" not in n and (n.startswith("realesrgan-ncnn-vulkan") or n.lower().endswith(".dll") or n.startswith("README")))
                 or (n.startswith("models/" + MODEL + ".") and n.count("/") == 1))]
@@ -162,14 +161,14 @@ def upscale(exe, root, src, dst, scale, tile, tmp):
     if opaque:
         alpha = Image.new("L", size, 255)
     else:
-        # 不透明度も同じモデルで拡大する（ふちの鋭さを色とそろえる）
+        # Tingkatkan opacity menggunakan model yang sama (sejajarkan ketajaman tepi dengan warna)
         Image.merge("RGB", [Image.fromarray(a, "L")] * 3).save(p_in)
         esrgan(exe, root, p_in, p_out, tile)
         alpha = Image.open(p_out).convert("L").resize(size, Image.LANCZOS)
         soft = Image.fromarray(a, "L").resize(size, Image.BICUBIC)
         aa, sa = np.asarray(alpha).astype(np.int16), np.asarray(soft).astype(np.int16)
-        aa[sa == 0] = 0          # 元が完全に透明な所は透明のまま
-        aa[sa == 255] = 255      # 元が完全に不透明な所は不透明のまま
+        aa[sa == 0] = 0          # Bagian yang sepenuhnya transparan tetap transparan
+        aa[sa == 255] = 255      # Area yang awalnya buram seluruhnya tetap buram
         alpha = Image.fromarray(np.clip(aa, 0, 255).astype(np.uint8), "L")
     big.putalpha(alpha)
     big.save(dst)
@@ -198,7 +197,7 @@ def main():
     for p in o.inputs:
         files += sorted(glob.glob(os.path.join(p, "*.png"))) if os.path.isdir(p) else [p]
     files = [f for f in files if not os.path.splitext(os.path.basename(f))[0].endswith(tag) and not os.path.basename(f).startswith("_")]
-    tmp = kenv.tmp_dir("upscale_")   # 一時フォルダは、英数字だけのパスにする（Real-ESRGAN は日本語のパスを読めない。kenv.py）
+    tmp = kenv.tmp_dir("upscale_")   # Folder sementara harus berupa jalur yang hanya berisi karakter alfanumerik (Real-ESRGAN tidak dapat membaca jalur bahasa Jepang. kenv.py)
     try:
         for f in files:
             d = o.out or os.path.dirname(os.path.abspath(f))

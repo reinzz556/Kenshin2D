@@ -1,20 +1,19 @@
 # -*- coding: utf-8 -*-
-"""seqshoot.py <モデル名> <出力フォルダ> --q "URL の指定" --from 秒 --to 秒 [--fps 60] [--size 700] [--crop x0,y0,x1,y1] [--noshoot] [--cols 10]
+"""seqshoot.py <モデル名> <出力フォルダ> --q "Tentukan URL" --dari detik --ke detik [--fps 60] [--size 700] [--crop x0,y0,x1,y1] [--noshoot] [--cols 10]
    seqshoot.py <モデル名> <出力フォルダ> --q "hair=0&zoom=5&cx=1320&cy=745&sim=3" --sweep eyeR,eyeL:1:0 [--n 61]
 
-動きの途中を、決まったコマ数（既定 60fps）で連続して撮り、**となりのコマとの変化の大きさ**を出す（「ガクッ」と段になる所を探す）。
-止めた絵を 0.5 秒おきに見比べても、動きの段（絵の入れ替わり・値の飛び）は見えない。ここでは 1 コマずつ撮って、数字と絵の両方で見る。
---sweep は、時刻の代わりに、値（目の開き・口の開きなど）を少しずつ変えて撮る（頭を止めて、目や口の変形だけの段を見る）。
+Bidik bagian tengah gerakan secara terus-menerus pada jumlah frame tetap (default 60fps), dan hitung **ukuran perubahan dari frame berikutnya** (cari tempat di mana terdapat ``brengsek'').
+Bahkan jika Anda membandingkan gambar yang dibekukan setiap 0,5 detik, Anda tidak akan melihat langkah pergerakan apa pun (perubahan gambar, lompatan nilai). Di sini, kita akan mengambil satu frame pada satu waktu dan melihatnya secara numerik dan sebagai gambar.
+--sweep mengambil gambar dengan mengubah nilainya (membuka mata, membuka mulut, dll) sedikit demi sedikit alih-alih waktu (menghentikan kepala dan hanya melihat deformasi mata dan mulut).
 
-  各コマは、?sim=秒 で、最初からその時刻まで進めた絵（demo・yawTest・exprTest など、時刻で決まる動きに使う）。
-  自動まばたき・視線は乱数なので、mode=mouse や demo では、撮るたびに目のあたりが変わる（yawTest・exprTest は乱数を使わない）。
+  Setiap frame adalah gambar yang berkembang dari awal hingga waktu tersebut dengan ?sim=detik (digunakan untuk pergerakan yang ditentukan oleh waktu, seperti demo, yawTest, exprTest, dll.).
+  Kedipan otomatis dan garis pandang adalah angka acak, jadi pada mode=mouse dan demo, area mata berubah setiap kali Anda mengambil gambar (yawTest dan exprTest tidak menggunakan angka acak).
 
-出力:
-  <出力フォルダ>/frames/f00000.png …      撮った絵
-  <出力フォルダ>/diff.csv                  コマごとの「前のコマとの差」（平均の絶対差）と、段の強さ（前後の差の平均に対する比）
-  <出力フォルダ>/strip_XX.png              コマを順に並べた一覧（--crop の範囲。段の強さが大きいコマに赤い印）
-段の強さ = d[i] / ((d[i-1] + d[i+1]) / 2)。なめらかな動きなら 1 前後。2 を超える所は、絵を見て確かめる。
-"""
+Keluaran:
+  <出力フォルダ>/frames/f00000.png … Gambar yang saya ambil
+  <出力フォルダ>/diff.csv "Selisih dari frame sebelumnya" untuk setiap frame (rata-rata selisih mutlak) dan kekuatan langkah (perbandingan selisih sebelum dan sesudah dengan rata-rata)
+  <出力フォルダ>/strip_XX.png Daftar kepingan yang disusun secara berurutan (--rentang pemotongan. Potongan dengan kekuatan tahap tinggi ditandai dengan warna merah)
+Kekuatan langkah = d[i] / ((d[i-1] + d[i+1]) / 2). Kalau gerakannya lancar seharusnya sekitar 1. Kalau angkanya melebihi 2, cek gambar."""
 import sys, os, json, argparse, subprocess, shutil, tempfile, urllib.parse
 import numpy as np
 from PIL import Image, ImageDraw
@@ -35,7 +34,7 @@ fdir = os.path.join(o.out, "frames"); os.makedirs(fdir, exist_ok=True)
 if o.sweep:
     keys, a_, b_ = o.sweep.split(":"); keys = keys.split(","); a_, b_ = float(a_), float(b_)
     n = o.n
-    times = [a_ + (b_ - a_) * i / (n - 1) for i in range(n)]          # ここでは「時刻」ではなく、値
+    times = [a_ + (b_ - a_) * i / (n - 1) for i in range(n)]          # Di sini yang dimaksud bukanlah “waktu” melainkan nilai
 else:
     n = int(round((o.t1 - o.t0) * o.fps)) + 1
     times = [o.t0 + i / o.fps for i in range(n)]

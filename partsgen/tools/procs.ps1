@@ -1,15 +1,15 @@
 ﻿# 撮影の道具が起動した処理（ヘッドレスの Chrome、shoot.mjs などの node、regress.py などの python）が、残っていないかを数える。
 #   powershell -NoProfile -ExecutionPolicy Bypass -File partsgen\tools\procs.ps1 [-Prio]
-# ユーザー自身の Chrome と、AI のコーディングエージェントの node は、数えない（コマンドラインと、親子関係で見分ける）。落とすことはしない（数えるだけ）。
-# -Prio を付けると、処理ごとの優先度も出す（撮影の最中に走らせて、優先度が下がっているかを見る）。
-# このファイルは UTF-8（BOM 付き）。BOM が無いと、Windows PowerShell が日本語を読みまちがえる。
+# Chrome milik pengguna dan node agen pengkodean AI tidak dihitung (dibedakan berdasarkan baris perintah dan hubungan orang tua-anak). Saya tidak membuangnya (hitung saja).
+# Jika Anda menambahkan -Prio, prioritas setiap proses juga akan ditampilkan (jalankan selama pengambilan gambar untuk melihat apakah prioritasnya menurun).
+# File ini adalah UTF-8 (dengan BOM). Tanpa BOM, Windows PowerShell salah membaca bahasa Jepang.
 param([switch]$Prio)
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 $all = Get-CimInstance Win32_Process -ErrorAction Stop
 $pat = '_chrome_prof|shoot\.mjs|uicheck\.mjs|perfcheck\.mjs|probe\.mjs|regress\.py|seqshoot\.py|fidscale\.py|fidelity\.py'
 $mine = @{}
 foreach ($p in $all) { if ($p.Name -match '^(chrome|node|python|msedge)' -and $p.CommandLine -match $pat) { $mine[[int]$p.ProcessId] = $p } }
-# 子・孫（Chrome の描画用の子プロセスなど）も足す
+# Tambahkan juga anak dan cucu (seperti proses anak untuk menggambar di Chrome)
 $grew = $true
 while ($grew) {
   $grew = $false

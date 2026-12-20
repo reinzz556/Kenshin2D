@@ -1,122 +1,122 @@
-# 髪（段階 2・5b）
+# Rambut (tahap 2/5b)
 
-style_review が有効で layer_ref が key のときは、chara.png で形、guide.png で範囲、承認画から切った paint.png で線・色・陰影を指定する。基準画を直接使う場合は chara.png が形と色を兼ねる。
+Ketika style_review diaktifkan dan layer_ref adalah kuncinya, tentukan bentuk di chara.png, rentang di guide.png, dan garis, warna, dan bayangan di paint.png dipotong dari gambar yang disetujui. Saat menggunakan gambar standar secara langsung, chara.png berfungsi sebagai bentuk dan warna.
 
-この章は、`partsgen/WORKFLOW.md`（本筋）から、髪を重ねる層で作る方法・髪のふち・髪と頭の飾りの割り当てを分けた物。本筋の段階の中で「髪」と書いてある所は、ここを読む。
+Bab ini memisahkan `partsgen/WORKFLOW.md` (cerita utama) cara membuat rambut berlapis-lapis, bagian tepi rambut, serta alokasi hiasan rambut dan kepala. Kalau di panggung utama tertulis "rambut", baca di sini.
 
-## まちがえやすい所（`MASTER_PROMPT.md` から移した）
+## Tempat yang mudah melakukan kesalahan (dipindahkan dari `MASTER_PROMPT.md`)
 
-- 段階 2 では、最初に PY upscale で 00・01 を拡大し、char.json の hair.back の box をこのキャラの値に置いてから、03・04・11（と 05・12・13）と HD key を同時に走らせる（HD key は、3 倍の絵が無いと止まる）。09・10 は描かせない。hair_key.txt は、保存する名前を {OUT}.png と書く。
-- 髪の見本の背景色（char.json の hair.ref_bg）は、書かなければ灰緑 [157, 184, 160]（2026-12 から。前は白で、白い髪の毛先が読み取れなかった）。髪がこの色に近いキャラ（緑・灰緑の髪）は、段階 2 の前に、キャラの絵に無い色を [R, G, B] で書く（`HD key` などが、髪のあたりの 20% 以上がこの色に近いと知らせる）。hair_key.txt に背景の色を書いているときは、同じ色に書き換える。
-- 髪は、キービジュアルで「描き方」だけを整理する。色・前髪の毛先の形・長さ・外形は 00_base のまま。hair_key.txt は、このキャラの髪型を見て書く。髪は「重ねる層」で作る（揺れない土台の上に、揺れる房を重ねる。char.json の hair.front.layers・hair.back.layers。手本は usagi・akuma。HD guide で見本と目印を見てから HD draw → HD locks）。房で作る髪の手順（前の作り方）は、外した。
-- 生え際の編み込み・お団子を、別に動かすやり方は、今の手順（髪を重ねる層で作る）では確かめていない。まず層の 1 つとして作り、不自然なら、止まる所 2 で伝える（WORKFLOW.md の段階 0）。
+- Pada tahap 2, perbesar 00 dan 01 terlebih dahulu dengan PY upscale, tempatkan kotak hair.back di char.json ke nilai karakter ini, lalu jalankan 03, 04, 11 (dan 05, 12, dan 13) dan kunci HD secara bersamaan (kunci HD akan berhenti jika tidak ada gambar tiga kali lebih banyak). Saya tidak akan membiarkan Anda menggambar 09/10. Untuk hair_key.txt, tulis nama untuk menyimpannya sebagai {OUT}.png.
+- Warna latar belakang sampel rambut (hair.ref_bg di char.json) berwarna abu-abu kehijauan kecuali tertulis [157, 184, 160] (dari 2026-12. Sebelumnya berwarna putih dan ujung putih rambut tidak dapat terbaca). Untuk karakter yang rambutnya mendekati warna ini (rambut hijau/abu-abu-hijau), sebelum tahap 2, tuliskan warna yang tidak ada pada gambar karakter dengan [R, G, B] (`HD key` dll. akan memberi tahu Anda bahwa 20% atau lebih rambut mendekati warna ini). Saat menulis warna latar belakang di hair_key.txt, tulis ulang dengan warna yang sama.
+- Untuk rambut, hanya "cara menggambar" yang disusun menggunakan visual utama. Warna, bentuk ujung poni, panjang, dan garis luar tetap pada 00_base. hair_key.txt ditulis berdasarkan gaya rambut karakter ini. Rambut dibuat dengan "berlapis-lapis" (lapisan untaian yang bergoyang ditumpuk di atas alas yang tidak bergoyang. hair.front.layers dan hair.back.layers char.json. Contohnya adalah usagi dan akuma. Lihat contoh dan landmark di panduan HD, lalu gambar HD → kunci HD). Prosedur membuat rambut dengan rambut keriting (metode sebelumnya) telah dihilangkan.
+- Saya belum memastikan cara memindahkan kepang/sanggul garis rambut secara terpisah menggunakan prosedur saat ini (membuatnya dengan melapisi rambut). Pertama, buatlah sebagai salah satu layer, dan jika tidak alami, beri tahu pada titik perhentian 2 (Langkah 0 dari WORKFLOW.md).
 
-## 髪（重ねる層で作る。段階 5b）
+## Rambut (dibuat berlapis-lapis, langkah 5b)
 
-髪は、揺れない土台（頭頂・後頭部）の上に、揺れる房を、決めた重ね順で重ねて作る（`usagi`・`akuma`）。道具は `partsgen/tools/hairdraw.py`（`HD`）と `partsgen/tools/hairlayers.py`。
-房で作る髪の手順（デザイン → 目印 → 房を描かせる → 毛束を房にまとめる。前の作り方）は、外した。
+Rambut dibuat dengan menumpuk helaian rambut yang bergoyang dalam urutan penumpukan yang telah ditentukan di atas alas yang tidak bergoyang (bagian atas kepala/belakang kepala) (`usagi`/`akuma`). Alatnya adalah `partsgen/tools/hairdraw.py` (`HD`) dan `partsgen/tools/hairlayers.py`.
+Tata cara membuat rambut dengan jumbai (desain → tandai → gambar jumbai → kumpulkan helaian rambut menjadi jumbai. Cara sebelumnya) telah dihilangkan.
 
-### 考え方
+### cara berpikir
 
-1. **まず、全体の絵（キービジュアル）で髪型を決める。** 髪だけの絵を前と後ろで別々に描かせてからパーツにすると、「髪の形状の大元がまとまっていない」になる（顔・服と合わせた絵で、髪型を誰も確かめていないため）。
-2. **キービジュアルは「描き方」だけを整理する。髪型は変えない。** 色、前髪の毛先の形（ぱっつんなら、そろった毛先のまま）、長さ、外形、分け目は、`00_base` のまま。`tomari02` では、「まん中の房 1 つ・左右 1 つずつ…」と房の数を指示したら、ぱっつん前髪が、とがった太い房 5 本になった。房の数と形は、そのキャラの髪型から決めて書く（ぱっつんなら「幅の広い房を、毛先を水平にそろえて並べる」）。
+1. **Pertama, tentukan gaya rambut berdasarkan gambaran keseluruhan (key visual). **Jika Anda hanya menggambar rambut secara terpisah untuk bagian depan dan belakang lalu membaginya menjadi beberapa bagian, maka bentuk rambut tidak akan konsisten (hal ini karena belum ada yang memeriksa gaya rambut karena dipadukan dengan wajah dan pakaian).
+2. **Untuk visual utama, atur hanya "cara menggambar". Saya tidak bisa mengubah gaya rambut saya. **Warna, bentuk poni (jika lurus, ujung-ujungnya tetap lurus), panjang, bentuk, dan belahan tetap `00_base`. Di `tomari02`, ketika saya menginstruksikan jumlah helai dengan mengatakan, "Satu helai di tengah, satu helai di setiap sisi...", poni berubah menjadi lima helai tebal dan runcing. Jumlah dan bentuk rambut ditentukan berdasarkan gaya rambut karakter (untuk Patsun, " susun rambut lebar dengan ujung sejajar horizontal").
 
-### 手順（`HD key`（段階 2）→ `HD guide` → `HD draw` → `HD locks`）
+### Langkah (`HD key` (Tahap 2) → `HD guide` → `HD draw` → `HD locks`)
 
-房で作る髪の手順（前の作り方。見えている髪を、重ならないように切り分ける平面のパズル）は、揺れると穴が開き、すき間を埋める束・ふた・切り取りを、あとから足すことになった（`usagi`: 28 枚の房と 9 種類の手直し）。
-この方式は、揺れない土台（頭頂・後頭部）の上に、揺れる房を、決めた重ね順で重ねる。道具は `partsgen/tools/hairlayers.py`（くわしい説明は、ファイルの先頭）。
+Tata cara membuat rambut dengan rambut ikal (metode sebelumnya; puzzle datar di mana rambut yang terlihat dipotong menjadi beberapa bagian agar tidak tumpang tindih) membuat lubang saat dikocok, dan kami akhirnya menambahkan untaian, penutup, dan kliping untuk mengisi celah nanti (`usagi`: 28 rambut dan 9 jenis ubahan).
+Pada metode ini, pohon-pohon yang bergoyang ditumpuk dengan urutan susun yang telah ditentukan di atas alas yang tidak bergoyang (bagian atas kepala/belakang kepala). Alatnya adalah `partsgen/tools/hairlayers.py` (penjelasan detail ada di awal file).
 
-1. `char.json` の `hair.front.layers`・`hair.back.layers` に、層を奥から書く: `{"name", "id"（英数字）, "role": "base" | "clump", "g": "bangs" | "side" | "back", "z", "box"（3 倍の絵）, "guide_poly", "root", "tip", "note"}`。左右対称の層は `{"name", "mirror": {"of": もとの層, "axis": x}}`（描かせない。左右に返して置く。根元・毛先も返す）。軸は、髪の外形と髪留めのまん中で測る（`usagi`: 1535。顔の中心 `center_x` 1525 とは違った）。**長い髪の後ろ髪の土台（`role: "base"` の後ろ髪）は、肩で止めず、服の裾の裏まで延ばす**（`box`・`guide_poly` の下の端を、裾の少し上にし、左右の長い後ろ髪と、どの高さでも重ねる）。肩で止めると、体を揺らしたとき、腰の後ろに背景がのぞく（`akuma`: 胸の高さで切れていて、腰〜ポケットの裏が、幅 1,300〜1,600 画素あいていた）。**延ばした土台（後頭部）は、そのままでは頭に付けたまま動かない**ので、両側の長い後ろ髪だけが大きく揺れて、間が開く。`char.json` の `hair_clump_tune` で、後頭部を、両側と同じ高さの軸・同じばねで揺らす（下の表の `hair_clump_tune`）。
-2. `HD guide`: 層ごとに、基準画像（`00_base_3x.png`）の範囲を切り出した見本（`hair/grp/layer_<id>_chara.png`）と、描く層を薄いピンクと点線で示した目印（`_guide.png`）を作る。一覧は `hair/grp/_layer_guides_<部分>.png`。**描かせる前に、目印を見て確かめる**（範囲がとなりの層と大きく重なっていないか、隠れた所の扱い）。範囲は、Codex の絵の縦横比（1:1・2:3・3:2）に合うよう、まわりへ広げて使う。
-3. `HD draw`: 層を 1 つずつ描かせる（指示文は `partsgen/tools/codex/hair_layer.txt`。隠れる根元に輪郭線を引かない・内側を太い線で区切らない・毛先をそのまま写す）。
-4. `HD locks`: 描かせた絵を 2 倍にして、範囲の大きさへ戻し、ずれだけを ±12 画素で直して置く（形は変えない）。重ね順は `z`。出力は `hair/layers/hair_locks.json` と、確かめる絵 `_layers_sheet_<部分>.png`・`_layers_overlay.png`。`PY model` は、このファイルがあれば使う（`char.json` に `"hair_locks": false` と書くと使わない）。
-5. 確かめた所（`usagi`。描かせる前に、基準画像の切り出しを描いた絵の代わりにして、通して動かした）: 置き場所のずれを直す（わざと 3 画素ずらした絵を、2 画素で戻した）、左右に返した層の位置、重ね順、モデルの書き出しと、ビューアで動くこと。
-   - `hair.layer_ref: "key"`（書かなければ、基準画像から切り出す = 前と同じ）: 層の見本（`layer_<id>_chara.png`）を、選んだキービジュアル（`hair/src/key.png`）から切り出す（`hair.back.box` の範囲に戻して）。基準画像から切り出すと、選んでもらったキービジュアルの房の描き方が、層の絵に入らない（`akuma`）。置くときの位置合わせは、基準画像のまま。
+1. `char.json` dari `hair.front.layers`·`hair.back.layers`, tulis layer dari bawah: `{"name", "id"(英数字), "role": "base" | "clump", "g": "bangs" | "side" | "back", "z", "box"(gambar 3x), "guide_poly", "root", "tip", "note"}`. Lapisan yang simetris adalah `{"name", "mirror": {"of": もとの層, "axis": x}}`(Jangan sampai tertarik. Putar ke kiri dan ke kanan. Putar juga akar dan ujung rambut.) Ukur sumbu antara bentuk luar rambut dan jepit rambut (`usagi`: 1535. bagian tengah muka `center_x` 1525). **Fondasi rambut belakang rambut panjang (`role: "base"`(rambut punggung) tidak boleh berhenti di bahu, tetapi harus menjulur hingga ke bagian belakang keliman pakaian** (`box`·`guide_poly` Tempatkan tepi bawah sedikit di atas keliman dan tumpang tindih dengan rambut belakang panjang di sisi kiri dan kanan pada ketinggian berapa pun). Jika Anda menghentikannya di bahu Anda, latar belakang akan terlihat di belakang pinggang Anda saat Anda mengayunkan tubuh Anda (`akuma`: Dipotong setinggi dada, dan terdapat celah lebar 1.300 hingga 1.600 piksel dari pinggang hingga bagian belakang saku). **Pangkalan yang memanjang (bagian belakang kepala) tidak akan bergerak saat menempel di kepala**, jadi hanya rambut panjang bagian belakang di kedua sisinya yang akan bergoyang kuat sehingga menimbulkan celah. `char.json` dari `hair_clump_tune` Kemudian, goyangkan bagian belakang kepala Anda dengan pegas dan poros yang sama dengan ketinggian yang sama di kedua sisinya (seperti terlihat pada tabel di bawah). `hair_clump_tune`).
+2. `HD guide`: Untuk setiap lapisan, buat sampel (`hair/grp/layer_<id>_chara.png`) yang memotong rentang gambar referensi (`00_base_3x.png`) dan tanda (`_guide.png`) yang menunjukkan lapisan yang akan digambar dengan garis putus-putus berwarna merah muda terang. Daftarnya adalah `hair/grp/_layer_guides_<bagian>.png`. **Sebelum menggambar, periksa landmarknya** (pastikan area tersebut tidak terlalu tumpang tindih dengan lapisan berikutnya, perlakukan itu sebagai area tersembunyi). Area diperluas di sekitar area agar sesuai dengan rasio aspek gambar Codex (1:1, 2:3, 3:2).
+3. `HD draw`: Gambarlah layer satu per satu (instruksinya adalah `partsgen/tools/codex/hair_layer.txt`. Jangan menggambar outline pada akar yang tersembunyi, jangan membagi bagian dalam dengan garis tebal, salin ujung rambut apa adanya).
+4. `HD locks`: Gandakan gambar yang digambar, kembalikan ke ukuran rentang, koreksi hanya deviasi sebesar ±12 piksel, dan letakkan (bentuknya tidak berubah). Urutan susunnya adalah `z`. Outputnya adalah `hair/layers/hair_locks.json` dan gambar yang dikonfirmasi adalah `_layers_sheet_<bagian>.png` dan `_layers_overlay.png`. `PY model` akan digunakan jika file ini ada (jika `char.json` ditulis sebagai `"hair_locks": false`, maka tidak akan digunakan).
+5. Apa yang saya konfirmasi (`usagi`. Sebelum menggambar, saya menggunakan potongan gambar referensi sebagai pengganti gambar yang digambar dan memindahkannya): Memperbaiki kesalahan penempatan (Saya sengaja menggeser gambar sebanyak 3 piksel dan memindahkannya kembali sebanyak 2 piksel), posisi lapisan berbelok ke kiri dan kanan, urutan penumpukan, mengekspor model, dan memindahkannya di penampil.
+- `hair.layer_ref: "key"` (Jika tidak ditulis, potong dari gambar referensi = sama seperti sebelumnya): Gunting sampel lapisan (`layer_<id>_chara.png`) dari visual kunci yang dipilih (`hair/src/key.png`) (kembali ke kisaran `hair.back.box`). Ketika dipotong dari gambar standar, cara menggambar jumbai pada visual utama yang dipilih tidak sesuai dengan gambar lapisan (`akuma`). Penjajaran saat penempatan sama dengan gambar referensi.
 
-6. 層の追加の項目（書かなければしない）: `"wrap"`（その房だけの `hairWrap`。髪留めから下がる房は 0.45 にして、横を向いたとき、髪留めとずれないようにした）、`"erase": [{"poly", "feather"}]`（描いた層の一部を透明に。髪留めの外へのぞく根元の描き足し）、`"trim_top": {"px", "feather", "x"}`（列ごとに上の端を下げる。後頭部の土台の上の端が、下を向いたとき、頭頂の上から二重の線になってのぞいた。`usagi` は 150 画素）。モデルの書き出しの `layer_cut_top`（`[{"layer": "輪郭ベース", "y": 800, "feather": 30}]`）: 頭のてっぺんの肌の輪郭線が、下を向いたとき、赤い線になってのぞいた。
+6. Item lapisan tambahan (harus ditulis): `"wrap"`(hanya untuk sel itu)`hairWrap`. Helaian yang menjuntai dari jepit rambut diatur ke 0,45 agar tidak bergeser dari jepit rambut saat diputar ke samping). `"erase": [{"poly", "feather"}]`(Jadikan bagian dari layer yang digambar transparan. Tambahkan akar yang mengintip dari jepit rambut)`"trim_top": {"px", "feather", "x"}`(Turunkan tepi atas setiap baris. Jika tepi atas pangkal belakang kepala menghadap ke bawah, tepi atas terlihat keluar dari atas kepala dalam garis ganda. `usagi` adalah 150 piksel). Mengekspor model `layer_cut_top`(`[{"layer": "輪郭ベース", "y": 800, "feather": 30}]`): Ketika saya melihat ke bawah, garis kulit di bagian atas kepala saya berubah menjadi garis merah.
 
-### 層の手直し（`usagi`）
+### Pengerjaan ulang lapisan (`usagi`)
 
-描かせた層の、一部だけを直すときの項目（どれも、書かなければしない）。
+Item yang akan digunakan saat mengoreksi hanya sebagian dari layer yang digambar (semua item harus ditulis).
 
-- 前髪の三角のすき間の奥に、頭頂の土台（頭頂ベース）のやわらかく消える下の端と、縦の毛筋が見えていた（前髪が揺れると、見え隠れする）。頭頂ベースの層に `erase` を 3 つ（すき間の下の所。`feather` 6）。
-- 層（`hair.<部分>.layers`）の `"patch_base": [{"poly", "feather", "white": 230, "white_grow": 11, "white_area": 1500}]`: その範囲を、基準画像（00_base_3x）の絵で置き換える（描かせた絵で、毛束の根元・輪郭線が薄く消えていた所）。範囲に入った髪留めの白い顔（white より明るい大きな面を white_grow ふくらませた所）は、まわりの髪の色で埋める（髪留めの裏へ髪が続く差し込み代）。前の `erase`（髪留めの外の描き足しを消す）は、外側の毛束の上の端まで消していた（`feather` 8 のぼかしで、輪郭線まで薄くなった）ので、外した。
-- 落とし穴: 白い物を「明るい所」だけで決めると、基準画像の輪郭線のふちの細い白い光まで入って、輪郭線がぎざぎざに欠けた（大きな面だけにした）。範囲の中を重ねると、描かせた絵の薄い根元が残る（置き換えにした）。範囲を髪留めの耳の横まで広げると、耳の輪郭線のかけらが入った。
-- `patch_base` の追加の項目: `shift: [dx, dy]`（写す基準画像をずらし、描かせた絵の線と、つなぎ目でぴったり合わせる。`usagi` は描かせた線が基準画像より 3 画素左で `[-3, 0]`。行ごとに暗い線の x を測って決める）、`inpaint_r`（埋める半径。既定 9）、`ring_px`（白い面のまわりの暗い輪郭線も、埋める所に入れる。入れないと、髪留めの裏が紫で埋まった）。`feather` は 6。
+- Di balik celah segitiga di antara poni, terlihat tepi bawah pangkal mahkota yang lembut dan menghilang serta garis rambut vertikal (saat poni bergoyang, ia menghilang). 3 `erase` pada lapisan atas (di bawah celah. `feather` 6).
+- Lapisan `"patch_base": [{"poly", "feather", "white": 230, "white_grow": 11, "white_area": 1500}]` (`hair.<bagian>.layers`): Ganti rentang tersebut dengan gambar gambar referensi (00_base_3x) (pada gambar yang digambar, akar dan garis luar helaian rambut telah memudar dan menghilang). Bagian depan jepit rambut yang berwarna putih yang berada dalam kisaran tersebut (sisi besar yang lebih terang dari putih digelembungkan oleh white_grow) diisi dengan warna rambut di sekitarnya (area penyisipan tempat rambut berlanjut hingga bagian belakang jepit rambut). `erase` sebelumnya (yang menghapus gambar di luar jepit rambut) terhapus sampai ke tepi atas helai rambut luar (dengan blur `feather` 8, bahkan garis luarnya menjadi lebih tipis), jadi saya menghapusnya.
+- Kesalahan: Jika Anda menentukan objek putih hanya dengan menggunakan "area terang", cahaya putih tipis di tepi garis luar gambar referensi akan dipantulkan, dan garis luarnya akan bergerigi dan terkelupas (saya hanya menggunakan permukaan besar). Saat Anda tumpang tindih bagian dalam rentang, dasar tipis dari gambar yang digambar tetap ada (saya menggantinya). Saat saya memperluas jangkauan ke sisi telinga pada jepit rambut, ada bagian garis luar telinga yang disertakan.
+- Item tambahan untuk `patch_base`: `shift: [dx, dy]` (Geser gambar referensi yang akan disalin dan cocokkan persis dengan garis gambar yang digambar pada sambungannya. `usagi` berarti garis yang ditarik adalah 3 piksel ke kiri gambar referensi. `[-3, 0]`. Tentukan dengan mengukur x garis gelap untuk setiap garis), `inpaint_r` (Radius isian. Default 9), `ring_px` (Garis gelap di sekitar putih sisinya juga harus diisi. Jika tidak, bagian belakang jepit rambut akan diisi dengan warna ungu). `feather` adalah 6.
 
-### 実物のパーツ分けから読み取ったこと（パーツ分け済みの PSD。髪は 17 パーツ）
+### Apa yang saya pelajari dari pembagian bagian sebenarnya (PSD dengan bagian terbagi. Rambut memiliki 17 bagian)
 
-- **数は多くない。大きさと役目に差がある。** 大きな面（髪のかたまりを作る）、中くらいの房、細い筋（1 本だけ長く弧を描く毛）の 3 種類。同じ大きさの房を並べてはいない（前髪 8 パーツの面積は 7 倍ちがう）。
-- **前髪は、まん中 1・その左右 1 ずつ・外側へ行くほど長い房。** 左右は対称ではなく、髪型のとおり。
-- **パーツ 1 つの中に、毛先が何本もある。** 毛先を 1 本ずつ別パーツにしない。
-- **根元**: 前髪は、つむじへ向かって細くすぼまる。後ろ髪は、上の端をぼかして消してある（後頭部の下にもぐりこむ所）。
-- **後ろ髪は単純**: 後頭部（丸いふた）、まん中の大きな面 1、左右の長い面 1 ずつ、いちばん外の細い長い房 1 ずつ。
+- **Jumlahnya tidak banyak. Ada perbedaan dalam ukuran dan peran. **Ada 3 jenis: helai besar (rambut yang membentuk gumpalan), helai sedang, dan helai tipis (satu rambut panjang melengkung). Ukuran rambut tidak sama (luas 8 poni berbeda 7 kali).
+- **Untuk poni, ada satu jumbai di tengah, satu jumbai di setiap sisi poni, dan satu jumbai lebih panjang di bagian luar. ** Sisi kiri dan kanan tidak simetris, sesuai gaya rambut.
+- **Ada banyak tips rambut dalam satu bagian. **Jangan pisahkan setiap ujung rambut menjadi beberapa bagian terpisah.
+- **Root**: Poni meruncing ke arah lingkaran. Tepi atas rambut bagian belakang telah diburamkan dan dihapus (bagian yang berada di bawah bagian belakang kepala).
+- **Rambut punggung sederhana**: Bagian belakang kepala (tutup bulat), 1 sisi besar di tengah, 1 sisi panjang di setiap sisi, dan 1 helai panjang tipis di sisi terluar.
 
-### エンジンの動き（自動で適用される。`js/hair.js` の「房」）
+### Pergerakan mesin (diterapkan secara otomatis. `js/hair.js` “berkas”)
 
-- 房は、根元から毛先への軸に沿って、**長さを変えずに曲げる**。軸の根元側 3 割（後ろ髪は 1 割強）は頭に付いたまま、そこから先がしなる（`tt^1.55` + `tt^2.3`。根元で折れない）。
-- 房専用の、幅広でなめらかな奥行きの殻（`SHELL.clumpFront` / `clumpBack`）と、コシのあるばね（`CLUMP_SWAY`。減衰比 0.27 前後）。顔の横の房は、顔の側へは少ししか入らない。房ごとに、速さ・止まりやすさ・大きさを少しずつ変える（`tune.strand`）。
-- 体は歪ませない剛体回転 + 呼吸の上下（`bodyT`）。帽子・傘は幅広の殻（`SHELL.hat`）と連続した `jelly` 変形。
+- Pohon-pohon dibengkokkan sepanjang sumbu dari akar ke ujung **tanpa mengubah panjangnya**. 30% pangkal batang (lebih dari 10% rambut di belakang) tetap menempel di kepala, dan ujungnya menekuk dari sana (`tt^1.55` + `tt^2.3`. Tidak patah di bagian pangkal).
+- Cangkang dalam yang lebar dan halus (`SHELL.clumpFront` / `clumpBack`) dan pegas kaku (`CLUMP_SWAY`, rasio redaman sekitar 0,27) khusus untuk jumbai. Jumbai di bagian samping wajah hanya masuk sedikit ke bagian samping wajah. Ubah sedikit kecepatan, kemudahan berhenti, dan ukuran untuk setiap cluster (`tune.strand`).
+- Rotasi tubuh yang kaku tanpa distorsi tubuh + pernapasan atas dan bawah (`bodyT`). Topi/payung berbentuk cangkang lebar (`SHELL.hat`) dan varian `jelly` kontinu.
 
-### 確かめる絵
+### Gambar untuk konfirmasi
 
-`regress.py shoot <モデル名> <フォルダ> --poses "名前=指定;名前=指定"` で撮る。`hair=1&zoom=1.6&cx=1500&cy=760&sim=3` に、向きの指定（正面は `yaw=0`）を付けて:
+Ambil gambar dengan `regress.py shoot <nama model> <folder> --poses "nama=opsi;nama=opsi"`. `hair=1&zoom=1.6&cx=1500&cy=760&sim=3` dengan orientasi (depan adalah `yaw=0`):
 
-- 正面、`sway=±0.15&swaySpread=0.4`、`sway=±0.22&swaySpread=0.6`（房ごとに違う角度で止める。**房が離れたとき、下から何が見えるか**）
-- 振り向き `yaw=±25`・`±30`、かしげ `roll=18`・`20`、上下 `pitch=±25`
-- 動きの途中: `yawTest=1&mode=mouse&sim=1.15`〜`1.6`、`mode=demo&sim=2.9`〜`3.7` を 0.12 秒おき
-- 前髪を拡大（`zoom=3`）して、すき間・こめかみの三角・二重の毛先を見る
+- Depan, `sway=±0.15&swaySpread=0.4`, `sway=±0.22&swaySpread=0.6` (Hentikan setiap jumbai pada sudut yang berbeda. **Saat jumbai dipisahkan, apa yang dapat Anda lihat dari bawah**)
+- Putar `yaw=±25`·`±30`, putar `roll=18`·`20`, `pitch=±25` atas dan bawah
+- Selama pergerakan: `yawTest=1&mode=mouse&sim=1.15` ~ `1.6`, `mode=demo&sim=2.9` ~ `3.7` setiap 0,12 detik
+- Perbesar poni (`zoom=3`) untuk melihat celah, segitiga di pelipis, dan ujung ganda.
 
-### 落とし穴
+### Jebakan
 
-- **描かせた絵は、1 枚ごとに全体が数画素〜70 画素ずれ、大きさも 0〜4% 違う。** `HD locks`（`hairlayers.py`）が、層ごとに、基準画像の色といちばん合うずれを、±`align_r`（初期値 24）画素の範囲で探して直す（形は変えない）。ずれが範囲の端に当たったら、その層の `align_r` を広げる。
-- **根元の描き足しが、頭のてっぺんより上へ、とげのように飛び出すことがある。** 道具が、頭のてっぺんのあたりだけ、デザインの外形の外を消す。
-- **後頭部と後ろ髪の房は、色をなめらかにつなげる。** 境目で色が変わると、顔が動いたときに、ぱきっと分かれて見える。
-- **房の絵を描かせる途中で、Codex が、応答なしのまま 420 秒で打ち切られることがある**（`out.txt` が、渡した指示文だけで終わる。絵は生成されていない）。その絵だけ、`HAIR_ONLY=<絵の名前> HD draw <部分>` で描かせ直す。
-- **`HD` は `--work` を受け取らない。** 試すときは、`chars/<キャラ名>` と作業フォルダを `<キャラ名>_test` として写して使う。
+- **Setiap gambar yang saya gambar berkurang beberapa piksel hingga 70 piksel, dan ukurannya berbeda 0 hingga 4%. ** `HD locks` (`hairlayers.py`) mencari dan mengoreksi deviasi yang paling cocok dengan warna gambar referensi untuk setiap lapisan dalam rentang ±`align_r` (nilai awal 24) piksel (bentuknya tidak berubah). Jika pergeseran mencapai tepi rentang, perluas `align_r` untuk lapisan tersebut.
+- **Gambar tambahan di bagian akar mungkin menonjol seperti duri di atas kepala. ** Alat ini hanya menghapus bagian luar desain di sekitar bagian atas kepala.
+- **Bagian belakang kepala dan helaian rambut menyambung warna dengan mulus. ** Saat warnanya berubah di bagian tepi, saat wajah digerakkan, tampak terpisah dengan jelas.
+- **Saat menggambar rumbai, Codex dapat dibatalkan setelah 420 detik tanpa respons apa pun** (`out.txt` berakhir hanya dengan instruksi yang diberikan. Tidak ada gambar yang dihasilkan). Izinkan saya menggambar ulang gambar itu dengan `HAIR_ONLY=<絵の<nama>> HD draw <bagian>`.
+- **`HD` tidak menerima `--work`. **Saat pengujian, salin `chars/<nama karakter>` dan folder kerja sebagai `<nama karakter>_test`.
 
-## 髪のふち
+## Ujung rambut
 
-- 前髪・横髪・髪の下地は、書き出すときに、ふちをはっきりさせる（半透明の毛先・もや・細いひげを落とす）。戻すときは `char.json` の `hair_soft_edge: true`。
-- 髪の下地（`前髪2`）は、前髪の形を横へ `hair_base_grow`（既定 16）px 広げた範囲だけ。広げすぎると、横髪が揺れたとき、動かない髪の切れ目が見える。
-- 確かめる絵: `hair=1&yaw=0&zoom=3&cx=1160&cy=820&sim=3&sway=0.12`・`sway=-0.12`（画面左の横髪。右は `cx=1840`）。横向き `yaw=±30` も。ぼけた切れ目・平らな切り口・こめかみの肌のすき間が無いかを見る。
+- Saat menulis poni, rambut samping, dan pangkal rambut, buat bagian tepinya terlihat jelas (hilangkan ujung yang tembus cahaya, kabut, dan janggut tipis). Saat kembali, gunakan `hair_soft_edge: true` dari `char.json`.
+- Pangkal rambut (`前髪2`) hanyalah area di mana poni diperluas secara horizontal sebesar `hair_base_grow` (default 16) px. Jika Anda menyebarkannya terlalu banyak, Anda akan melihat rambut yang tidak bergerak patah saat rambut samping bergoyang.
+- Gambar untuk dikonfirmasi: `hair=1&yaw=0&zoom=3&cx=1160&cy=820&sim=3&sway=0.12`·`sway=-0.12` (rambut menyamping di sisi kiri layar. `cx=1840` di kanan). Lansekap `yaw=±30` juga. Carilah potongan yang buram, potongan rata, dan celah pada kulit di pelipis.
 
-（「髪のふち」は、房を使わないモデルの前髪・横髪・髪の下地の話。重ねる層の髪では、層の絵を、描かせた形のまま置く（`hairlayers.py`）。）
+(“Hair no Edge” mengacu pada poni, rambut samping, dan pangkal rambut model yang tidak menggunakan rambut panjang. Untuk rambut berlapis, biarkan gambar berlapis seperti yang digambar (`hairlayers.py`).
 
-## 髪・頭の飾りの割り当て
+## Penugasan hiasan rambut/kepala
 
-| もの | パス | 動き |
+| Hal | Jalur | Gerakan |
 |---|---|---|
-| 髪の下地（03b） | `頭/前髪`（`前髪2`） | 頭と一緒に動く。前髪と横髪のすき間から見える |
-| 前髪と頭頂（09） | `頭/前髪`（`前髪1`） | 小さく揺れる |
-| 左右の横髪（10） | `頭/前髪`（`前髪6`・`前髪7`） | 前髪より大きく揺れる |
-| 後ろ髪（04） | `後ろ髪`（`後ろ髪2`） | 大きく揺れる |
-| 結んだ髪（05） | `後ろ髪`（`後ろ髪1R`・`後ろ髪1L`） | 後ろ髪と同じ揺れ方（別の揺れにするのは未対応） |
-| 帽子（12） | `頭/帽子` | 頭と一緒に動く。ふちだけ少し揺れる。頭頂より上へはみ出してよい（`char.json` の `pad_top`） |
-| 髪飾り（13） | `頭/ピン留め` | 頭について動く。曲げない |
-| アホ毛（40 以降。「揺れ物」の章） | `結び髪`（`アホ毛`） | 揺れ物（`sprout`）。根元は、生えている所の層と一緒に動き、根元のまわりに、重さのある毛束として揺れる（形は、つぶさない） |
-| 髪の層（「髪」の章。前髪・横髪・髪の下地・後ろ髪の代わり） | `頭/前髪`（`hair.front.layers` の `name`）、`後ろ髪`（`hair.back.layers` の `name`） | `role: "clump"` の層は、根元を固定して、長さを変えずにしなる。`role: "base"` の層（頭頂ベース・後頭部の土台）は、頭と一緒に動く |
+| Pangkal rambut (03b) | `頭/前髪` (`前髪2`) | Bergerak dengan kepala. Terlihat melalui celah antara poni dan rambut samping |
+| Poni dan bagian atas kepala (09) | `頭/前髪` (`前髪1`) | Berayun sedikit |
+| Rambut samping kiri dan kanan (10) | `頭/前髪` (`前髪6`·`前髪7`) | Getar lebih dari poni |
+| Rambut belakang (04) | `後ろ髪` (`後ろ髪2`) | Sangat gemetar |
+| Rambut diikat (05) | `後ろ髪` (`後ろ髪1R`·`後ろ髪1L`) | Gaya mengayun yang sama dengan rambut belakang (ayunan yang berbeda tidak didukung) |
+| Topi (12) | `頭/帽子` | Bergerak dengan kepala. Hanya bagian pinggirnya yang sedikit bergoyang. Ini mungkin menonjol di atas bagian atas kepala (`pad_top` dari `char.json`) |
+| Hiasan rambut (13) | `頭/ピン留め` | Bergerak di sekitar kepala. Jangan membungkuk |
+| Ahoge (40 dan lebih baru. Bab "Mengguncang") | `結び髪` (`アホ毛`) | Benda-benda yang bergetar (`sprout`). Akar bergerak bersama lapisan rambut tempat tumbuhnya, bergoyang disekitar akar seperti seikat rambut yang tebal (bentuknya tidak hancur) |
+| Lapisan rambut (“bab Rambut”. Pengganti poni, rambut samping, pangkal rambut, dan rambut belakang) | `頭/前髪` (`name` dari `hair.front.layers`), `後ろ髪` (`name` dari `hair.back.layers`) | Lapisan `role: "clump"` memperbaiki akar dan menjaga panjangnya tidak berubah. Lapisan `role: "base"` (basis parietal/basis oksipital) bergerak bersama kepala |
 
-帽子・髪飾り・胸の飾りを分けて別々に揺らすときは、「揺れ物」の章。
+Jika Anda ingin memisahkan topi, hiasan rambut, dan hiasan dada dan mengocoknya secara terpisah, lihat bab “Benda Gemetar”.
 
-上の 03b・09・10・04 の行は、髪の層が無いモデル（09・10 を描かせる前の作り方）の割り当て。
+Baris 03b, 09, 10, dan 04 diatas merupakan tugas untuk model tanpa layer rambut (cara membuatnya sebelum menggambar 09 dan 10).
 
-## 症状 → 原因 → 直し方（髪）
+## Gejala → Penyebab → Cara Mengatasinya (rambut)
 
-前は `KNOWHOW.md` の「5. 症状 → 原因 → 直し方」の 1 つの表だった。この章の部品に当たる行を、ここへ移した（並びは前のまま）。
+Sebelumnya, ini adalah salah satu tabel dari "5. Gejala → Penyebab → Cara Memperbaiki" `KNOWHOW.md`. Baris-baris yang berkaitan dengan bagian-bagian bab ini telah dipindahkan ke sini (urutannya tetap sama).
 
-| 症状 | 原因 | 直し方 |
+| Gejala | Penyebab | Bagaimana cara memperbaikinya |
 |---|---|---|
-| 左右に揺らすと、両側の長い後ろ髪だけが大きく揺れて、まん中の後ろ髪との間に背景がのぞく（`akuma`） | 後ろ髪の土台（後頭部）は、頭に付けたまま動かない。両側の長い房は、ばねで大きく揺れる | `char.json` の `hair_clump_tune` で、後頭部に `g`・`root`・`tip`（両側の房と同じ根元の高さ・長さ）と `sync: true` を書き、両側と同じばねで揺らす。揺れすぎは `amp`、左右のばらつきは `strand` |
-| おでこが紫（髪の色）に見える（`akuma`。`usagi` でも出て、`erase` でしのいだ） | 前の土台（頭頂ベース）が、おでこまで下りて描かれ、前髪の毛先どうしのすき間からのぞいた | `"format": 2` の初期値 `hair_base_clip_gaps`（`HD locks` が、すき間からのぞく所を抜く）。土台の指示文にも「おでこまで伸ばさない」と書いた |
-| 頭のてっぺんの髪が「へん」（`usagi`。基準画像と見比べて、と言われた） | 前の髪の房は、道具の指示どおり、根元が、細くとがって頭のてっぺんに集まって描かれる。基準画像は、丸い頭頂から、分け目で左右へ分かれていた。頭頂の房が、まん中で離れていて、まん中の前髪のとがった根元が、頭の外形まで見えた。とがった先を `erase` で消すと、下に髪が無く、肌と背景が見えた → `hair.front.top_cover`（デザインの絵の、頭のドームを、線ごと切り取って、房の上にかぶせる）。描き直しなし。**左右の端は、髪の外まで広げる**（ドームの中で切ると、房の線が、短い切れ端になる） |
-| 横の髪が「ちぎれてる」（`usagi`） | 髪留めの下の毛束・外はねの房・巻き髪の房が、すき間をあけて並び、すき間に背景が見えた。デザインでは、その間も、はねた毛束が重なっていた（`_check_back.png` の右の青い所）→ `HD gaps back`（抜けている所にだけ、房を描き足させる。Codex 2 枚）。線を消したデザインを下に敷く（`back.under`）では、ほとんど変わらなかった（すき間は、デザインの外形の外にも開いていた）。**描き足したあとも、まだ「ちぎれてる」と言われた**（2 か所。候補に印を付けた絵を見せて選んでもらった）: 下の房の上の端（丸い頭）が、はねた房と前の髪のすき間に顔を出し、線が途中から急に始まって見えた → `hair.back.covers`（デザインの絵を、その房のすぐ上にかぶせる。描き直しなし） |
-| （前の作り方の房の髪。`import`・`merge` は外した）描き直した髪が、前より寂しい（`usagi`: 「さみしくなっちゃったね…」「このときのこっち側の髪がよかった」） | 描き直したデザインは、肩のあたりの、ふんわりした大きな房が無かった。前の版の房の絵は、控え（作業フォルダの `_tries_keep`）に残っていた → `hair.back.import` で、前の版の房を持ってきて、左右反転して両側に使う（Codex なし）。持ってきた房の毛先と、今の房の毛先が、同じ形で重なって二重に見えた（「2 つ同じような形状の束が重なってない？」）→ `behind` で、今の房の後ろに隠れる所から下を消した。**ところが、2 枚の房のつぎはぎは、横を向く・揺れると、継ぎ目が割れ、毛先が二重・斜めの切り口に見えた**（別の AI に見てもらった指摘。2 枚は、根元・毛先・揺れのばねが別）→ `import` の `merge` で、2 枚を 1 枚の房に合成した（残す所を、輪郭線で区切られた領域で選ぶので、切り口が手描きの線になる）。**描き直す前に、前の版の房の絵とモデルを、消さずに控えておく** |
-| 後ろ髪の外側の房と毛先が欠けた（前の作り方の房の髪。重ねる層の髪では、層の `box`・`guide_poly`） | 房の目印（多角形）が小さかった | 目印を、房の全体を覆う大きさに |
-| 前髪が揺れると、おでこに、髪の色のすじと、紫っぽい影が出る（`kuro`。揺れを 1.5 倍にして、全部のキャラで目立った） | すじ: 房の下に敷いた土台（頭頂ベース）は動かないので、房がずれると見えた。影: 前髪の影は 1 枚で、1 つのばねで板のように動き、房ごとの曲がり方とずれた | `"format": 2` の初期値 `hair_base_trim`（おでこの近くの隠れた土台を、房の根元の近くだけ残し、切り口をぼかし、色を上の房に合わせる）と `bang_shadow` の `split`（影を房ごとに分けて、房と同じ動きにする）。確かめは `PY verify` のシート 06（髪を左右に揺らした絵と、土台を赤・影を青で塗ったコマ）。段 1 も、影が 1 枚・土台を削っていないときに WARN で知らせる |
-| 前髪を大きく揺らすと、頭の上の、房のすき間に、ちぎれた跡・黒いすじ・ツノの根元が見える（全部のキャラ。シート 06 の赤い所） | 前の土台（頭頂ベース）の切り口が硬い（`erase`・`hair_base_clip_gaps`・はじめの版の `hair_base_trim`）。土台に、上の房と違う色の髪が描かれていた（`kuro`）。はじめの版の `hair_base_trim` が、ツノの根元をふさいでいた土台まで消した（`akuma`） | `hair_base_trim` の今の初期値（消すのは、おでこの近くだけ。隠れた所の切り口をぼかし、色を上の房に合わせる）。確かめは、シート 06 と、`sway=±0.2` で頭の上の左右を 3 倍に拡大した絵。止まっているときにも見える、房の先の薄いにじみ（`kuro` の黒い房の先）は、もとの絵 |
-| 額と目のまわりに、薄紫のしみ | 前髪の影は、ピンクを重ねる。肌が黄みのあるクリーム色だと、紫がかって見える。基準画像に、髪の影は無かった | `bang_shadow`（影が無い絵柄は、濃さ 0） |
-| 横を向くと、顔だけが横へずれて見える（奥の側の大きな房が、正面と同じ大きさのまま残る。手前の房は、少し狭くなる） | 後ろの房は、頭の後ろの丸い面（まん中ほど奥・端ほど浅い）に、点ごとに沿わせている。頭の横に大きく張り出した房は、内側ほど奥・外側ほど浅い扱いになり、奥の房が広がって、手前の房が詰まる（立体として逆） | `hairWrap: 1`（後ろの房を、1 つずつ、形を保ったまま、頭のまわりを回る塊として動かす）。**止めた絵の一覧（縮小）では、気づけなかった。横を向いた頭の全体を、正面と同じ枠で、1 枚ずつ見比べる** |
-| `HD key` が「3 倍の絵がありません」で止まる | キービジュアルの見本は、3 倍の絵（`00_base_3x.png`）から切り出す | 段階 2 の最初に `PY upscale`（00・01） |
-| ぱっつんの前髪の毛先が、1 本だけ短い。左右の外はねの長さが違う | 房ごとの位置合わせが、細い房・小さい房を、わずかな点数の差で 1.5〜4.5% 縮めた | `hair.<部分>.lock_scale: false` |
-| 下を向くと、頭のてっぺんの、黒い髪の上に、輪郭線の無い、まっすぐな切れ目が見える（`kuro` の前髪右・前髪左。暗い髪どうしなので目立ちにくい） | 髪の層を描かせた枠（`box`）の端で、房が切れたまま、層になった。正面では、上の層に隠れる | `PY verify` の段 1 が、上の層に隠れない、輪郭線の無い、まっすぐな端を探して、`_verify/hair_cut.png` に赤で出す。シート 01 の下・斜め下で見て、気になれば、その房の `box`・`guide_poly` をつむじ側へ広げ、`note` に「根元は、頭のてっぺんの分け目（つむじ）まで伸ばし、分け目へ向かって細くなって、とがって終わる。根元の外側にも、細い輪郭線を引く」と書いて、その層だけ描き直す（`HAIR_ONLY=<層の id> HD draw front` → `HD locks` → `PY model`。`kuro` の前髪右・前髪左: 1 枚ずつ、94 秒・82 秒で直った）。描かせる絵は、目印（`guide_poly` の点線）の角を、房の外形の角として写すことがある（`kuro` の前髪左: 左のふちの上の端に、小さな角が残った。斜め下の拡大で見える）。広げる側の `guide_poly` は、点を増やして、なめらかな曲線にする。`downMax` を下げると、見える量が減る。暗い髪（黒）は、輪郭線と塗りの明るさの差が小さい（ふち 27・内側 41）ので、`PY verify` は、内側の明るさの 1/4 の差で、輪郭線ありとみなす（前は 15 で、描き直した前髪右の、輪郭線のあるふちを、切れ目と読みまちがえた） |
+| Saat Anda menggoyangkannya dari sisi ke sisi, hanya rambut punggung panjang di kedua sisi yang bergoyang, dan latar belakang terlihat di antara rambut punggung tengah (`akuma`) | Pangkal rambut bagian belakang (bagian belakang kepala) tetap menempel di kepala dan tidak bergerak. Rumbai panjang di kedua sisi berayun kuat dengan pegas | `hair_clump_tune` dari `char.json`, tulis `g`, `root`, `tip` (tinggi dan panjang alas sama dengan jumbai di kedua sisi) dan `sync: true` di bagian belakang kepala, dan goyang dengan pegas yang sama di kedua sisi. Yang terlalu goyang adalah `amp`, variasi kiri dan kanan adalah `strand` |
+| Dahi tampak ungu (warna rambut) (`akuma`. Muncul juga di `usagi`, namun dilampaui di `erase`) | Pangkal depan (pangkal mahkota) ditarik ke bawah hingga ke dahi, mengintip dari celah antara ujung rambut depan | Nilai awal `"format": 2` `hair_base_clip_gaps` (`HD locks` (tetapi hilangkan bagian yang terlihat melalui celah). Saya juga menulis di instruksi untuk alasnya, "Jangan memanjangkannya sampai ke dahi Anda." |
+| Rambut di bagian atas kepala "aneh" (`usagi`. Saya diminta membandingkannya dengan gambar referensi) | Rambut bagian depan digambar dengan akar tipis dan runcing serta dikumpulkan di bagian atas kepala, sesuai petunjuk alat. Gambar referensi dibagi dari bagian atas kepala yang bulat menjadi kiri dan kanan dengan garis pemisah. Rambut di bagian atas kepalanya dipisahkan di tengah, dan akar runcing poninya di tengah terlihat pada garis kepalanya. Ketika saya menghapus ujung yang tajam dengan `erase`, tidak ada rambut di bawahnya, dan kulit serta latar belakang terlihat → `hair.front.top_cover` (Potong kubah kepala beserta garis pada gambar desain dan tutupi di atas rambut). Tidak ada menggambar ulang. **Panjangkan ujung kiri dan kanan ke luar rambut** (Jika Anda memotong di dalam kubah, garis rambut akan menjadi pendek) |
+| Rambut di bagian samping "robek" (`usagi`) | Helaian rambut di bawah jepit rambut, helaian luar, dan helaian rambut keriting berjajar dengan celah di antaranya, dan latar belakang dapat dilihat melalui celah tersebut. Dalam desainnya, helaian rambut yang tersesat saling tumpang tindih (area biru di sebelah kanan `_check_back.png`) → `HD gaps back` (tambahkan jumbai hanya jika ada yang hilang. Codex 2 lembar). Saat menempatkan desain dengan garis terhapus di bawahnya (`back.under`), hampir tidak ada perbedaan (celah juga terbuka di luar garis desain). **Bahkan setelah saya menambahkannya, saya diberitahu bahwa itu masih "robek"** (2 tempat. Saya menunjukkan kepada kandidat gambar yang ditandai dan meminta mereka untuk memilih): Ujung atas (kepala bundar) dari rambut bawah muncul di celah antara rambut memantul dan rambut depan, dan garis tampak tiba-tiba dimulai di tengah → `hair.back.covers` (Letakkan gambar desain tepat di atas rambut. Tidak perlu menggambar ulang) |
+(Rambut berumbai dari metode sebelumnya. `import` dan `merge` telah dihilangkan) Rambut yang digambar ulang menjadi lebih sepi dari sebelumnya (`usagi`: "Saya merasa kesepian..." "Saya menyukai rambut di sisi ini saat ini.") | Desain yang digambar ulang tidak memiliki rambut besar dan halus di sekitar bahu. Gambar rumbai versi sebelumnya tetap ada di copy (`_tries_keep` di folder kerja) → `hair.back.import`, lalu bawa gambar rumbai versi sebelumnya, balik ke kiri dan kanan, dan gunakan di kedua sisi (tanpa Codex). Ujung rambut dari jumbai yang saya bawa dan ujung dari jumbai saat ini saling tumpang tindih dalam bentuk yang sama, membuatnya terlihat ganda ("Apakah kamu tidak melihat dua jumbai yang berbentuk serupa saling tumpang tindih?") → Dengan `behind`, saya menghapus bagian bawahnya yang tersembunyi di balik jumbai saat ini. **Namun, ketika kedua rambut ditambal dan diputar ke samping atau diayunkan, jahitannya retak dan ujungnya tampak seperti potongan ganda/diagonal.** (AI lain menunjukkan hal ini. Kedua rambut memiliki akar, ujung, dan pegas yang berbeda.) → `merge` dari `import` mengubah keduanya menjadi 1 (Bagian di sebelah kiri dipilih di area yang dipisahkan oleh garis garis, sehingga ujung potongan akan menjadi garis yang digambar tangan). **Sebelum menggambar ulang, simpanlah salinan gambar dan model rumbai versi sebelumnya tanpa menghapusnya** |
+| Helaian luar dan ujung rambut belakang hilang (rambut pada cara sebelumnya. Untuk rambut berlapis, lapisannya adalah `box` dan `guide_poly`) | Tanda (poligon) untuk pohon itu kecil | Buatlah tanda yang cukup besar untuk menutupi seluruh rambut |
+| Saat poni diayunkan, garis-garis warna rambut dan bayangan keunguan muncul di dahi (`kuro`. Saya meningkatkan ayunannya sebesar 1,5 dan itu terlihat pada semua karakter) | Garis-garis: Alas yang diletakkan di bawah pohon-pohon (pangkalan parietal) tidak bergerak, sehingga terlihat ketika pohon-pohon itu bergeser. Bayangan: Bayangan poni utuh, bergerak seperti papan dengan satu pegas, dan tidak sejajar dengan lekuk tiap helai | Nilai awal `"format": 2` `hair_base_trim` (biarkan alas tersembunyi di dekat dahi hanya di dekat akar untaian, buramkan potongannya, cocokkan warnanya dengan untaian atas) dan `bang_shadow` `split` (bagi bayangan menjadi beberapa kelompok dan buat mereka bergerak dengan cara yang sama seperti cluster). Cek lembar 06 `PY verify` (gambar dengan rambut bergoyang ke kiri dan kanan, bingkai dengan alas merah dan bayangan biru). Pada tahap 1, PERINGATAN akan dikirimkan ketika hanya ada satu bayangan dan basis belum tergores.
+| Saat Anda menggoyangkan poni dengan liar, Anda dapat melihat bekas robekan, guratan hitam, dan akar tanduk di celah antara rambut di bagian atas kepala Anda (semua karakter. Area merah pada Lembar 06) | Potongan tepi alas depan (bagian atas kepala) keras (`erase`, `hair_base_clip_gaps`, `hair_base_trim` pada versi pertama). Di bagian dasar, digambar rambut dengan warna berbeda dari rambut di atas (`kuro`). Pada versi pertama, `hair_base_trim` menghapus alas yang menghalangi pangkal klakson (`akuma`) | Nilai awal `hair_base_trim` saat ini (hanya menghapus area dekat dahi. Mengaburkan potongan tersembunyi dan mencocokkan warna dengan jumbai atas). Untuk konfirmasi gunakan lembar 06 dan `sway=±0.2` untuk memperbesar kepala bagian kiri dan kanan sebanyak 3 kali. Noda tipis pada ujung rumbai (ujung rumbai hitam pada `kuro`) yang tetap terlihat meskipun rumbai dihentikan adalah lukisan aslinya.
+| Noda ungu muda di dahi dan sekitar mata | Bayangan poni berlapis warna merah jambu. Jika kulit Anda berwarna krem ​​​​kekuningan, maka akan terlihat keunguan. Tidak ada bayangan rambut pada gambar referensi | `bang_shadow` (Pola tanpa bayangan memiliki kepadatan 0) |
+| Saat Anda menoleh ke samping, hanya wajah Anda yang tampak bergeser ke samping (jumbai besar di belakang tetap berukuran sama dengan jumbai di depan. Rumbai di depan menjadi sedikit lebih sempit) | Jumbai belakang ditempatkan titik demi titik di sepanjang permukaan bundar di bagian belakang kepala (lebih dalam ke arah tengah dan lebih dangkal ke arah ujung). Jumbai yang menonjol ke samping kepala dianggap lebih dangkal ke arah dalam dan ke arah luar, dengan jumbai di belakang melebar dan jumbai di depan tersumbat (terbalik sebagai objek tiga dimensi) | `hairWrap: 1` (Gerakkan jumbai di bagian belakang satu per satu sebagai massa yang melingkari kepala dengan tetap mempertahankan bentuknya). **Saya tidak menyadarinya di daftar gambar yang dihentikan (dikurangi). Bandingkan setiap foto seluruh kepala yang tampak menyamping menggunakan bingkai yang sama dengan tampak depan** |
+| `HD key` berhenti di "Tidak ada gambar 3x" | Sampel visual utama dipotong dari gambar 3x (`00_base_3x.png`) | `PY upscale` (00·01) di awal tahap 2 |
+| Hanya satu poni Patsun yang pendek. Panjang flap luar kiri dan kanan berbeda | Dengan menyelaraskan setiap jumbai, jumbai tipis dan jumbai kecil berkurang 1,5 hingga 4,5% dengan sedikit perbedaan skor | `hair.<bagian>.lock_scale: false` |
+| Saat Anda melihat ke bawah, Anda dapat melihat potongan lurus tanpa garis luar di bagian atas kepala Anda, di atas rambut hitam Anda (`kuro` Poni kanan, poni kiri. Sulit dilihat karena rambutnya berwarna hitam) | Bingkai yang menggambarkan lapisan rambut (`box`) Pada bagian pinggirnya, rumbai-rumbainya dipotong dan dilapis. Di bagian depan, tersembunyi di lapisan atas |`PY verify` Temukan tepi lurus dari langkah 1 yang tidak tersembunyi oleh lapisan atas dan tidak memiliki garis kontur. `_verify/hair_cut.png` keluarkan dengan warna merah. Lihat di bawah/secara diagonal di bawah Lembar 01, dan jika Anda menginginkannya, `box`·`guide_poly` Sebarkan ke sisi tumit, `note"`Perpanjang akar menjadi lingkaran di bagian atas kepala, lancip ke arah bagian tersebut, dan akhiri dengan sebuah titik. Gambar juga garis luar tipis di luar akar," dan gambar ulang hanya lapisan itu (` HAIR_ONLY=<層の id> HD draw front ` → ` HD locks ` → ` PY model `. ` kuro `Poni kanan dan poni kiri: masing-masing 1, diperbaiki dalam 94 detik dan 82 detik). Gambar yang akan digambar adalah sebuah landmark (` guide_poly `Sudut garis putus-putus) dapat ditampilkan sebagai sudut garis luar rumbai (` kuro `Poni kiri: Sebuah sudut kecil tetap berada di bagian atas tepi kiri. (terlihat di bawah pembesaran diagonal). di sisi penyebaran` guide_poly `menambah jumlah titik untuk membuat kurva mulus. ` downMax `Jika Anda menurunkannya, jumlah yang Anda lihat akan berkurang. Untuk rambut gelap (hitam), perbedaan kecerahan antara outline dan isiannya kecil (tepi 27, dalam 41), jadi` PY verify`adalah selisih 1/4 kecerahan bagian dalam, dan dianggap ada outline (sebelumnya 15, dan saya salah membaca tepi dengan outline di sisi kanan poni yang digambar ulang sebagai putus) |

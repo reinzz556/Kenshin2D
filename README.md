@@ -1,8 +1,8 @@
 # Keshin2D Unlimited v2
 
-<p align="center"><strong>日本語</strong> | <a href="README.en.md">English</a></p>
+<p align="center"><strong>Bahasa Indonesia</strong> | <a href="README.en.md">README.en.md</a></p>
 
-<p align="center"><strong>キャラクターの絵を、ブラウザで動かす 2D アバターです。絵 1 枚から、自分のキャラクターのモデルも作れます。</strong></p>
+<p align="center"><strong>Avatar 2D yang menjalankan gambar karakter di browser. Anda juga bisa membuat model karakter sendiri dari 1 gambar.</strong></p>
 <p align="center"><strong>A 2D avatar that runs in your browser, with tools to build your own model from one character picture.</strong></p>
 
 <p align="center">
@@ -14,271 +14,271 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/keyvisual.jpg" width="100%" alt="Keshin2D Unlimited ver2 — 左にくろ、右にしろ">
+  <img src="docs/images/keyvisual.jpg" width="100%" alt="Keshin2D Unlimited ver2 — kiri: Hitam, kanan: Putih">
 </p>
 
-パーツに分けた絵を WebGL2 でメッシュ変形して、顔の向き・視線・まばたき・表情・口・髪と飾りの揺れを、毎フレーム描きます。専用のモデリングソフトは要りません。動かすのに要るのは、Python とブラウザだけです。
+Gambar yang sudah dipisah menjadi bagian-bagian dideformasi sebagai mesh dengan WebGL2, lalu arah wajah, pandangan, kedipan, ekspresi, mulut, serta ayunan rambut dan hiasan digambar setiap frame. Tidak perlu software pemodelan khusus. Untuk menjalankannya, cukup Python dan browser.
 
-Keshin2D Unlimited は、ろてじんさんの [Keshin2D](https://github.com/rotejin/Keshin2D)（MIT License）をもとに、全身のモデル・ふわふわの動き・顔の仕上げを標準にした版です。同梱の「うさぎ」「うさぎv2」「あくま」「くろ」「しろ」は、作者の絵 1 枚ずつから、このリポジトリの道具と手順で作った、全身のモデルです。
+Keshin2D Unlimited adalah versi [Keshin2D](https://github.com/rotejin/Keshin2D) karya ろてじん (rotejin) (MIT License) yang menjadikan model seluruh tubuh, gerakan lembut, dan finishing wajah sebagai standar. Model bawaan "Kelinci", "Kelinci v2", "Iblis", "Hitam", dan "Putih" adalah model seluruh tubuh yang dibuat dari 1 gambar karya pembuatnya masing-masing, dengan alat dan prosedur di repositori ini.
 
-## 必要なもの
+## Yang diperlukan
 
-- **Python 3.8 以上**（標準のライブラリだけで動きます。追加のインストールは要りません。3.10・3.12 で確かめています）
-- **WebGL2 が使えるブラウザ**（Google Chrome・Microsoft Edge で確かめています。Firefox・Safari は確かめていません）
-- **OS**: Windows で作り、実際に動かして確かめています。**macOS・Linux は、GitHub Actions の実行環境（画面を出さない Chrome・GPU なし）で、`start.sh` での起動と、表示・操作の検査が通る所まで**確かめています。実際の Mac・Linux の画面で、人が動かした確認は、まだしていません
+- **Python 3.8 atau lebih baru** (cukup pustaka standar. Tidak perlu pemasangan tambahan. Diuji di 3.10 dan 3.12)
+- **Browser yang mendukung WebGL2** (diuji di Google Chrome dan Microsoft Edge. Firefox dan Safari belum diuji)
+- **OS**: dibuat dan diuji dengan menjalankannya langsung di Windows. **macOS dan Linux baru diuji sejauh startup dengan `start.sh` serta pemeriksaan tampilan dan operasi berjalan di lingkungan GitHub Actions (Chrome tanpa layar, tanpa GPU)**. Pengecekan manual oleh orang di layar Mac/Linux sungguhan belum dilakukan.
 
-自分のキャラクターを作る場合は、さらに次のものが必要です（くわしくは [partsgen/README.md](partsgen/README.md)）。
+Untuk membuat karakter sendiri, diperlukan juga hal berikut (rincian di [partsgen/README.md](partsgen/README.md)).
 
-- Python 3.10 以上（`numpy`・`opencv-python`・`pillow`）、Node.js 22 以上
-- **画像生成ができる環境（次のどちらか 1 つ）**:
-  - **Codex CLI**（OpenAI。利用には OpenAI の契約が要ります。Windows の Codex アプリ同梱の物で確かめています）
-  - **画像生成を内蔵したコーディングエージェント**（Antigravity など。Codex CLI なしで `pipeline.py prep` / `ingest` と `hairdraw.py prep` / `ingest` を使って進められます）
-- Real-ESRGAN（絵の拡大に使います。Vulkan に対応した GPU が要ります。同梱はしていませんが、準備のコマンド 1 つで、配布元から取ってこられます。[partsgen/UPSCALER.md](partsgen/UPSCALER.md)）
-- AI のコーディングエージェント（Claude Code・Antigravity など。作業を進めさせます）
+- Python 3.10 atau lebih baru (`numpy`, `opencv-python`, `pillow`), Node.js 22 atau lebih baru
+- **Lingkungan yang bisa membuat gambar (salah satu dari dua ini)**:
+  - **Codex CLI** (OpenAI. Perlu kontrak dengan OpenAI. Diuji dengan yang dibundel aplikasi Codex di Windows)
+  - **Agen coding dengan pembuat gambar bawaan** (Antigravity dan sejenisnya. Tanpa Codex CLI, bisa memakai `pipeline.py prep` / `ingest` dan `hairdraw.py prep` / `ingest`)
+- Real-ESRGAN (untuk memperbesar gambar. Perlu GPU yang mendukung Vulkan. Tidak dibundel, tetapi bisa diambil dari situs distribusinya dengan 1 perintah persiapan. [partsgen/UPSCALER.md](partsgen/UPSCALER.md))
+- Agen coding AI (Claude Code, Antigravity, dll. Untuk mengerjakan langkah-langkahnya)
 
-## まず同梱のモデルで動かしてみる
+## Coba dulu model bawaan
 
-このページの **Code → Download ZIP** で取得して展開するか、`git clone` します。そのフォルダの中で、次のどれかで起動します。
+Ambil lewat **Code → Download ZIP** di halaman ini lalu ekstrak, atau `git clone`. Di dalam foldernya, jalankan salah satu berikut.
 
-| OS | 起動のしかた |
+| OS | Cara menjalankan |
 |---|---|
-| Windows | `start.bat` をダブルクリック |
-| macOS・Linux | ターミナルで `./start.sh`（実行できないときは `sh start.sh`。ZIP で取ると、実行の権限が外れることがあります） |
-| どれでも | `python tools/serve.py`（`python3` の環境もあります） |
+| Windows | Klik dua kali `start.bat` |
+| macOS · Linux | Di terminal: `./start.sh` (kalau tidak bisa jalan, `sh start.sh`. Hasil ZIP kadang kehilangan izin eksekusi) |
+| Semua | `python tools/serve.py` (di sebagian lingkungan namanya `python3`) |
 
-ブラウザが開いて、うさぎ（`usagi`）が表示されます。Google Chrome があれば Chrome、無ければ既定のブラウザで開きます。
-開いた窓（黒い画面）が、表示用の小さなサーバーです。止めるときは、その窓で Ctrl+C を押すか、窓を閉じます。
+Browser akan terbuka dan menampilkan Kelinci (`usagi`). Kalau ada Google Chrome, dibuka dengan Chrome; kalau tidak, dengan browser bawaan.
+Jendela yang terbuka (layar hitam) adalah server kecil untuk tampilan. Untuk berhenti, tekan Ctrl+C di jendela itu atau tutup jendelanya.
 
-- **モデルの切り替え**: パネルのいちばん上の欄で、同梱のうさぎ・うさぎv2・あくま・くろ・しろや、自分で作ったモデルを切り替えられます。最初から別のモデルで開くときは `start.bat --model <名前>`（`./start.sh --model <名前>`）。
-- 番号 8770 のポートを使います。使われていれば、空いている番号を探します（最大 20 個先まで）。`--port 番号` でも指定できます。
-- `index.html` をダブルクリックして直接開くと、動きません（ブラウザが、ファイルからの読み込みを止めるため）。必ず上の方法で開いてください。
+- **Ganti model**: di kolom paling atas panel, Anda bisa berganti antara Kelinci, Kelinci v2, Iblis, Hitam, Putih bawaan atau model buatan sendiri. Untuk langsung membuka model lain, pakai `start.bat --model <nama>` (`./start.sh --model <nama>`).
+- Port yang dipakai adalah 5066. Kalau sudah terpakai, dicari nomor kosong (sampai 20 nomor ke depan). Bisa juga ditentukan dengan `--port nomor`.
+- Kalau `index.html` diklik dua kali dan dibuka langsung, tidak akan jalan (browser memblokir pemuatan dari file). Selalu buka dengan cara di atas.
 
-![ふだんの画面](docs/images/viewer.jpg)
+![Tampilan biasa](docs/images/viewer.jpg)
 
-## できること
+## Yang bisa dilakukan
 
-- **動かし方は 3 つ**: マウス（カーソルの方を向く）・Web カメラ（顔の動きに合わせる）・おまかせ（ひとり芝居）
-- **表情**（エンジンには 22 個。キャラごとに使う物を選びます。うさぎ・くろは 12 個。くろとしろは、クール系の表情）と、マイクの口パク（声の母音で、口の形も変わります）
-- **全身とふわふわの動き**: 体の上下の弾み・腰と脚・体のひねり。髪・うさ耳・スカート・ペチコート・腕・リボン（あくまは、羽・しっぽ・パーカーの紐。くろは、ねこ耳・アホ毛・ふさふさのしっぽ・鎖）の揺れを、好みの強さに調整できます
-- **OBS** のブラウザソースに、透過で出せます
-- **絵 1 枚から、新しいキャラを作れます**（画像生成と、同梱の道具で。[自分のキャラクターを作る](#自分のキャラクターを作る)）
-- カメラの映像・マイクの音は、ブラウザの中だけで処理します。外へは送りません
-- カメラの映像そのものは、画面に出しません（配信に、うっかり顔が写らないように）。右下の確認の小窓には、読み取った点と線だけを描きます（顔は青・体は緑・手は赤）。小窓は ✕ で消せ、パネルの「カメラの確認を右下に出す」で、また出せます
-- カメラで読み取る物（顔・体・手）は、パネルの「トラッキング」で、それぞれ入れたり外したりできます（「カメラ」を押すたびに、顔だけに戻ります）。入れるほど重くなります（小窓の「読み取り ○ ms」が、重さの目安）。手は、今は確認の小窓に描くだけで、アバターの動きには、まだ使いません
-- 「体」を入れると、上半身の動きがアバターに付きます: 体を少し横へ向ける・肩を上げる（片方だけでも、両方でも）・上半身を傾ける・左右へ寄る・沈む。どれも控えめに動きます。入れた直後の 0.3 秒ほどの姿勢を「正面」の基準にするので、そのあいだは正面を向いてください（小窓に「体の正面を合わせ中…」と出ます）。座り直したときは、「体の正面を合わせ直す」で、今の姿勢を基準にし直せます。体が映らなくなると、ゆっくり正面の姿勢へ戻ります
+- **3 cara gerak**: Mouse (menoleh ke kursor) · Kamera (mengikuti gerakan wajah dengan webcam) · Otomatis (adegan mandiri)
+- **Ekspresi** (22 buah di mesin. Karakter memilih yang dipakai. Kelinci dan Hitam 12 buah. Hitam dan Putih memakai ekspresi gaya cool) dan gerak mulut dengan mikrofon (bentuk mulut berubah sesuai vokal suara)
+- **Seluruh tubuh dan gerakan lembut**: pantulan naik-turun tubuh, pinggang dan kaki, putaran tubuh. Ayunan rambut, telinga kelinci, rok, petticoat, lengan, pita (Iblis: sayap, ekor, tali hoodie. Hitam: telinga kucing, ahoge, ekor tebal, rantai) bisa diatur kekuatannya sesuai selera
+- Bisa ditampilkan **transparan** di browser source **OBS**
+- **Buat karakter baru dari 1 gambar** (dengan pembuat gambar dan alat bawaan. [Buat karakter sendiri](#buat-karakter-sendiri))
+- Video kamera dan suara mikrofon diproses hanya di dalam browser. Tidak dikirim ke luar
+- Video kamera itu sendiri tidak ditampilkan di layar (supaya wajah tidak tersorot saat siaran). Di jendela pemeriksaan kanan bawah, hanya titik dan garis yang terbaca yang digambar (wajah biru, tubuh hijau, tangan merah). Jendela kecil bisa ditutup dengan ✕, dan dimunculkan lagi lewat "Tampilkan pemeriksaan kamera di kanan bawah" di panel
+- Yang dibaca kamera (wajah, tubuh, tangan) bisa dinyalakan atau dimatikan satu per satu di "Pelacakan" pada panel (setiap kali menekan "Kamera", kembali ke wajah saja). Makin banyak dinyalakan, makin berat (angka "baca ○ ms" di jendela kecil jadi patokan beratnya). Tangan saat ini hanya digambar di jendela pemeriksaan dan belum dipakai untuk gerakan avatar
+- Kalau "Tubuh" dinyalakan, gerakan tubuh bagian atas menempel pada avatar: badan agak menoleh ke samping, bahu naik (satu sisi atau keduanya), tubuh bagian atas miring, bergeser kiri-kanan, turun. Semuanya bergerak tipis. Pose sekitar 0,3 detik setelah dinyalakan dijadikan patokan "depan", jadi tetaplah menghadap depan selama itu (di jendela kecil muncul "Menyelaraskan arah depan tubuh…"). Kalau duduk ulang, pakai "Sejajarkan arah depan tubuh" untuk menjadikan pose saat ini patokan. Kalau tubuh tidak terlihat lagi, perlahan kembali ke pose depan
 
-## 同梱のモデル
+## Model bawaan
 
 <p align="center">
-  <img src="docs/images/shiro.png" width="31%" alt="しろ">
-  <img src="docs/images/kuro.png" width="31%" alt="くろ">
-  <img src="docs/images/usagi_agy.png" width="31%" alt="うさぎv2">
+  <img src="docs/images/shiro.png" width="31%" alt="Putih">
+  <img src="docs/images/kuro.png" width="31%" alt="Hitam">
+  <img src="docs/images/usagi_agy.png" width="31%" alt="Kelinci v2">
 </p>
 
-**ver2 の新機能**　イケメン系の表情スタイル `cool` を試すには、パネルで「しろ」か「くろ」を選び、「おまかせ」に切り替えます。表情のほか、眉や口の動き、デモの台本も変わります。自分のキャラに使うときは `char.json` に `"style": "cool"` を指定します。省略すると従来の `cute` になります。
+**Fitur baru ver2**　Untuk mencoba gaya ekspresi tampan `cool`, pilih "Putih" atau "Hitam" di panel lalu ganti ke "Otomatis". Selain ekspresi, gerakan alis dan mulut serta naskah demo juga berubah. Untuk karakter sendiri, isi `"style": "cool"` di `char.json`. Kalau tidak diisi, jadi `cute` seperti sebelumnya.
 
-**しろ（`shiro`）** — 白髪に立ち耳、横で結んだ長い髪が特徴のクール系モデルです。モデルは `models/shiro/`、設定と指示文は `partsgen/chars/shiro/` にあります。
+**Hitam (`shiro`)** — model gaya cool dengan ciri rambut putih, telinga berdiri, dan rambut panjang diikat di samping. Model ada di `models/shiro/`, pengaturan dan prompt di `partsgen/chars/shiro/`.
 
-**うさぎv2（`usagi_agy`）** — うさぎと同じ絵から作った別版です。パネルで初代と切り替えられます。モデルは `models/usagi_agy/`、設定と指示文は `partsgen/chars/usagi_agy/` にあり、元の絵は `partsgen/chars/usagi/src.png` を共用します。
+**Kelinci v2 (`usagi_agy`)** — versi lain yang dibuat dari gambar yang sama dengan Kelinci. Bisa diganti dengan versi pertama di panel. Model ada di `models/usagi_agy/`, pengaturan dan prompt di `partsgen/chars/usagi_agy/`, dan gambar aslinya memakai bersama `partsgen/chars/usagi/src.png`.
 
-**うさぎ（`usagi`）** — 全身のモデル。うさ耳・スカートと白いペチコート・腕（肩と肘）・胸と袖のリボンが揺れ、体が上下にふわっと弾みます。髪飾りのうさぎは、ときどき、きょろきょろ・まばたきをします。
+**Kelinci (`usagi`)** — model seluruh tubuh. Telinga kelinci, rok dan petticoat putih, lengan (bahu dan siku), pita leher dan lengan berayun, dan tubuh memantul lembut naik-turun. Kelinci di hiasan rambutnya kadang melirik dan berkedip.
 
-- モデル: `models/usagi/`
-- 設定（`char.json`）・画像生成への指示文（`prompts/`）・元の絵（`src.png`）: `partsgen/chars/usagi/`（新しいキャラを作るときの手本）
-- うさぎの絵の利用条件は、プログラムの MIT とは別です（[ライセンス](#ライセンス)）。
+- Model: `models/usagi/`
+- Pengaturan (`char.json`), prompt pembuat gambar (`prompts/`), gambar asli (`src.png`): `partsgen/chars/usagi/` (contoh saat membuat karakter baru)
+- Syarat pemakaian gambar Kelinci berbeda dari MIT program ([Lisensi](#lisensi)).
 
-**あくま（`akuma`）** — 全身のモデル。羽・しっぽ・パーカーの紐が揺れ、口を開けると、小さなキバが 1 本のぞきます。目の高さ・閉じた目の位置・口の大きさ・二重の線は、書き出しのとき、元の絵に合わせて自動で決めています（`char.json` の `"auto_calib": true`）。
+**Iblis (`akuma`)** — model seluruh tubuh. Sayap, ekor, dan tali hoodie berayun; saat membuka mulut, 1 taring kecil mengintip. Tinggi mata, posisi mata tertutup, ukuran mulut, dan garis kelopak ditentukan otomatis mengikuti gambar asli saat ekspor (`"auto_calib": true` di `char.json`).
 
 <p align="center">
-  <img src="docs/images/akuma.jpg" width="640" alt="同梱のあくまの、表情と向き">
+  <img src="docs/images/akuma.jpg" width="640" alt="Ekspresi dan arah Iblis bawaan">
 </p>
 
-- モデル: `models/akuma/`
-- 設定・指示文・元の絵: `partsgen/chars/akuma/`（脚を描き足した全身のキャラ・自動の合わせの手本）
-- あくまの絵も Kakko の作品で、利用条件は、うさぎの絵と同じです（プログラムの MIT とは別。[ライセンス](#ライセンス)）。
+- Model: `models/akuma/`
+- Pengaturan, prompt, gambar asli: `partsgen/chars/akuma/` (contoh karakter seluruh tubuh dengan kaki yang ditambahkan dan contoh penyelarasan otomatis)
+- Gambar Iblis juga karya Kakko, dengan syarat sama seperti gambar Kelinci (berbeda dari MIT program. [Lisensi](#lisensi)).
 
-**くろ（`kuro`）** — 全身のモデル。クール系の表情（`char.json` の `"style": "cool"`。微笑・にやり・ジト目・照れなど 12 個）と、クール系の口・眉・おまかせのデモの台本を使います。ねこ耳・アホ毛・ふさふさのしっぽ（3 段のばねで S 字に波打つ）・首とズボンの鎖・腕のバンドが揺れます。目の高さなどは、あくまと同じく、書き出しのとき自動で合わせています。
+**Hitam (`kuro`)** — model seluruh tubuh. Memakai ekspresi gaya cool (`"style": "cool"` di `char.json`: 12 buah, seperti senyum tipis, seringai, tatapan datar, malu) serta mulut, alis, dan naskah demo bergaya cool. Telinga kucing, ahoge, ekor tebal (bergelombang S dengan pegas 3 tingkat), rantai leher dan celana, serta pita lengan berayun. Tinggi mata dan lainnya diselaraskan otomatis saat ekspor, sama seperti Iblis.
 
-- モデル: `models/kuro/`
-- 設定・指示文・元の絵: `partsgen/chars/kuro/`（表情のスタイル `cool`・ふさふさのしっぽ `type: "tail"`・立った耳とアホ毛の名前つきの初期値 `"preset"` の手本）
-- くろの絵も Kakko の作品で、利用条件は、うさぎ・あくまの絵と同じです（プログラムの MIT とは別。[ライセンス](#ライセンス)）。
+- Model: `models/kuro/`
+- Pengaturan, prompt, gambar asli: `partsgen/chars/kuro/` (contoh gaya ekspresi `cool`, ekor tebal `type: "tail"`, dan nilai awal bernama `"preset"` untuk telinga berdiri dan ahoge)
+- Gambar Hitam juga karya Kakko, dengan syarat sama seperti gambar Kelinci dan Iblis (berbeda dari MIT program. [Lisensi](#lisensi)).
 
-## 画面の操作
+## Operasi layar
 
-左のパネルは、上から 3 つに分かれています。ふだん使うのは、いちばん上だけです。
+Panel kiri terbagi menjadi 3 bagian dari atas. Untuk pemakaian biasa, hanya bagian paling atas yang dipakai.
 
-**ふだんの画面**
+**Layar biasa**
 
-| 操作 | 内容 |
+| Operasi | Isi |
 |---|---|
-| モデル | いちばん上の欄で、モデルを切り替えます（同梱のうさぎ・うさぎv2・あくま・くろ・しろと、自分で作ったモデル。1 体だけのときは、名前が出ます） |
-| 動かし方 | マウス（カーソルの方を向く）・カメラ（Web カメラで、顔の動きに合わせる）・おまかせ（約 14 秒のひとり芝居を、くり返す）。「マウス」を押すと、表情も通常に戻ります |
-| マイクで口パク | 声に合わせて口を動かします。声の母音（あいうえお）で口の形も変わります。右に、音の大きさが出ます |
-| 口パクデモ | 音を出さずに、話している口を見せます |
-| 表情 | 通常を入れて 22 個。よく使う 8 個（通常を含む）は上に並び、数字キー（1〜8）でも切り替えられます。残りは「ほかの表情」の中です |
-| 背景 | 明るい色・暗い色・白・緑（クロマキー）・透過 |
-| 配置 | 画面をドラッグで位置、ホイールで大きさ、ダブルクリックで元に戻す |
-| 隠す | 操作パネルを隠します（H キーでも切り替え）。隠したあとは、マウスを動かすと、左上に、パネルを出すボタン（☰）が出ます |
+| Model | Ganti model di kolom paling atas (Kelinci, Kelinci v2, Iblis, Hitam, Putih bawaan dan model buatan sendiri. Kalau hanya 1 model, namanya yang tampil) |
+| Cara gerak | Mouse (menoleh ke kursor) · Kamera (mengikuti gerakan wajah dengan webcam) · Otomatis (adegan mandiri sekitar 14 detik, berulang). Menekan "Mouse" juga mengembalikan ekspresi ke Normal |
+| Gerakkan mulut dengan mikrofon | Menggerakkan mulut sesuai suara. Bentuk mulut juga berubah sesuai vokal (a i u e o). Kekuatan suara tampil di kanan |
+| Demo gerak mulut | Menunjukkan mulut yang sedang bicara tanpa suara |
+| Ekspresi | 22 buah termasuk Normal. 8 yang sering dipakai (termasuk Normal) berjajar di atas dan bisa diganti dengan tombol angka (1–8). Sisanya di "Ekspresi lain" |
+| Latar | Warna terang · warna gelap · putih · hijau (kroma) · transparan |
+| Posisi | Seret layar untuk memindahkan, gulir untuk ukuran, klik dua kali untuk kembali |
+| Sembunyikan | Menyembunyikan panel kontrol (juga dengan tombol H). Setelah disembunyikan, gerakkan mouse dan tombol pemuncul panel (☰) muncul di kiri atas |
 
-**好みに合わせる**（押すと開きます）
+**Sesuaikan selera** (klik untuk membuka)
 
-| 項目 | 内容 |
+| Item | Isi |
 |---|---|
-| 動きの好み | 髪と飾りの揺れ・体の動き（呼吸・ゆれ）・瞳のぷるんを、そのキャラの初期の動きに対する割合（100% が初期）で決めます。「おちついた・ふつう・元気」で、まとめて切り替えられます。値を変えると、ためしに顔を振って見せます |
-| 飾りごとに決める | そのキャラに付いている飾り（リボン・鎖・ピアスなど）を、1 つずつ決められます。キャラによって、数と名前が変わります |
-| 向きの上限 | 9 方向のボタンを押すと、その向きの上限いっぱいで顔が止まります。止めたまま、左右・上・下・かしげの上限を動かして決めます |
-| マイクの口パク | 口パクの大きさ、小さい音を無視、声の高さ。口の形が声と合わないときは「声を覚えさせる」（「あ」から「お」まで、順に案内します） |
-| 母音の口の大きさ | 母音を押すと、その口の形で止まります。開き・幅・上下の位置を決められます |
+| Selera gerakan | Ayunan rambut dan hiasan, gerakan tubuh (napas · ayunan), pantulan mata ditentukan sebagai persentase terhadap gerakan awal karakter (100% = awal). Bisa diganti sekaligus dengan "Santai · Biasa · Lincah". Kalau nilainya diubah, wajah digoyang untuk mencoba |
+| Atur per hiasan | Hiasan yang terpasang pada karakter (pita, rantai, anting, dll.) bisa diatur satu per satu. Jumlah dan namanya berbeda per karakter |
+| Batas arah | Menekan tombol 9 arah mengunci wajah di batas penuh arah itu. Saat terkunci, gerakkan batas kiri-kanan, atas, bawah, dan kemiringan |
+| Gerak mulut mikrofon | Ukuran gerak mulut, abaikan suara pelan, tinggi suara. Kalau bentuk mulut tidak cocok dengan suara, pakai "Latih suara" (dipandu berurutan dari "a" sampai "o") |
+| Ukuran mulut vokal | Menekan huruf vokal menghentikan mulut di bentuk itu. Atur bukaan, lebar, dan posisi atas-bawah |
 
-**キャラを作る人向け**: キャラの初期値を決めるための、細かい項目です（手で動かす、顔の動き・髪の揺れのくわしい値、揺れ物ごとの値、瞳の動き、「今の調整値を書き出す」）。ふだん使うだけなら、開かなくてかまいません。
+**Untuk pembuat karakter**: item rinci untuk menentukan nilai awal karakter (gerakkan dengan tangan, nilai rinci gerakan wajah dan ayunan rambut, nilai per benda berayun, gerakan mata, "Ekspor nilai penyesuaian saat ini"). Kalau hanya ingin memakai, tidak perlu dibuka.
 
-調整した値と配置は、ブラウザに保存されます（モデルごと。ポートの番号が変わると、別の保存になります）。「好みを全部もとに戻す」で、そのキャラの初期値に戻せます。
+Nilai penyesuaian dan posisi disimpan di browser (per model. Kalau nomor port berubah, simpanannya berbeda). "Kembalikan semua selera ke nilai awal" mengembalikan ke nilai awal karakter itu.
 
-### OBS で使う
+### Memakai di OBS
 
-パネルのいちばん下の「OBS 用の URL をコピー」を押すと、今の配置・動かし方と、調整した値を入れた URL ができます。それを、OBS の「ブラウザ」ソースの URL に貼ります（サーバーは起動したままにします）。
-調整した値は、ブラウザに保存されるだけなので、OBS（別の保存場所を持ちます）には、この URL で渡します。調整を変えたら、もう一度コピーして貼り直します。
+Tekan "Salin URL untuk OBS" di bagian paling bawah panel, dan Anda mendapat URL berisi posisi, cara gerak, dan nilai penyesuaian saat ini. Tempelkan ke URL browser source "Browser" di OBS (biarkan servernya tetap berjalan).
+Nilai penyesuaian hanya disimpan di browser, jadi diteruskan ke OBS (yang punya tempat simpan berbeda) lewat URL ini. Kalau penyesuaian diubah, salin dan tempel ulang sekali lagi.
 
-手で書くときの、いちばん短い形は次のとおりです（`model=` は、使うモデルの名前）。
+Bentuk terpendek kalau ditulis sendiri adalah seperti ini (`model=` adalah nama model yang dipakai).
 
-```text
-http://127.0.0.1:8770/index.html?model=usagi&ui=0&bg=transparent
-```
+"`text
+http://127.0.0.1:5066/index.html?model=usagi&ui=0&bg=transparent
+"`
 
-`ui=0` で操作パネルを出さず、`bg=transparent` で背景を透過にします。幅と高さは、配信の画面に合わせてください。
+`ui=0` menyembunyikan panel kontrol, `bg=transparent` membuat latar transparan. Sesuaikan lebar dan tinggi dengan layar siaran.
 
-**OBS の上での動きは、まだ確かめていません**（マウス追従・Web カメラ・マイクが、OBS のブラウザソースの中で使えるかを含めて）。
-うまく動かないときは、ふつうのブラウザで `bg=green`（緑の背景）にして開き、その窓をウィンドウキャプチャして、クロマキーで抜く方法もあります。
+**Gerakan di atas OBS belum diuji** (termasuk apakah pelacakan mouse, webcam, dan mikrofon bisa dipakai di dalam browser source OBS).
+Kalau tidak jalan dengan baik, ada cara lain: buka di browser biasa dengan `bg=green` (latar hijau), lalu tangkap jendelanya dengan window capture dan buang latarnya dengan chroma key.
 
-### URL の指定
+### Opsi URL
 
-`index.html?` のあとに `&` でつなげて書きます。
+Tulis setelah `index.html? `, dipisah dengan `&`.
 
-| 指定 | 例 | 内容 |
+| Opsi | Contoh | Isi |
 |---|---|---|
-| `model` | `model=usagi` | 開くモデル（`models/` の中のフォルダ名。書かなければ `usagi`） |
-| `hair` | `hair=0` | 髪を出さない（顔の確認用。指定しなければ髪を出す） |
-| `ui` | `ui=0` | 操作パネルを出さない |
-| `bg` | `bg=transparent` | 背景（`room`・`dark`・`white`・`green`・`transparent`） |
-| `mode` | `mode=demo` | 動かし方（`mouse`・`camera`・`demo` = おまかせ） |
-| `exp` | `exp=笑顔` | 表情。指定すると、その表情で止めて表示します |
-| `yaw`・`pitch`・`roll` | `yaw=20` | 顔の左右・上下・かしげ（度）。指定すると、その向きで止めて表示します |
-| `cx`・`cy`・`zoom` | `zoom=2&cy=800` | 表示の中心と大きさ（指定すると、保存した配置を使いません） |
+| `model` | `model=usagi` | Model yang dibuka (nama folder di `models/`. Kalau tidak diisi, `usagi`) |
+| `hair` | `hair=0` | Tidak menggambar rambut (untuk memeriksa wajah. Kalau tidak diisi, rambut digambar) |
+| `ui` | `ui=0` | Tidak menampilkan panel kontrol |
+| `bg` | `bg=transparent` | Latar (`room` · `dark` · `white` · `green` · `transparent`) |
+| `mode` | `mode=demo` | Cara gerak (`mouse` · `camera` · `demo` = otomatis) |
+| `exp` | `exp=笑顔` | Ekspresi. Kalau diisi, ditampilkan terkunci di ekspresi itu |
+| `yaw` · `pitch` · `roll` | `yaw=20` | Kiri-kanan, atas-bawah, kemiringan wajah (derajat). Kalau diisi, ditampilkan terkunci di arah itu |
+| `cx` · `cy` · `zoom` | `zoom=2&cy=800` | Pusat dan ukuran tampilan (kalau diisi, tidak memakai posisi yang disimpan) |
 
-ほかに、「キャラを作る人向け」のスライダーの項目も、名前で指定できます（例: `yawMax=25`。名前は `js/presets.js` の `PARAMS`・`TUNE`）。調整した値をまとめて渡す `set=` は、「OBS 用の URL をコピー」が作ります。
+Selain itu, item slider "Untuk pembuat karakter" juga bisa ditentukan dengan nama (contoh: `yawMax=25`. Namanya di `PARAMS` dan `TUNE` pada `js/presets.js`). `set=` untuk memberikan nilai penyesuaian sekaligus dibuat oleh "Salin URL untuk OBS".
 
-## 自分のキャラクターを作る
+## Buat karakter sendiri
 
-新しいひな形では、生成時に部位ごとに線や色の指示を渡し、最後に元絵・承認した基準画・完成モデルを並べて確認します。 新しいひな形では最初に全身か胸像か、脚と必須パーツを決めます。描き直して顔や画質が崩れたら、元絵だけから再出発できます。新規モデルの検査では、まつげの表示に必要な開き目と閉じ目の欠落も調べます。手順は [作成時の確認](partsgen/WORKFLOW.md) と [基準画像の直し方](partsgen/workflow/01_base.md) にあります。 細い目で白目と肌の区別が難しいときは、まぶたの内側を左右別々に指定できます。
+Pada templat baru, saat membuat gambar diberi petunjuk garis dan warna per bagian, dan di akhir gambar asli, gambar acuan yang disetujui, dan model jadi diperiksa berdampingan. Pada templat baru, tentukan dulu seluruh tubuh atau potongan dada, kaki, dan bagian wajib. Kalau gambar ulang merusak wajah atau kualitas gambar, bisa mulai lagi hanya dari gambar asli. Pada pemeriksaan model baru, juga diperiksa ada tidaknya mata terbuka dan tertutup yang diperlukan untuk menampilkan bulu mata. Prosedurnya ada di [Pemeriksaan saat membuat](partsgen/WORKFLOW.md) dan [Cara memperbaiki gambar acuan](partsgen/workflow/01_base.md). Kalau mata sipit membuat putih mata sulit dibedakan dari kulit, bagian dalam kelopak bisa ditentukan terpisah kiri dan kanan.
 
-キャラクターの絵 1 枚から、画像生成（Codex CLI、または Antigravity など画像生成を内蔵したエージェント）でパーツを清書した絵を描かせ、同梱の道具で切り出し・配置して、モデルを書き出します。
+Dari 1 gambar karakter, gambar bagian-bagiannya dirapikan dengan pembuat gambar (Codex CLI, atau agen dengan pembuat gambar bawaan seperti Antigravity), lalu dipotong dan ditata dengan alat bawaan, dan model diekspor.
 
-1. **準備する**
-   [partsgen/README.md](partsgen/README.md) の「準備」のとおりに、Python の環境・Real-ESRGAN・画像生成環境（Codex CLI、または Antigravity 等の内蔵画像生成。外部・内蔵方式は表情差分・うさ耳・目口キー・髪の層 `HD ingest`→`HD locks`・WebGL2 表示まで通し確認済み。詳細は [partsgen/README.md](partsgen/README.md)）をそろえます（そろったかは、`pipeline.py check` または `pipeline.py check --backend external` で確かめられます）。
-2. **AI に、絵の場所と名前を渡す**
-   AI のコーディングエージェント（Claude Code・Antigravity など）を、このフォルダで開きます。[partsgen/MASTER_PROMPT.md](partsgen/MASTER_PROMPT.md) の指示文を貼り、**キャラクターの絵の場所と、付けたい名前（英数字）の 2 行だけ**を書き換えて渡します。
-3. **止まる所で、見て決める**
-   基準の絵が、そのキャラに見えるか。髪のデザインの案。動かしたときの感触。この 3 か所で、エージェントが止まって確かめます。あとは、エージェントが進めます。
+1. **Siapkan**
+   Siapkan lingkungan Python, Real-ESRGAN, dan lingkungan pembuat gambar (Codex CLI, atau pembuat gambar bawaan seperti Antigravity. Jalur eksternal/bawaan sudah diuji menyeluruh sampai ekspresi tambahan, telinga kelinci, kunci mata dan mulut, layer rambut `HD ingest`→`HD locks`, dan tampilan WebGL2. Rincian di [partsgen/README.md](partsgen/README.md)) seperti di bagian "Persiapan" pada [partsgen/README.md](partsgen/README.md) (bisa dicek dengan `pipeline.py check` atau `pipeline.py check --backend external`).
+2. **Berikan lokasi gambar dan nama ke AI**
+   Buka agen coding AI (Claude Code, Antigravity, dll.) di folder ini. Tempel prompt dari [partsgen/MASTER_PROMPT.md](partsgen/MASTER_PROMPT.md), lalu **ubah hanya 2 baris: lokasi gambar karakter dan nama yang diinginkan (huruf angka)**.
+3. **Berhenti dan putuskan dengan melihat**
+   Apakah gambar acuan terlihat seperti karakter itu. Usulan desain rambut. Rasa gerakan saat digerakkan. Di 3 titik ini agen berhenti dan memeriksa. Sisanya dikerjakan agen.
 
-できたモデルは `models/<名前>/` に入り、パネルのいちばん上の欄か、`start.bat --model <名前>` で開けます。
+Model jadi masuk ke `models/<nama>/` dan bisa dibuka dari kolom paling atas panel atau `start.bat --model <nama>`.
 
-- **指示 1 つで、いつも同じ質の物ができる、という所までは、まだ確かめていません。** これまでのキャラは、どれも、途中で道具と手順書を直しながら通しました。つまずいた所と直し方は、手順書に入れてありますが、直したあとの手順書だけで、新しいキャラを最初から通し直したことは、まだありません（確かめてある範囲は、`partsgen/MASTER_PROMPT.md` の冒頭）。
-- 生成結果は毎回異なるため、仕上がりには差が出ます。AI が確認できるのは、止めたコマだけなので、動きの感触は、実際に動かして確かめてください。気になった所は、感じたままの言葉で伝えれば足ります（「紙のようにぺらぺらしている」「耳に通っていない感じがする」など）。
-- キャラを作る道具（`partsgen/`）は、Windows で作り、確かめています。macOS・Linux では確かめていません（動かすだけなら、上の「必要なもの」のとおり）。Windows のユーザー名が日本語の PC でも使えます。
-- 渡す絵は、自分が使ってよい絵にしてください。
-- 新しいキャラの設定（`partsgen/chars/<名前>/char.json`）は、Unlimited の書き方（`"format": 2`）です。書かない項目は、全身・ふわふわの動き・顔の仕上げの初期値になります（くわしくは `partsgen/WORKFLOW.md` の「Unlimited の書き方」）。`"style": "cool"` と書くと、クール系（横長の口・片側の八重歯・ハの字にしない眉・落ち着いた動き）の初期値と口の指示文になります（書かなければ、かわいい系）。もとの Keshin2D の書き方の設定（`"format"` が無い物）は、読めません。
+- **Sampai tahap "1 instruksi selalu menghasilkan kualitas yang sama" belum teruji.** Semua karakter sejauh ini melewati proses sambil memperbaiki alat dan prosedur di tengah jalan. Tempat tersandung dan cara memperbaikinya sudah masuk prosedur, tetapi prosedur setelah perbaikan belum pernah dijalankan ulang dari awal untuk karakter baru (cakupan yang sudah diuji ada di awal `partsgen/MASTER_PROMPT.md`).
+- Hasil pembuatan gambar berbeda tiap kali, jadi hasil akhirnya juga bervariasi. AI hanya bisa memeriksa frame yang berhenti, jadi rasa gerakannya mohon dicek dengan menjalankannya langsung. Kalau ada yang mengganggu, cukup sampaikan dengan kata-kata apa adanya (misalnya "terlihat tipis seperti kertas", "terasa tidak menempel di telinga").
+- Alat pembuat karakter (`partsgen/`) dibuat dan diuji di Windows. Belum diuji di macOS/Linux (untuk sekadar menjalankan, seperti di "Yang diperlukan" di atas). Bisa dipakai juga di PC Windows dengan nama pengguna berbahasa Jepang.
+- Gambar yang diberikan harus gambar yang boleh Anda pakai.
+- Pengaturan karakter baru (`partsgen/chars/<nama>/char.json`) memakai format Unlimited (`"format": 2`). Item yang tidak ditulis mendapat nilai awal seluruh tubuh, gerakan lembut, dan finishing wajah (rincian di "Format Unlimited" pada `partsgen/WORKFLOW.md`). Kalau ditulis `"style": "cool"`, mendapat nilai awal dan prompt mulut gaya cool (mulut memanjang, 1 gigi taring di satu sisi, alis yang tidak membentuk "ハ", gerakan tenang) (kalau tidak ditulis, gaya imut). Pengaturan format Keshin2D asli (tanpa `"format"`) tidak terbaca.
 
-同梱のうさぎ（`partsgen/chars/usagi/`）と、あくま（`partsgen/chars/akuma/`）の設定と指示文が、全身のキャラを作るときの手本です。あくまは、元の絵に無い脚を描き足し、自動の合わせ（`auto_calib`）を使っています。クール系のキャラは、くろ（`partsgen/chars/kuro/`）としろ（`partsgen/chars/shiro/`）が手本です。
+Pengaturan dan prompt Kelinci (`partsgen/chars/usagi/`) dan Iblis (`partsgen/chars/akuma/`) bawaan adalah contoh saat membuat karakter seluruh tubuh. Iblis menambahkan kaki yang tidak ada di gambar asli dan memakai penyelarasan otomatis (`auto_calib`). Untuk karakter gaya cool, contohnya Hitam (`partsgen/chars/kuro/`) dan Putih (`partsgen/chars/shiro/`).
 
-## ドキュメント
+## Dokumentasi
 
-| 目的 | 読むもの |
+| Tujuan | Yang dibaca |
 | --- | --- |
-| 自分のキャラクターを作る（要るもの・準備・流れ） | [partsgen/README.md](partsgen/README.md) |
-| エージェントに渡す指示文 | [partsgen/MASTER_PROMPT.md](partsgen/MASTER_PROMPT.md) |
-| 手順の本筋（準備・工程表（段階 0〜8）・章の一覧） | [partsgen/WORKFLOW.md](partsgen/WORKFLOW.md) |
-| 部品ごとの作り方・値・確かめ方（基準画像・髪・目と口・全身・揺れ物・`char.json`・確かめ・外部の画像生成の 8 章） | [partsgen/workflow/](partsgen/workflow/) |
-| 品質の基準、確かめ方、失敗と直し方 | [partsgen/KNOWHOW.md](partsgen/KNOWHOW.md) |
-| コーディング AI 向けの作業の決まり | [AGENTS.md](AGENTS.md) |
-| 変更の履歴 | [CHANGELOG.md](CHANGELOG.md) |
-| 開発に参加する | [CONTRIBUTING.md](.github/CONTRIBUTING.md) |
-| 使わせてもらっている物と、そのライセンス | [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) |
+| Membuat karakter sendiri (yang diperlukan · persiapan · alur) | [partsgen/README.md](partsgen/README.md) |
+| Prompt untuk diberikan ke agen | [partsgen/MASTER_PROMPT.md](partsgen/MASTER_PROMPT.md) |
+| Alur utama prosedur (persiapan · tabel tahap (tahap 0–8) · daftar bab) | [partsgen/WORKFLOW.md](partsgen/WORKFLOW.md) |
+| Cara membuat, nilai, dan pemeriksaan per bagian (gambar acuan · rambut · mata dan mulut · seluruh tubuh · benda berayun · `char.json` · pemeriksaan · pembuat gambar eksternal: 8 bab) | [partsgen/workflow/](partsgen/workflow/) |
+| Standar kualitas, cara pemeriksaan, kegagalan dan cara memperbaikinya | [partsgen/KNOWHOW.md](partsgen/KNOWHOW.md) |
+| Aturan kerja untuk agen coding AI | [AGENTS.md](AGENTS.md) |
+| Riwayat perubahan | [CHANGELOG.md](CHANGELOG.md) |
+| Ikut mengembangkan | [CONTRIBUTING.md](.github/CONTRIBUTING.md) |
+| Pihak ketiga yang dipakai dan lisensinya | [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) |
 
-フォルダの構成:
+Susunan folder:
 
-| 場所 | 内容 |
+| Lokasi | Isi |
 |---|---|
-| `index.html`、`js/avatar.js` | ビューアとエンジン（読み込み・組み立て・メインループ） |
-| `js/presets.js`・`js/gl.js`・`js/rig.js`・`js/rig_leg.js` | パラメータの表、WebGL、頭と体の立体と姿勢、脚の屈伸 |
-| `js/eyes.js`・`js/mouth.js`・`js/sway.js`・`js/hair.js`・`js/physics/`（種類ごとのファイル）・`js/pin_eyes.js`・`js/parts.js` | 目と眉、口の位置、髪の揺れ、髪の房、揺れ物、髪飾りの目、レイヤーごとの動かし方 |
-| `js/render.js`・`js/input/`・`js/ui.js` | 描画、入力（`input/` の中は、まばたきと視線 `auto.js`・カメラ `camera.js`・マイクの口パク `mic.js`・デモ `demo.js`、それらをまとめる `index.js`）、操作パネル |
-| `js/bodypose.js` | カメラの「体」の点から、体の向き・肩上げ・傾き・重心の移動を出す（確かめ: `node partsgen/tools/bodypose_check.mjs`） |
-| `js/pose.js` | 体と頭の姿勢の計算のうち、画面に触らない部分（倍率・ばね・体のねらいの値。確かめ: `node partsgen/tools/pose_check.mjs`） |
-| `js/state.js` | ファイルの間で分け合う、そのときの値（`ST`）の表: どのファイルが書き、どのファイルが読むか（確かめ: `node partsgen/tools/state_check.mjs`） |
-| `js/urlopts.js`・`js/testhooks.js` | URL の指定の一覧と読み方（確かめ: `node partsgen/tools/urlopts_check.mjs`）、確かめの道具が読む窓口 |
-| `js/keyshape.js` | 目と口を、描いた絵（キーの形）の変形で動かす |
-| `js/lipsync.js` | マイクの口パク（音の大きさと母音） |
-| `models/<名前>/` | モデル（`model.json` と `parts/*.png`）。同梱は `usagi`・`usagi_agy`・`akuma`・`kuro`・`shiro` |
-| `models/index.json` | パネルの「モデルを選ぶ欄」に出すモデルの一覧（`tools/serve.py` で開くと、自分で作ったモデルも自動で足されます） |
-| `tools/serve.py` | 表示用のサーバー（`start.bat`・`start.sh` が使う） |
-| `tools/check_repo.py` | リポジトリの中身が、そろっているかの検査 |
-| `tools/release_check.py` | 公開の前の確かめを、まとめて順に走らせる（`--quick` は数秒。全部は、キャラの作業フォルダのある PC で） |
-| `vendor/mediapipe/` | Web カメラの顔・体・手の追跡（MediaPipe Tasks Vision 0.10.14 と、Face・Pose（軽い版）・Hand Landmarker のモデル。`SHASUMS256.txt` に、取ってきたときのチェックサム） |
-| `partsgen/` | 新しいキャラを作る道具と手順書。`partsgen/chars/` に、ひな形（`_template`）と、うさぎ・うさぎv2・あくま・くろ・しろの設定・指示文・元の絵 |
-| `docs/images/` | この説明に使っている絵 |
+| `index.html`, `js/avatar.js` | Viewer dan mesin (pemuatan · perakitan · loop utama) |
+| `js/presets.js` · `js/gl.js` · `js/rig.js` · `js/rig_leg.js` | Tabel parameter, WebGL, bentuk 3D serta pose kepala dan tubuh, tekuk kaki |
+| `js/eyes.js` · `js/mouth.js` · `js/sway.js` · `js/hair.js` · `js/physics/` (file per jenis) · `js/pin_eyes.js` · `js/parts.js` | Mata dan alis, posisi mulut, ayunan rambut, helai rambut, benda berayun, mata hiasan rambut, cara gerak per layer |
+| `js/render.js` · `js/input/` · `js/ui.js` | Penggambaran, input (di dalam `input/`: kedipan dan pandangan `auto.js` · kamera `camera.js` · gerak mulut mikrofon `mic.js` · demo `demo.js`, serta `index.js` yang menyatukan semuanya), panel kontrol |
+| `js/bodypose.js` | Menghitung arah tubuh, naiknya bahu, kemiringan, dan perpindahan titik berat dari titik "tubuh" kamera (pemeriksaan: `node partsgen/tools/bodypose_check.mjs`) |
+| `js/pose.js` | Bagian perhitungan pose tubuh dan kepala yang tidak menyentuh layar (faktor, pegas, nilai tujuan tubuh. Pemeriksaan: `node partsgen/tools/pose_check.mjs`) |
+| `js/state.js` | Tabel nilai saat itu yang dibagi antar file (`ST`): file mana yang menulis, file mana yang membaca (pemeriksaan: `node partsgen/tools/state_check.mjs`) |
+| `js/urlopts.js` · `js/testhooks.js` | Daftar dan cara baca opsi URL (pemeriksaan: `node partsgen/tools/urlopts_check.mjs`), jendela yang dibaca alat pemeriksaan |
+| `js/keyshape.js` | Menggerakkan mata dan mulut dengan deformasi bentuk gambar (bentuk kunci) |
+| `js/lipsync.js` | Gerak mulut mikrofon (kekuatan suara dan vokal) |
+| `models/<nama>/` | Model (`model.json` dan `parts/*.png`). Bawaan: `usagi` · `usagi_agy` · `akuma` · `kuro` · `shiro` |
+| `models/index.json` | Daftar model untuk kolom "pilih model" di panel (kalau dibuka dengan `tools/serve.py`, model buatan sendiri ditambahkan otomatis) |
+| `tools/serve.py` | Server untuk tampilan (dipakai `start.bat` dan `start.sh`) |
+| `tools/check_repo.py` | Pemeriksaan kelengkapan isi repositori |
+| `tools/release_check.py` | Menjalankan semua pemeriksaan sebelum rilis berurutan (`--quick` hanya beberapa detik. Semua pemeriksaan di PC yang punya folder kerja karakter) |
+| `vendor/mediapipe/` | Pelacakan wajah, tubuh, dan tangan webcam (MediaPipe Tasks Vision 0.10.14 dan model Face, Pose (versi ringan), Hand Landmarker. Checksum saat diambil ada di `SHASUMS256.txt`) |
+| `partsgen/` | Alat dan prosedur membuat karakter baru. Di `partsgen/chars/` ada templat (`_template`) dan pengaturan, prompt, serta gambar asli Kelinci, Kelinci v2, Iblis, Hitam, Putih |
+| `docs/images/` | Gambar yang dipakai di penjelasan ini |
 
-サーバーを使わずに、ファイルを置くだけの場所（GitHub Pages など）でも動きます。その場合、モデルを選ぶ欄に出るのは、`models/index.json` に書いたモデルです。
+Juga berjalan di tempat yang hanya menaruh file tanpa server (GitHub Pages, dll.). Dalam hal itu, model yang muncul di kolom pilih model adalah yang tertulis di `models/index.json`.
 
-## 新しい版にする
+## Membuat versi baru
 
-すでに `shiro`・`kuro`・`usagi_agy` という名前のモデルを作っている場合は、更新前に別の場所へ保存してください。コピーするときは同梱版とフォルダ名が重ならないようにします。
+Kalau sudah membuat model bernama `shiro`, `kuro`, atau `usagi_agy`, simpan dulu ke tempat lain sebelum memperbarui. Saat menyalin, pastikan nama foldernya tidak bertabrakan dengan versi bawaan.
 
-**git で入手した場合**: サーバー（黒い画面）を止める → `git pull` → `start.bat` を開く。
+**Kalau mengambil dengan git**: hentikan server (layar hitam) → `git pull` → buka `start.bat`.
 
-**ZIP で入手した場合**: 新しい ZIP を別のフォルダに展開し、古いフォルダから、自分で作ったモデル（`models/<名前>/`）と、その設定（`partsgen/chars/<名前>/`）を、同じ場所へコピーします。
+**Kalau mengambil dengan ZIP**: ekstrak ZIP baru ke folder lain, lalu salin model buatan sendiri (`models/<nama>/`) dan pengaturannya (`partsgen/chars/<nama>/`) dari folder lama ke lokasi yang sama.
 
-調整した値は、ブラウザに保存されているので、そのまま使われます。インストールしている物は無いので、やめるときは、フォルダごと削除します（調整した値は、ブラウザの「サイトのデータ」を消すと消えます）。
+Nilai penyesuaian disimpan di browser, jadi langsung dipakai. Tidak ada yang diinstal, jadi untuk berhenti cukup hapus foldernya (nilai penyesuaian hilang kalau "data situs" di browser dihapus).
 
-## 質問・不具合の報告
+## Pertanyaan · Laporan masalah
 
-[Issue](https://github.com/sa2kiryo/Keshin2D-Unlimited/issues/new/choose) から、テンプレートを選んで書いてください。うまく動かないときの直し方と、書いてほしいことは、[SUPPORT.md](.github/SUPPORT.md) にあります。脆弱性は公開の Issue に書かず、[SECURITY.md](.github/SECURITY.md) の方法で報告してください。
+Tulis lewat [Issue](https://github.com/sa2kiryo/Keshin2D-Unlimited/issues/new/choose) dengan memilih templat. Cara memperbaiki kalau tidak jalan dan hal yang perlu ditulis ada di [SUPPORT.md](.github/SUPPORT.md). Jangan menulis kerentanan di Issue publik; laporkan dengan cara di [SECURITY.md](.github/SECURITY.md).
 
-そのほかの作者への連絡は、<https://unlimited.prompton.io/> か、X（[@kakowara24](https://x.com/kakowara24)）へどうぞ。
+Kontak lain ke pembuatnya: <https://unlimited.prompton.io/> atau X ([@kakowara24](https://x.com/kakowara24)).
 
-もとにした Keshin2D の作者は、ろてじんさん（[rotejin/Keshin2D](https://github.com/rotejin/Keshin2D)）です。Keshin2D Unlimited についての質問は、ろてじんさんではなく、こちらへお願いします。
+Pembuat Keshin2D asli yang menjadi dasar adalah ろてじん (rotejin) ([rotejin/Keshin2D](https://github.com/rotejin/Keshin2D)). Pertanyaan tentang Keshin2D Unlimited mohon ditujukan ke sini, bukan ke rotejin.
 
-## 名前について
+## Tentang nama
 
-「化身（けしん）」は、英語の avatar（アバター）の、もとの意味の訳語です。名前は、もとにした Keshin2D から受け継いでいます。Keshin2D Unlimited は、Live2D 社の製品ではありません。Live2D のモデルは、読み込めません（モデルは、このリポジトリの形式の `model.json` と、パーツの PNG です）。また、OpenAI・Anthropic・Google の公式ツールではありません。
+"Keshin (化身)" adalah terjemahan makna asli dari avatar dalam bahasa Inggris (アバター). Namanya diteruskan dari Keshin2D yang menjadi dasar. Keshin2D Unlimited bukan produk Live2D Inc. Model Live2D tidak bisa dimuat (modelnya adalah `model.json` berformat repositori ini dan PNG bagian-bagian). Juga bukan alat resmi OpenAI, Anthropic, atau Google.
 
-## ライセンス
+## Lisensi
 
-- プログラム（`js/`・`tools/`・`partsgen/` ほか）は [MIT License](LICENSE) です（もとにした Keshin2D の著作権表示「ろてじん」を残し、Kakko の著作権表示を足しています）。Apache License 2.0 の物が 2 つあります: `vendor/mediapipe/` に同梱した MediaPipe と、PuruPuru PNGTuber の式と定数を書き直して使った所（`js/sway.js` の瞳のぷるん・`js/input/auto.js` のまばたきの時間）。
-- **うさぎ・うさぎv2・あくま・くろ・しろの絵**（`models/usagi/`・`models/akuma/`・`models/kuro/`・`models/shiro/`・`models/usagi_agy/` の絵、`partsgen/chars/usagi/src.png`・`partsgen/chars/akuma/src.png`・`partsgen/chars/kuro/src.png`・`partsgen/chars/shiro/src.png`、`docs/images/` の絵）は、Kakko の作品で、プログラムの MIT とは別の条件です（5 体とも同じ。下の「[同梱のキャラの絵の利用条件](#同梱のキャラの絵の利用条件)」）。
-- 使わせてもらっている物と、そのライセンス: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
+- Program (`js/`, `tools/`, `partsgen/`, dll.) memakai [MIT License](LICENSE) (hak cipta Keshin2D asli "ろてじん" dipertahankan, ditambah hak cipta Kakko). Ada 2 bagian berlisensi Apache License 2.0: MediaPipe yang dibundel di `vendor/mediapipe/`, dan bagian yang memakai ulang rumus serta konstanta PuruPuru PNGTuber (pantulan mata di `js/sway.js` dan waktu kedipan di `js/input/auto.js`).
+- **Gambar Kelinci, Kelinci v2, Iblis, Hitam, Putih** (gambar di `models/usagi/`, `models/akuma/`, `models/kuro/`, `models/shiro/`, `models/usagi_agy/`, `partsgen/chars/usagi/src.png`, `partsgen/chars/akuma/src.png`, `partsgen/chars/kuro/src.png`, `partsgen/chars/shiro/src.png`, gambar di `docs/images/`) adalah karya Kakko dengan syarat berbeda dari MIT program (sama untuk kelima model. Lihat "[Syarat pemakaian gambar karakter bawaan](#syarat-pemakaian-gambar-karakter-bawaan)" di bawah).
+- Pihak ketiga yang dipakai dan lisensinya: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
 
-### 同梱のキャラの絵の利用条件
+### Syarat pemakaian gambar karakter bawaan
 
-同梱のうさぎ・うさぎv2・あくま・くろ・しろ（絵と、絵から作ったモデル）は、次の条件で使えます。
+Kelinci, Kelinci v2, Iblis, Hitam, Putih bawaan (gambar dan model yang dibuat dari gambar itu) bisa dipakai dengan syarat berikut.
 
-**してよいこと**
+**Yang boleh dilakukan**
 
-- Keshin2D Unlimited で、5 体を動かすこと
-- 個人の配信で、5 体を使うこと（広告・投げ銭・メンバー限定などで収益化した配信も、してよいです）
-- 表情を足す・モデルを直すなど、Keshin2D Unlimited の中での手直し（個人で使う範囲に限ります）
+- Menjalankan kelima model di Keshin2D Unlimited
+- Memakai kelima model di siaran pribadi (siaran yang dimonetisasi lewat iklan, donasi, atau khusus anggota juga boleh)
+- Menyesuaikan di dalam Keshin2D Unlimited, seperti menambah ekspresi atau memperbaiki model (hanya untuk pemakaian pribadi)
 
-**してはいけないこと**
+**Yang tidak boleh dilakukan**
 
-- 絵だけを取り出して、再配布すること
-- キャラクターを改変すること（上の、個人で使う範囲の手直しは除きます）
-- 商用で使うこと（上の、個人の配信の収益化は除きます）
+- Mengambil gambarnya saja lalu mendistribusikan ulang
+- Mengubah karakter (kecuali penyesuaian untuk pemakaian pribadi di atas)
+- Memakai untuk komersial (kecuali monetisasi siaran pribadi di atas)
 
-**動画・スクリーンショットを公開するとき**
+**Saat mempublikasikan video atau tangkapan layar**
 
-5 体（どれか 1 体でも）が映った動画・スクリーンショットを、YouTube や X などに上げるときは、「Keshin2D Unlimited」と書いてください（必須）。GitHub のリンク（https://github.com/sa2kiryo/Keshin2D-Unlimited ）もあると、うれしいです。
+Kalau mengunggah video atau tangkapan layar yang menampilkan salah satu dari kelima model ke YouTube atau X, tulis "Keshin2D Unlimited" (wajib). Tautan ke GitHub (https://github.com/sa2kiryo/Keshin2D-Unlimited ) juga sangat dihargai.
 
-自分の絵から作ったキャラクターは、あなたのものです（元の絵の権利と、画像生成サービスの規約に従ってください）。
+Karakter yang dibuat dari gambar sendiri adalah milik Anda (patuhi hak gambar asli dan ketentuan layanan pembuat gambar yang dipakai).
 
 ## English
 
-The full English guide is in [README.en.md](README.en.md).
+Versi lain panduan ini ada di [README.en.md](README.en.md).

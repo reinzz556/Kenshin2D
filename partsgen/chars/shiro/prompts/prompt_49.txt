@@ -1,24 +1,24 @@
-添付した 1 枚（cuff.png。作業フォルダにも同じものがあります）は、白い大きなパーカーを着た少年の、画面左の腕の、ひじから下を拡大した絵です。ふくらんだ大きな袖の下から、折り返した袖口（カフス）が出ていて、その先に手の指が見えます。手の後ろは、灰色がかった水色のズボンです。画面のまん中より少し下に、絵をつないだときの、ぼやけた継ぎ目があります。
+Gambar terlampir (cuff.png, yang juga ada di folder kerja saya) adalah gambar lengan yang diperbesar di sisi kiri layar, dari siku ke bawah, seorang anak laki-laki yang mengenakan hoodie putih besar. Di bawah lengannya yang besar dan menonjol, manset terlipat menonjol, dan Anda bisa melihat jari-jari tangannya. Punggung tangan celana berwarna biru muda keabu-abuan. Sedikit di bawah bagian tengah layar, terdapat jahitan buram yang muncul saat gambar disambungkan.
 
-画像生成ツール（image generation）を使って、次の絵を 1 枚だけ描き、作業フォルダに {OUT}.png という名前で保存してください。
+Gunakan alat pembuat gambar untuk menggambar gambar berikut dan simpan sebagai {OUT}.png di folder kerja Anda.
 
-## 描く絵: {OUT}（袖口と手だけ）
+## Gambar untuk menggambar: {OUT} (hanya manset dan tangan)
 
-2D アバターのパーツです。ふくらんだ袖と、ズボンは、別のパーツにして重ねます。
+Bagian avatar 2D. Pisahkan bagian lengan dan celana yang menggembung, lalu satukan.
 
-- 描くもの: 袖口（カフス。白い布の筒。左下の藤色の影の面と、右の明るい面）と、その先に見えている手の指（画面左の奥の指・まん中の長い指・右の小さな指先。爪も）。形・位置・大きさは cuff.png と同じにします。
-- 袖口の上のふちは、cuff.png では、ふくらんだ袖の下に隠れています。見えている上のふちから、さらに 60 画素ほど上まで、布を自然に延ばして描きます（上から袖が重なって隠れます）。
-- ぼやけた継ぎ目は写さないで、その上下をなめらかにつないだ、はっきりした 1 本の輪郭線・1 つの面として描きます。
-- 描かないもの（透明にする）: ふくらんだ袖、パーカーの胴とすそ、灰色がかった水色のズボン（縫い目・影も）、背景。
+- Benda yang digambar: Manset (manset. Tabung kain putih. Sisi bayangan ungu muda di kiri bawah, sisi terang di kanan) dan jari-jari tangan terlihat di baliknya (jari dalam di kiri layar, jari panjang di tengah, ujung jari kelingking di kanan. Juga kuku). Bentuk, posisi, dan ukurannya harus sama dengan manset.png.
+- Tepi atas manset tersembunyi di bawah lengan bengkak di manset.png. Dari tepi atas yang terlihat, regangkan kain secara alami hingga sekitar 60 piksel ke atas (lengan tumpang tindih dari atas dan sembunyikan).
+- Jangan menangkap jahitan yang kabur, tetapi gambarlah sebagai satu garis luar yang jelas dan satu permukaan yang menghubungkan bagian atas dan bawah dengan mulus.
+- Hal-hal yang tidak boleh digambar (dibuat transparan): lengan menonjol, badan dan ujung hoodie, celana biru muda keabu-abuan (termasuk jahitan dan bayangan), dan latar belakang.
 
-## 決まり
+## Aturan
 
-1. 必ず画像生成ツール（image generation）で描いてください。Python などのコードで切り抜く・貼り合わせる・塗りつぶす・図形を描く方法は使わないでください。コードを使ってよいのは、生成された画像ファイルを指定の名前で保存し直すときだけです。
-2. キャンバスは幅 1024 × 高さ 1536 で、1 枚目の添付の絵と同じ構図です。重ねたときに、ぴったり合う位置・大きさ・傾きで描きます。拡大・縮小・ずらし・回転・左右の反転をしないでください。
-3. 描くのは、上の「描くもの」だけです。ほかは全部透明にします。くすんだ灰緑は背景なので、描かないでください。影・文字・光のにじみ・床は入れないでください。
-4. 絵柄（線の太さ・線の色、塗り方、影の付け方）は、1 枚目の添付の絵と同じにします。輪郭線は、黒に近い濃い灰茶。
-5. 白い所も、透明にせず、不透明な白ではっきり塗ります。白は、ごくわずかに暖かい白（RGB 245,240,239 前後）、影は、灰色がかった薄い藤色（RGB 195,190,203 前後）の、はっきりした面にします。ピンク・黄色・青へ寄せません。
-6. 肌は、明るい所が RGB 246,235,231 前後、影が RGB 215,185,185 前後です。線と塗りは、なめらかできれいにします。ふちのにじみ・ざらつき・ギザギザ・欠け・切れ端を入れないでください。
-7. 描くのは 1 回だけです。生成された画像のアルファ（不透明度）が 0 の所は、色が残っていても透過です。背景に光やもやが見えても、描き直さないでください。
+1. Pastikan untuk menggambar menggunakan alat pembuat gambar. Harap jangan menggunakan metode seperti memotong, menempel, mengisi, atau menggambar bentuk menggunakan kode seperti Python. Kode tersebut hanya dapat digunakan untuk menyimpan file gambar yang dihasilkan dengan nama yang ditentukan.
+2. Kanvas berukuran lebar 1024 x tinggi 1536 dan komposisinya sama dengan lukisan pertama yang dilampirkan. Gambarlah pada posisi, ukuran, dan kemiringan yang pas saat ditumpuk. Mohon jangan memperbesar, memperkecil, menggeser, memutar, atau membalik secara horizontal.
+3. Yang perlu Anda gambar hanyalah "benda yang akan digambar" di atas. Jadikan semuanya transparan. Jangan menggambar warna abu-abu kehijauan yang kusam karena itu adalah latar belakangnya. Harap jangan menyertakan bayangan, teks, luntur cahaya, atau lantai.
+4. Pola (ketebalan garis, warna garis, cara pengisian, dan cara arsiran) harus sama dengan gambar terlampir pertama. Garis luarnya berwarna coklat keabu-abuan tua, hampir hitam.
+5. Warnai area putih secara jelas dengan warna putih buram alih-alih membuatnya transparan. Warna putihnya harus putih agak hangat (sekitar RGB 245.240.239), dan bayangannya harus berwarna ungu muda keabu-abuan (sekitar RGB 195.190.203). Itu tidak menarik warna merah jambu, kuning, atau biru.
+6. Kulit sekitar RGB 246.235.231 pada area terang dan sekitar RGB 215.185.185 pada area bayangan. Garis dan isian harus halus dan bersih. Harap jangan menambahkan noda, kekasaran, tepi bergerigi, keripik, atau potongan apa pun pada tepinya.
+7. Hanya menggambar sekali. Jika alpha (opacity) dari gambar yang dihasilkan adalah 0, gambar akan tetap transparan meskipun ada warna yang tersisa. Jika Anda melihat cahaya atau kabut di latar belakang, jangan menggambar ulang.
 
-最後に、保存したファイルの場所を 1〜2 行で報告してください。ほかのファイルは作らないでください。
+Terakhir, laporkan lokasi file yang disimpan dalam satu atau dua baris. Tolong jangan membuat file lain.

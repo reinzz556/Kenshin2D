@@ -796,7 +796,7 @@
   "physics": [
    {
     "id": "wingL",
-    "label": "羽（画面左）",
+    "label": "Sayap (kiri layar)",
     "preset": "charm",
     "layers": [
      "羽左"
@@ -808,7 +808,7 @@
    },
    {
     "id": "wingR",
-    "label": "羽（画面右）",
+    "label": "Sayap (kanan layar)",
     "preset": "charm",
     "layers": [
      "羽右"
@@ -820,7 +820,7 @@
    },
    {
     "id": "tail",
-    "label": "しっぽ",
+    "label": "Ekor",
     "preset": "ribbon",
     "layers": [
      "しっぽ"
@@ -832,7 +832,7 @@
    },
    {
     "id": "stringL",
-    "label": "パーカーのひも（画面左）",
+    "label": "Tali hoodie (kiri layar)",
     "layers": [
      "パーカー紐左"
     ],
@@ -851,7 +851,7 @@
    },
    {
     "id": "stringR",
-    "label": "パーカーのひも（画面右）",
+    "label": "Tali hoodie (kanan layar)",
     "layers": [
      "パーカー紐右"
     ],
@@ -929,7 +929,7 @@
    "teeth": 0
   }
  },
- "talkDemo": "こんにちは、あくまです。きょうも いちにち、よろしくおねがいします。えへへ、うまく しゃべれてるかな。みてくれて、ありがとー。",
+ "talkDemo": "Halo, aku Akuma. Hari ini pun, senang sekali bisa bersamamu. Hehe, apakah aku bicara dengan baik? Terima kasih sudah menonton.",
  "hair": {
   "center_x": 1536,
   "head_r": 470,

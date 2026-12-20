@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
-# layer_ops の処理が、共通で使う物。実行役（build/s70_layer_ops.py）が、ほかの処理より先に読み込む。
-# 確認の絵は、作業フォルダ（EXTRAS_DIR）の _check/ に書く。作業フォルダの無い書き出し（EXTRAS_DIR が無い）では、作らない
+# Pemrosesan layer_ops yang umum digunakan. Pelaksana (build/s70_layer_ops.py) membacanya sebelum proses lainnya.
+# Tulis gambar konfirmasi ke _check/ di folder kerja (EXTRAS_DIR). Saat mengekspor tanpa folder yang berfungsi (tidak ada EXTRAS_DIR), folder tersebut tidak akan dibuat.
 
 
 def check_on_():

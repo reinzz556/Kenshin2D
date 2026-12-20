@@ -1,22 +1,22 @@
-添付した body.png は、あるキャラクター（淡いラベンダーブルーの髪に、白いうさぎの耳の女の子）の、首から下の絵です。白いブラウス（ふくらんだ長袖、袖口に水色のリボンと白いフリル）、水色のコルセット、水色のジャンパースカート（白い花の模様、腰にうさぎの飾りと水色のリボン、すそに水色のフリル）、白いフリルのペチコート、胸に大きな水色のリボン（まん中にうさぎの顔のブローチ）。くすんだ緑は背景です。
+Body.png terlampir adalah gambar karakter (seorang gadis dengan rambut biru lavender pucat dan telinga kelinci putih) dari leher ke bawah. Blus putih (lengan gembung panjang, pita biru muda dan embel-embel putih di bagian manset), korset biru muda, rok jumper biru muda (dengan motif bunga putih, hiasan kelinci dan pita biru muda di pinggang, dan ruffles biru muda di tepinya), rok dalam dengan embel-embel putih, dan pita besar berwarna biru muda di bagian dada (bros dengan wajah kelinci di tengah). Warna hijau kusam menjadi latar belakangnya.
 
-画像生成ツール（image generation）を使って、次の絵を 1 枚だけ描き、作業フォルダに {OUT}.png という名前で保存してください。
+Gunakan alat pembuat gambar untuk menggambar gambar berikut dan simpan sebagai {OUT}.png di folder kerja Anda.
 
-## 描く絵: {OUT}（body.png と同じキャンバス・同じ位置で、胸の大きなリボンだけを描いた絵）
+## Gambar: {OUT} (Kanvas yang sama dan posisi yang sama dengan body.png, hanya menggambar pita besar di bagian dada)
 
-2D アバター（体が揺れて、腕・スカート・リボンが別々に動く）のパーツにします。パーツを重ねたときに、ぴったり元の絵に戻るように描きます。
+Jadikan itu bagian avatar 2D (goyangan badan, lengan, rok, dan pita digerakkan secara terpisah). Gambarlah sehingga saat Anda menumpuk bagian-bagiannya, bagian-bagian tersebut kembali persis ke gambar aslinya.
 
-- 残すもの: 胸の大きな水色のリボン（左右の輪と、下へ垂れる 2 本の帯）と、まん中のうさぎの顔のブローチ。
-- 取り除くもの: ほかの全部（ブラウス・えり・胸のフリル・ボタン・袖・コルセット・スカート）。
-- 描き足すもの: リボンの、えり・髪に隠れていた所があれば、同じ描き方で描き足します。
+- Yang perlu ditinggalkan: Pita besar berwarna biru muda di bagian dada (cincin di kiri dan kanan serta dua pita digantung di bawah) dan bros bergambar wajah kelinci di tengahnya.
+- Yang harus dilepas: Yang lainnya (blus, kerah, ruffles dada, kancing, lengan, korset, rok).
+- Hal yang perlu ditambahkan: Jika ada bagian pita yang tersembunyi di balik kerah atau rambut, tambahkan menggunakan cara menggambar yang sama.
 
-## 決まり
+## Aturan
 
-1. 必ず画像生成ツール（image generation）で描いてください。Python などのコードで切り抜く・貼り合わせる・塗りつぶす・図形を描く方法は使わないでください。コードを使ってよいのは、生成された画像ファイルを指定の名前で保存し直すときだけです。
-2. キャンバスは body.png と同じ（幅 1024 × 高さ 1536）です。**残す物は、body.png と同じ位置・同じ大きさ・同じ形のまま、1 画素も動かさずに描きます。** 拡大・縮小・回転・ずらし・形の描き直しをしないでください。
-3. 絵柄（線の太さ・色・塗り方・影の付け方）は body.png と同じにします。左右を反転しないでください。
-4. 残す物のほかは、全部透明にします。くすんだ緑は背景なので、描かないでください。影・文字・光のにじみは入れないでください。
-5. 線と塗りは、なめらかできれいにします。ふちのにじみ・ざらつき・ギザギザ・欠け・切れ端を入れないでください。
-6. 描くのは 1 回だけです。生成された画像のアルファ（不透明度）が 0 の所は、色が残っていても透過です。
+1. Pastikan untuk menggambar menggunakan alat pembuat gambar. Harap jangan menggunakan metode seperti memotong, menempel, mengisi, atau menggambar bentuk menggunakan kode seperti Python. Kode tersebut hanya dapat digunakan untuk menyimpan file gambar yang dihasilkan dengan nama yang ditentukan.
+2. Kanvasnya sama dengan body.png (lebar 1024 x tinggi 1536). **Sisanya digambar dengan posisi, ukuran, dan bentuk yang sama seperti body.png, tanpa menggerakkan satu piksel pun. ** Mohon jangan memperbesar, memperkecil, memutar, menggeser, atau menggambar ulang bentuk.
+3. Buatlah pola (ketebalan garis, warna, cara pengisian, dan cara arsiran) sama seperti body.png. Jangan membalik ke kiri dan ke kanan.
+4. Jadikan semuanya transparan kecuali apa yang ingin Anda tinggalkan. Jangan menggambar warna hijau kusam karena itu adalah latar belakangnya. Harap jangan menyertakan bayangan, teks, atau luntur cahaya.
+5. Garis dan isian harus halus dan bersih. Harap jangan menambahkan noda, kekasaran, tepi bergerigi, keripik, atau potongan apa pun pada tepinya.
+6. Hanya menggambar sekali. Jika alpha (opacity) dari gambar yang dihasilkan adalah 0, gambar akan tetap transparan meskipun ada warna yang tersisa.
 
-最後に、保存したファイルの場所を 1〜2 行で報告してください。ほかのファイルは作らないでください。
+Terakhir, laporkan lokasi file yang disimpan dalam satu atau dua baris. Tolong jangan membuat file lain.

@@ -1,14 +1,13 @@
 # -*- coding: utf-8 -*-
-"""pipeline.py snapshot・todo の中身（キャラを作る途中の記録と、残りの一覧）。
+"""Isi dari pipeline.py snapshot/todo (rekam saat membuat karakter dan daftar item yang tersisa).
 
-  snapshot <キャラ名> [メモ...]   char.json と、確かめの結果（_check/calib.txt・_verify/report.txt・model_out.log）を、
-                                  作業フォルダの _snap/<日時>[_メモ]/ に写す。前の写しから変わった char.json の項目を出し、
-                                  作業フォルダの _log/intervene.md に 1 行足す（手を入れた記録。分類は、あとで書き足す）
-  snapshot <キャラ名> --list      写しの一覧（日時・メモ・前の写しから変わった項目）
-  todo <キャラ名>                 やること・決めることの一覧（build/todo.json）のうち、残りを出す。
-                                  済んだと分かる項目（char.json に項目がある・作業フォルダにファイルがある）は、道具が見る
-  todo <キャラ名> done <番号>...  見て決めた項目に「済み」の印を付ける（作業フォルダの _todo.json）。undo <番号>... で外す
-"""
+  snapshot <キャラ名> [Memo...] char.json dan hasil verifikasi (_check/calib.txt・_verify/report.txt・model_out.log)
+                                  Salin ke _snap/<日時>[_memo]/ di folder kerja Anda. Keluarkan item char.json yang telah berubah dari salinan sebelumnya,
+                                  Tambahkan satu baris ke _log/intervene.md di folder kerja (catatan yang dimodifikasi. Saya akan menambahkan klasifikasinya nanti)
+  snapshot <キャラ名> --list Daftar transkrip (tanggal dan waktu, catatan, item diubah dari salinan sebelumnya)
+  todo <キャラ名> Keluarkan sisa daftar hal yang harus dilakukan/putuskan (build/todo.json).
+                                  Item yang diketahui telah selesai (item di char.json/files di folder kerja) dapat dilihat oleh alat tersebut.
+  todo <キャラ名> selesai <番号>... Tandai item yang Anda lihat sebagai "selesai" (_todo.json di folder kerja). Hapus dengan membatalkan <番号>..."""
 import datetime, io, json, os, re, shutil, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -81,7 +80,7 @@ def snapshot(o, args):
     print("写した: %s（%s）" % (d, "・".join(got)))
     if snaps:
         print("前の写し（%s）から変わった項目: %s" % (os.path.basename(snaps[-1]), "・".join(ch) if ch else "なし"))
-    # 手を入れた記録（段階・読みに行った章・何を直したか・分類を書く）。分類は A〜F を、あとで書き足す
+    # Catatan perubahan yang dilakukan (tuliskan tahapannya, bab yang Anda baca, apa yang Anda perbaiki, klasifikasi). Klasifikasikan A ke F dan tambahkan nanti.
     lg = os.path.join(o.work, "_log", "intervene.md")
     os.makedirs(os.path.dirname(lg), exist_ok=True)
     new = not os.path.isfile(lg)

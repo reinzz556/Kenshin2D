@@ -1,3 +1,3 @@
-このリポジトリでの作業の手引きは AGENTS.md にあります。
+Panduan kerja di repositori ini ada di AGENTS.md.
 
 @AGENTS.md

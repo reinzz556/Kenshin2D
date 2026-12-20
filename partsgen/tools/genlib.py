@@ -1,20 +1,19 @@
 # -*- coding: utf-8 -*-
-"""画像生成の共通の部品。pipeline.py（draw・prep・ingest）と hairdraw.py（key・draw・prep・ingest）が使う。
+"""Bagian umum dari pembuatan gambar. Digunakan oleh pipeline.py (draw, prep, ingest) dan hairdraw.py (key, draw, prep, ingest).
 
-画像生成の方式は 2 つ（AGENTS.md）:
-  codex     Codex CLI に描かせる（draw）。指示文は、Codex 向けに書いてある（作業フォルダに保存させ、場所を報告させる）
-  external  外部・内蔵の画像生成（Antigravity など）。prep で、見本・指示文・job.json を用意し、描けた絵を ingest で取り込む
+Ada dua metode pembuatan gambar (AGENTS.md):
+  codex Buatlah gambar Codex CLI. Instruksi ditulis untuk Codex (simpan di folder kerja dan laporkan lokasinya)
+  eksternal Pembuatan gambar eksternal/bawaan (seperti Antigravitasi). Siapkan sampel, instruksi, dan job.json menggunakan prep, dan impor gambar yang digambar menggunakan ingest.
 
-ここにまとめた物:
-  ・Codex を探す・起動する（codex_exe・run_codex）
-  ・prep の背景色の選び方（choose_prep_bg）・job.json の推奨の背景色（job_recommended_bg）
-  ・外部・内蔵の方式で渡す指示文（external_prompt）: Codex だけに向けた言い方（作業フォルダに保存・場所の報告）を外し、背景の案内を足す。
-    指示文のファイルは変えない（Codex で描かせるときは、前と同じ指示文を渡す）
-  ・描けた絵の確かめ（check_drawn）: Codex で描かせた絵も、取り込みと同じ目で見る（縦横比・透過・市松模様・内側の穴）。絵は変えない（知らせるだけ）
-  ・やり直しのときの前の絵の退避（archive_try）・緑の背景に重ねた確認の絵（save_check）
-  ・取り込み（ingest_file）: 縦横比の確かめ → imgutil.ingest_image → 前の絵を退避 → 置き換え
-  ・髪の見本の背景色に近い髪の知らせ（near_ratio）: 髪のあたりに、hair.ref_bg（初期値は灰緑）に近い色が多いとき。明るい髪の割合（light_ratio）も残す（白い髪は、白い背景の見本で外形が読めない）
-"""
+Inilah yang telah saya kumpulkan:
+  ・Cari dan mulai Codex (codex_exe・run_codex)
+  ・Cara memilih warna latar belakang untuk persiapan (choose_prep_bg) ・Warna latar belakang yang direkomendasikan untuk job.json (job_recommended_bg)
+  ・Teks instruksi yang akan disampaikan menggunakan metode eksternal/bawaan (external_prompt): Hapus bahasa yang hanya untuk Codex (simpan di folder kerja/lokasi laporan) dan tambahkan informasi latar belakang.
+    Jangan mengubah file direktif (saat menggambar dengan Codex, berikan direktif yang sama seperti sebelumnya)
+  - Memeriksa gambar yang digambar (check_drawn): Melihat gambar yang digambar dengan Codex dengan pandangan yang sama seperti saat mengimpornya (rasio aspek, transparansi, pola kotak-kotak, lubang dalam). Saya tidak akan mengubah gambarnya (beri tahu saja)
+  ・Menyimpan gambar sebelumnya saat mengulang (archive_try) ・Gambar konfirmasi ditumpangkan pada latar belakang hijau (save_check)
+  ・Impor (ingest_file): Periksa rasio aspek → imgutil.ingest_image → Simpan gambar sebelumnya → Ganti
+  ・Pemberitahuan rambut yang mendekati warna latar belakang sampel rambut (near_ratio): Ketika ada banyak warna yang mendekati hair.ref_bg (nilai awal adalah abu-abu-hijau) di sekitar rambut. Sisakan juga rasio rambut terang (light_ratio) (rambut putih tidak dapat terbaca pada sampel dengan latar belakang putih)"""
 import os, re, shutil, subprocess, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -48,7 +47,7 @@ def run_codex(exe, job, prompt, in_names, timeout):
         return True
 
 
-# ---------------------------------------------------------------- prep（外部・内蔵の方式）
+# ---------------------------------------------------------------- persiapan (metode eksternal/bawaan)
 def choose_prep_bg(work, bg_spec, need_alpha):
     """prep で案内する単色背景の色。00_base（無ければ src）の色を見て、キャラに多い色を避ける。透過の要らない絵は 'none'"""
     import imgutil
@@ -84,21 +83,21 @@ def job_recommended_bg(jobdir):
     return None
 
 
-# Codex だけに向けた言い方を、外部・内蔵の方式の言い方に直す（指示文のファイルは、Codex 向けのまま）。
-# 上から順に当てる。(正規表現, 置き換え)。置き換えが "" なら消す
+# Ubah bahasa yang hanya digunakan untuk Codex menjadi bahasa untuk metode eksternal dan bawaan (file arahan tetap untuk Codex).
+# Terapkan dari atas ke bawah. (ekspresi reguler, penggantian). Hapus jika penggantinya adalah ""
 _EXTERNAL_REWRITES = [
-    # 保存のさせ方: 「作業フォルダに X.png という名前で保存」→「X.png という名前で保存」（外部・内蔵の方式には、決まった作業フォルダが無い）
+    # Cara menyimpan: "Simpan sebagai X.png di folder kerja" → "Simpan sebagai X.png" (Metode eksternal/bawaan tidak memiliki folder kerja tetap)
     (re.compile(r"作業フォルダに (\S+?\.png) という名前で保存"), r"\1 という名前で保存"),
-    # 最後の報告（Codex の出力を読むため）
+    # Laporan akhir (untuk membaca keluaran Codex)
     (re.compile(r"^最後に、保存したファイルの場所[^\n]*報告してください。[^\n]*\n?", re.M), ""),
-    # コードを使ってよい場合（Codex が、出来た絵を名前を付けて保存し直すとき）
+    # Kapan boleh menggunakan kode (saat Codex menyimpan dan mengganti nama gambar yang dihasilkan)
     (re.compile(r"コードを使ってよいのは、生成された画像ファイルを指定の名前で保存し直すときだけです。"), ""),
-    # 添付の絵が、作業フォルダにもあること（Codex は作業フォルダから読める）
+    # Gambar terlampir juga ada di folder kerja Anda (Codex dapat dibaca dari folder kerja Anda)
     (re.compile(r"作業フォルダにも同じものが (\S+?\.png) と (\S+?\.png) として置いてあります。"), ""),
     (re.compile(r"（作業フォルダにも同じものがあります）"), ""),
     (re.compile(r"。作業フォルダにも同じものがあります）"), "）"),
 ]
-# 直したあとにも残っていたら知らせる言葉（新しい言い回しに気づくため）
+# Kata-kata untuk memberi tahu Anda jika kata-kata tersebut tetap ada bahkan setelah dikoreksi (untuk memperhatikan frasa baru)
 _CODEX_ONLY_WORDS = ("作業フォルダ", "報告してください")
 
 
@@ -136,7 +135,7 @@ def write_job(job, prompt, inputs, meta):
     return in_paths, pfile
 
 
-# ---------------------------------------------------------------- 描けた絵
+# ---------------------------------------------------------------- Gambar digambar
 def check_drawn(path, need_alpha, expected=None):
     """描けた絵を確かめる（絵は変えない）。気になる所の短い説明のリストを返す（無ければ空）"""
     import numpy as np
@@ -181,7 +180,7 @@ def save_check(im, check_dir, name):
     b.convert("RGB").save(os.path.join(check_dir, "v_" + name))
 
 
-# ---------------------------------------------------------------- 取り込み
+# ---------------------------------------------------------------- Impor
 def ingest_file(label, src_path, dst, need_alpha, expected, override_size, bg_spec, force_key, flatten_bg, fallback_bg, archive, why):
     """外部・内蔵の画像生成で作った絵を、dst へ取り込む。止まるときは sys.exit。
     expected: 標準の大きさ（縦横比を確かめる。override_size があれば、確かめずにその大きさにする）。archive(): 前の絵を退避する関数。
@@ -219,7 +218,7 @@ def ingest_file(label, src_path, dst, need_alpha, expected, override_size, bg_sp
     return sz, note
 
 
-# ---------------------------------------------------------------- 明るい髪
+# ---------------------------------------------------------------- Rambut cerah
 def light_ratio(rgba):
     """不透明な画素のうち、白っぽい（明るく、色みの少ない）画素の割合（0〜1）。rgba: (H, W, 4) の uint8"""
     import numpy as np
@@ -227,7 +226,7 @@ def light_ratio(rgba):
     if not a.any():
         return 0.0
     c = rgba[..., :3][a].astype(np.int16)
-    light = (c.min(axis=1) >= 205) & ((c.max(axis=1) - c.min(axis=1)) <= 18)   # 色みの少ない白・銀（肌の色は、赤みがあるので入らない）
+    light = (c.min(axis=1) >= 205) & ((c.max(axis=1) - c.min(axis=1)) <= 18)   # Putih/perak dengan sedikit warna (tidak berlaku untuk warna kulit karena ada semburat kemerahan)
     return float(light.mean())
 
 
@@ -241,7 +240,7 @@ def near_ratio(rgba, rgb, dist=48):
     return float((np.sqrt((c * c).sum(axis=1)) < dist).mean())
 
 
-# ---------------------------------------------------------------- try（案の見比べ）
+# ---------------------------------------------------------------- coba (perbandingan proposal)
 def compare_sheet(items, out_path, need_alpha, cell=768):
     """items: [(見出し, 絵のパス)]。無い絵は飛ばす。透過の絵は、緑の上に重ねる。横に並べた 1 枚を out_path に書いて、そのパスを返す"""
     from PIL import Image, ImageDraw

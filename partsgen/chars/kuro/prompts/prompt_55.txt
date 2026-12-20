@@ -1,27 +1,27 @@
-添付した strap.png は、あるキャラクター（パンクな服の少年）の、画面左の肩から下がる黒いストラップの先の拡大です。ストラップの先に、銀の D 字の金具があり、その下の辺に、銀のカラビナ（ばねの付いたフック）が掛かっていて、カラビナの下に、黒い革のタグ（上に銀の鋲 1 つ、白い小さな三角の飾り、下の端がとがった細長い形）が下がっています。後ろは、黒いシャツと、くすんだオリーブ色の迷彩の柄です（くすんだ青灰色は背景です）。
+Strap yang terpasang.png merupakan pembesaran ujung strap hitam yang digantung di bahu karakter (anak laki-laki berpakaian punk) di sisi kiri layar. Di ujung tali terdapat perangkat keras berbentuk D berwarna perak, di tepi bawah terdapat carabiner perak (pengait pegas), dan di bawah carabiner tergantung label kulit hitam (satu kancing perak di atas, hiasan segitiga kecil berwarna putih, dan bentuk memanjang dengan ujung bawah runcing). Bagian belakang adalah kemeja hitam dengan pola kamuflase zaitun kusam (latar belakang biru-abu-abu kusam).
 
-画像生成ツール（image generation）を使って、次の絵を 1 枚だけ描き、作業フォルダに {OUT}.png という名前で保存してください。
+Gunakan alat pembuat gambar untuk menggambar gambar berikut dan simpan sebagai {OUT}.png di folder kerja Anda.
 
-## 描く絵: {OUT}（strap.png と同じキャンバス・同じ位置で、カラビナと革のタグだけを描いた絵）
+## Gambar: {OUT} (Kanvas yang sama dan posisi yang sama dengan strap.png, hanya menggambar carabiner dan tag kulit)
 
-2D アバターのパーツにします。この絵を、シャツの上に重ねて、D 字の金具の下の辺の所を支点に、振り子のように揺らします。
+Jadikan itu menjadi bagian avatar 2D. Letakkan gambar ini di atas kaus dan ayunkan seperti pendulum dengan menggunakan tepi bawah fitting logam berbentuk D sebagai titik tumpu.
 
-### 描く物: カラビナと、その下の黒い革のタグ（つながった 1 つのキーホルダー）
+### Hal-hal yang menarik: Carabiner dan label kulit hitam di bawahnya (satu gantungan kunci terhubung)
 
-- 位置（キャンバスは 幅 1024 × 高さ 1536。数字は、左から・上から の画素）: カラビナの上の端は、D 字の金具の下の辺に掛かる所（左から約 445〜575・上から約 300〜340）。カラビナは、そこから下へ、上から約 490 まで。革のタグは、左から約 420〜650・上から約 490〜1220 で、下の端がとがっています。strap.png のキーホルダーと、同じ位置・同じ形・同じ大きさにします。
-- 色と線は strap.png のとおり: カラビナは明るい銀色に灰色の陰と黒い輪郭線。タグは黒い革に、ふちの細い縫い目の線、上の銀の鋲、白い小さな三角の飾り。
-- カラビナの上の端（金具の下の辺に掛かる所）は、輪の形のまま描きます。D 字の金具そのものは描きません。
+- Lokasi (lebar kanvas 1024 x tinggi 1536. Angka adalah piksel dari kiri dan atas): Tepi atas carabiner berada di tepi bawah braket berbentuk D (kira-kira 445-575 dari kiri, kira-kira 300-340 dari atas). Carabiner dari sana turun menjadi sekitar 490 dari atas. Label kulitnya kira-kira 420-650 dari kiri dan 490-1220 dari atas, dan tepi bawahnya runcing. Buatlah posisi yang sama, bentuk yang sama, dan ukuran yang sama dengan gantungan kunci pada strap.png.
+- Warna dan garis seperti yang ditunjukkan pada strap.png: Carabiner berwarna perak cerah dengan bayangan abu-abu dan garis luar hitam. Labelnya terbuat dari kulit hitam dengan garis jahitan tipis di tepinya, kancing perak di bagian atas, dan hiasan segitiga kecil berwarna putih.
+- Gambarlah ujung atas carabiner (bagian yang menggantung di tepi bawah fitting logam) sebagai lingkaran. Jangan menggambar sendiri alat kelengkapan logam berbentuk D.
 
-### 描かない物
+### Hal-hal yang tidak boleh digambar
 
-- **D 字の金具・ストラップ・シャツ・迷彩の柄は、描きません。** キーホルダーのほかは、全部、くすんだ青灰色（RGB 150, 172, 205）の背景 1 色にします。
-- 影も描きません。
+- ** Perlengkapan logam berbentuk D, tali pengikat, kemeja, dan pola kamuflase tidak akan digambar. **Kecuali gantungan kunci, semuanya memiliki satu warna latar belakang biru-abu-abu kusam (RGB 150, 172, 205).
+- Itu juga tidak menimbulkan bayangan apa pun.
 
-## 決まり
+## Aturan
 
-1. 必ず画像生成ツール（image generation）で描いてください。Python などのコードで切り抜く・貼り合わせる・塗りつぶす・図形を描く方法は使わないでください。コードを使ってよいのは、生成された画像ファイルを指定の名前で保存し直すときだけです。
-2. キャンバスは strap.png と同じ（幅 1024 × 高さ 1536）です。上の位置と大きさを守ってください。拡大・縮小・ずらし・左右の反転をしないでください。
-3. カラビナとタグが途中で切れないよう、1 つにつなげます。ふちのにじみ・ざらつき・ギザギザを入れないでください。
-4. 描くのは 1 回だけです。
+1. Pastikan untuk menggambar menggunakan alat pembuat gambar. Harap jangan menggunakan metode seperti memotong, menempel, mengisi, atau menggambar bentuk menggunakan kode seperti Python. Kode tersebut hanya dapat digunakan untuk menyimpan file gambar yang dihasilkan dengan nama yang ditentukan.
+2. Kanvasnya sama dengan strap.png (lebar 1024 x tinggi 1536). Harap menjaga posisi dan ukuran di atas. Harap jangan memperbesar, memperkecil, menggeser, atau membalik secara horizontal.
+3. Hubungkan carabiner dan tag menjadi satu agar tidak putus di tengahnya. Jangan menambahkan noda, kekasaran, atau tepi bergerigi.
+4. Hanya menggambar sekali.
 
-最後に、保存したファイルの場所を 1〜2 行で報告してください。ほかのファイルは作らないでください。
+Terakhir, laporkan lokasi file yang disimpan dalam satu atau dua baris. Tolong jangan membuat file lain.

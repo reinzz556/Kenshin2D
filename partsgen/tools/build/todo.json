@@ -1,30 +1,30 @@
 {
  "_comment": [
-  "新しいキャラを作るときに、やること・決めることの一覧（前は、ひな形の char.json の _todo に書いていた）。",
-  "PY todo <キャラ名> が、作業フォルダと char.json を見て、残りを出す。done_if: has（char.json に、その項目がある。. でつなぐ）・files（作業フォルダに、そのファイルがある）。",
-  "done_if の無い項目は、そのキャラで済んだ・要らないと決めたら PY todo <キャラ名> done <番号> で印を付ける（作業フォルダの _todo.json）。",
-  "キーの取り方の指定（keyshape.py の --lash-rb など）は、char.json の key_extract に書き、PY key <キャラ名> で取る（何で取ったかが残る）。"
+  "Daftar hal-hal yang harus dilakukan dan diputuskan saat membuat karakter baru (sebelumnya saya menulisnya di _todo pada template char.json).",
+  "PY todo <キャラ名> melihat folder kerja dan char.json dan mencetak sisanya. selesai_if: has (item ada di char.json. Terhubung dengan .)・files (file ada di folder kerja).",
+  "Untuk item tanpa selesai_if, tandai dengan PY todo <キャラ名> selesai <番号> (_todo.json di folder kerja) jika Anda memutuskan sudah selesai dengan karakter tersebut atau tidak memerlukannya.",
+  "Tentukan cara mengekstrak kunci (seperti --lash-rb di keyshape.py) dengan menuliskannya di key_extract dari char.json dan mengekstraknya dengan kunci PY <キャラ名> (apa yang diekstraksi akan tetap ada)."
  ],
  "items": [
   {
    "id": "plan",
    "stage": "0",
-   "text": "段階0: creation に範囲・脚・必須の特徴・配色を記録する"
+   "text": "Tahap 0: Catat ruang lingkup, kaki, fitur penting, dan skema warna dalam pembuatan"
   },
   {
    "id": "t01",
    "stage": "0",
-   "text": "段階 0（表情のスタイル）: style を cute（かわいい・女の子寄り。usagi。書かなくても同じ）か cool（かっこいい・男の子やクール系。kuro）にする。指示文に無ければ、ユーザーに聞く。cool は、書かない項目に partsgen/tools/build/format2_style_cool.json の値（12 個の表情・カメラの口・眉 browTune・落ち着いた動き）が入り、口シート 62・64 の指示文は partsgen/tools/codex/styles/cool/ の物が使われ、おまかせのデモもクール系の台本になる。cool は 21・22・23・24 を描かなくてよい（WORKFLOW.md の「表情のスタイル」）"
+   "text": "Tahap 0 (gaya wajah): Atur gaya menjadi imut (imut, genit, usagi, sama meskipun Anda tidak menulisnya) atau keren (keren, kekanak-kanakan, keren, kuro). Jika tidak ada dalam petunjuk, tanyakan kepada pengguna. Untuk keren, nilai partsgen/tools/build/format2_style_cool.json (12 ekspresi wajah, mulut kamera, penyetelan alis, gerakan tenang) dimasukkan ke dalam item yang tidak tertulis, dan instruksi untuk lembar mulut 62 dan 64 berasal dari partsgen/tools/codex/styles/cool/, dan demo otomatis juga akan menjadi skrip yang keren. Keren tidak perlu menggambar 21, 22, 23, 24 (\"Gaya ekspresi wajah\" di WORKFLOW.md)"
   },
   {
    "id": "t02",
    "stage": "5c",
-   "text": "段階 5c（口のキー）: キーは PY key <キャラ名> で取る（64 のコマ名は、style の初期値が入る: cute は -,omega,wavy,grin,tri,round,smug,pout,square、cool は -,smile,wavy,grin,tri,round,smug,clench,square）。cool の口は、key_mouth_scale の横だけを縮めない（[横, 縦] で 横 < 縦 にしない。PY calib の「開いた口が広い」は cool では 1.65 倍までが正常）"
+   "text": "Langkah 5c (tombol mulut): Ambil kunci dengan kunci PY <キャラ名> (64 nama bingkai adalah nilai awal gaya: imut adalah -,omega,bergelombang,nyengir,tri,bulat,smug,cemberut,kotak, keren adalah -,senyum,bergelombang,nyengir,tri,bulat, sombong,kepalkan,kotak). mulut keren tidak menyusut hanya lebar key_mouth_scale ([horizontal, vertikal] tidak membuat horizontal < vertikal. \"Mulut terbuka lebar\" kalib PY normal untuk pendinginan hingga 1,65 kali)"
   },
   {
    "id": "t03",
    "stage": "1",
-   "text": "段階 1（全身のキャラ）: 先に全身の基準画像 00f を描かせる（prompt_00f.txt。手本 prompt_example_00f.txt。頭から足の先まで、元の絵の頭身のまま）。00 の指示文には、prompt_example_00.txt の「full.png」の段落を足す（00f の上の部分を、比率を変えずに大きく清書）。PY upscale のあと PY fullfit で重ね合わせを見る。脚・しっぽなどの extras.jobs の ref は \"from\": \"00f_full\"（範囲は 00f の 3 倍の絵の座標）。胸から上だけのキャラは 00f を描かない",
+   "text": "Tahap 1 (Karakter seluruh badan): Pertama, mintalah anak menggambar gambar standar 00f seluruh badan (prompt_00f.txt. Contoh prompt_example_00f.txt. Dari ujung kepala sampai ujung kaki, kepala dan badan sama seperti pada gambar aslinya). Tambahkan paragraf \"full.png\" dari prompt_example_00.txt ke teks instruksi untuk 00 (bagian di atas 00f diperbesar dan diformat tanpa mengubah proporsinya). Setelah PY upscale, periksa superposisi dengan PY fullfit. Referensi untuk pekerjaan tambahan seperti kaki dan ekor adalah \"from\": \"00f_full\" (rentang adalah koordinat gambar tiga kali 00f). Jangan menggambar 00f untuk karakter yang hanya dari dada ke atas.",
    "done_if": {
     "files": [
      "00f_full.png",
@@ -35,7 +35,7 @@
   {
    "id": "t04",
    "stage": "",
-   "text": "auto_calib: true（消さない）: 書き出しのとき、目の高さ key_eye_dy・目の開き key_eye_rest・閉じた目と細めた目の目頭 key_eye_adjust の dx・口の大きさ key_mouth_scale・二重の線 keyEyeCreaseFollow を、基準画像に合わせて決める（_check/auto_calib.json）。自分で書いた値が勝つ。閉じた目の大きさ（sx・sy）は手で。瞳を基準画像と同じだけまぶたに隠すなら iris_fit_lid に \"mode\": \"match_base\"",
+   "text": "auto_calib: true (jangan hapus): Saat mengekspor, tentukan tinggi mata key_eye_dy, key_eye_rest pembuka mata, dx sudut mata tertutup dan menyipit key_eye_adjust, ukuran mulut key_mouth_scale, dan garis ganda keyEyeCreaseFollow sesuai dengan gambar referensi (_check/auto_calib.json). Nilai yang Anda tulis menang. Ukur ukuran mata tertutup (sx/sy) dengan tangan. Jika Anda ingin menyembunyikan mata dengan jumlah yang sama seperti gambar referensi, gunakan iris_fit_lid dengan \"mode\": \"match_base\"",
    "done_if": {
     "has": [
      "auto_calib"
@@ -45,7 +45,7 @@
   {
    "id": "t05",
    "stage": "6",
-   "text": "段階 6: PY model のたびに PY calib <キャラ名>（基準画像とモデルの数字の照らし合わせ。_check/calib.txt）。FIX を 0 に、WARN を 1 つずつ見て決める",
+   "text": "Langkah 6: PY calib <キャラ名> setiap kali model PY (Bandingkan gambar referensi dan nomor model._check/calib.txt). Atur FIX ke 0 dan centang WARN satu per satu untuk memutuskan.",
    "done_if": {
     "files": [
      "_check/calib.txt"
@@ -55,47 +55,47 @@
   {
    "id": "t06",
    "stage": "6",
-   "text": "段階 6（目）: model_out.log の「目の高さ」を見て、ずれていれば key_eye_dy。key_eye_rest は、シートの開いた目が見開いているとき（開きの比 1.08 倍より上）だけ書く。key_eye_slope は、キーと片側を指定する（{\"glare\": {\"outer\": 3.5}}。数 1 つは、開いた目の目頭まで削って、視線で瞳が切れる）。瞳は iris_fit_lid（初期値）で上下のまぶたにくっつく（iris_scale・iris_dy を書くと、しない）。keyshape.py eye は、目頭のふちを削らないのが初期値（前の --no-edge-erode）。PY calib の「4 目頭の段」が FIX なら、末尾に --edge-floor 0.45〜0.6 を付けて取り直す"
+   "text": "Langkah 6 (mata): Lihat \"tinggi mata\" di model_out.log, dan jika mati, key_eye_dy. key_eye_rest ditulis hanya ketika mata lembaran terbuka (rasio aperture lebih besar dari 1,08 kali). key_eye_slope menentukan kunci dan satu sisi ({\"glare\": {\"outer\": 3.5}}. Untuk nomor 1, cukur hingga ke sudut dalam mata yang terbuka sehingga pupil terpotong oleh garis pandang). Pupil masuk ke kelopak mata atas dan bawah dengan iris_fit_lid (nilai awal) (jika Anda menulis iris_scale dan iris_dy, tidak akan). Nilai awal keyshape.py eye adalah tidak menghilangkan tepi sudut dalam mata (--no-edge-erode). Jika \"baris ke-4\" kalib PY adalah FIX, tambahkan --edge-floor 0,45 hingga 0,6 di akhir dan ulangi."
   },
   {
    "id": "t07",
    "stage": "5c・6",
-   "text": "段階 5c・6（目と、おでこ）: 閉じた目が、開いた目より近く・大きく見えたら key_eye_adjust（{\"closed\": {\"sx\": 0.9, \"sy\": 0.86, \"dx\": -14}}。dx は鼻の側が +）。目を開けると二重の線が消えるなら keyEyeCreaseFollow（0.85〜0.9。書かなければ 0.4）。keyshape.py eye が出す「目頭の端」「二重の線の、開いた目での余裕」の数字で決める。おでこが髪の色に見えたら hair/layers/_layers_base_clip.png（hair_base_clip_gaps は初期値で入る。margin を増やす・null で切る）。WORKFLOW.md の段階 6 の「顔まわりの必ず見る所」。keyEyeCreaseSmooth: true（ひな形に入っている。消さない）: 目を閉じたとき、二重の線の目頭側が「∧」に折れないように、線の全体を、なめらかな曲線で動かす（akuma）"
+   "text": "Tahapan 5c dan 6 (mata dan dahi): Jika mata yang tertutup terlihat lebih dekat dan lebih besar dari mata yang terbuka, key_eye_adjust ({\"closed\": {\"sx\": 0.9, \"sy\": 0.86, \"dx\": -14}}.dx adalah + di sisi hidung). Jika garis ganda hilang saat membuka mata, keyEyeCreaseFollow (0,85 hingga 0,9. Jika tidak ditulis, gunakan 0,4). Hal ini ditentukan oleh angka yang diberikan oleh keyshape.py eye untuk ``tepi sudut dalam mata'' dan ``margin garis ganda saat mata terbuka.'' Jika dahi terlihat seperti warna rambut, gunakan hair/layers/_layers_base_clip.png (hair_base_clip_gaps dimasukkan dengan nilai awal. Tingkatkan margin/potong dengan nol). Langkah 6 dari WORKFLOW.md: ``Area yang harus dilihat di sekitar wajah.'' keyEyeCreaseSmooth: true (disertakan dalam template. Jangan dihapus): Pindahkan seluruh garis dalam kurva halus sehingga sudut dalam garis ganda tidak menekuk menjadi \"∧\" saat Anda menutup mata (akuma)"
   },
   {
    "id": "t08",
    "stage": "",
-   "text": "表情（Unlimited の標準。usagi で決めた）: 12 個の表情（expr・exprHide）・おまかせの代わりの表情（exprAlt）・斜線の無い赤面（blush_lines: false）・目のキーのごみ消し（key_eye_clean）・白目のふちをなじませる処理（sclera_soft_default）・片目の見本の大きさ（eyec_ref_scale 1.4）は、format2_defaults.json の初期値で入る。書かなくてよい。ほかの表情（笑顔・ウインク・ジト目など）を出すキャラは exprHide を書く（全部出すなら []）。キバ・八重歯のあるキャラは key_mouth_no_teeth: false と mouthKeySharp: 8 を書き、62・64 の指示文に「丸い上唇から、小さなキバを 1 本だけのぞかせる（歯の帯は描かない）」と足す（手本 chars/akuma/prompts/prompt_62.txt。WORKFLOW.md の段階 5c）"
+   "text": "Ekspresi wajah (standar untuk Unlimited. Diputuskan oleh usagi): 12 ekspresi wajah (expr/exprHide), ekspresi wajah alternatif (exprAlt), perona pipi tanpa garis diagonal (blush_lines: false), penghapusan debu dari kunci mata (key_eye_clean), proses untuk memadukan tepi bagian putih mata (sclera_soft_default), ukuran sampel satu mata (eyec_ref_scale) 1.4) dimasukkan dengan nilai awal format2_defaults.json. Anda tidak perlu menulisnya. Untuk karakter yang menunjukkan ekspresi wajah lain (tersenyum, mengedipkan mata, menatap, dll), tulis exprHide (jika ingin menampilkan semuanya, tulis []). Untuk karakter dengan taring/gigi ganda, tulis key_mouth_no_teeth: false danmouthKeySharp: 8, dan tambahkan \"Hanya satu taring kecil yang mengintip dari bibir atas yang bulat (jangan menggambar pita gigi)\" ke instruksi untuk 62 dan 64 (Contoh chars/akuma/prompts/prompt_62.txt. Langkah 5c dari WORKFLOW.md)"
   },
   {
    "id": "t09",
    "stage": "",
-   "text": "Unlimited の書き方（\"format\": 2）: 書かない項目は partsgen/tools/build/format2_defaults.json の値（usagi で決めた、体の上下 bodyY・頭の追いかけ方 headSpring・腰と脚・体のひねり bodyTurn3d・カメラの口 camMouth・下まつげ keyEyeUnderFade・髪の回り込み hairWrap・瞳の動き eyeTune・口のキーの歯消し key_mouth_no_teeth と明るさ key_mouth_lighten・瞳の光 iris_hl_split・alpha_full）になる。変えたい所だけ書く（中が {…} の項目は、書いた中の項目だけ入れ替わる）。使わない項目は null、歯を見せる絵柄なら key_mouth_no_teeth: false。WORKFLOW.md の「Unlimited の書き方」"
+   "text": "Cara menulis Unlimited (\"format\": 2): Item yang tidak ditulis adalah nilai partsgen/tools/build/format2_defaults.json (ditentukan oleh usagi, body atas dan bawah bodyY, head tracking headSpring, hips and feet, body twist bodyTurn3d, kamera mulut camMouth, kunci bulu mata bawahEyeUnderFade, hair wrap hairWrap, gerakan mata eyeTune/penghapus kunci mulut key_mouth_no_teeth dan kecerahan key_mouth_lighten/cahaya mata iris_hl_split/alpha_full). Tulis hanya bagian yang ingin Anda ubah (jika item tersebut memiliki {…} di dalamnya, hanya item yang Anda tulis saja yang akan diganti). Item yang tidak digunakan adalah null, dan key_mouth_no_teeth: false jika gambar menunjukkan gigi. “Cara menulis Tidak Terbatas” di WORKFLOW.md"
   },
   {
    "id": "t10",
    "stage": "6・6b",
-   "text": "段階 6・6b（レイヤーの後処理）: 腕・脚を関節で分ける・胴を腕の下へ延ばす・スカートからペチコートを分ける・肌の色をそろえる・白目のふちをなじませる、などは、layer_ops に、行う順に 1 本で書く（[{\"op\": \"joint_split\", …}, …, {\"op\": \"hair\"}, {\"op\": \"layer_cut_top\", …}]）。種類ごとの書き方と確認の絵は WORKFLOW.md の「レイヤーの後処理を、行う順に並べる」と「全身」"
+   "text": "Langkah 6 dan 6b (lapisan pasca-pemrosesan): Pisahkan lengan dan kaki pada persendiannya, rentangkan batang tubuh di bawah lengan, pisahkan rok dari rok, cocokkan dengan warna kulit, padukan tepi bagian putih mata, dll., dan tuliskan sesuai urutan pengerjaannya di layer_ops ([{\"op\": \"joint_split\", …}, ..., {\"op\": \"hair\"}, {\"op\": \"layer_cut_top\", …}]). Untuk instruksi tentang cara menulis setiap jenis dan gambar untuk konfirmasi, lihat \"Susun pasca-pemrosesan lapisan dalam urutan eksekusi\" WORKFLOW.md dan \"Seluruh isi\""
   },
   {
    "id": "t11",
    "stage": "6b",
-   "text": "段階 6b（揺れ物の絵を置いたあと）: 画像生成が背景を透明にせず単色で返した絵は extras.jobs.<番号>.bg_key（色を抜く）、飾りを取り除いた体を描かせて文字・柄まで変わった絵は extras.jobs.<番号>.patch（もとの絵の、取り除いた所だけを置き換える）。作業フォルダの手書きのスクリプトで直さない（PY place をやり直すと消える）。書き方は WORKFLOW.md の「パーカーの紐を揺らす」（akuma の 53・54）"
+   "text": "Langkah 6b (setelah menempatkan gambar objek berayun): Untuk gambar yang generator gambarnya mengembalikan warna solid tanpa membuat latar belakangnya transparan, gunakan extras.jobs.<番号>.bg_key (menghilangkan warnanya), dan untuk gambar yang badannya digambar tanpa ornamen bahkan teks dan polanya pun berubah, gunakan extras.jobs.<番号>.patch (hanya menggantikan bagian gambar asli yang dihilangkan). Saya tidak dapat memperbaikinya dengan skrip tulisan tangan di folder kerja saya (menghilang ketika saya mencoba lagi tempat PY). Cara menulisnya adalah \"Swinging the hoodie strings\" milik WORKFLOW.md (akuma's 53 dan 54)"
   },
   {
    "id": "t12",
    "stage": "6b",
-   "text": "段階 6b（揺れ物）: extras.physics には、名前つきの初期値 \"preset\"（skirt_outer・skirt_petticoat・arm_upper・arm_fore・ribbon・charm・lop_ear。partsgen/tools/build/physics_presets.json）を書き、キャラで違う所（layers・pivot・at・parent・label など）だけ足す"
+   "text": "Langkah 6b (objek gemetar): Di extras.physics, tulis nilai awal bernama \"preset\" (skirt_outer, rok_petticoat, arm_upper, arm_fore, pita, pesona, lop_ear.partgen/tools/build/physics_presets.json), dan tambahkan hanya bagian yang berbeda tergantung karakternya (lapisan, pivot, at, induk, label, dll.)"
   },
   {
    "id": "t13",
    "stage": "6a",
-   "text": "全身のキャラ（もとの絵に脚がある・脚を描き足す）: workflow/04b_fullbody.md のとおり body_ymax・legIK（脚の付け根・ひざ・足首の座標）・tune.bodyTurn・tune.legSway を書く（どれも形に依るので、初期値には入れていない）。胸から上だけのキャラは書かない。腰より下まで 1 枚で続く服（パーカー・コート・ワンピース）のキャラは \"bodyY\": {\"noFade\": true}（書かないと、上下を向いたとき、裾だけ止まって見える。akuma）"
+   "text": "Karakter seluruh tubuh (gambar asli memiliki kaki/kaki yang ditambahkan): Seperti yang ditunjukkan pada workflow/04b_fullbody.md, tulis body_ymax, legIK (koordinat pangkal kaki, lutut, dan pergelangan kaki), tune.bodyTurn, dan tune.legSway (semuanya bergantung pada bentuknya, sehingga tidak termasuk dalam nilai awal). Saya tidak menulis karakter yang hanya dari dada ke atas. Karakter yang memakai satu potong pakaian (parka, jas, gaun) yang memanjang di bawah pinggang harus memiliki \"bodyY\": {\"noFade\": true} (Jika Anda tidak menulis ini, hanya ujungnya yang akan terlihat terhenti saat Anda melihat ke atas atau ke bawah. akuma)"
   },
   {
    "id": "t14",
    "stage": "1",
-   "text": "段階 1（PY fidelity の前）: src_face_box（src.png の中の、頭の範囲）と base_face_box（00_base.png = 1024×1536 の中の、頭の範囲）を足す。どちらも [x0, y0, x1, y1] で、髪・髪飾り・アホ毛まで入れ、縦横の比をそろえる（grid.py の目盛りで読む）。書かないと、00_base は、下の build.seed_head・hair.head_r（kurage02 の値）で切り出されて、頭が切れる",
+   "text": "Langkah 1 (sebelum fidelitas PY): Tambahkan src_face_box (rentang head di src.png) dan base_face_box (rentang head di 00_base.png = 1024×1536). Keduanya adalah [x0, y0, x1, y1], termasuk rambut, hiasan rambut, dan ahoge, dan membuat rasio aspeknya sama (baca dengan skala grid.py). Jika tidak ditulis, 00_base akan dipotong menggunakan build.seed_head/hair.head_r (nilai kurage02) di bawah, dan kepalanya akan terpotong.",
    "done_if": {
     "has": [
      "src_face_box",
@@ -106,7 +106,7 @@
   {
    "id": "t15",
    "stage": "0",
-   "text": "段階 0: talkDemo（「口パクデモ」のせりふ。キャラの名前を名乗るせりふに）。pad_top（頭頂より上へ大きく出る物が無ければ、消してよい）",
+   "text": "Tahap 0: talkDemo (baris “Demo lip sync”. Baris yang menyebutkan nama karakter). pad_top (Jika tidak ada yang melebihi bagian atas kepala, Anda dapat menghapusnya)",
    "done_if": {
     "has": [
      "talkDemo"
@@ -116,17 +116,17 @@
   {
    "id": "t16",
    "stage": "1",
-   "text": "段階 1（元の絵の小物が小さいとき・基準画像を直すとき）: job_inputs（{\"00\": {\"src\": \"src\", \"items\": \"items\"}} のように、00 に渡す絵を足す）。小物を拡大して並べた見本は partsgen/tools/refsheet.py、良いと言われた絵の小さな 1 か所だけを直した見本は partsgen/tools/refpatch.py で作る（WORKFLOW.md の段階 1）"
+   "text": "Tahap 1 (jika aksesori pada gambar asli berukuran kecil/saat memperbaiki gambar referensi): job_inputs (tambahkan gambar yang akan diteruskan ke 00, seperti {\"00\": {\"src\": \"src\", \"items\": \"items\"}}). Buat sampel dengan aksesoris yang diperbesar yang disusun di partsgen/tools/refsheet.py, dan sampel hanya dengan satu bagian kecil dari gambar yang dikatakan bagus dibuat dengan partsgen/tools/refpatch.py ​​​​(Langkah 1 dari WORKFLOW.md)"
   },
   {
    "id": "t17",
    "stage": "2",
-   "text": "段階 2（HD key の前。髪が白・白銀・ごく薄い色のキャラ）: hair.ref_bg [R, G, B]（髪の見本の背景色。書かなければ白。キャラの絵に無い色で、髪より暗く、服より明るい色。例 [157, 184, 160]）。hair_key.txt の「背景は白」も、その色に書き換える"
+   "text": "Tahap 2 (sebelum kunci HD. Karakter dengan rambut berwarna putih, perak, atau sangat terang): hair.ref_bg [R, G, B] (Warna latar belakang sampel rambut. Putih jika tidak ditentukan. Warna tidak ditemukan dalam gambar karakter, lebih gelap dari rambut dan lebih terang dari pakaian. Contoh [157, 184, 160]). Tulis ulang “background is white” di hair_key.txt menjadi warna tersebut."
   },
   {
    "id": "t18",
    "stage": "2",
-   "text": "段階 2（HD key の前）: hair.back の box（00_base の 3 倍の絵で、頭のまわりの全体 = 後ろ髪の全体が入り、余白が 1 割ほどの範囲。横 3:縦 2）。入っているのは kurage02 の値。grid.py で 00_base_3x.png を見て置く",
+   "text": "Tahap 2 (sebelum kunci HD): hair.back box (3 kali ukuran 00_base, seluruh area sekitar kepala = seluruh rambut belakang, dan margin sekitar 10%. Lebar: 3: Vertikal: 2). Yang disertakan adalah nilai kurage02. Lihat 00_base_3x.png di grid.py",
    "done_if": {
     "has": [
      "hair.back.box"
@@ -136,12 +136,12 @@
   {
    "id": "t19",
    "stage": "2",
-   "text": "段階 2（HD key の前）の hair.back の box は、髪が絵の幅いっぱい・上の端まであるキャラでは、絵からはみ出してよい（負の値・絵の幅より大きい値。外は背景色で埋まる）"
+   "text": "Kotak hair.back pada tahap 2 (sebelum tombol HD) boleh menonjol dari gambar jika rambut memenuhi seluruh lebar gambar atau mencapai tepi atas (nilai negatif, nilai lebih besar dari lebar gambar. Bagian luar akan diisi dengan warna latar belakang)."
   },
   {
    "id": "t20",
    "stage": "4",
-   "text": "段階 4: iris_hue・eyeL・eyeR・build・ear_ymax・tone_rg_min ほか色の条件（probe.py で測って、WORKFLOW.md の「キャラごとに置き直す値」の 2 つの表で決める）。肌の影（首・耳）の B が 130 以下なら tone_bmin（例 95）。白目がクリーム色なら skin_rg_min を上げ、eye_open_simple を {\"white_smax\": 0.19} のように書く。瞳が橙〜琥珀色で肌の彩度が高いときは、iris_hue に肌の色相（20〜25）を入れない",
+   "text": "Tahap 4: iris_hue, eyeL, eyeR, build, ear_ymax, tone_rg_min, dan kondisi warna lainnya (diukur dengan probe.py dan ditentukan menggunakan dua tabel \"Nilai penggantian untuk setiap karakter\" di WORKFLOW.md). Jika B bayangan kulit (leher/telinga) 130 atau kurang, gunakan tone_bmin (Contoh 95). Jika bagian putih mata Anda berwarna krem, tambah skin_rg_min dan tulis eye_open_simple sebagai {\"white_smax\": 0.19}. Jika mata berwarna oranye hingga kuning dan kulit memiliki saturasi tinggi, jangan sertakan rona kulit (20 hingga 25) dalam iris_hue.",
    "done_if": {
     "has": [
      "iris_hue"
@@ -151,22 +151,22 @@
   {
    "id": "t21",
    "stage": "4",
-   "text": "段階 4（血色の薄い白い肌・灰色の瞳のキャラ）: 肌の R が 238 に届かなければ skin_rmin（例 215。skin_rg_min も肌の R−G の少し下に）、首の影・耳の中の R が 200 に届かなければ tone_rmin（例 165）、下まぶたの線が彩度の低いピンクがかった灰色なら eye_line_smin（例 0.15）。瞳が灰色・白・黒（彩度が 0.2 に届かない）なら、瞳の円を grid.py の 5 倍の拡大図から読んで iris_circle {\"L\": [cx, cy, r], \"R\": [cx, cy, r]}（目の箱と同じ座標。R は左右を返した座標。見えている左右のふちと下のふちに合う円）"
+   "text": "Tahap 4 (Karakter dengan kulit putih pucat dan mata abu-abu): Jika R kulit tidak mencapai 238, gunakan skin_rmin (misalnya 215. skin_rg_min juga sedikit di bawah R−G kulit). Jika R bayangan leher dan bagian dalam telinga tidak mencapai 200, gunakan tone_rmin (misal 165). Jika garis kelopak mata bawah berwarna abu-abu merah muda desaturasi eye_line_smin (contoh 0,15). Jika pupil berwarna abu-abu, putih, atau hitam (saturasi tidak mencapai 0,2), baca lingkaran pupil dari gambar grid.py yang diperbesar 5x dan gunakan iris_circle {\"L\": [cx, cy, r], \"R\": [cx, cy, r]} (koordinat yang sama dengan kotak mata. R adalah koordinat yang mengembalikan sisi kiri dan kanan. Lingkaran yang sesuai dengan tepi kiri dan kanan yang terlihat serta tepi bawah)"
   },
   {
    "id": "t22",
    "stage": "2・6",
-   "text": "段階 2・6（帽子 12・髪飾り 13 が、基準画像からずれて描かれたとき）: hat_shift・ornament_shift [dx, dy]（3 倍の絵の画素。その飾りだけにある色の面の重心を、基準画像と比べて測る。形と大きさが合っているときだけ）"
+   "text": "Tahap 2 dan 6 (saat gambar topi 12 dan hiasan rambut 13 digeser dari gambar referensi): hat_shift・ornament_shift [dx, dy] (3 kali piksel gambar. Ukur pusat gravitasi permukaan berwarna yang hanya ada pada ornamen dibandingkan dengan gambar referensi. Hanya jika bentuk dan ukurannya cocok)"
   },
   {
    "id": "t23",
    "stage": "5",
-   "text": "段階 5（26 を描かせる前）: 目尻のはねが長く、片目のまわりの見本（_eyec_ref.png）に、もう片方の目が写るときは eyec_ref_shift [dx, dy]（例 [-73, 10]）・eyec_ref_scale（初期値 1.4）"
+   "text": "Tahap 5 (sebelum gambar 26): Jika sudut mata panjang dan sampel di sekitar satu mata (_eyec_ref.png) menunjukkan mata lainnya, gunakan eyec_ref_shift [dx, dy] (misalnya [-73, 10]) dan eyec_ref_scale (nilai awal 1.4)."
   },
   {
    "id": "t24",
    "stage": "5c",
-   "text": "段階 5c: extras.jobs の 61〜68 の ref.box（目 = _eyec_ref.json の box と同じ値。口 = 鼻の下〜あご先を横 3:縦 2 で囲む範囲。入っているのは kurage02 の値）。指示文は、共通の物（partsgen/tools/codex の key_eye1・key_eye2・sheet_mouth・key_mouth2）が自動で使われる（写さなくてよい。キャラ特有の事情を書き足すときだけ prompts/prompt_61〜68.txt へ写す）",
+   "text": "Tahap 5c: ref.box 61 hingga 68 di extras.jobs (mata = sama nilainya dengan kotak di _eyec_ref.json; mulut = area sekitar bagian bawah hidung hingga ujung dagu dengan perbandingan 3 horizontal dan 2 vertikal; nilai yang disertakan adalah kurage02). Instruksi umum (key_eye1, key_eye2, sheet_mouth, key_mouth2 di partsgen/tools/codex) digunakan secara otomatis (tidak perlu menyalinnya. Salin ke prompts/prompt_61-68.txt hanya ketika menambahkan keadaan khusus karakter).",
    "done_if": {
     "has": [
      "extras.jobs.61.ref.box",
@@ -177,7 +177,7 @@
   {
    "id": "t25",
    "stage": "5b",
-   "text": "段階 5b（髪。重ねる層）: hair の center_x・head_r、back の box・size（キービジュアルの範囲）、front・back の layers（層を奥から。name・id・role（base か clump）・g（bangs・side・back）・z・box・guide_poly・root・tip・note。左右対称は mirror）。入っているのは akuma の値。HD guide で見本と目印を見てから HD draw → HD locks（WORKFLOW.md の「髪」の章）。長い後ろ髪のキャラ: 後ろ髪の土台（b_base）は肩で止めず、服の裾の裏まで延ばす。hair_clump_tune で、後頭部に g・root・tip（両側の長い後ろ髪と同じ根元の高さ・長さ）と sync: true を書き、両側と一緒に揺らす（書かないと、揺らしたとき、間に背景がのぞく。akuma）",
+   "text": "Tahap 5b (rambut. Lapisan yang tumpang tindih): rambut center_x dan head_r, kotak belakang dan ukuran (rentang visual utama), lapisan depan dan belakang (lapisan dari belakang, nama, id, peran (dasar atau rumpun), g (poni, samping, belakang), z, kotak, guide_poly, root, tip, note. Simetri kiri-kanan adalah cermin). Yang disertakan adalah nilai akuma. Lihatlah contoh dan landmark di panduan HD, lalu gambar HD → Kunci HD (bab “Rambut” di WORKFLOW.md). Karakter Rambut Punggung Panjang: Pangkal rambut bagian belakang (b_base) tidak berhenti di bahu, melainkan memanjang hingga ke bagian belakang keliman baju. Di hair_clump_tune, tulis g, root, tip (tinggi dan panjang akar sama dengan rambut panjang belakang di kedua sisi) dan sync: true di bagian belakang kepala, dan goyangkan di kedua sisi (jika tidak ditulis, saat digoyang, latar belakang akan terlihat di antaranya. akuma)",
    "done_if": {
     "has": [
      "hair.front.layers",
@@ -188,7 +188,7 @@
   {
    "id": "t26",
    "stage": "6",
-   "text": "段階 6: view（正面の絵を見て、いちばん上の物まで画面に入るように）",
+   "text": "Tahap 6: view (lihat gambar di depan Anda dan pastikan semua yang paling atas ada di layar)",
    "done_if": {
     "has": [
      "view"
@@ -198,142 +198,142 @@
   {
    "id": "t27",
    "stage": "6",
-   "text": "段階 6: key_eye_dy・key_eye_rest・iris_scale（fidscale.py の目の拡大で、基準画像と比べて決める）、browTint（髪の上に透かす眉が、髪と同じ色で見えないとき。例 [0.58, 0.5, 0.82]）、neck_clean（首が二重に見えるとき true。服が赤・肌色のキャラでは使わない）"
+   "text": "Tahap 6: key_eye_dy, key_eye_rest, iris_scale (ditentukan dengan memperbesar mata di fidscale.py dan membandingkan dengan gambar referensi), browTint (bila alis terlihat di atas rambut tampaknya tidak sama warnanya dengan rambut. Contoh [0.58, 0.5, 0.82]), neck_clean (berlaku jika leher terlihat dua kali. Jangan gunakan untuk karakter yang pakaiannya berwarna merah atau warna kulit)"
   },
   {
    "id": "t28",
    "stage": "6",
-   "text": "段階 6（クール系のキャラ）: 困り・照れ・カメラで眉がハの字になるのを止めるときは browTune {\"minAngle\": -0.25, \"pinchOnNeg\": 1.0}、expr の困り・照れは browAngle −0.2 前後 + browPinch（眉間寄せ。0〜1.2）。minAngle は browAngle を変えて撮り、眉がほぼ水平になる値（WORKFLOW.md の「キーの形」の表）"
+   "text": "Tahap 6 (Karakter keren): Untuk masalah/malu/untuk menghentikan alis membentuk ha saat melihat kamera, gunakan browTune {\"minAngle\": -0.25, \"pinchOnNeg\": 1.0}, untuk masalah/malu untuk expr, gunakan browAngle sekitar −0.2 + browPinch (brow pinch. 0 hingga 1.2). minAngle adalah nilai di mana alis hampir horizontal saat memotret dengan browAngles yang berbeda (tabel \"Bentuk kunci\" di WORKFLOW.md)"
   },
   {
    "id": "t29",
    "stage": "6c",
-   "text": "段階 6c: mouthShapes（母音ごとの口の開き・幅。口パクで、口のキーを混ぜる量に使う）は、そのままでよい"
+   "text": "Langkah 6c: MouthShapes (bukaan/lebar mulut untuk setiap vokal; digunakan untuk jumlah kunci mulut yang tercampur dalam sinkronisasi bibir) dapat dibiarkan apa adanya."
   },
   {
    "id": "t30",
    "stage": "5c",
-   "text": "段階 5c（絵柄による）: char.json の key_extract.eye.options に、輪郭線を黒で描く絵柄は --dark-static（eyec_ref_scale も広げる。例 1.45）、白目の上に赤みのある灰色の影があれば --white-shade、目尻のはねの中に暗い影がある・帯の目頭側が暗い赤茶へ変わるなら --lash-fill 1500〜4000、見本の白目がクリーム色なら --white-warm 40、白い髪・白い肌で、眉が明るい灰色・目のまわりに淡い影のある絵柄は --white-by-lash --white-min 100 --white-diff 6 --static-min 60 --red-margin 45 を --dark-static・--lash-fill 1500 と一緒に（値は、見本の色を測って決める。WORKFLOW.md 段階 5c の 5）。まぶたのまわりを、ぼかした濃淡で塗る絵柄（厚塗り）は --lower-rim 8 --soft-lines"
+   "text": "Langkah 5c (tergantung pada gambar): Dalam key_extract.eye.options dari char.json, gambar dengan garis hitam harus --dark-static (juga memperluas eyec_ref_scale. Contoh 1.45), --white-shade jika ada bayangan abu-abu kemerahan di atas bagian putih mata, dan --lash-fill jika ada bayangan gelap di sudut mata dan sudut dalam pita mata berubah menjadi coklat kemerahan tua. 1500-4000, jika bagian putih mata sampel berwarna krem, --white-warm 40, jika sampel memiliki rambut putih, kulit putih, alis abu-abu muda, atau bayangan terang di sekitar mata, gunakan --white-by-lash --white-min 100 --white-diff 6 --static-min 60 --red-margin 45 --dark-static・--lash-fill 1500 (Nilai ditentukan dengan mengukur warna contoh. WORKFLOW.md Langkah 5c, 5). Pola (cat tebal) yang melukis di sekitar kelopak mata dengan arsiran kabur adalah --lower-rim 8 --soft-lines"
   },
   {
    "id": "t31",
    "stage": "6",
-   "text": "段階 6（目）: key_eye_scale（シートの目が大きいとき）・iris_dy（つり目で瞳が上まぶたに入り込む絵柄。fidscale.py で瞳孔の下の端と瞳の色の境目を測って決める。例 −20）"
+   "text": "Tahap 6 (mata): key_eye_scale (bila mata pada lembaran besar)・iris_dy (pola pupil miring dan masuk ke kelopak mata atas. Gunakan fidscale.py untuk mengukur tepi bawah pupil dan batas antara warna pupil. Contoh -20)"
   },
   {
    "id": "t32",
    "stage": "6b",
-   "text": "段階 6b（ヘッドホンなど、髪との重なりが場所で違う硬い物）: hat_parts（[{\"name\": 名前, \"box\": [x0, y0, x1, y1], \"cut\": […]}]。3 倍の絵の画素。帽子の絵から、カップを分ける）・layer_order（[{\"name\": レイヤー, \"under\" か \"over\": 相手}]。基準画像の重なりに合わせる）・\"hat\": {\"sway\": 0}・hatDome の値（バンドは頭頂の髪・カップは耳と一緒に。upBrim はマイナス。WORKFLOW.md の「硬い小物」）。段階 6b（小物）: ヘアピンが何本もあれば pin_split: true。ツノ・ヘッドホン・ピアスなど硬い物は extras.physics の frame・type rigid・振り子の stiff（WORKFLOW.md の「硬い小物」）。どのレイヤーにも無い飾りは extras.layers の after で足す（ピアスは after 耳L/耳R）。頭より上へ出る物は pad_top・view を合わせる。ツノなど、前髪の後ろから生える物（帽子のレイヤー）は、layer_ops の {\"op\": \"hair\"} の後ろに {\"op\": \"layer_order\", \"name\": \"帽子\", \"under\": \"頭頂ベース\"}（書かないと、前髪の上に乗って見える。akuma）"
+   "text": "Tahap 6b (benda keras seperti headphone yang tumpang tindih dengan rambut di tempat berbeda): hat_parts ([{\"name\": name, \"box\": [x0, y0, x1, y1], \"cut\": […]}]. 3x piksel gambar. Pisahkan cangkir dari gambar topi) layer_order ([{\"name\": layer, \"under\" atau \"over\": Cocokkan tumpang tindih dengan gambar referensi)・\"hat\": {\"sway\": 0}・nilai hatDome (pita adalah rambut di bagian atas kepala, cangkirnya sama dengan telinga. upBrim negatif. \"benda keras\" WORKFLOW.md). Tahap 6b (item kecil): pin_split: true jika banyak jepit rambut. Benda keras seperti klakson, headphone, dan anting merupakan rangka, tipe kaku, dan kaku pendulum dalam ekstras.fisika (``benda keras'' dalam WORKFLOW.md). Tambahkan hiasan yang tidak ada pada lapisan mana pun, gunakan setelahnya di lapisan ekstra (untuk anting, gunakan setelah telinga L/telinga R). Untuk objek yang memanjang di atas kepala, cocokkan pad_top dan view. Benda-benda yang tumbuh di belakang poni (lapisan topi), seperti tanduk, ditempatkan di belakang {\"op\": \"hair\"} di layer_ops {\"op\": \"layer_order\", \"name\": \"hat\", \"under\": \"crest base\"} (Jika tidak ditulis, akan tampak di atas poni. akuma)"
   },
   {
    "id": "t33",
    "stage": "6c",
-   "text": "段階 6c（口・鼻）: 閉じた口にも歯が見える絵柄は mouthKeySharp: 8。下を向いて口が大きく見えたら tune.mouthDownSize・mouthPitchBend（例 0.8・0.3）。鼻の絵が顔の中心線の片側にあって、横を向くと鼻が線になるときは noseAxis [左を向くとき, 右を向くとき]"
+   "text": "Tahap 6c (mulut/hidung): MouthKeySharp: 8 untuk gambar yang memperlihatkan gigi meskipun mulut tertutup. Jika Anda melihat ke bawah dan mulut Anda terlihat besar, tune.mouthDownSize・mouthPitchBend (misalnya 0.8・0.3). Jika gambar hidung berada pada salah satu sisi garis tengah wajah dan hidung membentuk garis saat menoleh ke samping, gunakan noseAxis [saat memutar ke kiri, saat memutar ke kanan]"
   },
   {
    "id": "t34",
    "stage": "8",
-   "text": "段階 8: ユーザーが画面で書き出した値（tune・params・physics_tune・keyMouthShapes・eyeTune）を入れる。params は、書き出しにある項目だけ置き換える（browShow などを消さない）。入れる前に、今の値と 1 項目ずつ比べて、変わった項目を確かめる（変わっていない項目は、さわっていない値）"
+   "text": "Langkah 8: Masukkan nilai (tune, params, Physics_tune, keyMouthShapes, eyeTune) yang ditulis pengguna di layar. params hanya menggantikan item yang di ekspor (tidak menghapus item seperti browShow). Sebelum masuk, bandingkan nilai saat ini satu per satu dan periksa item mana yang berubah (item yang tidak berubah adalah nilai yang belum disentuh)."
   },
   {
    "id": "t35",
    "stage": "",
-   "text": "tune の向きの上限（yawMax 30・upMax 16・downMax 28・rollMax 25）と lash・browBounce・faceFit・mouthFit・eyeFit・headTilt・faceDown は、kurage02 で、動かして見ながら決めた値（faceDown は、下を向いたとき、目が輪郭の外へ出ないように、ほほの輪郭を目と一緒に下げる。0 で前の動き）。止まる所 2 で、9 方向ボタンで見てもらい、好みの値に置き換える（崩れにくい控えめな上限は 左右 14・上 5・下 4・かしげ 20）"
+   "text": "Batas atas arah tune (yawMax 30, upMax 16, downMax 28, rollMax 25) dan lash, browBounce, faceFit,mouthFit, eyeFit, headTilt, dan faceDown adalah nilai yang ditentukan dengan menggerakkan dan mengamati dengan kurage02 (faceDown menurunkan outline pipi beserta mata sehingga mata tidak keluar dari outline saat melihat ke bawah.0 (gerakan sebelumnya). Di stop point 2, minta mereka untuk melihat tombol 9 arah dan menggantinya dengan nilai pilihan mereka (batas atas konservatif adalah 14 untuk kiri dan kanan, 5 untuk atas, 4 untuk bawah, dan 20 untuk kemiringan)."
   },
   {
    "id": "t36",
    "stage": "",
-   "text": "tune のほかの値・params・eyeTune は、手本のキャラで動かしながら決めた値。止まる所 2 のあと、ユーザーが画面で決めた値に置き換える"
+   "text": "Nilai lain untuk tune, params, dan eyeTune ditentukan saat menggerakkan karakter model. Setelah menghentikan poin 2, ganti dengan nilai yang ditentukan pengguna di layar."
   },
   {
    "id": "t37",
    "stage": "6b",
-   "text": "段階 6b（帽子・髪飾りがあるキャラ）: 帽子は \"hatDome\": true（丸いドームとして動かす。書かないと、下を向いたとき、平たくつぶれる）。やわらかい帽子は、extras.physics に {\"id\": \"hat\", \"label\": <読んで分かる名前>, \"type\": \"jelly\", \"attach\": \"hat\", \"base\": true, \"layers\": [\"帽子\"], \"pivot\": [0.5, 0.7], \"pulse\": 1}。髪に留めた飾りは、本体を extras.pins（{<本体のレイヤーの名前>: {\"follow\": \"auto\"}}）に書き、リボン・鎖の揺れ物に \"frame\": {\"pin\": <本体の名前>}（下がっている鎖は \"hang\": true も）。書き出しのあと、model_out.log の「揺れ物 … は入れません」と、model.json の physics の数を見る"
+   "text": "Tahap 6b (karakter dengan topi/hiasan rambut): Topi harus berbentuk \"hatDome\": true (bergerak seperti kubah bundar. Jika tidak ditulis, topi akan roboh saat melihat ke bawah). Soft hatnya ada di extras.physics dengan {\"id\": \"hat\", \"label\": <読んで分かる名前>, \"type\": \"jelly\", \"attach\": \"hat\", \"base\": true, \"layers\": [\"hat\"], \"pivot\": [0.5, 0.7], \"pulse\": 1}. Untuk dekorasi yang ditempelkan ke rambut, tulis badan utama dengan ekstra.pin ({<本体のレイヤーの名前>: {\"follow\": \"auto\"}}), dan pita/rantai yang bergoyang \"frame\": {\"pin\": <本体の名前>} (juga \"hang\": berlaku untuk rantai gantung). Setelah mengekspor, centang “Jangan sertakan objek gemetar” di model_out.log dan jumlah fisika di model.json"
   },
   {
    "id": "t38",
    "stage": "0",
-   "text": "段階 0（アホ毛があるキャラ）: アホ毛は、房にも、髪のデザインの絵にも入れない。別に 1 枚描かせて（extras.jobs の 40 以降）、extras.layers に {\"name\": \"アホ毛\", \"job\": \"40\", \"after\": \"前髪1\", \"path\": \"結び髪\", \"under\": <根元を覆う房の名前>}、extras.physics に {\"id\": \"ahoge\", \"label\": \"アホ毛\", \"type\": \"sprout\", \"layers\": [\"アホ毛\"], \"pivot\": <根元（箱の中の割合）>, \"frame\": {\"follow\": \"auto\"}}（WORKFLOW.md の「アホ毛」）。動きは、livecap.mjs --probe と physstat.py で数えて確かめる（先の山が 3〜4 個・1.2 秒以内で止まる。小さな毛束は、physics に \"k\": 150 前後・\"c\": 8 前後、大きな輪は、初期の値 k 90・c 6.6 のまま）"
+   "text": "Tahap 0 (Karakter dengan ahoge): Ahoge tidak dapat dimasukkan dalam rambut atau gambar desain rambut. Gambar satu lagi (setelah 40 di extras.jobs), di extras.layers {\"name\": \"Ahoge\", \"job\": \"40\", \"after\": \"Bangs 1\", \"path\": \"Knotted hair\", \"under\": <根元を覆う房の名前>}, di extras.physics {\"id\": \"ahoge\", \"label\": \"Ahoge\", \"type\": \"sprout\", \"layers\": [\"Ahoge\"], \"pivot\": <根元（箱の中の割合）>, \"frame\": {\"follow\": \"auto\"}} (\"Ahoge\" di WORKFLOW.md). Periksa pergerakan dengan menghitungnya menggunakan livecap.mjs --probe dan physstat.py (3 hingga 4 puncak di depan, berhenti dalam 1,2 detik. Helaian rambut kecil disetel ke fisika dengan \"k\": sekitar 150, \"c\": sekitar 8, dan cincin besar tetap pada nilai awal k 90 dan c 6.6)"
   },
   {
    "id": "t39",
    "stage": "6",
-   "text": "段階 6（首。基準画像と、首から下の絵で、首の左右の端を、同じ行で測る）: 差が 10 画素（3 倍の絵）より大きければ neck_fit（{\"y\": 行, \"x\": [基準画像の首の左の端, 右の端]}）。首の拡大で、あご先が、首のまん中の真上にあるかを見る"
+   "text": "Langkah 6 (Leher. Ukur tepi kiri dan kanan leher pada baris yang sama pada gambar referensi dan gambar di bawah leher): Jika selisihnya lebih besar dari 10 piksel (3 kali gambar), neck_fit({\"y\": row, \"x\": [tepi kiri leher pada gambar referensi, tepi kanan]}). Perbesar leher Anda untuk melihat apakah dagu Anda tepat di atas bagian tengah leher Anda."
   },
   {
    "id": "t40",
    "stage": "6",
-   "text": "段階 6（顔。fidscale.py の顔の拡大で、基準画像と比べて決める）: head_fit_jaw（true。あごの線の左右のまん中が、基準と 10 画素より ずれるとき）・head_fit_pad（[0, 0, 0, 下]。あご先が高い = あごが短いとき）・head_tone_gain（true。head_tone: 0 のキャラで、肌の色が全体にずれるとき）・bang_shadow（{\"opacity\": 0}。基準画像に、髪の影が無いとき）・iris_mirror（true。左右の瞳が鏡写しの絵柄）・key_mouth_scale（{\"closed\": 倍率}。閉じた口の幅が、基準と 1 割より 違うとき）"
+   "text": "Tahap 6 (Wajah. Ditentukan dengan memperbesar wajah di fidscale.py dan membandingkannya dengan gambar referensi): head_fit_jaw (benar. Ketika bagian tengah kiri dan kanan garis rahang digeser dari referensi lebih dari 10 piksel) head_fit_pad ([0, 0, 0, bawah]. Saat ujung dagu tinggi = saat dagu pendek) ・head_tone_gain (true. head_tone: 0・bang_shadow ({\"opacity\": 0}. Ketika tidak ada bayangan rambut pada gambar referensi) ・iris_mirror (benar. Mata kiri dan kanan adalah bayangan cermin) ・key_mouth_scale ({\"closed\": magnification}. Ketika lebar mulut yang tertutup berbeda dari standar lebih dari 10%)"
   },
   {
    "id": "t41",
    "stage": "6",
-   "text": "段階 6（首。輪郭線が黒で、えり・ヘッドホンが首に接しているキャラ）: neck_grow（線の太さ + 余裕。例 31）・neck_line_lum（例 150）・neck_line_black（例 12）・neck_back（true）。mview.py で、首のレイヤーを単体で見て決める（輪郭線が赤茶の絵柄は neck_clean）"
+   "text": "Tahap 6 (Leher. Karakter dengan garis luar hitam dan kerah/headphone menyentuh leher): neck_grow (ketebalan garis + margin. Contoh 31), neck_line_lum (Contoh 150), neck_line_black (Contoh 12), neck_back (benar). Tentukan dengan melihat layer leher saja dengan mview.py (gambar dengan garis tepi coklat kemerahan adalah neck_clean)"
   },
   {
    "id": "t42",
    "stage": "6c",
-   "text": "段階 6c: 開いた口にキバ・歯が見える絵柄は mouthKeySharp: 8（開く途中で、二重に透ける）"
+   "text": "Tahap 6c: Gambar di mana taring dan gigi terlihat dalam mulut terbuka adalah mulutKeySharp: 8 (transparansi ganda di tengah pembukaan)"
   },
   {
    "id": "t43",
    "stage": "6c",
-   "text": "段階 6c（口）: PY calib の「7 口」で、a・laugh・small の縦の開きと、smile の高さが WARN なら、口シートを描き直す（つなぎに key_mouth_scale の縦・key_mouth_adjust の dy）。カメラの口が小さいキャラは camMouth の gain・gamma・overrideOpen、カメラの笑いで口も笑わせるなら keyMouthSmile（partsgen/WORKFLOW.md の段階 6c の口）"
+   "text": "Langkah 6c (mulut): Jika kalib PY adalah \"7 mulut\" dan bukaan vertikal a, tawa, kecil dan tinggi senyuman adalah PERINGATAN, gambar ulang lembaran mulut (vertikal key_mouth_scale dan dy dari key_mouth_adjust di sambungan). Untuk karakter dengan mulut kamera kecil, gunakan gain camMouth, gamma, dan overrideOpen, dan jika Anda ingin membuat mulut tersenyum saat kamera tersenyum, keyMouthSmile (mulut di tahap 6c dari partsgen/WORKFLOW.md)"
   },
   {
    "id": "t44",
    "stage": "7",
-   "text": "段階 7（髪。頭の横に大きく張り出した房があるキャラ）: 横を向いた頭の全体（yaw=±30）で、奥の側の房が、正面と同じ大きさのまま残るなら、直下に \"hairWrap\": 1（後ろの房を、塊として頭のまわりに回す。URL の hairWrap=0・1 で見比べる）"
+   "text": "Tahap 7 (Rambut. Karakter dengan jumbai besar mencuat di sisi kepala): Jika seluruh kepala diputar ke samping (yaw=±30) dan jumbai di belakang tetap berukuran sama dengan depan, letakkan \"hairWrap\" tepat di bawah: 1 (Bungkus jumbai di belakang mengelilingi kepala secara massal. Bandingkan dengan hairWrap=0 dan 1 di URL)"
   },
   {
    "id": "t45",
    "stage": "5c",
-   "text": "段階 5c（絵柄による）: 下まぶたの線が、黒と赤茶のまじった細い線の絵柄は、char.json の key_extract.eye.options に --lower-rim 8（笑って細めた目で、瞳が、線なしで切れて見える）"
+   "text": "Tahap 5c (tergantung pola): Untuk pola garis kelopak mata bawah berupa garis tipis dengan campuran warna hitam dan coklat kemerahan, masukkan --lower-rim 8 pada key_extract.eye.options dari char.json (mata menyipit saat tersenyum, dan pupil tampak terpotong tanpa garis)."
   },
   {
    "id": "t46",
    "stage": "7",
-   "text": "段階 7（表情を、横・斜めでも見て決める）: 涙・汗の粒を、目のすぐ下に描いたキャラは \"diffAttach\": {\"涙\": \"eye\", \"汗\": \"eye\"}（斜め下で、粒が瞳に重なる）。奥の目が輪郭をまたぐ向きで、下まぶたの線が輪郭の外へ出るなら \"eyeLineClip\": true"
+   "text": "Tahap 7 (tentukan dengan melihat ekspresi wajah secara horizontal dan diagonal): Karakter dengan tetesan air mata/keringat yang digambar tepat di bawah mata adalah \"diffAttach\": {\"tears\": \"eye\", \"sweat\": \"eye\"} (secara diagonal di bawah, tetesannya tumpang tindih dengan mata). Jika mata bagian dalam melintasi garis luar dan garis kelopak mata bawah melampaui garis luar, \"eyeLineClip\": benar"
   },
   {
    "id": "t47",
    "stage": "6",
-   "text": "段階 6（顔。基準画像で、目のすぐ下の肌に、斜線・点・ほくろなどの印があるキャラ）: \"eye_marks\": {\"boxes\": [[x0, y0, x1, y1], …]}（3 倍の絵の画素。肌と印だけが入る範囲を、左右 1 つずつ）。印を、肌の絵から分けて、目と一緒に動かす（書かないと、下を向くと目に隠れ、上を向くと口の横に取り残される）"
+   "text": "Tahap 6 (Wajah. Karakter dengan tanda seperti garis diagonal, titik, tahi lalat, dll. pada kulit tepat di bawah mata pada gambar referensi): \"eye_marks\": {\"boxes\": [[x0, y0, x1, y1], …]} (3 kali piksel gambar. Area yang hanya berisi kulit dan tanda, satu di setiap sisi). Pisahkan tanda dari gambar kulit dan gerakkan bersama dengan matanya (jika tidak digambar, akan tersembunyi di mata saat melihat ke bawah, dan tertinggal di samping mulut saat melihat ke atas)"
   },
   {
    "id": "t48",
    "stage": "6b",
-   "text": "段階 6b（耳たぶを通る輪のピアス）: extras.layers に \"after\": \"耳R\"（画面右は 耳L）と \"behind\": {\"box\": 奥の弧, \"cut\": そのうち耳たぶに隠れる所}（絵の不透明な所の箱の中の割合）、extras.physics に \"layers\": [名前, 名前 + \"奥\"]・\"frame\": {\"surf\": \"ear\", \"stand\": true}。左右を返す軸（mirror の axis）は、モデルの耳の左右のまん中。付け根を zoom=16 で見て決める（WORKFLOW.md の「耳たぶを通る輪」）"
+   "text": "Tahap 6b (penindikan cincin yang menembus daun telinga): extras.layers memiliki \"setelah\": \"telinga R\" (telinga L di sisi kanan layar) dan \"di belakang\": {\"kotak\": busur belakang, \"potong\": bagian yang pada akhirnya akan disembunyikan oleh daun telinga} (persentase bagian buram gambar di dalam kotak), extras.physics memiliki \"lapisan\": [nama, nama + \"di belakang\"]・\"frame\": {\"surf\": \"telinga\", \"berdiri\": benar}. Sumbu untuk kembali ke kiri dan kanan (sumbu cermin) merupakan bagian tengah telinga kiri dan kanan model. Tentukan alasnya dengan melihat alasnya dengan zoom=16 (“Cincin melewati daun telinga” di WORKFLOW.md)"
   },
   {
    "id": "t49",
    "stage": "7",
-   "text": "段階 7（動き）: partsgen/tools/ref/livecap.mjs の mouse・expr・talk で、実際の時間の動きを録って見る（止めた絵を並べる撮り方では、口の切り替わりの途中が写らない）。揺れ物は、--probe を付けて録り、partsgen/tools/ref/physstat.py で、揺れの山の数と、止まるまでの秒を数える"
+   "text": "Langkah 7 (gerakan): Gunakan mouse, expr, dan talk di partsgen/tools/ref/livecap.mjs untuk merekam dan melihat pergerakan waktu sebenarnya. Catat objek yang bergetar dengan --probe, dan gunakan partsgen/tools/ref/physstat.py untuk menghitung jumlah puncak guncangan dan detik hingga berhenti."
   },
   {
    "id": "t50",
    "stage": "5c",
-   "text": "段階 5c（絵柄による）: まつげが、赤茶がかった黒（R − B が 30 以上）の絵柄は char.json の key_extract.eye.options に --lash-rb（例 90）、上まつげの帯の中に、灰色のつや・白い点がある絵柄は --lash-lum（例 125）と --lash-fill 4000 を、--dark-static と一緒に。「線が取れません」が出なくても、道具が出す「帯の太さ」が、どのコマも同じくらいかを見る。シートに、まつげのつや・白い点が描かれていなければ、指示文（prompts/prompt_61〜67.txt）に書き足して、描き直す"
+   "text": "Tahap 5c (tergantung pola): Untuk pola bulu mata berwarna hitam coklat kemerahan (R − B 30 atau lebih), tambahkan --lash-rb (contoh 90) ke key_extract.eye.options di char.json, dan untuk pola dengan kilap abu-abu atau titik putih di pita bulu mata atas, tambahkan --lash-lum (contoh 125) dan --lash-fill 4000, --dark-static sepanjang dengan. Bahkan jika Anda tidak mendapatkan pesan \"Saya tidak bisa mendapatkan garisnya\", periksa apakah \"ketebalan pita\" yang dihasilkan oleh alat tersebut sama untuk semua bingkai. Jika kilap bulu mata dan titik putih tidak tergambar pada lembaran, tambahkan ke petunjuk (prompts/prompt_61-67.txt) dan gambar ulang."
   },
   {
    "id": "t51",
    "stage": "6b",
-   "text": "段階 6b（追加で描かせた絵を置くとき）: PY place の「一致」が高くても、拡大率が小さめのことがある。その物だけにある色の面があれば、partsgen/tools/placecolor.py <キャラ名> <番号> --color R,G,B で、手置きの値（extras.jobs.<番号>.place。3 つ = [拡大率, 左, 上]、4 つ = [横, 縦, 左, 上]）を出す"
+   "text": "Tahap 6b (saat menempatkan gambar tambahan): Sekalipun \"kecocokan\" tempat PY tinggi, rasio pembesarannya mungkin kecil. Jika ada permukaan warna yang hanya ada pada objek itu, partsgen/tools/placecolor.py <キャラ名> <番号> --color R,G,B memberikan nilai penempatan tangan (extras.jobs.<番号>.place. 3 = [pembesaran, kiri, atas], 4 = [horizontal, vertikal, kiri, atas])"
   },
   {
    "id": "t52",
    "stage": "6b",
-   "text": "段階 6b（ケモ耳 = 頭の上の、動物の耳があるキャラ）: 人の耳は作らない。耳は、左右 1 枚ずつ描かせて（extras.jobs の 42・43。見本は 00_base のその耳のまわり）、extras.layers に {\"name\": \"犬耳左\", \"job\": \"42\", \"after\": \"シャツ\"}、extras.physics に {\"id\": \"earL\", \"label\": \"犬の耳（画面左）\", \"type\": \"sprout\", \"layers\": [\"犬耳左\"], \"pivot\": [付け根], \"frame\": {\"surf\": \"side\", \"z\": 0.1, \"zx\": 0.3, \"stand\": false}, \"gain\": 1.0, \"k\": 100, \"c\": 8, \"squash\": 1.0, \"max\": 0.2, \"grav\": 0.12, \"expr\": {\"困り\": -9, \"びっくり\": 8, …}, \"twitch\": {\"every\": [5, 11], \"kick\": -0.9, \"n\": 2, \"gap\": 0.14}}（画面右の耳は、expr と kick の符号を逆に）。付け根が、もとの絵より短く描かれていたら extras.jobs.<番号>.root（{\"poly\": [[x, y], …], \"cover\": [\"03_front_hair\"]}）で描き足して、pivot を置き直す（WORKFLOW.md の「ケモ耳」）"
+   "text": "Tahap 6b (chemo ear = karakter dengan telinga binatang di kepalanya): Jangan membuat telinga manusia. Untuk telinga, gambar satu di setiap sisi (42 dan 43 dalam pekerjaan ekstra. Sampel ada di sekitar telinga di 00_base), dalam extras.layers {\"name\": \"dog ear left\", \"job\": \"42\", \"after\": \"shirt\"}, dalam extras.physics {\"id\": \"earL\", \"label\": \"dog ear (sisi kiri layar)\", \"type\": \"sprout\", \"layers\": [\"dog ear left\"], \"pivot\": [base], \"frame\": {\"surf\": \"side\", \"z\": 0.1, \"zx\": 0.3, \"stand\": false}, \"gain\": 1.0, \"k\": 100, \"c\": 8, \"squash\": 1.0, \"max\": 0.2, \"grav\": 0.12, \"expr\": {\"bermasalah\": -9, \"terkejut\": 8, …}, \"twitch\": {\"every\": [5, 11], \"kick\": -0.9, \"n\": 2, \"gap\": 0.14}} (untuk telinga di sebelah kanan layar, tanda expr dan kick dibalik). Jika akar yang digambar lebih pendek dari gambar aslinya, tambahkan dengan extras.jobs.<番号>.root ({\"poly\": [[x, y], …], \"cover\": [\"03_front_hair\"]}) dan ganti pivot (\"Kemo ear\" di WORKFLOW.md)"
   },
   {
    "id": "t53",
    "stage": "6",
-   "text": "段階 6（目。fidscale.py の目の拡大を、正方形の範囲で）: 目頭・目尻で、まつげの帯の先の上・外に、白目のかけらが出たら \"key_eye_trim\": true。二重の線が、基準画像より赤く濃いなら \"key_eye_crease_tint\": [R, G, B]（基準画像の線の色）。eye_marks で分けた印が、基準画像とずれていたら \"shift\": [[dx, dy], …]"
+   "text": "Langkah 6 (mata. Perbesar mata di fidscale.py menjadi area persegi): Jika potongan bagian putih mata muncul di atas dan di luar ujung pita bulu mata di sudut dalam dan luar mata, \"key_eye_trim\": benar. Jika garis ganda lebih merah dan gelap dari gambar referensi, \"key_eye_crease_tint\": [R, G, B] (warna garis pada gambar referensi). Jika tanda dibagi tanda_mata digeser dari gambar referensi, \"shift\": [[dx, dy], …]"
   },
   {
    "id": "t54",
    "stage": "7",
-   "text": "段階 7（止まる所 2 の前に必ず）: PY verify <キャラ名> --full（直している途中は --full なし）。_verify/report.txt の FIX を 0 に（目と眉のはみ出しは tune.lash 0・eyeLineClip・downMax と yawMax を下げる・faceDown・eyeFit、顔の輪郭のずれは head_fit_jaw。入れたら model_out.log の offset が変わっていないか見て、変わったら legIK などモデルの座標の値を合わせ直す。肌のしみ・灰色の陰は head_tone: 0 と head_tone_gain: true）。WARN は 1 つずつ見て決める。_verify/sheets/ の 6 枚を、1 コマ 800 画素以上で、全部見る（06 は、髪を左右に揺らした絵）",
+   "text": "Langkah 7 (harus sebelum pemberhentian 2): PY verifikasi <キャラ名> --full (tanpa --full saat memperbaiki). Atur FIX di _verify/report.txt ke 0 (untuk mata dan alis menonjol, gunakan tune.lash 0, eyeLineClip, downMax dan yawMax, faceDown, eyeFit, dan head_fit_jaw untuk kontur wajah yang tidak sejajar. Setelah ditambahkan, periksa apakah offset di model_out.log telah berubah, dan jika sudah berubah, sesuaikan kembali nilai koordinat model seperti legIK. Untuk bintik kulit dan warna abu-abu, gunakan head_tone: 0 dan head_tone_gain: benar). Lihatlah setiap PERINGATAN dan putuskan. Lihat seluruh 6 lembar _verify/sheets/ pada 800 piksel atau lebih per bingkai (06 adalah gambar dengan rambut berayun dari sisi ke sisi)",
    "done_if": {
     "files": [
      "_verify/report.txt"

@@ -1,26 +1,26 @@
-添付した 3 枚のうち、chara.png は、あるキャラクター（淡いラベンダーブルーのふわふわした長い髪に、白いうさぎの耳の女の子。白いブラウスに、水色のジャンパースカート、白いフリルのペチコート）の絵です。腰から下は、スカートのすそで切れていて、脚と足は描かれていません。
-lower.png は、同じ絵の、腰から下を切り出したものです。絵の上のほうに、スカートと両手が写っていて、いちばん下の白いフリル（ペチコート）の途中で、絵が切れています。その下は、くすんだ緑の背景だけです。
-design.png は、前に描いてもらった、この続きの絵です。靴下と靴のデザインは、これが決まりました。脚の太さと、靴下・靴のデザインは、これが決まりました。脚の長さを少し短くして、靴を大きくして、描き直します。
+Dari ketiga gambar yang terlampir, chara.png merupakan gambar karakter tertentu (seorang gadis dengan rambut panjang berbulu biru lavender pucat dan telinga kelinci putih. Dia mengenakan blus putih, rok jumper biru muda, dan rok berenda putih). Dari pinggang ke bawah, rok dipotong di bagian ujungnya, dan bagian tungkai serta kakinya tidak ditarik.
+lower.png adalah gambar yang sama yang dipotong dari pinggang ke bawah. Di bagian atas gambar terlihat rok dan kedua tangannya, serta gambar terpotong di tengah frill (rok) putih di bagian bawah. Di bawahnya hanya ada latar belakang hijau kusam.
+design.png merupakan kelanjutan dari gambar sebelumnya. Ini adalah desain kaus kaki dan sepatu. Ini adalah ketebalan kaki dan desain kaus kaki serta sepatu. Buat kakinya sedikit lebih pendek, buat sepatunya lebih besar, dan gambar ulang.
 
-画像生成ツール（image generation）を使って、次の絵を 1 枚だけ描き、作業フォルダに {OUT}.png という名前で保存してください。
+Gunakan alat pembuat gambar untuk menggambar gambar berikut dan simpan sebagai {OUT}.png di folder kerja Anda.
 
-## 描く絵: {OUT}（lower.png の続きを、下へ描き足した絵。全身の立ち絵の、腰から下）
+## Gambar untuk menggambar: {OUT} (Lanjutan dari lower.png, ditambahkan di bawah. Gambar berdiri seluruh tubuh, dari pinggang ke bawah)
 
-2D アバターを全身にするために、描かれていない脚と足を描き足します。
+Tambahkan kaki dan kaki yang hilang untuk membuat avatar 2D seluruh tubuh.
 
-- 上のほう（スカート・両手）: lower.png と、同じ形・同じ位置・同じ大きさ・同じ色のまま描きます。ずらしたり、大きさを変えたり、形を変えたりしないでください。
-- 白いフリルのペチコート: lower.png で切れている所から下へ、すその終わりまで、同じ描き方で続けて描きます。
-- 脚: スカートの下から、2 本の脚。キャラクターは、まっすぐ立っています（足は肩幅より少しせまく、つま先は少し内向き。かわいらしく）。肌の色・線は、chara.png の手と同じです。**脚の長さは、chara.png のキャラクターが、全身で 5.5 頭身になる長さにします（design.png より、少し短く）。足の裏が、キャンバスの高さの約 91% の所に来るようにします。** **脚の太さと形は、design.png と同じにします**（太もも・ふくらはぎに、ふっくらした丸み。細い棒のような脚にしない）。
-- **靴は、design.png の約 1.3 倍の大きさにします**（つま先の丸い、ぽってりした、かわいい靴。長さも幅も高さも大きく。脚の太さに合う大きさ）。
-- **靴下と靴は、design.png と同じデザインにします**: 白いニーハイソックス（ひざの少し上までの丈。上のふちに、小さなフリルと、水色の小さなリボン）と、水色のストラップシューズ（つま先の丸い、低いかかと）。スカートと同じ、甘くてかわいい雰囲気にします。
-- 絵柄（線の太さ・色・塗り方・影の付け方）は、chara.png と同じにします。
+- Bagian atas (rok/kedua tangan): Gambarlah bentuk yang sama, posisi yang sama, ukuran yang sama, dan warna yang sama dengan bagian bawah.png. Jangan dipindahkan, diubah ukurannya, atau diubah bentuknya.
+- Rok berenda putih: Lanjutkan menggambar dengan cara yang sama dari titik potongan di bawah.png ke bawah dan ujung keliman.
+- Kaki: Dua kaki dari bawah rok. Karakternya berdiri tegak (kaki sedikit lebih sempit dari lebar bahu, jari kaki sedikit mengarah ke dalam, lucu). Warna kulit dan garisnya sama dengan tangan di chara.png. **Panjang kakinya harus sedemikian rupa sehingga karakter di chara.png memiliki total panjang 5,5 kepala (sedikit lebih pendek dari design.png). Telapak kaki Anda harus berada sekitar 91% dari tinggi kanvas. ** **Ketebalan dan bentuk kaki harus sesuai dengan desain.png** (Paha dan betis harus montok dan membulat. Jangan membuat kaki terlihat seperti tongkat tipis).
+- **Sepatu harus berukuran sekitar 1,3 kali ukuran desain.png** (Sepatu lucu dengan ujung bulat dan gemuk. Lebih panjang, lebih lebar, dan lebih tinggi. Ukurannya sesuai dengan ketebalan kaki Anda).
+- **Kaus kaki dan sepatu harus memiliki desain yang sama dengan desain.png**: Kaus kaki putih setinggi lutut (panjang tepat di atas lutut, dengan embel-embel kecil dan pita biru muda kecil di ujung atas) dan sepatu bertali biru muda (jari kaki membulat, sepatu hak rendah). Ciptakan suasana manis dan imut yang sama dengan roknya.
+- Pola (ketebalan garis, warna, cara pengisian, dan cara arsiran) harus sama dengan chara.png.
 
-## 決まり
+## Aturan
 
-1. 必ず画像生成ツール（image generation）で描いてください。Python などのコードで切り抜く・貼り合わせる・塗りつぶす・図形を描く方法は使わないでください。コードを使ってよいのは、生成された画像ファイルを指定の名前で保存し直すときだけです。
-2. キャンバスは縦長（幅 1024 × 高さ 1536）で、lower.png と同じ大きさです（design.png とは、スカートの大きさと位置が違います。lower.png に合わせてください）。lower.png の上に重ねたとき、スカートと両手がぴったり重なるように描きます。
-3. 背景は透過にしてください。くすんだ緑は背景なので、描かないでください。影・文字・光のにじみ・床・地面の影は入れないでください。
-4. 線と塗りは、なめらかできれいにします。ふちのにじみ・ざらつき・ギザギザ・欠けを入れないでください。
-5. 描くのは 1 回だけです。生成された画像のアルファ（不透明度）が 0 の所は、色が残っていても透過です。
+1. Pastikan untuk menggambar menggunakan alat pembuat gambar. Harap jangan menggunakan metode seperti memotong, menempel, mengisi, atau menggambar bentuk menggunakan kode seperti Python. Kode tersebut hanya dapat digunakan untuk menyimpan file gambar yang dihasilkan dengan nama yang ditentukan.
+2. Kanvas berbentuk vertikal (lebar 1024 x tinggi 1536) dan mempunyai ukuran yang sama dengan lower.png (ukuran dan posisi rok berbeda dengan design.png. Harap dicocokkan dengan lower.png). Gambarlah sehingga ketika dilapiskan di atas lower.png, rok dan tangan saling tumpang tindih dengan sempurna.
+3. Jadikan latar belakang transparan. Jangan menggambar warna hijau kusam karena itu adalah latar belakangnya. Harap jangan menyertakan bayangan, teks, luntur cahaya, bayangan lantai atau tanah.
+4. Garis dan isian harus halus dan bersih. Harap jangan menambahkan noda, kekasaran, tepi bergerigi, atau keripik pada tepinya.
+5. Hanya menggambar sekali. Jika alpha (opacity) dari gambar yang dihasilkan adalah 0, gambar akan tetap transparan meskipun ada warna yang tersisa.
 
-最後に、保存したファイルの場所を 1〜2 行で報告してください。ほかのファイルは作らないでください。
+Terakhir, laporkan lokasi file yang disimpan dalam satu atau dua baris. Tolong jangan membuat file lain.

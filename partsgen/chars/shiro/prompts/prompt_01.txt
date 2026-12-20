@@ -1,27 +1,27 @@
-添付した画像 base.png（作業フォルダにも同じものがあります）は、キャラクター「しろ」の正面の基準画像です。
+Gambar terlampir base.png (yang sama juga ada di folder kerja) adalah gambar standar bagian depan karakter "Shiro".
 
-画像生成ツール（image generation）を使って、次の絵を 1 枚だけ描き、作業フォルダに 01_base_nohair.png という名前で保存してください。
+Gunakan alat pembuat gambar untuk menggambar gambar berikut dan simpan di folder kerja Anda sebagai 01_base_nohair.png.
 
-## 描く絵: 01_base_nohair（髪と犬の耳を取り除いた絵）
+## Gambar yang akan digambar: 01_base_nohair (gambar dengan rambut dan telinga anjing dihilangkan)
 
-base.png から、次のものを全部取り除いた絵です。
+Ini adalah gambar yang diperoleh dengan menghapus semua hal berikut dari base.png.
 
-- 取り除くもの: 髪の毛の全部（前髪、頭頂の髪とアホ毛、顔の左右の外はねの髪、首の後ろの髪、画面左の首の横で結んで胸の前へ下りる髪の房と、それを結んだ灰茶のひも）、頭の上の左右の犬の耳（2 つとも、根元の白い毛まで全部）。
-- 頭は、髪の生え際より上も肌色でなめらかに丸く描く（丸坊主の頭）。頭の形は自然な丸みにする。
-- **頭の輪郭は、てっぺんから、こめかみ・ほほ・あご先まで、左右それぞれ 1 本のなめらかな線でつながる。** ほほの線の外側に、別のふくらみ・肌色の面・2 本目の線を描かない（**人の耳・耳たぶは描かない**。このキャラクターには、人の耳がありません）。ほほの線のすぐ外側は、透過の背景です。いちばん広い所（目の高さより上）から、ほほ・あごへ、内側へ細くなっていく。
-- 髪に隠れていた 額・眉（左右とも端から端まで。白く細い眉を、細い灰茶の線で囲んだ物）・目（前髪に隠れていた目頭も）・こめかみ・ほほ・あごの線・首の左右・首輪の左右の端・鎖骨・パーカーの首まわりと肩と胸（結んだ髪に隠れていた所と、ひもの上の方も）を、すべて描き足す。
-- 額・こめかみ・ほほ・服に落ちていた髪の影は消す。桃色の影や、しみを残さない。
-- **首と、首輪の下の首元の影は、消さない。** base.png のとおり、あごの下から首輪まで、首全体が、境目のはっきりした、くすんだ桃灰の影（1 色）のまま。首を明るい肌色にしない。
-- **目の上の線（まつげと、二重の線）は、目頭の位置で止める。** 鼻の方へのばさない・下へ折り返さない。二重の線は、まつげの真上だけの、細く短い弧にする。左右の目で、線の長さをそろえる。
-- 顔のパーツ（目・眉・鼻・口）、顔の輪郭、首、あごの下の影、首輪とバックル、体、服の位置・大きさ・形・色・線は base.png とまったく同じにする。表情も同じ（眠そうな半目、閉じた口の笑い）。
+- Hal-hal yang harus dihilangkan: Semua bulu (poni, rambut di ubun-ubun dan ahoge, rambut di wajah kiri dan kanan, rambut di belakang leher, sejumput rambut diikat di kiri leher dan jatuh ke depan dada, dan tali abu-abu coklat diikat menjadi satu), telinga anjing di kiri dan kanan kepala (semuanya, sampai ke rambut putih di akar).
+- Gambarlah kepala dalam bentuk bulat halus di atas garis rambut menggunakan warna kulit (kepala yang dicukur). Jagalah kepala Anda dalam bentuk bulat alami.
+- **Garis luar kepala dihubungkan oleh satu garis halus di setiap sisinya, dari atas hingga pelipis, pipi, dan dagu. ** Jangan menggambar tonjolan lain, area sewarna kulit, atau garis kedua di luar garis pipi. (**Jangan menggambar telinga atau daun telinga manusia**. Karakter ini tidak memiliki telinga manusia.) Tepat di luar garis pipi terdapat latar belakang transparan. Dari titik terlebar (di atas ketinggian mata), ia meruncing ke dalam menuju pipi dan dagu.
+- Gambarlah seluruh dahi dan alis yang tersembunyi di rambut (dari satu ujung ke ujung lainnya di kedua sisi. Alis tipis berwarna putih dikelilingi garis tipis berwarna abu-abu kecokelatan), mata (juga sudut mata bagian dalam yang tersembunyi oleh poni), pelipis, pipi, garis rahang, leher samping kiri dan kanan, ujung kerah kiri dan kanan, tulang selangka, serta leher, bahu, dan dada hoodie (bagian yang tersembunyi oleh rambut yang diikat dan bagian atas tali).
+- Hapus bayangan rambut di dahi, pelipis, pipi, dan pakaian. Tidak meninggalkan bayangan atau noda merah muda.
+- **Jangan menghapus bagian leher dan bayangan leher di bawah kerah. **Seperti yang ditunjukkan pada base.png, seluruh leher, dari bagian bawah dagu hingga kerah, tetap berupa bayangan abu-abu peach kusam (satu warna) dengan batas yang jelas. Jangan membuat leher Anda berwarna kulit cerah.
+- **Hentikan garis di atas mata (bulu mata dan garis ganda) di sudut mata bagian dalam. ** Jangan menjulurkannya ke arah hidung atau melipatnya kembali. Buat garis ganda menjadi busur tipis dan pendek tepat di atas bulu mata. Buatlah garis yang sama panjang untuk mata kiri dan kanan.
+- Buatlah posisi, ukuran, bentuk, warna, dan garis bagian wajah (mata, alis, hidung, mulut), outline wajah, leher, bayangan di bawah dagu, kerah dan gesper, badan, serta pakaian sama persis seperti pada base.png. Ekspresi wajahnya sama (senyum setengah mata mengantuk, mulut tertutup).
 
-## 決まり
+## Aturan
 
-1. 必ず画像生成ツールで描いてください。Python などのコードで切り抜く・貼り合わせる・塗りつぶす・図形を描く方法は使わないでください。コードを使ってよいのは、生成された画像ファイルを指定の名前で保存し直すときだけです。
-2. キャンバスは base.png と同じ縦長 2:3（1024×1536）です。キャラクターの位置・大きさ・向きを base.png から動かさないでください。
-3. 絵柄（線の太さと色、境目のはっきりしたセル塗り、色）は base.png と同じにしてください。粒状のざらつき・にじみを入れないでください。
-4. 描き足す部分は、見えている部分と同じ密度で描き込んでください。ぼかしや単色で済ませないでください。
-5. 背景は透過にしてください。透過にできないときは単色の緑 #00FF00 で塗ってください。影・床・文字・光のにじみは入れないでください。
-6. 描くのは 1 回だけです。生成された画像のアルファ（不透明度）が 0 の所は、色が残っていても透過です。背景に光やもやが見えても、それは透明な画素の色が表示されているだけなので、描き直さないでください。
+1. Pastikan untuk menggambar menggunakan alat pembuat gambar. Harap jangan menggunakan metode seperti memotong, menempel, mengisi, atau menggambar bentuk menggunakan kode seperti Python. Kode tersebut hanya dapat digunakan untuk menyimpan file gambar yang dihasilkan dengan nama yang ditentukan.
+2. Kanvas memiliki tinggi yang sama dengan base.png, 2:3 (1024×1536). Mohon jangan mengubah posisi, ukuran, atau orientasi karakter dari base.png.
+3. Pastikan polanya (ketebalan dan warna garis, isian sel dengan batas jelas, warna) sama dengan base.png. Jangan menambahkan kekasaran atau noda kasar.
+4. Silakan gambar area yang ingin Anda tambahkan dengan kepadatan yang sama dengan area yang terlihat. Jangan puas dengan buram atau satu warna saja.
+5. Jadikan latar belakang transparan. Jika Anda tidak bisa membuatnya transparan, catlah dengan satu warna hijau #00FF00. Harap jangan menyertakan bayangan, lantai, teks, atau luntur cahaya.
+6. Hanya menggambar sekali. Jika alpha (opacity) dari gambar yang dihasilkan adalah 0, gambar akan tetap transparan meskipun ada warna yang tersisa. Meskipun Anda melihat cahaya atau kabut di latar belakang, itu hanyalah warna piksel transparan, jadi jangan menggambar ulang.
 
-最後に、保存したファイルの場所と、画像生成ツールで描いたかどうかを 2〜3 行で報告してください。ほかのファイルは作らないでください。
+Terakhir, dalam beberapa baris, beri tahu kami lokasi file yang Anda simpan dan apakah Anda menggambarnya dengan generator gambar. Tolong jangan membuat file lain.

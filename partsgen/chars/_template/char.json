@@ -248,7 +248,7 @@
   "e": {"open": 0.39, "width": 0.91},
   "o": {"open": 0.6, "width": 0.58}
  },
- "talkDemo": "こんにちは、＜なまえ＞です。きょうも いちにち、よろしくおねがいします。えへへ、うまく しゃべれてるかな。みてくれて、ありがとー。",
+ "talkDemo": "Halo, aku <nama>. Hari ini pun, senang sekali bisa bersamamu. Hehe, apakah aku bicara dengan baik? Terima kasih sudah menonton.",
  "hair": {
   "_comment": "重ねる層の方式（WORKFLOW.md の「髪」の章）。入っているのは akuma（前の土台・横髪・前髪 3 つ、後ろの土台・長い後ろ髪 2 つ）の値。必ず、このキャラの髪型で置き直す。3 倍の絵の座標。center_x・head_r は、顔の中心・頭の半幅（head_r は、PY fidelity も使う）。back の box・size は、キービジュアル（HD key）の範囲。layers は奥から書く（mirror で左右に返せる）",
   "center_x": 1536, "head_r": 470,

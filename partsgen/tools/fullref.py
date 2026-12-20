@@ -1,20 +1,19 @@
 # -*- coding: utf-8 -*-
-"""全身の基準画像（00f）を描かせるときの見本の絵と、渡す絵の見分け（pipe_draw.py・fidelity.py・genlib_check.py が使う）。
+"""Bedakan antara gambar contoh dan gambar yang akan diberikan saat menggambar gambar referensi (00f) seluruh tubuh (digunakan oleh pipe_draw.py, fidelity.py, dan genlib_check.py).
 
-・余白つきの見本（pad_to）: 元の絵（src.png）が 2:3 でないとき（1:2 などの縦長）、元の絵を縮めずに 2:3 のキャンバスのまん中に置き、
-  まわりを元の絵の背景の色（透過の絵なら透過）で埋める。Codex は 2:3（1024×1536）で描くので、1:2 の絵をそのまま渡すと、
-  キャラを 2:3 に収めようとして、頭を大きく・脚を短く描き直してしまう（shiro で、6.6 → 8.4 → 6.6 頭身と行き来した）。
-  見本を最初から 2:3 にして、キャラの位置・大きさはそのまま描かせる。char.json の "full_pad": false で、前と同じ（元の絵をそのまま渡す）。
-・前に描いた絵の見分け（is_drawn）: 作業フォルダの絵が、道具が描かせた絵（今の絵か、_tries/ に退避した前の絵）と同じ中身か。
-  draw・prep・try の --from-src（前に描いた絵を渡さず、元の絵から描き直す）と、「どの絵をもとに描かせたか」の表示に使う。
-"""
+・Contoh dengan margin (pad_to): Jika gambar asli (src.png) bukan 2:3 (potret seperti 1:2), letakkan gambar asli di tengah kanvas 2:3 tanpa mengecilkannya,
+  Isi area sekitar dengan warna background gambar aslinya (transparan jika gambar transparan). Codex digambar pada 2:3 (1024 x 1536), jadi jika Anda meneruskan gambar 1:2 apa adanya,
+  Dalam upaya untuk menyesuaikan karakter ke dalam rasio 2:3, saya akhirnya menggambar ulang kepala untuk membuatnya lebih besar dan kaki lebih pendek (saya bolak-balik dari 6,6 ke 8,4 ke 6,6 di Shiro).
+  Atur sampelnya menjadi 2:3 dari awal, dan mintalah siswa menggambar posisi dan ukuran karakter sebagaimana adanya. "full_pad" di char.json: false, sama seperti sebelumnya (lewati gambar aslinya apa adanya).
+- Membedakan gambar yang digambar sebelumnya (is_drawn): Apakah gambar di folder kerja sama dengan gambar yang digambar oleh alat (gambar saat ini atau gambar sebelumnya disimpan ke _tries/)?
+  Digunakan untuk --from-src (menggambar ulang dari gambar asli tanpa melewati gambar yang digambar sebelumnya) untuk menggambar, mempersiapkan, dan mencoba, dan untuk menampilkan "gambar mana yang digambar berdasarkan"."""
 import hashlib, os
 import numpy as np
 from PIL import Image
 
-ASPECT = (2, 3)        # 00f のキャンバスの縦横比（1024×1536）
-MARGIN = 0.03          # 余白つきの見本の、上下に足す余白（キャンバスの高さに対する割合。足の先・耳の先が、ふちに付かないように）
-TOL = 0.02             # 縦横比が、これより近ければ 2:3 とみなす（余白を足さない）
+ASPECT = (2, 3)        # Rasio aspek kanvas 00f (1024×1536)
+MARGIN = 0.03          # Margin ditambahkan ke bagian atas dan bawah sampel dengan margin (rasio dengan tinggi kanvas. Pastikan ujung kaki dan telinga Anda tidak menyentuh tepinya)
+TOL = 0.02             # Jika rasio aspeknya lebih dekat dari ini, maka akan dianggap 2:3 (tanpa menambahkan margin)
 
 
 def needs_pad(w, h, aspect=ASPECT, tol=TOL):
@@ -37,7 +36,7 @@ def pad_to(im, aspect=ASPECT, margin=MARGIN):
     w, h = im.size
     H = int(round(h * (1 + 2 * margin)))
     W = int(round(H * aspect[0] / float(aspect[1])))
-    if W < w:                                       # 横に広い絵: 横はそのまま、上下を足す
+    if W < w:                                       # Gambar lebar horizontal: biarkan horizontal apa adanya, tambahkan bagian atas dan bawah
         W = w + 2 * int(round(w * margin))
         H = int(round(W * aspect[1] / float(aspect[0])))
     c = bg_color(im)

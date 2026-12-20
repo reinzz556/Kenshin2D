@@ -1,15 +1,15 @@
 # -*- coding: utf-8 -*-
-# layer_ops の処理「layer_peel」: レイヤーの下の部分を、色の領域で、奥の別のレイヤーに分ける
-# 実行役は build/s70_layer_ops.py（char.json の layer_ops の順に呼ぶ）。ほかの段階と同じ名前の場所（globals）で動く（spec・CHAR・np・cv2 など）。
-# 前は s70_layer_ops.py の、いちばん外のループだった（Unlimited のリファクタリングの段階 2 で、中身を変えずに関数にした。continue → return）
+# layer_ops process "layer_peel": Pisahkan bagian bawah layer menjadi layer lain di belakang berdasarkan area warna
+# Pelaksananya adalah build/s70_layer_ops.py (panggil dalam urutan layer_ops dari char.json). Berjalan di lokasi (global) dengan nama yang sama dengan tahapan lainnya (spec, CHAR, np, cv2, dll.).
+# Sebelumnya ini adalah loop terluar dari s70_layer_ops.py (pada tahap 2 refactoring Unlimited, saya menjadikannya fungsi tanpa mengubah isinya. lanjutkan → kembali)
 
-# ---------- レイヤーの下の部分を、色の領域で、奥の別のレイヤーに分ける（char.json の layer_ops の {"op": "layer_peel", ...}、前の書き方では layer_peel。書かなければ、しない = 前と同じ）
-#   [{"from": "スカート", "name": "ペチコート", "y_min": 3 倍の絵の y, "gr_max": 6, "lum_min": 150, "line_r": 5, "fill_up": 画素, "fill_feather": 画素}]
-#   y_min より下を、輪郭線（暗い線）で区切った塗りの領域に分け、領域の色（中央値）が「G − R が gr_max 以下（青くない）で、明るさが lum_min 以上」の
-#   領域（白いペチコートと、そのひだの薄紫の影）を取り出す。輪郭線は、取り出す領域にだけ接する線を取り出し、残す領域にも接する線（青いフリルの
-#   すその波線）は、手前に残す。取り出した物は、もとのレイヤーのすぐ下（奥）に入れる。fill_up: 取り出した物の上の端から、列ごとに、
-#   その少し下の色を、上へ延ばす（揺れて、手前のすそが持ち上がっても、すき間に背景が見えない）。延ばすのは、もとのレイヤーの外形の内側だけ。
-#   確認の絵: 作業フォルダの _check/peel_<番号>.png（左: 残した物、右: 取り出した物）
+# ---------- Bagilah bagian bawah layer menjadi layer dalam lainnya berdasarkan area warna ({"op": "layer_peel", ...} dari layer_ops di char.json, layer_peel pada sintaks sebelumnya. Jika tidak ditulis, jangan = sama seperti sebelumnya)
+# [{"from": "rok", "nama": "rok", "y_min": gambar 3x y, "gr_max": 6, "lum_min": 150, "line_r": 5, "fill_up": piksel, "fill_feather": piksel}]
+# Bagilah area di bawah y_min menjadi area terisi yang dipisahkan oleh garis luar (garis gelap), dan atur warna (nilai median) area tersebut menjadi ``G − R kurang dari gr_max (bukan biru) dan kecerahannya lebih dari lum_min''.
+# Hapus area tersebut (rok putih dan bayangan ungu muda di lipatannya). Untuk garis kontur, ekstrak garis yang hanya menyentuh area yang akan diekstraksi, dan garis yang juga menyentuh area kiri (garis berjumbai biru).
+# Tinggalkan garis bergelombang di ujung depan. Tempatkan item yang dihapus tepat di bawah (di belakang) layer aslinya. fill_up: Dari tepi atas objek yang diekstraksi, kolom demi kolom,
+# Perluas warna sedikit di bawahnya ke atas (walaupun warnanya bergoyang dan tepi depan terangkat, latar belakang tidak akan terlihat di celahnya). Hanya bagian dalam garis luar lapisan asli yang diperpanjang.
+# Gambar konfirmasi: _check/peel_<番号>.png di folder kerja (kiri: yang tersisa, kanan: yang dikeluarkan)
 def op_layer_peel(pl_, k_):
     names_ = [n_ for n_, *_ in spec]
     if pl_["from"] not in names_ or spec[names_.index(pl_["from"])][2] is None:
@@ -18,7 +18,7 @@ def op_layer_peel(pl_, k_):
     r_, a_ = it_[2]
     rgb_ = r_.astype(np.float32)
     op_ = a_ > 0.5
-    lum_ = rgb_ @ np.array([0.114, 0.587, 0.299], np.float32)          # 絵は B・G・R の順（cv2）
+    lum_ = rgb_ @ np.array([0.114, 0.587, 0.299], np.float32)          # Gambar berada pada urutan B, G, dan R (cv2)
     below_ = np.zeros(op_.shape, bool); below_[int(pl_["y_min"]):] = True
     dark_ = op_ & (lum_ < float(pl_.get("line_lum", 150)))
     n_, lab_ = cv2.connectedComponents((op_ & ~dark_ & below_).astype(np.uint8), connectivity=4)
@@ -33,8 +33,8 @@ def op_layer_peel(pl_, k_):
         else:
             keep_ |= m_
     keep_ |= op_ & ~dark_ & ~below_
-    # 残す物: 残す領域と、それに接する輪郭線（line_r 画素以内。青いフリルのすその波線は、太いので広めに）と、そのふちのにじみ。
-    # 取り出す物: y_min より下の、残す物でない全部（取り出す領域・その輪郭線・外のふちのにじみ）
+    # Apa yang harus ditinggalkan: Area yang akan ditinggalkan, garis luar yang membatasinya (dalam piksel line_r; garis bergelombang di bagian bawah embel-embel biru tebal, jadi buatlah lebar), dan pendarahan di sekitar tepinya.
+    # Item yang akan diekstraksi: Segala sesuatu di bawah y_min yang tidak tertinggal (area yang akan diekstraksi, garis besarnya, pendarahan di tepi luar)
     lr_ = int(pl_.get("line_r", 16))
     stay_ = keep_ | (dark_ & (cv2.dilate(keep_.astype(np.uint8), ell(2 * lr_ + 1)) > 0))
     stay_ = stay_ | ((cv2.dilate(stay_.astype(np.uint8), ell(9)) > 0) & ~take_ & ~op_)
@@ -44,7 +44,7 @@ def op_layer_peel(pl_, k_):
     pr_ = r_.copy()
     fu_ = int(pl_.get("fill_up", 0))
     if fu_ > 0:
-        # 列ごとに、上の端の少し下（明るい所だけ）の色をとり、横に大きくならした色で、上へ延ばす（列ごとの色のまま延ばすと、縦の縞になった）
+        # Untuk setiap baris, ambil warna sedikit di bawah tepi atas (hanya di area terang), ratakan warna secara horizontal, dan rentangkan ke atas (jika Anda memanjangkan warna setiap baris, menjadi garis vertikal)
         inside_ = cv2.erode(op_.astype(np.uint8), ell(9)) > 0
         fe_ = max(1.0, float(pl_.get("fill_feather", 20)))
         W_ = a_.shape[1]; top_ = np.full(W_, -1, np.int32); col_ = np.zeros((W_, 3), np.float32); wt_ = np.zeros(W_, np.float32)
@@ -61,7 +61,7 @@ def op_layer_peel(pl_, k_):
             yb_ = int(np.where(take_[:, x_])[0].max())
             for y_ in range(max(0, y0_ - fu_), yb_):
                 if y_ >= y0_ + 4 and not (op_[y_, x_] and pa_[y_, x_] < 0.5):
-                    continue                                    # 上の端より下は、残す物（波線など）の後ろの穴だけを埋める
+                    continue                                    # Di bawah tepi atas, hanya isi lubang di belakang yang ingin Anda tinggalkan (garis bergelombang, dll.)
                 if not inside_[y_, x_] or pa_[y_, x_] > 0.99:
                     continue
                 w_ = min(1.0, (y_ - (y0_ - fu_)) / fe_)

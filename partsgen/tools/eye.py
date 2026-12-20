@@ -1,9 +1,9 @@
-# 片目を 肌 / 白目 / 瞳 / 上まぶたの線 / 下まぶたの線 / その他の線 に分ける
+# Bagilah satu mata menjadi kulit, bagian putih mata, pupil, garis kelopak mata atas, garis kelopak mata bawah, dan garis lainnya.
 import sys, os, json, numpy as np, cv2
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import *
 from charfmt import with_defaults
-CHAR = with_defaults(json.load(open(os.environ['CHARCFG'], encoding='utf-8')) if os.environ.get('CHARCFG') else {})   # "format": 2 なら初期値を入れる（charfmt.py）
+CHAR = with_defaults(json.load(open(os.environ['CHARCFG'], encoding='utf-8')) if os.environ.get('CHARCFG') else {})   # "format": Jika 2, masukkan nilai awal (charfmt.py)
 
 
 def signed_dist(mask):
@@ -32,7 +32,7 @@ def process_eye(roi8, excl, hue=tuple(CHAR.get('iris_hue', (268, 336))), circle0
     H, Sa, V = hsv_of(roi8)
     coarse = ((~skinlike_mask(roi)) & ~excl).astype(np.uint8) * 255
     coarse = cv2.dilate(cv2.morphologyEx(coarse, cv2.MORPH_CLOSE, ell(31)), ell(15))
-    if CHAR.get('eye_fill_holes'):       # 白目の明るい所が肌に似た色でも、目の中の穴として埋める（消し残しのしみを防ぐ）
+    if CHAR.get('eye_fill_holes'):       # Meskipun bagian mata yang putih cerah memiliki warna yang mirip dengan kulit, isilah sebagai lubang pada mata (mencegah noda yang tidak terhapuskan)
         ff_ = np.zeros((h + 2, w + 2), np.uint8); ff_[1:-1, 1:-1] = (coarse > 0)
         cv2.floodFill(ff_, None, (0, 0), 2)
         coarse[ff_[1:-1, 1:-1] == 0] = 255
@@ -40,23 +40,23 @@ def process_eye(roi8, excl, hue=tuple(CHAR.get('iris_hue', (268, 336))), circle0
     skin = skin_estimate(roi8, coarse)
     skin = np.where(excl[..., None], roi, skin)
     dark = V < 0.45
-    # char.json の eye_line_smin（書かなければ 0.45 = 前と同じ）: 下まぶた・目尻の線（赤みのある線）と見なす、彩度の下限。
-    # 線が、彩度の低い、ピンクがかった灰色（例 176,142,150 = 彩度 0.19）の絵柄は、線が「赤い線」に入らず、目の開きの下のふちと、目尻・目頭の端が取れない。
-    # 線の彩度より小さく、肌の彩度（例 0.09）より大きい値を書く（例 0.15）
+    # char.json eye_line_smin (0,45 jika tidak ditulis = sama seperti sebelumnya): Batas bawah saturasi, yang dianggap sebagai garis kelopak mata bawah/sudut luar (garis kemerahan).
+    # Jika garis berwarna abu-abu merah muda dengan saturasi rendah (contoh: 176.142.150 = saturasi 0,19), maka garis tersebut tidak akan masuk ke dalam "garis merah" tersebut dan tepi bawah bukaan mata serta sudut luar dan dalam mata tidak dapat dihilangkan.
+    # Tuliskan nilai yang lebih kecil dari saturasi garis dan lebih besar dari saturasi kulit (misal 0,09) (misal 0,15)
     red = ((H < 20) | (H > 335)) & (Sa > CHAR.get('eye_line_smin', 0.45)) & (V < 0.93)
     core = cv2.morphologyEx(((dark | red) & ~excl & (coarse > 0)).astype(np.uint8), cv2.MORPH_OPEN, ell(3)) > 0
     whitelike = (Sa < 0.22) & (V > 0.6)
     if circle0 is not None:
-        # char.json の iris_circle（書かなければ、色で探す = 前と同じ）: {"L": [cx, cy, r], "R": [cx, cy, r]}。瞳の円を、拡大図（grid.py）から読んで、直接置く。
-        # 座標は、目の箱と同じ（3 倍の絵の画素。R は、左右を返した絵の座標）。
-        # 瞳の候補は「色相の範囲 + 彩度 0.2 超え」で探すので、色味のない灰色の瞳（彩度 0.1 以下）は、見つからない。
-        # 灰色の瞳を「彩度が低く、白目より暗く、まつげより明るい所」で探すやり方は、白目の影の所が、いちばん大きい塊になって、外れた（試して、やめた）。
-        # 円は、見えている左右のふちと、下のふちに合わせる（瞳孔の位置ではない。まぶたが下りた目は、瞳孔が、円のまん中より下に描かれる）
+        # iris_circle di char.json (jika tidak ditulis, cari berdasarkan warna = sama seperti sebelumnya): {"L": [cx, cy, r], "R": [cx, cy, r]}. Baca lingkaran murid dari diagram yang diperbesar (grid.py) dan letakkan secara langsung.
+        # Koordinatnya sama dengan kotak mata (tiga kali piksel gambar; R adalah koordinat gambar yang kembali ke kiri dan kanan).
+        # Kandidat mata dicari berdasarkan "rentang rona + saturasi di atas 0,2", sehingga mata abu-abu tanpa warna (saturasi di bawah 0,1) tidak ditemukan.
+        # Cara mencari mata abu-abu dengan mencari ``area dengan saturasi rendah, lebih gelap dari bagian putih mata, dan lebih terang dari bulu mata'' ternyata merupakan gumpalan terbesar pada bayangan bagian putih mata (Saya mencobanya, lalu menyerah).
+        # Sejajarkan lingkaran dengan tepi kiri dan kanan yang terlihat serta tepi bawah (bukan posisi pupil. Untuk mata dengan kelopak mata diturunkan, pupil digambar di bawah tengah lingkaran)
         cx, cy, r = [float(v_) for v_ in circle0]
-        cand = (((xx - cx) ** 2 + (yy - cy) ** 2 <= r * r) & (coarse > 0) & ~excl).astype(np.uint8)      # 目の開きを求める bounds_simple が使う
+        cand = (((xx - cx) ** 2 + (yy - cy) ** 2 <= r * r) & (coarse > 0) & ~excl).astype(np.uint8)      # Digunakan olehbounds_simple untuk menemukan pembukaan mata
         info = dict(iris_circle=[cx, cy, r], iris_edge_points=0)
     else:
-        # --- 瞳: 色で候補 → 白目との境目で円を合わせる
+        # --- Mata: Kandidat berdasarkan warna → Sejajarkan lingkaran pada batasnya dengan bagian putih mata
         cand = ((H > hue[0]) & (H < hue[1]) & (Sa > 0.2) & (V > CHAR.get('iris_vmin', 0.35)) & (coarse > 0) & ~excl).astype(np.uint8)
         cand = cv2.morphologyEx(cand, cv2.MORPH_OPEN, ell(7))
         n, lab, st, _ = cv2.connectedComponentsWithStats(cand)
@@ -85,15 +85,15 @@ def process_eye(roi8, excl, hue=tuple(CHAR.get('iris_hue', (268, 336))), circle0
         info = dict(iris_circle=[float(cx), float(cy), float(r)], iris_edge_points=int(len(bp)))
     circ = (xx - cx) ** 2 + (yy - cy) ** 2 <= r * r
     Vl = V.copy()
-    # 瞳に濃い色のふち・瞳孔の線があるキャラ: その濃い画素を「線」にしない（線にすると、視線を動かしたとき取り残される）
+    # Karakter dengan tepi gelap atau garis pupil di matanya: Jangan membuat piksel gelap tersebut menjadi "garis" (jika dibuat menjadi garis, piksel tersebut akan tertinggal saat Anda menggerakkan garis pandang)
     if CHAR.get('iris_dark_hue'):
         rr_ = np.sqrt((xx - cx) ** 2 + (yy - cy) ** 2)
         h0, h1 = CHAR['iris_dark_hue']
-        navy = (V < 0.5) & (H >= h0) & (H < h1) & (Sa > 0.12) & (rr_ < r + 10)   # ふちの外側は白目と混ざって彩度が低い
+        navy = (V < 0.5) & (H >= h0) & (H < h1) & (Sa > 0.12) & (rr_ < r + 10)   # Tepi luar bercampur dengan bagian putih mata dan memiliki saturasi rendah.
         g0, g1 = CHAR.get('iris_rim_hue', (h1, h1))
         rimp = (V < 0.5) & (H >= g0) & (H < g1) & (Sa > 0.12) & (rr_ < r + 8) & (rr_ > r - 16) & (yy > cy - CHAR.get("iris_rim_top", 0.25) * r)
         core = cv2.morphologyEx((core & ~(navy | rimp)).astype(np.uint8), cv2.MORPH_OPEN, ell(3)) > 0
-        Vl[navy | rimp] = 1.0          # まつげの下端を探すときも、瞳の濃い線をまつげと見なさない
+        Vl[navy | rimp] = 1.0          # Saat mencari tepi bawah bulu mata, jangan menganggap garis gelap pada pupil sebagai bulu mata.
 
     def bounds(S, sd):
         """瞳の形 S と符号つき距離 sd から、目の開きの上端・下端を列ごとに求める"""
@@ -121,14 +121,14 @@ def process_eye(roi8, excl, hue=tuple(CHAR.get('iris_hue', (268, 336))), circle0
             b = -1
             central = abs(x - cxs) < 0.75 * rxs
             if not central:
-                continue          # 瞳のわきの列は、あとで両側から補間する
+                continue          # Baris-baris di sisi pupil nantinya akan diinterpolasi dari kedua sisi.
             for y in range(int(ct + 0.8 * (cb - ct)), min(h, cb + 60)):
                 if (red[y, x] and core[y, x] and V[y, x] < 0.9) or (lineD[y, x] and y > cb - 1):
                     b = y
                     break
             bot[x] = b if b >= 0 else cb + 1
 
-        # まつげの下のふちは滑らか。まわりより大きく上へ外れた列は、検出の失敗として直す
+        # Tepi di bawah bulu mata halus. Perbaiki baris yang menyimpang di atas area sekitar sebagai kegagalan deteksi.
         cc = np.where(top >= 0)[0]
         if len(cc) > 20:
             tv = top[cc].astype(np.float32)
@@ -148,7 +148,7 @@ def process_eye(roi8, excl, hue=tuple(CHAR.get('iris_hue', (268, 336))), circle0
                 if not len(free):
                     return None
                 ym = int(free[np.argmin(np.abs(free - ym))])
-                # 空きの並びの少し内側へ
+                # Sedikit di dalam baris kosong
                 if ym + 4 <= hi and not col[min(h - 1, ym + 4)]:
                     ym += 4
                 elif ym - 4 >= lo and not col[ym - 4]:
@@ -215,10 +215,10 @@ def process_eye(roi8, excl, hue=tuple(CHAR.get('iris_hue', (268, 336))), circle0
         瞳に太い黒のふち・瞳孔の輪があるキャラ、白目が縦に大きいキャラでは、上の bounds（瞳から外へ線を探す）が、
         瞳の中の線をまつげと見なしたり、白目の端まで届かなかったりする。使うのは白目の左右の端と下端だけなので、粗くてよい"""
         eo = CHAR['eye_open_simple'] if isinstance(CHAR['eye_open_simple'], dict) else {}
-        strict = (Sa < eo.get('white_smax', 0.10)) & (V > eo.get('white_vmin', 0.7)) & ~excl      # 白目の白（肌は彩度で外れる）と、瞳の中の光
+        strict = (Sa < eo.get('white_smax', 0.10)) & (V > eo.get('white_vmin', 0.7)) & ~excl      # Bagian putih mata (kulit tidak jenuh) dan cahaya pada mata
         M = cv2.morphologyEx((strict | (cand > 0)).astype(np.uint8), cv2.MORPH_OPEN, ell(5))
-        M = cv2.morphologyEx(M, cv2.MORPH_CLOSE, ell(eo.get('close', 31))) > 0                   # 瞳のふち・瞳孔の輪をまたいでつなぐ
-        M |= dark & circ & (yy > cy)                                                             # 瞳の下半分のふち（下まぶたの線の内側）
+        M = cv2.morphologyEx(M, cv2.MORPH_CLOSE, ell(eo.get('close', 31))) > 0                   # Hubungkan di tepi pupil dan cincin pupil
+        M |= dark & circ & (yy > cy)                                                             # Tepi bagian bawah pupil (di dalam garis kelopak mata bawah)
         M = fill_holes_(largest_(cv2.morphologyEx(M.astype(np.uint8), cv2.MORPH_OPEN, ell(5)) > 0))
         if opening is not None:
             points = np.asarray(opening)
@@ -243,7 +243,7 @@ def process_eye(roi8, excl, hue=tuple(CHAR.get('iris_hue', (268, 336))), circle0
 
     if CHAR.get('eye_open_simple'):
         bounds = bounds_simple
-    # 1 回目: 円で目の開きを求める → 見えている瞳の実際の形を取る → 2 回目
+    # Kali pertama: Temukan bukaan mata dengan lingkaran → Ambil bentuk sebenarnya dari pupil yang terlihat → Kali kedua
     sd1 = signed_dist(circ)
     top, bot, W, line_out, lineD, x_l, x_r = bounds(circ, sd1)
     vis = cv2.dilate(W.astype(np.uint8), ell(5)).astype(bool) & ~whitelike & (sd1 < 16) & ~(red & core) & (yy < bot[None, :] + 2)
@@ -260,7 +260,7 @@ def process_eye(roi8, excl, hue=tuple(CHAR.get('iris_hue', (268, 336))), circle0
     sd = signed_dist(S)
     top, bot, W, line_out, lineD, x_l, x_r = bounds(S, sd)
     info.update(eye_cols=[x_l, x_r])
-    # --- 瞳の層: 隠れた部分は極座標で輪をつなぐ
+    # --- Lapisan murid: Hubungkan cincin menggunakan koordinat kutub untuk bagian yang tersembunyi
     iris_known = cv2.erode((S & W & ~lineD).astype(np.uint8), ell(5)) > 0
     R = int(np.sqrt(((xx - cx) ** 2 + (yy - cy) ** 2)[S].max())) + 3
     NA = 720
@@ -284,7 +284,7 @@ def process_eye(roi8, excl, hue=tuple(CHAR.get('iris_hue', (268, 336))), circle0
     km = soft(iris_known, 1.2)[..., None]
     iris_rgb = roi * km + back * (1 - km)
     iris_a = soft(S, 0.9)
-    # --- 白目の層: 行ごとに左右の白目の色をつないで瞳の下を塗る
+    # --- Lapisan mata putih: Hubungkan warna mata putih kiri dan kanan di setiap baris dan cat bagian bawah mata.
     wk = W & (sd >= 3) & ~(cv2.dilate(line_out.astype(np.uint8), ell(5)) > 0)
     wk = cv2.erode(wk.astype(np.uint8), ell(3)) > 0
     fill = roi.copy()
@@ -304,16 +304,16 @@ def process_eye(roi8, excl, hue=tuple(CHAR.get('iris_hue', (268, 336))), circle0
     Wext = (cv2.dilate(W.astype(np.uint8), ell(25)) > 0) & (W | coreD | S)
     Wext = cv2.morphologyEx(Wext.astype(np.uint8), cv2.MORPH_OPEN, ell(5)) > 0
     white_a = soft(Wext, 1.0)
-    # --- 線の層: 下の色から分ける
+    # --- Lapisan garis: terpisah dari warna di bawahnya
     under = over(skin, white_rgb, white_a)
     under = over(under, iris_rgb, iris_a * white_a)
     linecore = core & ~(S & W) & ((sd > 6) | ~W)
     region = (cv2.dilate(coarse, ell(9)) > 0) & ~excl
     F, a = unmix(roi, under, linecore)
     a = a * region
-    # 瞳のふちの残りかす（白目の中、瞳の輪郭のすぐ外）は線にしない
+    # Jangan menggambar garis di sekitar tepi mata (di dalam bagian putih mata, tepat di luar garis luar mata)
     a[(sd > -4) & (sd < 10) & W & ~lineD] = 0
-    # 上・下・その他に分ける。目尻より外は斜め 45°で分ける
+    # Bagilah menjadi bagian atas, bawah, dan lainnya. Bagilah sudut luar mata pada sudut 45°.
     mid = np.zeros(w)
     mid[x_l:x_r + 1] = (top[x_l:x_r + 1] + bot[x_l:x_r + 1]) / 2
     mid[:x_l] = mid[x_l] + (x_l - np.arange(x_l)) * 1.0
@@ -352,7 +352,7 @@ def compose(L, dx=0, dy=0):
 
 
 if __name__ == "__main__":
-    # 右目(R)は左右反転した画像の座標で box と poly を渡す
+    # Untuk mata kanan (R), pass box dan poli menggunakan koordinat gambar yang dibalik secara horizontal.
     src, outdir, side = sys.argv[1], sys.argv[2], sys.argv[3]
     X0, Y0, X1, Y1 = [int(v) for v in sys.argv[4:8]]
     poly = json.loads(sys.argv[8]) if len(sys.argv) > 8 else []
@@ -362,7 +362,7 @@ if __name__ == "__main__":
         img = img[:, ::-1]
     roi8 = img[Y0:Y1, X0:X1, :3].copy()
     excl = img[Y0:Y1, X0:X1, 3] < 250
-    # 折れ線は 1 本でも複数でもよい（box の左上を原点にした座標）
+    # Bisa terdapat satu atau lebih polyline (koordinat dengan titik asal di kiri atas kotak)
     polys = poly if (poly and isinstance(poly[0][0], list)) else ([poly] if poly else [])
     for pl in polys:
         m = np.zeros(excl.shape, np.uint8)
@@ -374,8 +374,8 @@ if __name__ == "__main__":
     L, info = process_eye(roi8, excl, opening=opening, circle0=[ic_[0] - X0, ic_[1] - Y0, ic_[2]] if ic_ else None)
     roi = roi8.astype(np.float32)
     d_ = info.pop('_dbg')
-    cv2.imwrite(outdir + '/eye%s_dbg.png' % side, cv2.resize(d_[:, d_.shape[1] // 2:], None, fx=2.5, fy=2.5, interpolation=cv2.INTER_NEAREST))   # 白=目の開き 桃=瞳 赤=線 水色=白目の確かな所
-    # 左右のパネルは同じ大きさ。細い目でも同じ範囲を並べる。
+    cv2.imwrite(outdir + '/eye%s_dbg.png' % side, cv2.resize(d_[:, d_.shape[1] // 2:], None, fx=2.5, fy=2.5, interpolation=cv2.INTER_NEAREST))   # Putih = bukaan mata, merah jambu = pupil, merah = garis, biru muda = bagian tertentu pada bagian putih mata
+    # Panel kiri dan kanan berukuran sama. Sejajarkan area yang sama bahkan dengan mata sipit.
     h, w = roi8.shape[:2]
     cv2.imwrite(outdir + '/eye%s_mask.png' % side, d_)
     cx, cy, radius = info["iris_circle"]

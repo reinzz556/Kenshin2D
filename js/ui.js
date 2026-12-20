@@ -28,7 +28,7 @@ export function setupUI(env) {
     document.body.classList.toggle('mode-manual', m === 'manual');   // 「止めるのをやめる」は、手で止めているときだけ出す
     if (m === 'camera') startCamera();   // 確認の小窓は、CSS で、カメラのときだけ出る（body.mode-camera.cam-live）
     else {
-      status({ mouse: 'マウスカーソルの方を向きます', demo: 'ひとり芝居を、くり返し再生します（声は出ません）', manual: '向きや表情を、手で止めています（上の「動かし方」を押すと、戻ります）' }[m] || '');
+      status({ mouse: 'Menoleh ke arah kursor mouse', demo: 'Memutar adegan mandiri berulang kali (tanpa suara)', manual: 'Arah dan ekspresi dikunci dengan tangan (tekan "Cara menggerakkan" di atas untuk kembali)' }[m] || '');
     }
     if (m !== 'demo' && act.on) actStop();
     if (m === 'demo') act.t0 = null;
@@ -93,20 +93,20 @@ export function setupUI(env) {
   const saveUser = () => { try { const o = Object.assign({ phys: {} }, USER); for (const p of env.PHYS) o.phys[p.id] = p.ug; localStorage.setItem(USER_KEY, JSON.stringify(o)); } catch (e) { /* 保存できなくても動作は続ける */ } };
   {
     const root = $('#p_feel');
-    root.insertAdjacentHTML('beforeend', '<h3>動きの好み</h3>');
-    const PRESETS = [['おちついた', { sway: 0.5, body: 0.6, puru: 0.6 }], ['ふつう', { sway: 1, body: 1, puru: 1 }], ['元気', { sway: 1.5, body: 1.4, puru: 1.4 }]];
+    root.insertAdjacentHTML('beforeend', '<h3>Selera gerakan</h3>');
+    const PRESETS = [['Santai', { sway: 0.5, body: 0.6, puru: 0.6 }], ['Biasa', { sway: 1, body: 1, puru: 1 }], ['Lincah', { sway: 1.5, body: 1.4, puru: 1.4 }]];
     const row = document.createElement('div'); row.className = 'row'; row.id = 'presets'; row.style.marginBottom = '6px'; root.appendChild(row);
     const mark = () => { for (const b of row.querySelectorAll('button[data-i]')) b.classList.toggle('on', env.USER_ITEMS.every((u) => Math.abs(USER[u.key] - PRESETS[+b.dataset.i][1][u.key]) < 0.005)); };
     const setAll = (o) => { for (const u of env.USER_ITEMS) { USER[u.key] = o[u.key]; u.input.value = o[u.key]; u.show(); } saveUser(); mark(); };
     // 揺れ方の違いは、キャラが動いたときにしか見えない。まとめボタンを押したとき・つまみを離したときに、ためしの動き（左右に振って、うなずく）を入れる
     PRESETS.forEach(([name], i) => { const b = document.createElement('button'); b.textContent = name; b.dataset.i = i; b.addEventListener('click', () => { setAll(PRESETS[i][1]); previewMotion(); }); row.appendChild(b); });
-    const pv = document.createElement('button'); pv.id = 'feelpreview'; pv.className = 'ghost'; pv.textContent = '▶ ためしに動かす';
-    pv.title = '顔を左右に振って、うなずきます（揺れ方の違いを見るため。動かし方が「マウス」のとき）';
+    const pv = document.createElement('button'); pv.id = 'feelpreview'; pv.className = 'ghost'; pv.textContent = '▶ Coba gerakkan';
+    pv.title = 'Menggelengkan kepala ke kiri dan kanan lalu mengangguk (untuk melihat beda ayunan. Saat cara gerak "Mouse")';
     pv.addEventListener('click', previewMotion); row.appendChild(pv);
     for (const u of env.USER_ITEMS) u.fmt = pct;
     buildSliders(root, env.USER_ITEMS, USER, () => { saveUser(); mark(); });
     for (const u of env.USER_ITEMS) u.input.addEventListener('change', previewMotion);   // つまみを離したとき
-    const note = document.createElement('div'); note.className = 'hint'; note.textContent = '100% が、このキャラの初期の動きです。値を変えると、ためしに顔を振って見せます（揺れ方の違いは、動いたときに見えます）。';
+    const note = document.createElement('div'); note.className = 'hint'; note.textContent = '100% adalah gerakan awal karakter ini. Kalau nilainya diubah, wajah akan digoyang untuk mencoba (beda ayunan terlihat saat bergerak).';
     root.appendChild(note);
     mark();
     PREF_RESETS.push(() => setAll(PRESETS[1][1]));
@@ -117,7 +117,7 @@ export function setupUI(env) {
       const lists = env.PHYS.map((p) => ({ p, it: { key: 'ug', label: p.label || p.id, min: 0, max: 2, def: 1, step: 0.05, fmt: pct } }));
       for (const { p, it } of lists) { buildSliders(box, [it], p, saveUser); it.input.addEventListener('change', previewMotion); }
       let open = false;
-      const show = () => { box.style.display = open ? '' : 'none'; tg.textContent = (open ? '▾ ' : '▸ ') + '飾りごとに決める（' + env.PHYS.length + ' 個）'; };
+      const show = () => { box.style.display = open ? '' : 'none'; tg.textContent = (open ? '▾ ' : '▸ ') + 'Atur per hiasan (' + env.PHYS.length + ' buah)'; };
       tg.addEventListener('click', () => { open = !open; show(); });
       root.appendChild(tg); root.appendChild(box); show();
       PREF_RESETS.push(() => { for (const { p, it } of lists) { p.ug = 1; it.input.value = 1; it.show(); } saveUser(); });
@@ -127,19 +127,19 @@ export function setupUI(env) {
   // 止めたまま下の上限スライダーを動かすと、その場で顔が変わるので、崩れない所まで下げて決められる
   {
     const root = $('#p_limits');
-    root.insertAdjacentHTML('beforeend', '<h3>向きの上限</h3>');
+    root.insertAdjacentHTML('beforeend', '<h3>Batas arah</h3>');
     const note = document.createElement('div');
-    note.textContent = '向きのボタンを押すと、その向きの上限いっぱいで顔が止まります。止めたまま、下の上限を動かして、崩れない所・好みの所に決めてください。';
+    note.textContent = 'Tekan tombol arah untuk mengunci wajah di batas penuh arah itu. Saat terkunci, geser batas di bawah untuk memilih posisi yang tidak rusak atau yang Anda suka.';
     note.className = 'hint'; note.style.cssText = 'margin:0 0 6px';
     root.appendChild(note);
     const grid = document.createElement('div');
     grid.id = 'dirs';
     grid.style.cssText = 'display:grid;grid-template-columns:repeat(3,52px);gap:4px;margin-bottom:8px';
-    const DIRS = [['左上', -1, 1], ['上', 0, 1], ['右上', 1, 1], ['左', -1, 0], ['正面', 0, 0], ['右', 1, 0], ['左下', -1, -1], ['下', 0, -1], ['右下', 1, -1]];
+    const DIRS = [['Kiri atas', -1, 1], ['Atas', 0, 1], ['Kanan atas', 1, 1], ['Kiri', -1, 0], ['Depan', 0, 0], ['Kanan', 1, 0], ['Kiri bawah', -1, -1], ['Bawah', 0, -1], ['Kanan bawah', 1, -1]];
     for (const [label, dx, dy] of DIRS) {
       const b = document.createElement('button');
       b.textContent = label;
-      b.title = (dy > 0 ? '上' : dy < 0 ? '下' : '') + (dx < 0 ? '左' : dx > 0 ? '右' : '') || '正面';
+      b.title = (dy > 0 ? 'Atas' : dy < 0 ? 'Bawah' : '') + (dx < 0 ? 'Kiri' : dx > 0 ? 'Kanan' : '') || 'Depan';
       b.style.cssText = 'padding:6px 0;text-align:center';
       b.addEventListener('click', () => {
         setMode('manual');
@@ -153,8 +153,8 @@ export function setupUI(env) {
     const LIMITS = env.TUNE.slice(0, 4);   // 左右・上・下・かしげの上限
     buildSliders(root, LIMITS, tune, saveTune);
     const back = document.createElement('button');
-    back.id = 'dirback'; back.textContent = '止めるのをやめる'; back.style.marginTop = '6px';
-    back.title = '向きを止める前の動かし方（マウスなど）へ戻します';
+    back.id = 'dirback'; back.textContent = 'Lepas kunci arah'; back.style.marginTop = '6px';
+    back.title = 'Kembali ke cara gerak sebelum arah dikunci (mouse, dll.)';
     back.addEventListener('click', () => setMode(ST.lastLive));
     root.appendChild(back);
     PREF_RESETS.push(() => { for (const t of LIMITS) { tune[t.key] = t.def; t.input.value = t.def; t.show(); } saveTune(); });
@@ -162,7 +162,7 @@ export function setupUI(env) {
   buildSliders($('#tune'), env.TUNE.slice(4), tune, saveTune);   // 残りは「キャラを作る人向け」
   {
     const b = document.createElement('button');
-    b.textContent = '顔の動き・髪の揺れを初期値に戻す（向きの上限も）';
+    b.textContent = 'Kembalikan gerakan wajah & ayunan rambut ke nilai awal (termasuk batas arah)';
     b.style.marginTop = '6px';
     b.addEventListener('click', () => { for (const t of env.TUNE) { tune[t.key] = t.def; t.input.value = t.def; t.show(); } saveTune(); });
     $('#tune').appendChild(b);
@@ -180,7 +180,7 @@ export function setupUI(env) {
     const physOut = () => { const o = {}; for (const s of env.PHYS) { o[s.id] = {}; for (const sl of env.PHYS_SLIDERS) o[s.id][sl.key] = Math.round(s[sl.key] * 100) / 100; } return o; };
     const savePhys = () => { try { localStorage.setItem(PHYS_KEY, JSON.stringify(physOut())); } catch (e) { /* 同上 */ } };
     model.physicsOut = physOut;
-    const root = uiSection('physics', `揺れ物（${env.PHYS.length} 個）`);   // 1 つずつの名前（model.json の physics の label）は、下の各行に出す
+    const root = uiSection('physics', `Ayunan (${env.PHYS.length} buah)`);   // 1 つずつの名前（model.json の physics の label）は、下の各行に出す
     const lists = [];
     for (const s of env.PHYS) {
       const t = document.createElement('div'); t.textContent = s.label || s.id; t.style.cssText = 'margin-top:6px;color:#cfd3e0';
@@ -190,7 +190,7 @@ export function setupUI(env) {
       lists.push([s, list]);
     }
     const b = document.createElement('button');
-    b.textContent = '揺れ物を初期値に戻す'; b.style.marginTop = '6px';
+    b.textContent = 'Kembalikan ayunan ke nilai awal'; b.style.marginTop = '6px';
     b.addEventListener('click', () => { for (const [s, list] of lists) for (const sl of list) { s[sl.key] = s.def[sl.key]; sl.input.value = s[sl.key]; sl.show(); } savePhys(); });
     root.appendChild(b);
   }
@@ -202,17 +202,17 @@ export function setupUI(env) {
     for (const t of env.EYE_TUNE) if (q.has(t.key)) eyeTune[t.key] = +q.get(t.key);
     for (const t of env.EYE_TUNE) eyeTune[t.key] = urlNum('eye', t.key, eyeTune[t.key], t.min, t.max);   // URL の set=
     const saveEye = () => { try { localStorage.setItem(EKEY, JSON.stringify(eyeTune)); } catch (e) { /* 同上 */ } };
-    const root = uiSection('eye', '瞳の動き（ぷるん・うるみ）');
+    const root = uiSection('eye', 'Gerakan mata (pantul · kilau)');
     const note = document.createElement('div');
-    note.textContent = 'まばたきのあと、瞳がぷるんと揺れます。「まばたきさせる」を押すと、すぐに見られます。0 にすると、その動きは無くなります。';
+    note.textContent = 'Setelah berkedip, mata memantul pelan. Tekan "Berkedip sekarang" untuk segera melihatnya. Kalau diisi 0, gerakan itu hilang.';
     note.style.cssText = 'color:#9aa0b0;margin-bottom:6px';
     root.appendChild(note);
-    const bb = document.createElement('button'); bb.id = 'blinkNow'; bb.textContent = 'まばたきさせる'; bb.style.marginBottom = '6px';
+    const bb = document.createElement('button'); bb.id = 'blinkNow'; bb.textContent = 'Berkedip sekarang'; bb.style.marginBottom = '6px';
     bb.addEventListener('click', () => { if (ST.mode === 'manual' || ST.mode === 'camera') setMode('mouse'); if (!blink.steps) blink.next = 0; });
     root.appendChild(bb);
     buildSliders(root, env.EYE_TUNE, eyeTune, saveEye);
     const b = document.createElement('button');
-    b.textContent = '瞳の動きを初期値に戻す'; b.style.marginTop = '6px';
+    b.textContent = 'Kembalikan gerakan mata ke nilai awal'; b.style.marginTop = '6px';
     b.addEventListener('click', () => { for (const t of env.EYE_TUNE) { eyeTune[t.key] = t.def; t.input.value = t.def; t.show(); } saveEye(); });
     root.appendChild(b);
   }
@@ -222,11 +222,11 @@ export function setupUI(env) {
   // mouthVector を外したあと、どのモデルにも出なくなっていた
   {
     const root = $('#vowels');
-    root.insertAdjacentHTML('beforeend', '<h3>母音の口の大きさ</h3>');
+    root.insertAdjacentHTML('beforeend', '<h3>Ukuran mulut vokal</h3>');
     const note = document.createElement('div'); note.className = 'hint'; note.style.cssText = 'margin:0 0 6px';
-    note.textContent = '母音を押すと、その口の形で止まります。下のスライダーで、声を出したときの、いちばん大きく開いた形を決めてください。もう一度押すと、止めるのをやめます。';
+    note.textContent = 'Tekan huruf vokal untuk menghentikan mulut di bentuk itu. Geser batas di bawah untuk menentukan bentuk terbuka paling lebar saat bersuara. Tekan lagi untuk melepas kunci.';
     root.appendChild(note);
-    const JA = { a: 'あ', i: 'い', u: 'う', e: 'え', o: 'お' };
+    const JA = { a: 'a', i: 'i', u: 'u', e: 'e', o: 'o' };
     const row = document.createElement('div'); row.className = 'row'; row.id = 'vowelrow'; root.appendChild(row);
     const box = document.createElement('div'); box.style.marginTop = '6px'; root.appendChild(box);
     // 絵に掛ける足し（KM_SHAPE。開き・幅・上下の位置の 3 つ）のスライダー
@@ -247,7 +247,7 @@ export function setupUI(env) {
       const list = S_KEYS.map((k) => Object.assign({}, k, k.key !== 'y' ? { fmt: pct } : {}));
       buildSliders(el, list, S_VAL[v], saveShapes);
       const resetOne = () => { for (const k of list) { S_VAL[v][k.key] = S_INIT[v][k.key]; k.input.value = S_VAL[v][k.key]; k.show(); } };
-      const r = document.createElement('button'); r.textContent = '「' + JA[v] + '」を初期値に戻す'; r.style.marginTop = '4px';
+      const r = document.createElement('button'); r.textContent = 'Kembalikan "' + JA[v] + '" ke nilai awal'; r.style.marginTop = '4px';
       r.addEventListener('click', () => { resetOne(); saveShapes(); });
       el.appendChild(r);
       groups[v] = { el, resetOne };
@@ -258,21 +258,21 @@ export function setupUI(env) {
   // ---- マイクの口パク（好みに合わせる）。値はブラウザに保存する（キャラではなく、話す人とマイクに付く値）
   {
     const root = $('#p_lip');
-    root.insertAdjacentHTML('beforeend', '<h3>マイクの口パク</h3>');
+    root.insertAdjacentHTML('beforeend', '<h3>Gerak mulut mikrofon</h3>');
     const LIP_ITEMS = [
-      { key: 'gain', label: '口パクの大きさ', min: 0.3, max: 3, def: 1, fmt: pct },
-      { key: 'gate', label: '小さい音を無視', min: 0.002, max: 0.06, def: 0.012, fmt: (v) => v.toFixed(3) },
-      { key: 'scale', label: '声の高さ', min: 0.85, max: 1.5, def: 1.15 },
+      { key: 'gain', label: 'Ukuran gerak mulut', min: 0.3, max: 3, def: 1, fmt: pct },
+      { key: 'gate', label: 'Abaikan suara pelan', min: 0.002, max: 0.06, def: 0.012, fmt: (v) => v.toFixed(3) },
+      { key: 'scale', label: 'Tinggi suara', min: 0.85, max: 1.5, def: 1.15 },
     ];
     buildSliders(root, LIP_ITEMS, lipSet, () => LS.saveSettings(lipSet));
     PREF_RESETS.push(() => { for (const k of LIP_ITEMS) { lipSet[k.key] = k.def; k.input.value = k.def; k.show(); } LS.saveSettings(lipSet); });
     const note = document.createElement('div'); note.className = 'hint';
-    note.textContent = '口の形が声と合わないときは、「声を覚えさせる」を押して、案内のとおりに「あー」「いー」…と 1 つずつ、のばして言ってください。';
+    note.textContent = 'Kalau bentuk mulut tidak cocok dengan suara, tekan "Latih suara", lalu ikuti petunjuk: ucapkan "a", "i", ... panjang satu per satu.';
     root.appendChild(note);
-    const JA = { a: 'あ', i: 'い', u: 'う', e: 'え', o: 'お' };
+    const JA = { a: 'a', i: 'i', u: 'u', e: 'e', o: 'o' };
     const row = document.createElement('div'); row.className = 'row'; row.style.marginTop = '6px';
     const info = document.createElement('div'); info.id = 'lipinfo'; info.className = 'hint'; info.style.minHeight = '1.5em';
-    const showCal = () => { const c = lipSet.centers || {}; info.textContent = '覚えた声: ' + (LS.VOWELS.filter((v) => c[v]).map((v) => JA[v]).join(' ') || 'なし（一般的な値 ×「声の高さ」を使っています）'); };
+    const showCal = () => { const c = lipSet.centers || {}; info.textContent = 'Suara terlatih: ' + (LS.VOWELS.filter((v) => c[v]).map((v) => JA[v]).join(' ') || 'belum ada (memakai nilai umum × "Tinggi suara")'); };
     // 声を覚えさせる: あ → お を、1 つずつ案内する（押してから言い始めるまでの間を取る）
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     let busy = false;
@@ -281,62 +281,62 @@ export function setupUI(env) {
       busy = true; btn.classList.add('on');
       try {
         if (!ST.lip) { $('#mic').checked = true; await startMic(); }
-        if (!ST.lip) { info.textContent = 'マイクを使えませんでした。ブラウザの、マイクの許可を確かめてください。'; return; }
+        if (!ST.lip) { info.textContent = 'Mikrofon tidak bisa dipakai. Periksa izin mikrofon di browser.'; return; }
         for (let i = 0; i < list.length; i++) {
-          const v = list[i], cnt = list.length > 1 ? '（' + (i + 1) + ' / ' + list.length + '）' : '';
+          const v = list[i], cnt = list.length > 1 ? ' (' + (i + 1) + ' / ' + list.length + ')' : '';
           let r = null;
           for (let k = 0; k < 2 && !r && ST.lip; k++) {
-            info.textContent = (k ? '聞き取れませんでした。もう一度、' : '') + '「' + JA[v] + 'ー」と、のばして言ってください…' + cnt;
+            info.textContent = (k ? 'Tidak terdengar. Sekali lagi, ' : '') + 'ucapkan "' + JA[v] + '" panjang…' + cnt;
             await wait(700);
             if (ST.lip) r = await ST.lip.calibrate(v, 1300);
           }
-          if (!r) { info.textContent = '「' + JA[v] + '」が聞き取れませんでした。静かな所で、もう一度押してください。'; return; }
+          if (!r) { info.textContent = '"' + JA[v] + '" tidak terdengar. Coba lagi di tempat tenang.'; return; }
         }
         showCal();
       } finally { busy = false; btn.classList.remove('on'); }
     };
-    const wiz = document.createElement('button'); wiz.id = 'lipwiz'; wiz.textContent = '声を覚えさせる';
-    wiz.title = '「あ」から「お」まで、順に 1 秒ずつ、あなたの声を覚えます';
+    const wiz = document.createElement('button'); wiz.id = 'lipwiz'; wiz.textContent = 'Latih suara';
+    wiz.title = 'Merekam suara Anda 1 detik per huruf, berurutan dari "a" sampai "o"';
     wiz.addEventListener('click', () => learn(LS.VOWELS, wiz));
     row.appendChild(wiz);
     const row2 = document.createElement('div'); row2.className = 'row hint'; row2.style.gap = '2px';
-    row2.appendChild(document.createTextNode('1 つだけ覚え直す:'));
+    row2.appendChild(document.createTextNode('Ulangi satu saja:'));
     for (const v of LS.VOWELS) {
       const b = document.createElement('button'); b.textContent = JA[v]; b.className = 'ghost mini';
-      b.title = '「' + JA[v] + '」だけ、覚え直す';
+      b.title = 'Ulangi latihan "' + JA[v] + '" saja';
       b.addEventListener('click', () => learn([v], b));
       row2.appendChild(b);
     }
-    const clr = document.createElement('button'); clr.textContent = '忘れる'; clr.className = 'ghost';
+    const clr = document.createElement('button'); clr.textContent = 'Hapus ingatan'; clr.className = 'ghost';
     clr.addEventListener('click', () => { lipSet.centers = null; LS.saveSettings(lipSet); showCal(); });
     row.appendChild(clr);
     root.appendChild(row); root.appendChild(row2); root.appendChild(info); showCal();
     // 口のデモ（音は出さない）: 「口パクデモ」は、ふだんの画面に置く。「あいうえお」は、母音の口の大きさの所に置く
     const demos = $('#demos');
-    const talk = document.createElement('button'); talk.id = 'talkdemo'; talk.textContent = '口パクデモ';
-    talk.title = 'せりふの母音どおりに口を動かします（音は出ません）。もう一度押すと止まります';
+    const talk = document.createElement('button'); talk.id = 'talkdemo'; talk.textContent = 'Demo gerak mulut';
+    talk.title = 'Menggerakkan mulut sesuai vokal kalimat (tanpa suara). Tekan lagi untuk berhenti';
     const showTalk = () => talk.classList.toggle('on', ST.talkDemo >= 0);
     talk.addEventListener('click', () => { if (ST.talkDemo >= 0) { ST.talkDemo = -1; if (!ST.micOn) restMouth(); } else ST.talkDemo = performance.now() / 1000; showTalk(); });
     demos.appendChild(talk); showTalk();
-    const demo = document.createElement('button'); demo.id = 'aiueo'; demo.textContent = 'あいうえお と言わせる';
-    demo.title = '「あ・い・う・え・お」を順に 2 回言わせます（音は出ません）';
+    const demo = document.createElement('button'); demo.id = 'aiueo'; demo.textContent = 'Ucapkan "a i u e o"';
+    demo.title = 'Mengucapkan "a · i · u · e · o" berurutan 2 kali (tanpa suara)';
     demo.addEventListener('click', () => { ST.talkDemo = -1; showTalk(); ST.lipDemo = performance.now() / 1000; });
     const vr = $('#vowelrow');
     if (vr) { demo.className = 'ghost'; vr.appendChild(demo); } else demos.appendChild(demo);
   }
   // ---- 「好みを全部もとに戻す」（動きの好み・向きの上限・マイクの口パクの 3 本・母音の口の大きさ。覚えた声は、消さない）
   {
-    const b = document.createElement('button'); b.id = 'prefreset'; b.className = 'wide'; b.textContent = '好みを全部もとに戻す';
-    b.title = '動きの好み・向きの上限・マイクの口パク・母音の口の大きさを、このキャラの初期値に戻します（覚えた声は、消しません）';
+    const b = document.createElement('button'); b.id = 'prefreset'; b.className = 'wide'; b.textContent = 'Kembalikan semua selera ke nilai awal';
+    b.title = 'Kembalikan selera gerakan, batas arah, gerak mulut mikrofon, dan ukuran mulut vokal ke nilai awal karakter ini (suara terlatih tidak dihapus)';
     b.style.marginTop = '14px';
     b.addEventListener('click', () => { for (const f of PREF_RESETS) f(); });
     $('#p_reset').appendChild(b);
   }
   // ---- 調整した値を、キャラの設定ファイル（partsgen/chars/<キャラ名>/char.json）へ入れる形で書き出す
   {
-    const root = uiSection('export', '今の調整値を書き出す（初期値にする）');
+    const root = uiSection('export', 'Ekspor nilai penyesuaian saat ini (jadikan nilai awal)');
     const b = document.createElement('button');
-    b.textContent = '今の調整値を書き出す';
+    b.textContent = 'Ekspor nilai penyesuaian saat ini';
     // 文字の欄は、押されたときに初めて作る（最初から置くと、ヘッドレス Chrome での撮影が時々固まった）
     let ta = null;
     const makeTa = () => {
@@ -357,12 +357,14 @@ export function setupUI(env) {
       o.eyeTune = {}; for (const t of env.EYE_TUNE) o.eyeTune[t.key] = r2(eyeTune[t.key]);
       if (!ta) makeTa();
       ta.value = JSON.stringify(o, null, 1); ta.select();
-      const done = (ok) => { msg.textContent = (ok ? 'コピーしました。' : '下の文字を選んでコピーしてください。') + 'char.json の同じ名前の項目（tune・params・hat・physics_tune・keyMouthShapes・eyeTune）と置き換えて、モデルを書き出し直すと初期値になります。口の形・口の幅は、「手で動かす」で動かしているときは、そのスライダーの今の値、それ以外のときは、今の初期値です。「動きの好み」の % は、使う人の好みなので、入りません。'; };
+      const done = (ok) => { msg.textContent = (ok ? 'Sudah disalin.' : 'Pilih teks di bawah dan salin.') + ' Ganti item dengan nama yang sama di char.json (tune · params · hat · physics_tune · keyMouthShapes · eyeTune) lalu ekspor ulang model, maka nilai itu menjadi nilai awal. Bentuk dan lebar mulut mengikuti nilai slider saat Anda menggerakkannya dengan tangan; jika tidak, memakai nilai awal saat ini. Persen di "Selera gerakan" adalah selera pemakai, jadi tidak ikut.'; };
       done(false);   // 先に案内を出す（コピーの結果が返ってこない環境がある）
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ta.value).then(() => done(true), () => done(false));
     });
     root.appendChild(b); root.appendChild(msg);
   }
+  const EXPR_LABEL = {"通常": "Biasa", "にこ": "Senyum", "笑顔": "Tawa ceria", "照れ": "Malu", "怒り": "Marah", "びっくり": "Kaget", "困り": "Bingung", "ウインク": "Kedip", "ハート": "Hati", "キラキラ": "Berbinar", "ぐるぐる": "Pusing", "閉じ目": "Mata terpejam", "ジト目": "Tatapan datar", "蔑む": "Meremehkan", "青ざめ": "Pucat", "てへ": "Canda", "ぽかん": "Melongo", "にやり": "Menyeringai", "にしし": "Senyum lebar", "わーい": "Hore", "微笑": "Senyum lembut", "笑い": "Tertawa", "むぅ": "Cemberut", "闇": "Gelap", "ω": "Mulut ω"};
+  const exprLabel = (n) => EXPR_LABEL[n] || n;
   // ---- 表情のボタン。よく使う物を上に並べ、残りは「ほかの表情」に入れる。上の物は、数字キー（1〜9・0）でも切り替えられる
   {
     // そのモデルに、要る絵がある表情だけを出す（キャラによって、瞳の差分（ハート・キラキラ・ぐるぐる）などが無いことがある。
@@ -375,8 +377,8 @@ export function setupUI(env) {
     const xr = $('#exprs'), fr = xr.querySelector('.favs'), mr = xr.querySelector('.more');
     const add = (name, root, key) => {
       const b = document.createElement('button');
-      b.dataset.name = name; b.textContent = name;
-      if (key !== undefined) { const k = document.createElement('kbd'); k.textContent = key; b.appendChild(k); b.title = '数字キー ' + key + ' でも切り替え'; }
+      b.dataset.name = name; b.textContent = exprLabel(name);
+      if (key !== undefined) { const k = document.createElement('kbd'); k.textContent = key; b.appendChild(k); b.title = 'Ganti juga dengan tombol angka ' + key; }
       b.addEventListener('click', () => setExpr(name));
       root.appendChild(b);
     };
@@ -386,7 +388,7 @@ export function setupUI(env) {
     const tg = $('#exprtoggle'), OPEN_KEY = 'keshin2d.ui.exprs.v1';
     let open = false;
     try { open = localStorage.getItem(OPEN_KEY) === '1'; } catch (e) { /* 保存が使えない環境では閉じたまま */ }
-    const show = () => { xr.classList.toggle('open', open); tg.textContent = open ? '▾ ほかの表情を閉じる' : '▸ ほかの表情（' + rest.length + '）'; };
+    const show = () => { xr.classList.toggle('open', open); tg.textContent = open ? '▾ Tutup ekspresi lain' : '▸ Ekspresi lain (' + rest.length + ')'; };
     tg.addEventListener('click', () => { open = !open; try { localStorage.setItem(OPEN_KEY, open ? '1' : '0'); } catch (e) { /* 同上 */ } show(); });
     if (!rest.length) tg.parentElement.style.display = 'none';
     show();
@@ -415,7 +417,7 @@ export function setupUI(env) {
   });
   $('#mic').addEventListener('change', (e) => { if (e.target.checked) startMic(); else stopMic(); });
   { // マイクの音の大きさと、いま聞こえている母音（ふだんの画面）
-    const bar = $('#micmeter i'), vw = $('#micvowel'), JA = { a: 'あ', i: 'い', u: 'う', e: 'え', o: 'お' };
+    const bar = $('#micmeter i'), vw = $('#micvowel'), JA = { a: 'a', i: 'i', u: 'u', e: 'e', o: 'o' };
     let last = '';
     setInterval(() => {
       const w = ST.micOn ? Math.round(100 * clamp(Math.sqrt(lipNow.vol) * 1.8, 0, 1)) + '%' : '0';
@@ -441,7 +443,7 @@ export function setupUI(env) {
   syncTrk();
   for (const c of document.querySelectorAll('#trks input[data-trk]')) c.addEventListener('change', () => ST.setTrack(c.dataset.trk, c.checked));
   // 「体の正面を合わせ直す」（「体」を入れているときだけ出る。input/camera.js の ST.recalibBody）
-  $('#bodycal').addEventListener('click', () => { ST.recalibBody(); status('体の正面を合わせ直しています…（正面を向いて、少しそのまま）'); });
+  $('#bodycal').addEventListener('click', () => { ST.recalibBody(); status('Menyelaraskan arah depan tubuh… (menghadap depan, tahan sebentar)'); });
   const BGS = ['room', 'dark', 'white', 'green', 'transparent'];
   const setBg = (v) => {
     if (!BGS.includes(v)) return;
@@ -496,8 +498,8 @@ export function setupUI(env) {
       msg.parentElement.insertBefore(box, msg);
     }
     box.value = url; box.select();
-    const tail = 'OBS の「ブラウザ」ソースの URL に貼ってください。起動した黒い窓（サーバー）は、開いたままにします。調整を変えたら、もう一度コピーして貼り直します（マイクの声の覚えは、URL には入りません）。';
-    const done = (ok) => { msg.textContent = (ok ? 'コピーしました。' : '上の文字を選んでコピーしてください。') + tail; };
+    const tail = 'Tempelkan ke URL sumber "Browser" di OBS. Biarkan jendela hitam (server) yang terbuka tetap terbuka. Kalau penyesuaian diubah, salin dan tempel ulang sekali lagi (latihan suara mikrofon tidak masuk ke URL).';
+    const done = (ok) => { msg.textContent = (ok ? 'Sudah disalin.' : 'Pilih teks di atas dan salin.') + tail; };
     done(false);   // 先に案内を出す（コピーの結果が返ってこない環境がある）
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(() => done(true), () => done(false));
   });

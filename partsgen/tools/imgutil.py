@@ -1,17 +1,16 @@
 # -*- coding: utf-8 -*-
-"""外部・内蔵の画像生成（Antigravity など）が作った絵を、Keshin2D の作業フォルダ用の PNG に整える共通の部品。
+"""Komponen umum yang mengubah gambar yang dibuat oleh generator gambar eksternal atau bawaan (seperti Antigravity) menjadi file PNG untuk folder kerja Keshin2D.
 
-  ・すでに透過がある PNG（透明な画素がある）は、透過をそのまま生かす（--bg があっても優先。強制抜きは --force-key）
-  ・透過の無い絵（JPEG や不透明 PNG）で、背景を抜く必要がある絵は、単色クロマキー（緑 #00FF00・マゼンタ #FF00FF・青 #0000FF・任意 RGB）から
-    透過を作り、背景に接する縁だけ半透明化・デスピルして絵の内側の色を傷めないようにする
-  ・市松模様（白とグレーの格子）や単色でない背景を自動判定で検出した場合は、黙って不透明保存せずエラーで止める
-  ・白・明るい灰色の単色背景も、自動では抜かずに止める（白い髪・耳まで抜けるため。抜くときは --bg で色を明示する）
-  ・透過の不要な絵（シートや髪の key）に透過 PNG が渡された場合は、指定の背景色（既定: 白）へ合成してから RGB にする
-  ・拡大・縮小は premultiplied で行い、縁に背景色や黒が残らないようにする
+  - Untuk PNG yang sudah memiliki transparansi (ada piksel transparan), gunakan transparansi apa adanya (prioritaskan meskipun --bg ada. --force-key untuk memaksa penghapusan)
+  ・Untuk gambar tanpa transparansi (JPEG atau PNG buram) yang memerlukan penghapusan latar belakang, gunakan kunci kroma satu warna (hijau #00FF00, magenta #FF00FF, biru #0000FF, RGB sewenang-wenang).
+    Ciptakan transparansi dan jadikan hanya bagian tepi yang bersentuhan dengan latar belakang yang tembus/hilang untuk menghindari kerusakan warna di dalam gambar.
+  - Jika pola kotak-kotak (kisi putih dan abu-abu) atau latar belakang yang bukan satu warna terdeteksi oleh deteksi otomatis, pola tersebut tidak akan disimpan secara diam-diam sebagai buram dan akan berhenti dengan kesalahan.
+  ・Latar belakang satu warna putih atau abu-abu muda tidak akan dihapus secara otomatis (ini juga akan menghilangkan rambut dan telinga putih. Saat menghapus, gunakan --bg untuk menentukan warnanya)
+  - Jika PNG transparan diteruskan untuk gambar yang tidak memerlukan transparansi (lembar atau kunci rambut), PNG tersebut akan digabungkan dengan warna latar belakang yang ditentukan (default: putih) dan dikonversi ke RGB.
+  ・Perbesar/perkecil menggunakan praperkalian sehingga tidak ada warna latar belakang atau warna hitam yang tersisa di tepinya.
 
-pipeline.py（prep / ingest）と hairdraw.py（prep / ingest）から呼ぶ。単体でも試せる:
-  python partsgen/tools/imgutil.py <入力> <出力.png> [--bg auto|green|magenta|blue|R,G,B|none] [--size WxH]
-"""
+Dipanggil dari pipeline.py (prep/ingest) dan hairdraw.py (prep/ingest). Anda juga dapat mencobanya sendiri:
+  python partsgen/tools/imgutil.py <入力> <出力.png> [--bg auto|hijau|magenta|biru|R,G,B|tidak ada] [--ukuran LxT]"""
 import argparse, math, os, sys
 import cv2, numpy as np
 from PIL import Image
@@ -29,7 +28,7 @@ BG_PRESETS = {
     "white": (255, 255, 255),
 }
 
-# 色の完全一致でもプリセット方式（クロマキー）として扱う 3 原色
+# 3 warna primer diperlakukan sebagai metode preset (kunci kroma) meskipun warnanya cocok dengan sempurna
 _CHROMA_RGB_TO_PRESET = {
     (0, 255, 0): "green",
     (255, 0, 255): "magenta",
@@ -156,7 +155,7 @@ def analyze_bg_safety(im_or_path):
     if has_meaningful_alpha(im):
         fg = rgba[..., 3] > 200
     else:
-        # 透過が無い元絵は中央寄りの領域を調べる（背景単色がある場合は除外しやすくする）
+        # Untuk gambar asli tanpa transparansi, periksa area dekat tengah (jika ada satu warna latar belakang, akan lebih mudah untuk dikecualikan)
         fg = np.ones(rgba.shape[:2], dtype=bool)
         det = detect_chroma_mode(rgba[..., :3])
         if det and det[0] == "preset":
@@ -169,7 +168,7 @@ def analyze_bg_safety(im_or_path):
     for nm in ("green", "magenta", "blue"):
         ex = _chroma_excess(f, nm)
         risks[nm] = round(float((ex > 60.0).mean()) * 100.0, 2)
-    # 緑が十分安全（0.2% 未満）なら既定どおり green、そうでなければ最も危険の少ない色
+    # Defaultnya adalah hijau jika hijau cukup aman (kurang dari 0,2%), jika tidak, warnanya paling tidak berbahaya
     if risks["green"] < 0.2:
         rec = "green"
     else:
@@ -257,7 +256,7 @@ def detect_chroma_mode(rgb):
     """外周全体の多数決から、単色背景の種類（green / magenta / blue / auto_solid）を判定する。
     下の隅に服がかかっていても、外周のまとまった割合が同じ色なら判定できる。単色でなければ None"""
     pts = _border_pixels(rgb)
-    # 16 刻みで量子化して最頻の色クラスタを取る
+    # Hitung dalam langkah 16 dan ambil kelompok warna yang paling sering
     q = (pts.astype(np.int32) // 16)
     keys = (q[:, 0] << 10) | (q[:, 1] << 5) | q[:, 2]
     uniq, counts = np.unique(keys, return_counts=True)
@@ -325,7 +324,7 @@ def _preset_on_border(rgb, fallback_bg=None, min_frac=0.25):
     h, w = rgb.shape[:2]
     m = max(4, min(12, h // 60, w // 60))
     top = rgb[:m, :].reshape(-1, 3).astype(np.float32)
-    # 外周に合う割合の多い色から順に見る（下の辺の青っぽい服などが、いちばん多くなることがある）
+    # Carilah urutan warna yang paling cocok dengan pinggiran luar (pakaian kebiruan di bagian bawah mungkin yang paling umum)
     scored = []
     for nm in cands:
         bm = _preset_mask(pts, nm)
@@ -335,8 +334,8 @@ def _preset_on_border(rgb, fallback_bg=None, min_frac=0.25):
         if frac < min_frac:
             break
         if not known:
-            # 色が分からないとき（job.json が無い）は、上の辺も見て服の誤検出を防ぎ、
-            # さらに非主チャネルのばらつき・他プリセット混在を見てグラデーション背景を弾く
+            # Jika Anda tidak tahu warnanya (tidak ada job.json), periksa sisi atas untuk menghindari kesalahan deteksi pakaian.
+            # Selanjutnya memutar latar gradasi dengan melihat variasi saluran non-utama dan campuran preset lainnya.
             if float(_preset_mask(top, nm).mean()) < 0.30:
                 continue
             if _non_dom_std(pts[bm], nm) > 25.0:
@@ -398,9 +397,9 @@ def chromakey_rgba(rgb, bg_spec="auto", fallback_bg=None):
     if kind == "auto":
         det = detect_chroma_mode(rgb)
         if det is None or det[0] != "preset":
-            # 外周の多数決で緑・マゼンタ・青と決まらなかったとき（単色でない・緑以外の単色 auto_solid）。
-            # 背景のクロマキー色に明るさのむらがあると、外周でいちばんそろった色が「服」になり、服を背景として抜いてしまう。
-            # 外周のまとまった割合（25% 以上）がクロマキー色なら、そちらを背景とする（job.json の recommended_bg があれば、その色だけを見る）
+            # Ketika hijau, magenta, atau biru tidak ditentukan oleh suara mayoritas di pinggiran luar (tidak ada satu warna/satu warna selain hijau auto_solid).
+            # Jika ada kecerahan yang tidak merata pada warna kromakey latar belakang, warna paling seragam di pinggiran akan menjadi "pakaian" dan pakaian tersebut akan dikeluarkan sebagai latar belakang.
+            # Jika sebagian besar (25% atau lebih) pinggiran luar merupakan warna kunci kroma, gunakan warna tersebut sebagai latar belakang (jika rekomendasi_bg di job.json ada, hanya warna tersebut yang akan dilihat)
             alt = _preset_on_border(rgb, fallback_bg)
             if alt is not None:
                 det = alt
@@ -410,8 +409,8 @@ def chromakey_rgba(rgb, bg_spec="auto", fallback_bg=None):
                 "単色背景で描き直すか、背景色が分かっている場合は --bg green / magenta / blue / #RRGGBB を指定してください"
             )
         if det[0] != "preset" and is_light_neutral(det[2]):
-            # 白・明るい灰色の背景は、自動では抜かない。外周とつながった同じ色を抜くので、白い髪・耳・しっぽの毛先まで抜ける（shiro のような白いキャラ）。
-            # 抜いてよいと分かっているときだけ、--bg で色を明示する
+            # Latar belakang putih dan abu-abu terang tidak otomatis terhapus. Karena menghilangkan warna yang sama yang terhubung ke pinggiran luar, ia menghilangkan rambut putih, telinga, dan bahkan ujung ekor (karakter putih seperti Shiro).
+            # Tentukan warna dengan --bg hanya jika Anda tahu warnanya dapat dihilangkan
             raise ChromaKeyError(
                 "背景が白・明るい灰色（RGB %d,%d,%d）です。白い髪・耳・服の毛先まで透明になるおそれがあるので、自動では抜きません。"
                 "緑 #00FF00・マゼンタ #FF00FF などの単色背景で描き直すか、抜いてよいと確かめたうえで --bg %d,%d,%d を指定してください" % (det[2] + det[2])
@@ -423,14 +422,14 @@ def chromakey_rgba(rgb, bg_spec="auto", fallback_bg=None):
 
     if kind == "preset" and name in ("green", "magenta", "blue"):
         ex = _chroma_excess(f, name)
-        # 完全に抜けた背景（ex > 60）に接する 3px 帯の中だけ半透明ランプを掛け、絵の内側の淡い同色が半透明化するのを防ぐ
+        # Gantungkan lampu tembus cahaya hanya pada pita 3px yang menyentuh latar belakang yang benar-benar hilang (misal > 60) untuk mencegah warna pucat yang sama di dalam gambar menjadi tembus cahaya
         pure_bg = ex > 60.0
         bg_band = cv2.dilate(pure_bg.astype(np.uint8), np.ones((7, 7), np.uint8)) > 0
         alpha_f = np.ones(rgb.shape[:2], dtype=np.float32)
         alpha_f[pure_bg] = 0.0
         ramp = bg_band & (~pure_bg)
         alpha_f[ramp] = np.clip((60.0 - ex[ramp]) / 40.0, 0.0, 1.0)
-        # ふちの色かぶり（デスピル）は背景帯の縁全体（不透明な 1〜3px 縁の JPEG にじみを含む）に掛け、背景色成分を残さない
+        # Coran warna tepi (despill) diterapkan ke seluruh tepi pita latar belakang (termasuk keburaman tepi JPEG 1-3 piksel buram), tanpa meninggalkan komponen warna latar belakang.
         out = f.copy()
         spill = bg_band & (ex > 0.0)
         if spill.any():
@@ -448,7 +447,7 @@ def chromakey_rgba(rgb, bg_spec="auto", fallback_bg=None):
         ja = {"green": "緑", "magenta": "マゼンタ", "blue": "青"}[name]
         desc = "クロマキー透過（%s）" % ja
     else:
-        # 任意単色（白やグレー等）: 絵の中にある同色を抜かないよう、外周とつながった領域だけを抜く
+        # Warna tunggal sewenang-wenang (putih, abu-abu, dll.): Ekstrak hanya area yang terhubung ke pinggiran luar agar tidak menghilangkan warna yang sama pada gambar
         col = np.array(bg_rgb, dtype=np.float32)
         dist = np.linalg.norm(f - col[None, None, :], axis=2)
         bg_cand = (dist < 28.0).astype(np.uint8)
@@ -496,7 +495,7 @@ def resize_rgba_premult(rgba, size):
     nz = oa > 1.0
     rgb = np.zeros_like(out[..., :3])
     rgb[nz[..., 0]] = np.clip(out[..., :3][nz[..., 0]] / (oa[nz[..., 0]] / 255.0), 0.0, 255.0)
-    # 透明〜半透明の縁を内側の色で埋め直し、後段の補間でも黒が出ないようにする
+    # Isi ulang tepi transparan hingga semi transparan dengan warna bagian dalam sehingga warna hitam tidak muncul bahkan pada interpolasi berikutnya.
     rgb = fill_edge_rgb(rgb, oa[..., 0] / 255.0)
     return np.dstack([np.round(rgb).astype(np.uint8), np.round(oa).astype(np.uint8)])
 
@@ -520,7 +519,7 @@ def _clean_transparent_edge_rgb(rgba):
     if not vis.any() or vis.all():
         return rgba
     out = rgba.copy()
-    # 背景に残る alpha=1..2 の極微弱ノイズを 0 にして、upscale.py（sa==0 固定）や bbox 計算でのノイズ残りを防ぐ
+    # Setel derau ultra-lemah dari alpha=1..2 yang tersisa di latar belakang ke 0 untuk mencegah derau yang tersisa di upscale.py (sa==0 diperbaiki) dan perhitungan bbox
     out[..., 3][vis == 0] = 0
     near_trans = (cv2.dilate(vis, np.ones((11, 11), np.uint8)) > 0) & (vis == 0)
     if not near_trans.any():

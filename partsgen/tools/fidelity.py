@@ -1,29 +1,28 @@
 # -*- coding: utf-8 -*-
-"""元の絵・基準画像（00_base）・出来たモデルの顔を、同じ大きさで横に並べる（「元の絵に似ているか」を見るため）。
+"""Susun gambar asli, gambar referensi (00_base), dan wajah model yang dibuat secara berdampingan dengan ukuran yang sama (untuk melihat apakah menyerupai gambar aslinya).
 
-  fidelity.py <作業フォルダ> <char.json> [モデル名 | key | full]
+  fidelity.py <作業フォルダ> <char.json> [nama model | kunci | penuh]
 
-出力: <作業フォルダ>/_check/fidelity.png
-  上段: 頭の全体（元の絵 | 00_base | モデルの正面）。key と書いたときは、モデルの代わりに、髪のキービジュアルの案（hair/src/key_*.png）
-  下段: 目・鼻・口のあたりの拡大
+Keluaran: <作業フォルダ>/_check/fidelity.png
+  Atas: Seluruh kepala (gambar asli | 00_base | depan model). Saat Anda menulis kunci, alih-alih model, ide visual kunci rambut (hair/src/key_*.png)
+  Baris bawah: Pembesaran area mata, hidung, dan mulut
 
-char.json の項目（どちらも無くても動くが、新しいキャラでは、段階 1 で 2 つとも書く。縦横の比をそろえると、同じ大きさで並ぶ）:
-  "src_face_box":  [x0, y0, x1, y1]   元の絵（src.png）の中の、頭（髪・髪飾りを含む）の範囲。
-                                      元の絵が設定画（全身や後ろ姿が並んだ絵）のときは、顔アップの範囲を書く。無ければ絵の全体
-                                      （そのときは、元の絵の「目鼻口の拡大」は出ない）
-  "base_face_box": [x0, y0, x1, y1]   00_base（1024×1536）の中の、頭の範囲。無ければ、build.seed_head と hair.head_r から、
-                                      それも無ければ、絵の上半分から決める（ひな形の seed_head・head_r は、手本のキャラの値なので、
-                                      段階 1 の時点では、頭が切れる）
-範囲が書かれていないときは、その旨を出す（絵は、今までどおりに作る）。
+Item di char.json (berfungsi tanpa keduanya, tetapi untuk karakter baru, tulis keduanya di tahap 1. Jika Anda membuat rasio tinggi dan lebar sama, keduanya akan sejajar dengan ukuran yang sama):
+  "src_face_box": [x0, y0, x1, y1] Kisaran kepala (termasuk rambut dan aksesoris rambut) pada gambar asli (src.png).
+                                      Jika gambar aslinya adalah gambar setting (gambar seluruh badan atau punggung), tulislah area wajah yang close-up. Jika tidak, gambaran keseluruhannya
+                                      (Pada saat itu, "mata, hidung, dan mulut yang diperbesar" dari gambar asli tidak akan muncul.)
+  "base_face_box": [x0, y0, x1, y1] Rentang kepala dalam 00_base (1024×1536). Jika tidak, dari build.seed_head dan hair.head_r,
+                                      Jika Anda tidak memilikinya, tentukan dari bagian atas gambar (seed_head dan head_r di template adalah nilai karakter model, jadi
+                                      Pada tahap 1, Anda pintar)
+Jika rentangnya tidak tertulis, tunjukkanlah (buatlah gambar seperti sebelumnya).
 
-full と書いたときは、頭身の見比べ（_check/fidelity_full.png）: 元の絵（00f に渡した見本の位置。2:3 でなければ余白つき）・全身の基準画像 00f・
-2 つを重ねた絵を、同じ 1024×1536 の座標で並べる。00f は、見本のキャラの位置・大きさのまま描かせるので、ずれていれば、そのぶん頭身が変わっている。
-  "src_head_y":  [髪のてっぺん, あご先]   元の絵（src.png）の中の y。書くと、頭 1 つごとの赤い線を引き、元の絵の頭身を出す
-  "full_head_y": [髪のてっぺん, あご先]   00f_full.png（1024×1536）の中の y。書くと、00f の頭 1 つごとの青い目盛りを引き、00f の頭身を出す
-                                          （描き直したら、書き直す。どちらも犬の耳・アホ毛は入れない。grid.py の目盛りで読む）
+Bila menulis lengkap, bandingkan kepala dan badan (_check/fidelity_full.png): Gambar asli (posisi sampel diberikan ke 00f. Jika bukan 2:3, akan ada margin), gambar referensi seluruh badan 00f,
+Susunlah dua gambar yang tumpang tindih menggunakan koordinat 1024 x 1536 yang sama. 00f memungkinkan Anda menggambar karakter dengan posisi dan ukuran yang sama dengan sampel, jadi jika tidak aktif, kepala dan badannya akan berubah.
+  "src_head_y": [Bagian atas rambut, ujung dagu] y pada gambar aslinya (src.png). Saat Anda menulis, gambarlah garis merah untuk setiap kepala untuk memperlihatkan kepala dan badan gambar aslinya.
+  "full_head_y": [Bagian atas rambut, ujung dagu] y di 00f_full.png (1024×1536). Saat menulis, gambarlah skala biru untuk setiap kepala 00f dan gambar kepala dan badan 00f.
+                                          (Jika Anda menggambar ulang, tulis ulang. Jangan sertakan telinga anjing atau ahoge dalam kedua kasus tersebut. Bacalah menggunakan skala grid.py.)
 
-「崩れていないか」の点検（audit・shots）は、元の絵と違っていても通ってしまう。この絵を見て、下の項目を 1 つずつ言葉で答える。
-"""
+Pemeriksaan (audit/pengambilan gambar) untuk melihat apakah lukisan sudah roboh akan tetap lolos meskipun berbeda dengan gambar aslinya. Lihatlah gambar ini dan jawablah pertanyaan di bawah ini satu per satu."""
 import sys, os, json, subprocess, shutil
 sys.stdout.reconfigure(encoding="utf-8"); sys.stderr.reconfigure(encoding="utf-8")
 from PIL import Image, ImageDraw, ImageFont
@@ -106,13 +105,13 @@ def full_sheet(work, conf):
     pad = fullref.needs_pad(*src.size) if pad is None else bool(pad)
     ref, (ox, oy) = fullref.pad_to(src) if pad else (src.convert("RGBA"), (0, 0))
     W, H = full.size
-    k = H / float(ref.height)                                   # 見本 → 00f の座標
+    k = H / float(ref.height)                                   # Contoh → koordinat 00f
     ref = on_white(ref).resize((max(1, round(ref.width * k)), H), Image.LANCZOS)
     ref_c = Image.new("RGB", (W, H), (255, 255, 255)); ref_c.paste(ref, ((W - ref.width) // 2, 0))
     dx = (W - ref.width) / 2.0
     fw = on_white(full)
     top0, bot0 = figure_rows(src, bg); top1, bot1 = figure_rows(full, None)
-    st, sb = oy * k + top0 * k, oy * k + bot0 * k             # 元の絵のキャラの上と下（00f の座標）
+    st, sb = oy * k + top0 * k, oy * k + bot0 * k             # Bagian atas dan bawah karakter pada gambar asli (koordinat 00f)
     over = Image.blend(ref_c, fw, 0.5)
     panels = [("元の絵（00f に渡した見本の位置）", ref_c), ("全身の基準画像 00f", fw), ("重ねた絵（ずれ = 大きさ・位置の違い）", over)]
     pad_px = 46; gap = 12; f = font(26)
@@ -253,7 +252,7 @@ def main():
     if conf.get("creation"):
         eye_sheet(work, conf)
     src = on_white(Image.open(srcp))
-    notes = []                                  # 頭の範囲が書かれていないときの注意（絵は、今までどおりに作る）
+    notes = []                                  # Catatan bila rentang kepala tidak digambar (buatlah gambar seperti sebelumnya)
     if conf.get("src_face_box"):
         panels.append(("元の絵", crop_box(src, conf["src_face_box"])))
     else:
@@ -267,7 +266,7 @@ def main():
         bb = conf.get("base_face_box")
         if not bb:
             seed = (conf.get("build") or {}).get("seed_head"); r = (conf.get("hair") or {}).get("head_r")
-            if seed and r:                      # どちらも 3 倍の絵での値
+            if seed and r:                      # Keduanya 3 kali lipat nilai pada gambar
                 cx, cy, r = seed[0] / 3.0, seed[1] / 3.0, r / 3.0
                 bb = [cx - 1.75 * r, cy - 1.5 * r, cx + 1.75 * r, cy + 2.1 * r]
                 notes.append("char.json に base_face_box がありません。00_base の頭は、build.seed_head と hair.head_r から決めた範囲で切り出しました"
@@ -278,7 +277,7 @@ def main():
         panels.append(("基準画像 00_base", crop_box(base, bb)))
 
     if model == "key":
-        # 髪のキービジュアルの案（HD key が hair/src/key_*.png に描く。00_base の頭のまわりを切り出した範囲の絵）
+        # Draf visual kunci untuk rambut (Kunci HD menggambar rambut/src/key_*.png. Gambar area yang dipotong di sekitar kepala 00_base)
         import glob
         for kp in sorted(glob.glob(os.path.join(work, "hair", "src", "key_*.png"))):
             panels.append(("髪のキービジュアル " + os.path.basename(kp)[:-4], on_white(Image.open(kp))))
@@ -303,7 +302,7 @@ def main():
         dr.text((x + 4, 6), label, fill=(0, 0, 0), font=f)
         S.paste(fit(im), (x, pad))
         if i == 0 and not conf.get("src_face_box"):
-            continue                                        # 元の絵の全体しか無いときは、拡大は出さない
+            continue                                        # Jika Anda hanya memiliki seluruh gambar aslinya, jangan diperbesar.
         dr.text((x + 4, pad + CELL + 6), label + " ・目鼻口の拡大", fill=(0, 0, 0), font=f)
         S.paste(fit(face_zoom(im)), (x, 2 * pad + CELL))
     os.makedirs(os.path.join(work, "_check"), exist_ok=True)

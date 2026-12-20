@@ -1,23 +1,23 @@
-添付した 1 枚（ahoge.png。作業フォルダにも同じものがあります）は、あるキャラクター（黒い髪のパンクな少年）の、頭のてっぺんを拡大した絵です。頭のてっぺん（絵の下のほう）の黒い髪から、黒い細い毛束（アホ毛）が上へ立っています: いちばん大きな 1 本は、絵の左下の髪から生えて、上へ高く弧を描き、右へ回って、先が下へ巻き込むように、とがって終わります。そのすぐ下に、もう 1 本、細くて短い毛束が、同じように右へ弧を描いています。色は黒に近い濃い灰色、ふちは黒い輪郭線です。絵の下半分の黒い髪と、右下のクリーム色の髪は、頭の髪です。くすんだ青灰色は背景です。
+Gambar terlampir (ahoge.png, yang juga ada di folder kerja saya) adalah gambar bagian atas kepala karakter yang diperbesar (seorang anak punk berambut hitam). Dari rambut hitam di bagian atas kepala (di bagian bawah gambar), helaian hitam tipis (Ahoge) berdiri: Yang terbesar tumbuh dari rambut di kiri bawah gambar, melengkung tinggi ke atas, berbelok ke kanan, dan berakhir pada titik yang melengkung ke bawah. Tepat di bawahnya, seberkas rambut tipis dan pendek lainnya mengikuti lengkungan serupa ke kanan. Warnanya abu-abu tua, hampir hitam, dengan garis hitam di sekeliling tepinya. Rambut hitam di bagian bawah gambar dan rambut berwarna krem ​​​​di kanan bawah adalah rambut di kepalanya. Warna biru keabu-abuan kusam menjadi latar belakangnya.
 
-画像生成ツール（image generation）を使って、次の絵を 1 枚だけ描き、作業フォルダに 40_ahoge.png という名前で保存してください。
+Gunakan alat pembuat gambar untuk menggambar gambar berikut dan simpan di folder kerja Anda sebagai 40_ahoge.png.
 
-## 描く絵: 40_ahoge（アホ毛だけを、大きくきれいに描いた絵）
+## Gambar untuk digambar: 40_ahoge (gambar ahoge yang besar dan indah)
 
-添付の絵から、アホ毛（頭から上へ立つ、黒い細い毛束 2 本）だけを取り出して、同じ形・同じ色のまま大きく清書したものです。2D アバターのパーツとして使います（根元を頭に固定して、頭の髪の後ろから生えているように重ね、揺らします）。
+Saya hanya mengambil ahoge (dua helai rambut hitam tipis yang berdiri dari kepala) dari gambar terlampir dan membuat salinan besar dengan bentuk dan warna yang sama. Gunakan itu sebagai bagian dari avatar 2D Anda (tempelkan akar di kepala Anda, tumpuk sehingga tampak seolah-olah berasal dari belakang kepala, dan goyangkan).
 
-- 残すもの: アホ毛の 2 本の全部。弧の形・太さ・先のとがり方と巻き込み方・2 本の間のすき間・輪郭線・塗りは、添付の絵と同じにします。**重ねたときに、添付の絵のアホ毛と、ぴったり合う形にします。** 形を整え直しません（太くしない・まっすぐにしない・巻きを強くしない）。
-- 取り除くもの: 頭の髪の全部（絵の下半分の黒い髪の毛束と、右下のクリーム色の髪）。
-- 描き足すもの（大事）: 添付の絵では、アホ毛の根元（絵の下のほう）が、頭の髪に隠れています。**根元は、隠れる直前と同じ太さ・同じ向きのまま、頭の髪の中へ向かって（下へ）、少し長く描き足します**（アホ毛の高さの 2 割ほど）。描き足した先の端は、髪の下に隠れるので、形は問いません。
-- アホ毛のほかは、全部透明にします。
+- Hal yang perlu disimpan: Dua helai rambut ahoge utuh. Bentuk dan ketebalan busur, cara menunjuk dan membungkus, jarak antara kedua busur, garis luar, dan pewarnaan harus sama seperti pada gambar terlampir. **Setelah dilapis, buatlah bentuk yang sesuai dengan ahoge pada gambar terlampir. **Jangan dibentuk ulang (jangan dipertebal, jangan diluruskan, jangan diperketat).
+- Apa yang harus dihilangkan: Semua rambut di kepala Anda (helaian hitam di bagian bawah gambar dan rambut berwarna krem ​​​​di kanan bawah).
+- Hal-hal yang perlu ditambahkan (penting): Pada gambar terlampir, akar ahoge (di bagian bawah gambar) disembunyikan oleh rambut di kepala. **Untuk bagian akar, pertahankan ketebalan dan arah yang sama seperti sebelum menyembunyikannya, dan tarik sedikit lebih panjang ke arah bagian dalam rambut (ke bawah)** (sekitar 20% dari tinggi ahoge). Ujung tambahannya akan disembunyikan di bawah rambut, jadi bentuknya tidak menjadi masalah.
+- Jadikan semuanya transparan kecuali ahoge.
 
-## 決まり
+## Aturan
 
-1. 必ず画像生成ツール（image generation）で描いてください。Python などのコードで切り抜く・貼り合わせる・塗りつぶす・図形を描く方法は使わないでください。コードを使ってよいのは、生成された画像ファイルを指定の名前で保存し直すときだけです。
-2. キャンバスは正方形（幅 1024 × 高さ 1024）です。アホ毛を、キャンバスの中央に、添付の絵と同じ向き・同じ傾きのまま、アホ毛の幅（左のふちから、右の先まで）が、キャンバスの幅の約 75% になる大きさで描いてください（描き足す根元が、キャンバスに収まるように）。回したり、形を整え直したりしないでください。
-3. 絵柄（線の太さの比率、塗り方、色）は添付の絵と同じにしてください。左右を反転しないでください。
-4. 背景は透過にしてください。添付の絵のくすんだ青灰色は背景なので、描かないでください。影・文字・光のにじみは入れないでください。
-5. 線と塗りは、なめらかできれいにします。ふちのにじみ・ざらつき・ギザギザ・欠け・切れ端を入れないでください。毛束が途中で切れないよう、根元から先まで 1 本につなげます。
-6. 描くのは 1 回だけです。生成された画像のアルファ（不透明度）が 0 の所は、色が残っていても透過です。背景に光やもやが見えても、それは透明な画素の色が表示されているだけなので、描き直さないでください。
+1. Pastikan untuk menggambar menggunakan alat pembuat gambar. Harap jangan menggunakan metode seperti memotong, menempel, mengisi, atau menggambar bentuk menggunakan kode seperti Python. Kode tersebut hanya dapat digunakan untuk menyimpan file gambar yang dihasilkan dengan nama yang ditentukan.
+2. Kanvas berbentuk persegi (lebar 1024 x tinggi 1024). Gambarlah ahoge di tengah kanvas dengan arah dan kemiringan yang sama dengan gambar terlampir, sehingga lebar ahoge (dari tepi kiri ke ujung kanan) kira-kira 75% dari lebar kanvas (sehingga alas yang Anda gambar pas di kanvas). Jangan memutar atau membentuk kembali.
+3. Harap gunakan pola yang sama (rasio ketebalan garis, metode pengisian, warna) seperti gambar terlampir. Jangan membalik ke kiri dan ke kanan.
+4. Jadikan latar belakang transparan. Warna biru abu-abu kusam pada gambar terlampir adalah latar belakangnya, jadi mohon jangan digambar. Harap jangan menyertakan bayangan, teks, atau luntur cahaya.
+5. Garis dan isian harus halus dan bersih. Harap jangan menambahkan noda, kekasaran, tepi bergerigi, keripik, atau potongan apa pun pada tepinya. Hubungkan rambut Anda menjadi satu helai dari akar hingga ujung agar tidak putus di tengah.
+6. Hanya menggambar sekali. Jika alpha (opacity) dari gambar yang dihasilkan adalah 0, gambar akan tetap transparan meskipun ada warna yang tersisa. Meskipun Anda melihat cahaya atau kabut di latar belakang, itu hanyalah warna piksel transparan, jadi jangan menggambar ulang.
 
-最後に、保存したファイルの場所を 1〜2 行で報告してください。ほかのファイルは作らないでください。
+Terakhir, laporkan lokasi file yang disimpan dalam satu atau dua baris. Tolong jangan membuat file lain.

@@ -1,27 +1,26 @@
 # -*- coding: utf-8 -*-
-"""rootgrid.py <キャラ名> <番号> [--box x0,y0,x1,y1] [--edge top|bottom|left|right] [--poly "x,y;x,y;…"] [--scale 倍率] [--out 出力.png]
+"""rootgrid.py <キャラ名> <番号> [--box x0,y0,x1,y1] [--tepi atas|bawah|kiri|kanan] [--poly "x,y;x,y;..."] [--pembesaran skala] [--out output.png]
 
-追加で描かせて置いた絵（char.json の extras.jobs.<番号>。頭に付いた耳など）の**付け根**を、もとの絵と比べる。
-付け根を、もとの絵から描き足す指定（extras.jobs.<番号>.root。extras.py の冒頭の説明）の、多角形を決めるときに使う。
+Bandingkan **dasar** gambar tambahan (extras.jobs.<番号> di char.json, seperti telinga yang menempel di kepala) dengan gambar aslinya.
+Digunakan untuk menentukan poligon yang akarnya ditambahkan dari gambar aslinya (extras.jobs.<番号>.root. Penjelasan di awal extras.py).
 
-描かせた絵は、髪の下へもぐる付け根が、もとの絵より短く・細く描かれることがある。置いた確認の絵（_check/p_<番号>.png）は、
-物の先・模様が合っていれば、合って見えるので、付け根は、ここで別に見る。
+Pada gambar yang digambar, akar rambut yang berada di bawah rambut terkadang digambar lebih pendek dan tipis dari gambar aslinya. Gambar konfirmasi yang Anda tempatkan (_check/p_<番号>.png) adalah
+Jika ujung dan pola objeknya cocok, maka keduanya akan tampak serasi, jadi lihatlah alasnya secara terpisah di sini.
 
-出すもの:
-  1. 絵（既定 <作業フォルダ>/_check/root_<番号>.png）。座標は、3 倍の絵の画素。目盛りは 50 ごと（100 ごとに数字）
-       上: もとの絵（背景は緑）に、置いた絵の外形（赤）と、覆いの絵の範囲（青の点。root.cover。無ければ 03_front_hair）を重ねた物
-       下: 置いた絵だけ
-     多角形（--poly か、char.json の root.poly）があれば、水色で描く
-  2. 数字: 外形の、--edge の向きの端（top = 列ごとの上の端）を、もとの絵と置いた絵で比べた差。
-     物の先の側は、差が 0 に近く、付け根の側へ行くほど差が開くなら、付け根が短い・細い。差が 3 画素以内になる所が、多角形の境目の目安
+Apa yang harus diberikan:
+  1. Gambar (default <作業フォルダ>/_check/root_<番号>.png). Koordinatnya adalah 3x piksel gambar. Skala dalam kelipatan 50 (angka dalam kelipatan 100)
+       Atas: Gambar asli (latar belakang berwarna hijau), garis luar gambar yang ditempatkan (merah), dan area gambar sampul (titik biru. root.cover. Jika tidak, 03_front_hair).
+       Bawah: Hanya gambar yang saya tempatkan
+     Jika ada poligon (--poly atau root.poly dari char.json), gambarlah dengan warna biru muda.
+  2. Nomor : Selisih tepi outline pada arah --edge (atas = tepi atas setiap kolom) antara gambar asli dan gambar ditempatkan.
+     Jika selisih ujung benda mendekati 0, dan selisihnya semakin besar ke arah alas, maka alas tersebut pendek dan tipis. Titik yang selisihnya dalam 3 piksel menjadi pedoman batas poligon.
 
-  --box   見る範囲（3 倍の絵の画素）。書かなければ、置いた絵の範囲の、まわり 60 画素
-  --edge  比べる向き。頭の上の耳は top（上は背景なので、外形の上の端が、そのまま比べられる）。既定 top
+  --kotak Rentang tampilan (3x piksel gambar). Jika tidak ditulis, 60 piksel di sekitar area gambar yang ditempatkan
+  --edge Arah perbandingan. Telinga di kepala berada di bagian atas (bagian atas adalah latar belakang, sehingga tepi atas garis dapat langsung dibandingkan). Atas bawaan
 
-使い方の例:
-  rootgrid.py chara7 43 --box 1800,340,2800,900
-  rootgrid.py chara7 43 --box 1800,340,2800,900 --poly "1894,551;1950,524;…"      # 多角形を重ねて確かめる
-"""
+Contoh penggunaan:
+  rootgrid.py chara7 43 --kotak 1800,340,2800,900
+  rootgrid.py chara7 43 --box 1800,340,2800,900 --poly "1894,551;1950,524;..." # Periksa dengan poligon yang tumpang tindih"""
 import sys, os, json, argparse
 import numpy as np, cv2
 from PIL import Image, ImageDraw
@@ -106,7 +105,7 @@ def main():
     out = o.out or os.path.join(work, "_check", "root_%s.png" % o.job)
     os.makedirs(os.path.dirname(out), exist_ok=True)
     sheet.save(out)
-    # 外形の端の差（もとの絵 − 置いた絵。＋は、置いた絵の方が、内側 = 短い・細い）
+    # Perbedaan tepi bentuk luar (gambar asli - gambar ditempatkan. + menandakan gambar ditempatkan di dalam = lebih pendek dan tipis)
     col = o.edge in ("top", "bottom")
     lo, hi = (x0, x1) if col else (y0, y1)
     step = max(20, (hi - lo) // 24 // 10 * 10)

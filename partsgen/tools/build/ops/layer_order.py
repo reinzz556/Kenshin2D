@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
-# layer_ops の処理「layer_order」: レイヤーの重ね順を、置き直す
-# 実行役は build/s70_layer_ops.py（char.json の layer_ops の順に呼ぶ）。ほかの段階と同じ名前の場所（globals）で動く（spec・CHAR・np・cv2 など）。
-# 前は s85_layer_order.py の、いちばん外のループだった（Unlimited のリファクタリングの段階 2 で、中身を変えずに関数にした。continue → return）
+# layer_ops process "layer_order": Menyusun ulang susunan lapisan
+# Pelaksananya adalah build/s70_layer_ops.py (panggil dalam urutan layer_ops dari char.json). Berjalan di lokasi (global) dengan nama yang sama dengan tahapan lainnya (spec, CHAR, np, cv2, dll.).
+# Sebelumnya merupakan loop terluar dari s85_layer_order.py (pada tahap 2 refactoring Unlimited, dibuat menjadi fungsi tanpa mengubah isinya. lanjutkan → kembali)
 
-# ---------- レイヤーの重ね順を、置き直す（char.json の layer_ops の {"op": "layer_order", ...}、前の書き方では layer_order。書かなければ、しない = 前と同じ）
-#   [{"name": 動かすレイヤー, "under": 相手}, {"name": 動かすレイヤー, "over": 相手}, ...]（書いた順に行う。under = 相手のすぐ下、over = 相手のすぐ上）
-#   房の重ね順は、道具が、絵から決める。髪の間を通る硬い物（ヘッドホンのバンドの上に、まん中の前髪の根元が掛かる、など）は、
-#   基準画像の重なりを見て、ここで決める。房の名前は、model.json の hairClumps か、char.json の hair.front・back の layers の name で見る（重なりは hair/layers/_layers_overlay.png）
+# ---------- Menyusun ulang susunan susunan layer ({"op": "layer_order", ...} dari layer_ops di char.json, layer_order pada format sebelumnya. Jika tidak ditulis jangan = sama seperti sebelumnya)
+# [{"name": Layer yang akan dipindahkan, "under": Lawan}, {"name": Layer yang akan dipindahkan, "over": Lawan}, ...] (Lakukan sesuai urutan yang tertulis. under = tepat di bawah lawan, over = tepat di atas lawan)
+# Urutan penumpukan jumbai ditentukan oleh alat dan gambar. Hindari benda keras yang menembus rambut Anda (seperti pangkal poni tengah yang tergantung di atas pita headphone).
+# Lihatlah gambar referensi yang tumpang tindih dan putuskan di sini. Nama rumpunnya bisa dilihat di hairClumps di model.json atau nama di layer di hair.front/back di char.json (yang tumpang tindih adalah hair/layers/_layers_overlay.png)
 def op_layer_order(mv_, k_):
     names_ = [n_ for n_, *_ in spec]
     tgt_ = mv_.get("under") or mv_.get("over")

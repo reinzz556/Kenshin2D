@@ -1,25 +1,25 @@
-添付した画像 base.png（作業フォルダにも同じものがあります）は、キャラクター「うさぎちゃん」の正面の基準画像です。
+Gambar terlampir base.png (yang sama juga ada di folder kerja) adalah gambar standar bagian depan karakter "Usagi-chan".
 
-画像生成ツール（image generation）を使って、次の絵を 1 枚だけ描き、作業フォルダに 01_base_nohair.png という名前で保存してください。
+Gunakan alat pembuat gambar untuk menggambar gambar berikut dan simpan di folder kerja Anda sebagai 01_base_nohair.png.
 
-## 描く絵: 01_base_nohair（髪と頭の飾りを取り除いた絵）
+## Gambar yang akan digambar: 01_base_nohair (gambar dengan hiasan rambut dan kepala dihilangkan)
 
-base.png から、次のものを全部取り除いた絵です。
+Ini adalah gambar yang diperoleh dengan menghapus semua hal berikut dari base.png.
 
-- 取り除くもの: 髪の毛の全部（前髪、頭頂の髪、顔の横の髪の束、肩と胸にかかる髪、後ろの髪）、頭の上の左右のうさぎの耳（2 本とも、根元まで全部）、左右のうさぎの顔の形の髪留め。
-- 頭は、髪の生え際より上も肌色でなめらかに丸く描く（丸坊主の頭）。頭の形は自然な丸みにする。**頭の横に、人の耳は描かない**（このキャラクターの耳は、頭の上のうさぎの耳なので、人の耳はありません。耳のあった所も、ほほから頭へ、なめらかな肌の輪郭でつなぐ）。
-- 髪に隠れていた 額・眉（左右とも端から端まで。細い眉）・こめかみ・ほほ・首・肩・ブラウスの肩のフリルとえり・胸 を、すべて描き足す。
-- 肌や服に落ちていた髪の影は消す。
-- ほほの淡い赤みは、base.png と同じ位置・同じ色で残す。
-- 顔のパーツ（目・眉・鼻・口）、顔の輪郭、首、あごの下の淡いピンクの V 字の影、体、服（白いブラウスとフリル、水色のリボンとうさぎのブローチ、ふくらんだ袖と水色のリボン、水色のジャンパースカート、腰のうさぎのぬいぐるみ）の位置・大きさ・形・色・線は base.png とまったく同じにする。表情も同じ。
+- Hal-hal yang perlu dihilangkan: Seluruh rambut (poni, rambut di atas kepala, helaian rambut di sisi wajah, rambut di bahu dan dada, rambut di belakang), telinga kelinci kiri dan kanan di kepala (keduanya, sampai ke akar), jepit rambut berbentuk wajah kelinci di kiri dan kanan.
+- Gambarlah kepala dalam bentuk bulat halus di atas garis rambut menggunakan warna kulit (kepala yang dicukur). Jagalah kepala Anda dalam bentuk bulat alami. **Jangan menggambar telinga manusia di bagian samping kepala** (Telinga karakter ini adalah telinga kelinci di bagian atas kepalanya, jadi tidak ada telinga manusia. Hubungkan letak telinganya, dari pipi ke kepala, menggunakan garis kulit halus).
+- Gambarlah semua bagian yang tersembunyi di rambut, seperti dahi, alis (alis tipis dari ujung ke ujung di kedua sisi), pelipis, pipi, leher, bahu, embel-embel dan kerah bahu blus, serta dada.
+- Hapus bayangan rambut pada kulit dan pakaian Anda.
+- Biarkan sedikit kemerahan pada pipi dengan posisi dan warna yang sama dengan base.png.
+- Posisi, ukuran, bentuk, warna, dan garis bagian wajah (mata, alis, hidung, dan mulut), garis wajah, leher, bayangan berbentuk V berwarna merah muda pucat di bawah dagu, badan, dan pakaian (blus putih dan embel-embel, pita biru muda dan bros kelinci, lengan bengkak dan pita biru muda, rok jumper biru muda, dan boneka kelinci di pinggang) harus sama persis seperti pada base.png. Ekspresi yang sama.
 
-## 決まり
+## Aturan
 
-1. 必ず画像生成ツールで描いてください。Python などのコードで切り抜く・貼り合わせる・塗りつぶす・図形を描く方法は使わないでください。コードを使ってよいのは、生成された画像ファイルを指定の名前で保存し直すときだけです。
-2. キャンバスは base.png と同じ縦長 2:3（1024×1536）です。キャラクターの位置・大きさ・向きを base.png から動かさないでください。
-3. 絵柄（線の太さと色 = 藍色〜青紫の細めの線、塗り方、色、ハイライトの入れ方）は base.png と同じにしてください。
-4. 描き足す部分は、見えている部分と同じ密度で描き込んでください。ぼかしや単色で済ませないでください。
-5. 背景は透過にしてください。透過にできないときは単色の緑 #00FF00 で塗ってください。影・床・文字・光のにじみは入れないでください。
-6. 描くのは 1 回だけです。生成された画像のアルファ（不透明度）が 0 の所は、色が残っていても透過です。背景に光やもやが見えても、それは透明な画素の色が表示されているだけなので、描き直さないでください。
+1. Pastikan untuk menggambar menggunakan alat pembuat gambar. Harap jangan menggunakan metode seperti memotong, menempel, mengisi, atau menggambar bentuk menggunakan kode seperti Python. Kode tersebut hanya dapat digunakan untuk menyimpan file gambar yang dihasilkan dengan nama yang ditentukan.
+2. Kanvas memiliki tinggi yang sama dengan base.png, 2:3 (1024×1536). Mohon jangan mengubah posisi, ukuran, atau orientasi karakter dari base.png.
+3. Pola (ketebalan dan warna garis = garis tipis nila hingga biru-ungu, cara pengisian, warna, dan cara penyorotan) harus sama dengan base.png.
+4. Silakan gambar area yang ingin Anda tambahkan dengan kepadatan yang sama dengan area yang terlihat. Jangan puas dengan buram atau satu warna saja.
+5. Jadikan latar belakang transparan. Jika Anda tidak bisa membuatnya transparan, catlah dengan satu warna hijau #00FF00. Harap jangan menyertakan bayangan, lantai, teks, atau luntur cahaya.
+6. Hanya menggambar sekali. Jika alpha (opacity) dari gambar yang dihasilkan adalah 0, gambar akan tetap transparan meskipun ada warna yang tersisa. Meskipun Anda melihat cahaya atau kabut di latar belakang, itu hanyalah warna piksel transparan, jadi jangan menggambar ulang.
 
-最後に、保存したファイルの場所と、画像生成ツールで描いたかどうかを 2〜3 行で報告してください。ほかのファイルは作らないでください。
+Terakhir, dalam beberapa baris, beri tahu kami lokasi file yang Anda simpan dan apakah Anda menggambarnya dengan generator gambar. Tolong jangan membuat file lain.

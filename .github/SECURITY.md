@@ -1,49 +1,49 @@
-# セキュリティポリシー / Security Policy
+# Kebijakan keamanan / Security Policy
 
-## 対象のバージョン
+## Versi yang berlaku
 
-最新のリリースと `main` ブランチを対象に修正します。
+Perbaikan dilakukan untuk rilis terbaru dan cabang `main`.
 
-## 脆弱性の報告
+## Laporan kerentanan
 
-**脆弱性の詳しい内容を、公開の Issue に書かないでください。**
+**Jangan menulis rincian kerentanan di Issue publik.**
 
-このリポジトリの **Security** タブ → **Report a vulnerability** から、非公開で報告してください（GitHub の Private vulnerability reporting）。
+Laporkan secara privat lewat tab **Security** repositori ini → **Report a vulnerability** (GitHub Private vulnerability reporting).
 
-この方法が使えない場合は、作者の X（[@kakowara24](https://x.com/kakowara24)）に DM で連絡してください。
+Kalau cara itu tidak bisa, kirim pesan langsung (DM) ke X pembuatnya ([@kakowara24](https://x.com/kakowara24)).
 
-書いてほしいこと:
+Yang perlu ditulis:
 
-- 影響のあるファイルや機能
-- 再現の手順
-- 期待した動作と、実際の動作
-- OS と、ブラウザのバージョン
-- 安全に共有できるなら、再現に使うファイル
+- File atau fitur yang terpengaruh
+- Langkah untuk mengulang masalah
+- Perilaku yang diharapkan dan yang terjadi
+- OS dan versi browser
+- File untuk mengulang masalah, kalau aman dibagikan
 
-## この仕組みの作り（安全面）
+## Cara kerja sistem ini (sisi keamanan)
 
-### ビューア（`index.html`・`js/`）
+### Viewer (`index.html`, `js/`)
 
-- **外へ通信しません。** 読み込むのは、同じ場所に置いたファイル（`js/`・`models/`・`vendor/`）だけです。外の CDN は使いません。
-- **Web カメラ**の映像は、ブラウザの中で、同梱の MediaPipe（`vendor/mediapipe/`。手を加えていない物。チェックサムは `vendor/mediapipe/SHASUMS256.txt`）が顔の向きを調べるためだけに使います。録画・保存・送信はしません。「カメラ」を押したときだけ、ブラウザが許可を求めます。
-- **マイク**の音は、ブラウザの中で、音の大きさと母音を調べるためだけに使います。録音・保存・送信はしません。
-- 保存するのは、ブラウザの保存領域（localStorage）に入る、調整した値と配置だけです。
-- URL の `model=` に使えるのは、英数字・`_`・`-` だけです（`models/` の外のフォルダは開けません）。
+- **Tidak berkomunikasi ke luar.** Yang dimuat hanya file di tempat yang sama (`js/`, `models/`, `vendor/`). Tidak memakai CDN luar.
+- Video **webcam** hanya dipakai di dalam browser untuk mendeteksi arah wajah memakai MediaPipe bawaan (`vendor/mediapipe/`. Tidak diubah. Checksum di `vendor/mediapipe/SHASUMS256.txt`). Tidak merekam, menyimpan, atau mengirim. Browser hanya meminta izin saat "Kamera" ditekan.
+- Suara **mikrofon** hanya dipakai di dalam browser untuk mendeteksi kekuatan suara dan vokal. Tidak merekam, menyimpan, atau mengirim.
+- Yang disimpan hanya nilai penyesuaian dan posisi di penyimpanan browser (localStorage).
+- `model=` di URL hanya menerima huruf angka, `_`, dan `-` (tidak bisa membuka folder di luar `models/`).
 
-### 表示用のサーバー（`tools/serve.py`）
+### Server untuk tampilan (`tools/serve.py`)
 
-- Python の標準ライブラリだけで動きます。**この PC の中（127.0.0.1）からだけ**つながります。ほかの PC からは開けません。
-- リポジトリのフォルダの中のファイルを、読み出すだけです（書き込み・実行はしません）。
-- 実行ファイルは同梱していません。`start.bat`・`start.sh` は、PC に入っている Python で `tools/serve.py` を起動するだけです。
+- Hanya memakai pustaka standar Python. **Hanya bisa diakses dari PC ini (127.0.0.1)**. Tidak bisa dibuka dari PC lain.
+- Hanya membaca file di dalam folder repositori (tidak menulis atau menjalankan).
+- Tidak membundel file eksekusi. `start.bat` dan `start.sh` hanya menjalankan `tools/serve.py` dengan Python yang ada di PC.
 
-### キャラを作る道具（`partsgen/`）
+### Alat pembuat karakter (`partsgen/`)
 
-ビューアを使うだけなら、動きません。新しいキャラを作るときに、手元で実行する道具です。
+Kalau hanya memakai viewer, alat ini tidak berjalan. Alat ini dijalankan di komputer sendiri saat membuat karakter baru.
 
-- `pipeline.py install-upscaler` は、Real-ESRGAN を、配布元（GitHub の `xinntao/Real-ESRGAN` のリリース）から取ってきます。
-- 絵を描かせるときは、PC に入っている Codex CLI を起動して、元の絵と指示文を渡します（通信するのは Codex CLI で、OpenAI の利用規約に従います）。
-- 確認の撮影は、PC に入っている Chrome か Edge を、専用のプロファイル（作業フォルダの中）で、画面を出さずに起動します。ふだん使っているブラウザのプロファイルは使いません。
-- 描かせた絵や確認の撮影は、リポジトリの外の作業フォルダに置きます。
+- `pipeline.py install-upscaler` mengambil Real-ESRGAN dari situs distribusinya (rilis GitHub `xinntao/Real-ESRGAN`).
+- Saat membuat gambar, alat ini menjalankan Codex CLI yang ada di PC dan memberikan gambar asli serta prompt (komunikasi dilakukan oleh Codex CLI, mengikuti ketentuan layanan OpenAI).
+- Pengambilan gambar pemeriksaan menjalankan Chrome atau Edge di PC dengan profil khusus (di dalam folder kerja) tanpa layar. Profil browser yang biasa Anda pakai tidak dipakai.
+- Gambar hasil pembuatan dan gambar pemeriksaan diletakkan di folder kerja di luar repositori.
 
 ## English
 

@@ -1,21 +1,21 @@
-添付した画像 nohair.png（作業フォルダにも同じものがあります）は、髪のないキャラクターの絵です。もう 1 枚の base.png は、同じキャラクターの、髪のある完成形です（あごの下の影の形を見るためだけに使います）。
+Gambar terlampir nohair.png (yang sama juga ada di folder kerja) adalah gambar karakter tanpa rambut. Base.png lainnya adalah versi lengkap karakter yang sama dengan rambut (hanya untuk melihat bentuk bayangan di bawah dagu).
 
-この絵（nohair.png）から「首から下だけ」を残した絵を 1 枚描き、作業フォルダに 11_neck_down.png という名前で保存してください。
+Buatlah gambar dari gambar ini (nohair.png) yang hanya menyertakan "dari leher ke bawah" dan simpan di folder kerja Anda sebagai 11_neck_down.png.
 
-- 残すもの: 首、首の黒っぽい紺色のチョーカーと四角い銀色の金具、体、服（黒っぽい灰紺色のパーカー、首の後ろのフード、金色の 2 本のひもと結び目、胸の金色のコウモリの柄と「HARA HETTA」の文字、おなかのポケットとポケットに入れた手、袖、すその金色の裏地）、脚（黒いタイツ、画面右の脚のガーターと青いひし形の飾り）など、首から下の全部。位置・形・色・影・線は nohair.png のままにします。
-- 消すもの: 頭（顔・あご・額・耳）。消した所は透明にします。
-- 描き足すもの（大事）: 首は、あごに隠れていた上側を、目の高さあたりまで上へ描き足してください。首は円柱なので、左右の輪郭線（暗い紫の細い線）をそのまま上へ自然に延ばし、肌の色を続けます。上の端は平らに切らず、丸く閉じます。
-- 首の色（大事）: nohair.png で、あごの線のすぐ下に見えている首は、濃い目のピンクの影の色（RGB 237,171,185 あたり。あごの下の影）で、チョーカーより下の首は、少し明るいピンクの影の色（RGB 232,186,191 あたり）です。見えている首は、この色のまま変えません。描き足した首の上側（あごに隠れる所）は、あごの下の影の色（RGB 237,171,185 あたり）1 色で塗ります。あごの下の影の下の端（チョーカーの上）は、nohair.png とぴったり同じ高さ・同じ形にし、影を下へ広げません。ぼかし・グラデーションを作らないでください。
-- 首の太さ・色・輪郭線の位置は、nohair.png で見えている首と同じにしてください。別の首に描き替えないでください。
-- パーカーのフードと首元は nohair.png のまま、欠けのない形で残してください。あごに隠れていた所があれば、同じ絵柄で描き足します。
+- Hal-hal yang tertinggal: Leher, kalung biru tua di leher dan perlengkapan logam perak persegi, badan, pakaian (hoodie biru tua abu-abu tua, tudung di belakang leher, dua tali dan simpul emas, pola kelelawar emas di dada dan "HARA" Semuanya dari leher ke bawah, termasuk teks ``HETTA'', tangan di saku perut, lapisan emas di lengan dan ujungnya), kaki (celana ketat hitam, garter dan hiasan berbentuk berlian biru di kaki sisi kanan layar). Biarkan posisi, bentuk, warna, bayangan, dan garis sebagai nohair.png.
+- Apa yang harus dihapus: Kepala (wajah, dagu, dahi, telinga). Jadikan area yang terhapus menjadi transparan.
+- Hal-hal yang perlu ditambahkan (penting): Untuk bagian leher, gambar bagian atas leher yang tersembunyi oleh dagu hingga setinggi mata. Karena lehernya berbentuk silinder, saya secara alami memanjangkan garis kontur kiri dan kanan (garis tipis ungu tua) ke atas dan melanjutkan dengan warna kulit. Jangan memotong tepi atas hingga rata, tetapi tutup membentuk lingkaran.
+- Warna leher (penting): Pada nohair.png, leher yang terlihat tepat di bawah garis rahang memiliki warna bayangan merah muda tua (sekitar RGB 237,171,185. Bayangan di bawah dagu), dan leher di bawah kalung adalah warna bayangan merah muda yang sedikit lebih terang (sekitar RGB 232,186,191). Leher yang terlihat akan tetap berwarna ini dan tidak akan berubah. Warnai bagian tambahan leher bagian atas (bagian yang tersembunyi oleh dagu) dengan warna bayangan di bawah dagu (sekitar RGB 237.171.185). Tepi bawah bayangan di bawah dagu (di atas kalung) harus sama tinggi dan bentuknya dengan nohair.png, dan bayangan tidak akan menyebar ke bawah. Harap jangan membuat buram atau gradasi.
+- Pastikan ketebalan leher, warna, dan posisi outline sama dengan leher yang terlihat di nohair.png. Tolong jangan menggambar ulang ke leher yang berbeda.
+- Silakan tinggalkan tudung dan leher hoodie sebagai nohair.png tanpa ada keripik. Jika ada bagian dagu yang tersembunyi, tambahkan dengan pola yang sama.
 
-## 決まり
+## Aturan
 
-1. 必ず画像生成ツール（image generation）で描いてください。Python などのコードで切り抜く・貼り合わせる・塗りつぶす・図形を描く方法は使わないでください。コードを使ってよいのは、生成された画像ファイルを指定の名前で保存し直すときだけです。
-2. キャンバスは元の絵と同じ縦長 2:3（1024×1536）です。残すもの・描くものの位置・大きさ・形・色・線を、nohair.png から動かさないでください。
-3. 絵柄（線の太さ、塗り方、色、ハイライトの入れ方）は元の絵と同じにしてください。
-4. 描き足す部分は、見えている部分と同じ絵柄・同じ密度で描いてください。ぼかしや単色で済ませないでください。
-5. 背景は透過にしてください。影・床・文字（パーカーの「HARA HETTA」のほか）・光のにじみは入れないでください。
-6. 描くのは 1 回だけです。生成された画像のアルファ（不透明度）が 0 の所は、色が残っていても透過です。背景に光やもやが見えても、それは透明な画素の色が表示されているだけなので、描き直さないでください。
+1. Pastikan untuk menggambar menggunakan alat pembuat gambar. Harap jangan menggunakan metode seperti memotong, menempel, mengisi, atau menggambar bentuk menggunakan kode seperti Python. Kode tersebut hanya dapat digunakan untuk menyimpan file gambar yang dihasilkan dengan nama yang ditentukan.
+2. Tinggi kanvas sama dengan lukisan aslinya, 2:3 (1024 x 1536). Mohon jangan mengubah posisi, ukuran, bentuk, warna, atau garis dari apa yang Anda tinggalkan atau gambar dari nohair.png.
+3. Harap menjaga pola (ketebalan garis, metode pengisian, warna, metode penyorotan) sama dengan gambar aslinya.
+4. Silakan gambar area yang akan ditambahkan dengan pola dan kepadatan yang sama dengan area yang terlihat. Jangan puas dengan buram atau satu warna saja.
+5. Jadikan latar belakang transparan. Harap jangan menyertakan bayangan, lantai, teks (selain ``HARA HETTA'' pada hoodie), atau luntur tipis.
+6. Hanya menggambar sekali. Jika alpha (opacity) dari gambar yang dihasilkan adalah 0, gambar akan tetap transparan meskipun ada warna yang tersisa. Meskipun Anda melihat cahaya atau kabut di latar belakang, itu hanyalah warna piksel transparan, jadi jangan menggambar ulang.
 
-最後に、保存したファイルの場所を 1〜2 行で報告してください。ほかのファイルは作らないでください。
+Terakhir, laporkan lokasi file yang disimpan dalam satu atau dua baris. Tolong jangan membuat file lain.

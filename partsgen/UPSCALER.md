@@ -1,84 +1,84 @@
-# 拡大（3 倍）に使う Real-ESRGAN の用意
+# Siapkan Real-ESRGAN untuk pembesaran (3x)
 
-描かせた絵（1024×1536）を 3 倍（3072×4608）にする段階は、`partsgen/tools/upscale.py` が Real-ESRGAN を呼んで行う。
-Photoshop は要らない。
+Langkah melipatgandakan gambar yang digambar (1024 x 1536) (3072 x 4608) adalah sebagai berikut. `partsgen/tools/upscale.py` akan menghubungi Real-ESRGAN.
+Tidak diperlukan Photoshop.
 
-## 何をしているか
+## Apa yang sedang kamu lakukan?
 
-1. Real-ESRGAN（`realesrgan-ncnn-vulkan`、モデル `realesrgan-x4plus-anime`）で 4 倍にする。
-2. Lanczos で 3 倍の大きさへ縮める。
-3. 透過のある絵は、色と不透明度を別々に拡大して合わせる。透明な画素の色は、先に近くの色で埋めておく（ふちに黒や白がにじまないように）。
+1. Real-ESRGAN(`realesrgan-ncnn-vulkan`, model `realesrgan-x4plus-anime`) untuk melipatgandakannya.
+2. Kecilkan hingga 3 kali ukurannya dengan Lanczos.
+3. Untuk gambar dengan transparansi, perbesar warna dan opacity secara terpisah dan cocokkan. Isi warna piksel transparan dengan warna terdekat terlebih dahulu (sehingga warna hitam atau putih tidak luntur di tepinya).
 
-タイルの大きさは 128（GPU のメモリが少なくても動くように）。
+Ukuran ubinnya adalah 128 (sehingga tetap berfungsi meskipun GPU memiliki memori lebih sedikit).
 
-## 用意するもの
+## Hal-hal yang harus dipersiapkan
 
-- Vulkan に対応した GPU（内蔵 GPU でも動く）。
-- `realesrgan-ncnn-vulkan` の実行ファイルとモデル。
+- GPU yang mendukung Vulkan (juga berfungsi dengan GPU internal).
+- `realesrgan-ncnn-vulkan` file dan model yang dapat dieksekusi.
 
-### 自動で取ってくる（勧める）
+### Ambil secara otomatis (disarankan)
 
-```bash
-./.venv/Scripts/python -I partsgen/tools/pipeline.py install-upscaler      # Windows 以外は ./.venv/bin/python
-```
+"`bash
+./.venv/Scripts/python -I partsgen/tools/pipeline.py install-upscaler      # ./.venv/bin/python untuk non-Windows
+"`
 
-- 配布元（GitHub の `xinntao/Real-ESRGAN` の v0.2.5.0）から、その OS 用の zip（約 45〜52MB）を取ってきて、チェックサム（SHA-256）を確かめ、使う物だけ（実行ファイル・その DLL・モデル `realesrgan-x4plus-anime`）を、作業フォルダの置き場所の `_tools/realesrgan-ncnn-vulkan` に置く（既定は `%LOCALAPPDATA%\keshin2d_work\_tools\…`。リポジトリの中には置かない）。
-- チェックサムは、2026-11-24 に取ってきた物の値を `partsgen/tools/upscale.py` に控えてある。違っていたら、置かずに止まる（そのときは、下の「手で置く」）。
-- **Windows 用で確かめた。macOS・Linux 用は、zip の中身とチェックサムまでは確かめたが、動かしてはいない。**
+- Sumber distribusi (GitHub)`xinntao/Real-ESRGAN` v0.2.5.0) untuk OS tersebut, centang checksum (SHA-256), dan centang hanya yang akan Anda gunakan (file yang dapat dieksekusi, DLL-nya, model). `realesrgan-x4plus-anime`) di lokasi folder kerja. `_tools/realesrgan-ncnn-vulkan`(standarnya adalah `%LOCALAPPDATA%\keshin2d_work\_tools\…`. (tidak ada di repositori).
+- Checksum adalah nilai item yang diambil pada 24-11-2026. `partsgen/tools/upscale.py` Itu dicatat di Jika salah, hentikan tanpa menempatkannya (dalam hal ini, "Letakkan dengan tangan" di bawah).
+- **Dikonfirmasi untuk Windows. Untuk macOS/Linux, saya sudah memeriksa isi zip dan checksumnya, tetapi tidak berhasil. **
 
-### 手で置く
+### Tempatkan dengan tangan
 
-次の形のフォルダにする。
+Buat folder dengan format berikut.
 
-```text
+"`text
 realesrgan-ncnn-vulkan/
-  realesrgan-ncnn-vulkan.exe      （Windows 以外は realesrgan-ncnn-vulkan）
+  realesrgan-ncnn-vulkan.exe      (di luar Windows: realesrgan-ncnn-vulkan)
   models/
     realesrgan-x4plus-anime.bin
     realesrgan-x4plus-anime.param
-```
+"`
 
-入手先: <https://github.com/xinntao/Real-ESRGAN/releases> の v0.2.5.0 にある `realesrgan-ncnn-vulkan-20220424-<OS>.zip`。
-展開して `models/realesrgan-x4plus-anime.bin`・`.param` が無ければ、`upscale.py` が「見つかりません」と止まるので、モデルを別に入手して置く。
-**Windows 用で確かめた。ほかの OS 用は確かめていない。**
+Dimana mendapatkannya:<https://github.com/xinntao/Real-ESRGAN/releases>di v0.2.5.0 dari `realesrgan-ncnn-vulkan-20220424-<OS>.zip`.
+memperluasnya `models/realesrgan-x4plus-anime.bin`·`.param` Jika tidak ada `upscale.py` Tapi tidak lagi tertulis "Tidak ditemukan", jadi saya mengambil modelnya secara terpisah dan menaruhnya di sana.
+**Dikonfirmasi untuk Windows. Saya belum memeriksa OS lain. **
 
-## 場所の教え方
+## Bagaimana cara mengetahui lokasi
 
-`upscale.py` は次の順で探す。
+`upscale.py` Cari dalam urutan berikut.
 
-1. 環境変数 `REALESRGAN_ROOT`
-2. `partsgen/upscaler.json` の `"root"`（`upscaler.example.json` を写して、自分の PC の場所に書き換える。PC ごとの物なので、git には入れない。`.gitignore` 済み）
-3. `partsgen/vendor/realesrgan-ncnn-vulkan`（ここに置いてもよい。`.gitignore` 済み）
-4. 作業フォルダの置き場所の `_tools/realesrgan-ncnn-vulkan`（`install-upscaler` が置く場所）
+1. Variabel lingkungan `REALESRGAN_ROOT`
+2. `partsgen/upscaler.json` dari `"root"`(`upscaler.example.json` Salin dan tulis ulang ke lokasi di PC Anda. Karena ini per PC, saya tidak bisa memasukkannya ke git. `.gitignore` selesai)
+3. `partsgen/vendor/realesrgan-ncnn-vulkan`(Anda dapat meletakkannya di sini. `.gitignore` selesai)
+4. Menentukan lokasi folder kerja `_tools/realesrgan-ncnn-vulkan`(`install-upscaler`)
 
-手で置くときは、**英数字だけのパス**にする（日本語を含むパスでは、読めないことがある）。拡大のときの一時ファイルは、道具が、英数字だけのパスに作る。
+Saat menempatkannya dengan tangan, gunakan jalur yang hanya berisi karakter alfanumerik (jalur yang berisi bahasa Jepang mungkin tidak dapat dibaca). Alat ini membuat file sementara selama perluasan di jalur yang hanya terdiri dari karakter alfanumerik.
 
-置いたら、`./.venv/Scripts/python -I partsgen/tools/pipeline.py check` で「Real-ESRGAN: ...」の行が ok になることを確かめる（Windows 以外は `./.venv/bin/python`）。
+Jika Anda meletakkannya, `./.venv/Scripts/python -I partsgen/tools/pipeline.py check` Pastikan baris "Real-ESRGAN:..." baik-baik saja (untuk sistem selain Windows)`./.venv/bin/python`).
 
-## 使い方
+## Cara menggunakan
 
-```bash
-./.venv/Scripts/python -I partsgen/tools/upscale.py <絵 or フォルダ>...   # <名前>_3x.png を同じ場所に書く
-./.venv/Scripts/python -I partsgen/tools/pipeline.py upscale <キャラ名>    # 作業フォルダの絵をまとめて
-```
+"`bash
+./.venv/Scripts/python -I partsgen/tools/upscale.py <gambar atau folder>...   # Tulis <nama>_3x.png di lokasi yang sama
+./.venv/Scripts/python -I partsgen/tools/pipeline.py upscale <nama karakter>    # Kumpulkan gambar di folder kerja Anda
+"`
 
-10 枚で約 1 分半（作った PC での目安。透過のある絵は 2 回推論する）。
+Kurang lebih 1 setengah menit untuk 10 gambar (perkiraan di PC yang saya buat. Gambar dengan transparansi disimpulkan dua kali).
 
-## ライセンス（同梱していない。各自で入手する）
+## Lisensi (tidak termasuk. Dapatkan sendiri)
 
-このリポジトリには、Real-ESRGAN の実行ファイルもモデルも入れていない。入手したものは、それぞれのライセンスに従う。
+Repositori ini tidak berisi file atau model Real-ESRGAN yang dapat dieksekusi. Barang yang diperoleh tunduk pada lisensi masing-masing.
 
-| もの | 作者 | ライセンス |
+| Hal | Penulis | Lisensi |
 |---|---|---|
-| Real-ESRGAN（学習済みモデル `realesrgan-x4plus-anime` を含む） | Xintao Wang ほか | BSD 3-Clause |
-| Real-ESRGAN-ncnn-vulkan（実行ファイル） | Xintao Wang ほか | MIT |
-| ncnn（実行ファイルが使う推論ライブラリ） | Tencent | BSD 3-Clause |
+| Real-ESRGAN (model terlatih `realesrgan-x4plus-anime`) | Xintao Wang dkk. | BSD 3-Klausul |
+| Real-ESRGAN-ncnn-vulkan (file yang dapat dieksekusi) | Xintao Wang dkk. | MIT |
+| ncnn (perpustakaan inferensi yang digunakan oleh file yang dapat dieksekusi) | Tencent | BSD 3-Klausul |
 
-- ライセンスの種類は、2026-11-20 に各リポジトリの `LICENSE` を読んで確かめた（Real-ESRGAN: "BSD 3-Clause License / Copyright (c) 2021, Xintao Wang"、Real-ESRGAN-ncnn-vulkan: "The MIT License (MIT) / Copyright (c) 2021 Xintao Wang"。後者には、もとになった realsr-ncnn-vulkan（Copyright (c) 2019 nihui、MIT）の文も入っている。ncnn は本体が BSD 3-Clause で、中に含む第三者の部品は zlib・BSD 2-Clause・BSD 3-Clause）。
-- どれも、著作権表示とライセンス文を付ければ再配布できる種類。実行ファイルやモデルを同梱して配るときは、その 3 つのライセンス文を一緒に入れる。
-- 拡大した絵そのものに、これらのライセンスは及ばない。
+- Jenis lisensi akan diubah untuk setiap repositori pada 20-11-2026. `LICENSE` Saya mengonfirmasi hal ini dengan membaca (Real-ESRGAN: "BSD 3-Clause License / Copyright (c) 2021, Xintao Wang", Real-ESRGAN-ncnn-vulkan: "The MIT License (MIT) / Copyright (c) 2021 Xintao Wang". Yang terakhir mencakup realsr-ncnn-vulkan asli (Hak Cipta (c) 2019 Bagian utama ncnn adalah BSD 3-Clause, dan bagian pihak ketiga yang disertakan adalah zlib, BSD 2-Clause, dan BSD 3-Clause).
+- Semua jenis dapat didistribusikan kembali dengan pemberitahuan hak cipta dan pernyataan lisensi. Saat mendistribusikan file atau model yang dapat dieksekusi secara bersamaan, sertakan tiga pernyataan lisensi.
+- Lisensi ini tidak mencakup gambar yang diperbesar itu sendiri.
 
-## 拡大方法を変えたとき
+## Saat mengubah metode pembesaran
 
-- Photoshop で拡大した絵と比べると、Real-ESRGAN は線がくっきり出る（髪・瞳の細部がはっきりする）。輪郭線の色が少し赤く、細くなる。まつげの先に細い赤い線が出ることがある。
-- 色の条件（`char.json`）は、使った拡大方法の絵に合わせて置く。拡大方法を変えたら、段階 4 の確認（目の確認シート）をやり直す。
+- Dibandingkan gambar yang diperbesar di Photoshop, garis di Real-ESRGAN lebih jelas (detail rambut dan mata lebih jelas). Warna outline menjadi sedikit merah dan tipis. Garis merah tipis mungkin muncul di ujung bulu mata.
+- Kondisi warna (`char.json`) ditempatkan sesuai dengan gambar metode pembesaran yang digunakan. Jika Anda mengubah metode pembesaran, ulangi konfirmasi pada langkah 4 (lembar konfirmasi mata).

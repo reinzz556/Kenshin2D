@@ -1,15 +1,15 @@
-## 変更の内容 / Summary
+## Isi perubahan / Summary
 
-<!-- 何を、なぜ変えたか / What changed and why -->
+<!-- Apa yang diubah dan mengapa / What changed and why -->
 
-関連する Issue / Related issue: #
+Issue terkait / Related issue: #
 
-## 確認したこと / Checklist
+## Yang sudah dicek / Checklist
 
-- [ ] `python tools/check_repo.py` が全項目合格した / `python tools/check_repo.py` passes every check
-- [ ] ビューアやエンジンを変えた場合、`uicheck.mjs` が usagi で全部 ok だった / For viewer or engine changes, `uicheck.mjs` is all ok for usagi
-- [ ] エンジンの動きを変えた場合、同梱のうさぎを、変える前とあとで撮って比べた / For motion changes, shot the bundled usagi before and after and compared them
-- [ ] `vendor/` の中を変えていない / Nothing under `vendor/` is changed
-- [ ] 文書を変えた場合、日本語版と英語版をそろえた（どちらか一方でも可） / Kept Japanese and English docs in step (one language is fine)
-- [ ] 新しいキャラクター（モデル）の追加・同梱モデルの絵の変更を含まない / No new characters and no changes to the bundled artwork
-- [ ] 送った内容が MIT License で公開されることに同意する / I agree that this contribution is published under the MIT License
+- [ ] `python tools/check_repo.py` lolos semua pemeriksaan / `python tools/check_repo.py` passes every check
+- [ ] Kalau viewer atau mesin diubah, `uicheck.mjs` semuanya ok untuk usagi / For viewer or engine changes, `uicheck.mjs` is all ok for usagi
+- [ ] Kalau gerakan mesin diubah, Kelinci bawaan diambil gambar sebelum dan sesudah lalu dibandingkan / For motion changes, shot the bundled usagi before and after and compared them
+- [ ] Isi `vendor/` tidak diubah / Nothing under `vendor/` is changed
+- [ ] Kalau dokumen diubah, versi Indonesia dan Inggris diselaraskan (salah satu saja boleh) / Kept Indonesian and English docs in step (one language is fine)
+- [ ] Tidak menambah karakter (model) baru dan tidak mengubah gambar model bawaan / No new characters and no changes to the bundled artwork
+- [ ] Setuju bahwa isi yang dikirim dipublikasikan dengan MIT License / I agree that this contribution is published under the MIT License

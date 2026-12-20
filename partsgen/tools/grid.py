@@ -1,15 +1,14 @@
 # -*- coding: utf-8 -*-
-"""grid.py <絵> <出力.png> <x0> <y0> <x1> <y1> <倍率> <目盛りの間隔> [flip]
+"""grid.py <絵> <出力.png> <x0> <y0> <x1> <y1> <倍率> <目盛りの間隔> [membalik]
 
-絵の、指定した範囲（x0,y0〜x1,y1）を拡大（倍率が 1 より小さければ縮小）して、座標の目盛りを付けて書く。段階 4 で、目・眉・鼻・口の箱や、
-輪郭線を外す折れ線の座標を読むためのもの。透過の絵は、緑がかった灰色の背景に重ねる。
-  例: grid.py 01_base_nohair_3x.png eyes.png 1000 1400 2100 2000 2 50
-目盛りの数字は、線のすぐ右（縦の線）・すぐ上（横の線）に書いてある（数字の左・下の線が、その値）。
-座標は「切り出しの左上（x0, y0）+ 画面の画素 ÷ 倍率」で計算する。倍率は小数でもよい（3 倍の絵の広い範囲を見るときは 0.4 など）。flip を付けると、絵を左右に返してから切り出す。
-"""
+Perbesar rentang gambar yang ditentukan (x0, y0 hingga x1, y1) (perkecil jika perbesaran kurang dari 1) dan tuliskan dengan skala koordinat. Pada tahap 4, kotak untuk mata, alis, hidung, dan mulut,
+Ini untuk membaca koordinat polyline yang menghilangkan garis luarnya. Gambar transparan ditumpangkan pada latar belakang abu-abu kehijauan.
+  Contoh: grid.py 01_base_nohair_3x.png mata.png 1000 1400 2100 2000 2 50
+Angka-angka pada skala ditulis tepat di sebelah kanan (garis vertikal) dan tepat di atas (garis horizontal) garis (garis di sebelah kiri dan di bawah angka adalah nilainya).
+Koordinat dihitung sebagai ``sudut kiri atas potongan (x0, y0) + piksel layar pembesaran.'' Pembesaran dapat berupa angka desimal (misalnya 0,4 saat melihat area luas gambar 3x). Menambahkan flip akan membalik gambar ke kiri dan kanan sebelum dipotong."""
 import sys, os, numpy as np, cv2
 
-for _f in (sys.stdout, sys.stderr):          # 出力は UTF-8（OS の文字コードのままだと、日本語の Windows 以外で、日本語の表示で止まる）
+for _f in (sys.stdout, sys.stderr):          # Outputnya adalah UTF-8 (jika kode karakter OS digunakan, tampilan akan berhenti dalam bahasa Jepang di Windows non-Jepang)
     try:
         _f.reconfigure(encoding="utf-8")
     except (AttributeError, ValueError):
@@ -35,7 +34,7 @@ if len(sys.argv) < 9:
     sys.exit(__doc__)
 src, out = sys.argv[1], sys.argv[2]
 x0,y0,x1,y1 = [int(v) for v in sys.argv[3:7]]
-k = float(sys.argv[7]); k = int(k) if k == int(k) else k      # 倍率は小数でもよい（3 倍の絵の全体を見るときは 0.4 など）
+k = float(sys.argv[7]); k = int(k) if k == int(k) else k      # Perbesarannya bisa berupa desimal (misalnya 0,4 saat melihat keseluruhan gambar sebanyak 3 kali).
 step = int(sys.argv[8])
 flip = len(sys.argv)>9 and sys.argv[9]=="flip"
 img = imread(src)

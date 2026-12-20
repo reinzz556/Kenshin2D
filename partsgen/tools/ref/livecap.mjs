@@ -1,21 +1,21 @@
-// 実際の時間で動かしながら、画面を録る（動きの確認用）。
-//   node partsgen/tools/ref/livecap.mjs <モデル名> <出力フォルダ> <台本の名前 か 台本.json> [--q "URL に足す指定"] [--size 900] [--fps 30] [--probe]
+// Rekam layar saat bergerak secara real time (untuk memeriksa pergerakan).
+// simpul partsgen/tools/ref/livecap.mjs <モデル名> <出力フォルダ> <台本の名前 か 台本.json> [--q "Spesifikasi ditambahkan ke URL"] [--ukuran 900] [--fps 30] [--probe]
 //
-// regress.py・seqshoot.py は、?sim=秒 で「その時刻まで一気に進めた 1 枚」を撮る。向きや髪のばねは、それで正しく写るが、
-// 最後の 1 枚を描くときの経過時間が 0 なので、**口のキーの重みなど「描くときに追いかける値」は、行き先へ一気に飛んだ絵になる**
-// （表情を切り替えた直後のコマで、口だけが、もう開ききっている）。切り替わりの途中・マウスへの追従・口パクの「本当の動き」は、
-// ここで、ページをふつうに動かしたまま、決まった間隔で画面を撮って確かめる。
+// regress.py/seqshoot.py mengambil ``satu pengambilan gambar sekaligus hingga waktu tersebut'' pada ?sim=detik. Arah dan pegas rambut akan tampak benar, tapi
+// Karena waktu yang berlalu saat menggambar gambar terakhir adalah 0, ``nilai yang diikuti saat menggambar'' seperti bobot tombol mulut akan menghasilkan gambar yang langsung terbang ke tujuannya**
+// (Dalam bingkai segera setelah perubahan ekspresi, hanya mulutnya yang terbuka penuh). "Gerakan nyata" dari peralihan, mengikuti mouse, dan sinkronisasi bibir adalah
+// Sekarang, saat halaman bergerak normal, ambil gambar layar secara berkala untuk memeriksanya.
 //
-// 台本: [[秒, 種類, 値…], …]  秒は、録りはじめからの時刻。
-//   ["move", x, y]            マウスを、そこへ一気に動かす（x・y は −1〜1。画面のまん中が 0。右と下が +）
-//   ["glide", x, y, 秒]       今の位置から、そこへ、その秒数でなめらかに動かす
-//   ["key", "3"]              キーを押す（数字キー = 上に並んだ表情）
-//   ["eval", "式"]            ページの中で式を実行する
-//   ["end"]                   録り終わり
-// 名前で選べる台本: mouse（左右・斜め・円）、expr（表情の切り替え）、talk（口パクデモ。--q "talkdemo=1" を付ける）、idle（待機）
+// Script: [[detik, tipe, nilai…],…] Detik adalah waktu dari awal perekaman.
+// ["move", x, y] Gerakkan mouse ke sana sekaligus (x dan y adalah -1 berbanding 1. Bagian tengah layar adalah 0. Kanan dan bawah adalah +)
+// ["meluncur", x, y, detik] Bergerak dengan lancar dari posisi saat ini ke sana dalam jumlah detik tersebut
+// Tekan tombol ["tombol", "3"] (tombol angka = ekspresi wajah berbaris)
+// ["eval", "ekspresi"] Jalankan ekspresi dalam halaman
+// ["akhir"] Akhir rekaman
+// Script yang dapat dipilih berdasarkan nama: mouse (kiri/kanan/diagonal/lingkaran), expr (mengganti ekspresi wajah), talk (demo lip sync. Tambahkan --q "talkdemo=1"), idle (tunggu)
 //
-// 出力: <出力フォルダ>/f00000.jpg …（撮った絵）と frames.json（コマごとの、録りはじめからの秒）
-//       --probe を付けると probe.json も（1 秒に約 60 回の [秒, 頭の向きなど, 揺れ物ごとの振れ角]。physstat.py が、揺れの回数と、止まるまでの秒を数える）
+// Output: <出力フォルダ>/f00000.jpg ... (gambar diambil) dan frame.json (detik dari awal perekaman untuk setiap frame)
+// --probe juga menyebabkan probe.json (kira-kira 60 kali per detik [detik, orientasi kepala, dll., sudut ayunan setiap objek yang bergetar]. physstat.py menghitung jumlah guncangan dan detik hingga berhenti)
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
 import { readFile, mkdir, writeFile, rm } from 'node:fs/promises';
@@ -34,7 +34,7 @@ if (!outDir) { console.log('使い方: livecap.mjs <モデル名> <出力フォ�
 if (!CHROME) { console.log('NG Chrome / Edge が見つかりません'); process.exit(1); }
 
 const SCRIPTS = {
-  // 止まった所から一気に（ばねの戻り）→ なめらかに左右 → 斜め → 円
+  // Sekaligus dari titik berhenti (pegas kembali) → mulus kiri dan kanan → diagonal → lingkaran
   mouse: [[0.5, 'move', 0, 0], [1.2, 'move', -1, 0], [2.4, 'glide', 1, 0, 0.5], [3.6, 'move', 0, 0], [4.6, 'glide', 1, -1, 0.4], [5.6, 'glide', -1, 1, 0.6],
     [6.8, 'glide', 0, -1, 0.4], [7.6, 'glide', 0, 1, 0.5], [8.6, 'glide', 0, 0, 0.3], [9.4, 'circle', 1.6], [11.2, 'glide', 0, 0, 0.3], [12.2, 'end']],
   expr: [[0.5, 'move', 0, 0], [1.0, 'key', '3'], [2.0, 'key', '1'], [2.8, 'key', '6'], [3.6, 'key', '8'], [4.4, 'key', '5'], [5.2, 'key', '7'], [6.0, 'key', '4'], [6.8, 'key', '2'], [7.6, 'key', '1'], [8.6, 'end']],
@@ -59,7 +59,7 @@ const port = server.address().port;
 const chrome = spawn(CHROME, ['--headless=new', ...CHROME_FLAGS, ...RENDER_FLAGS, '--hide-scrollbars', `--window-size=${SIZE},${SIZE}`,
   '--remote-debugging-port=0', '--user-data-dir=' + profDir('livecap'), 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
 let ws = null, browserWs = '';
-const finish = async (code) => { try { if (ws) ws.close(); } catch (e) { /* 閉じられなくてもよい */ } server.close(); await closeChrome(chrome, browserWs); process.exit(code); };
+const finish = async (code) => { try { if (ws) ws.close(); } catch (e) { /*Tidak harus ditutup*/ } server.close(); await closeChrome(chrome, browserWs); process.exit(code); };
 const wsUrl = browserWs = await new Promise((resolve, reject) => {
   let buf = ''; const t = setTimeout(() => reject(new Error('Chrome が起動しません')), 20000);
   chrome.stderr.on('data', (d) => { buf += d; const m = buf.match(/DevTools listening on (ws:\/\/\S+)/); if (m) { clearTimeout(t); resolve(m[1]); } });
@@ -88,32 +88,32 @@ try {
   await cdp('Emulation.setDeviceMetricsOverride', { width: SIZE, height: SIZE, deviceScaleFactor: 1, mobile: false });
   await cdp('Page.navigate', { url: `http://127.0.0.1:${port}/index.html?model=${encodeURIComponent(model)}&ui=0${extraQ ? '&' + extraQ : ''}` });
   for (let i = 0; i < 300 && !(await ev('!!window.__ready')); i++) await sleep(100);
-  await sleep(1200);   // 絵の読み込みと、最初のばねが落ち着くのを待つ
+  await sleep(1200);   // Tunggu hingga gambar dimuat dan pegas pertama mereda
   const px = (v) => Math.round((v + 1) / 2 * (SIZE - 1));
   const mm = (x, y) => cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: px(x), y: px(y), buttons: 0 });
   let cur = [0, 0];
   await mm(0, 0);
   const times = [], writes = []; let n = 0, done = false;
   const t0 = performance.now(), w0 = Date.now() / 1000;
-  // 画面の録り方: Chrome の画面配信（screencast）。ページが絵を描くたびに、その絵と、描いた時刻が届く（ページは、実際の時間で動いたまま）。
-  // 1 枚ずつ撮る方法（captureScreenshot）は、1 秒に 8 コマほどしか撮れなかった
+  // Cara merekam layar Anda: Screencast Chrome. Setiap kali halaman tersebut digambar, Anda akan menerima gambar tersebut dan waktu pembuatannya (halaman akan tetap bergerak secara real time).
+  // Cara mengambil gambar satu per satu (captureScreenshot) hanya bisa memakan waktu sekitar 8 frame per detik.
   let last = -1;
   onFrame = (p) => {
     ws.send(JSON.stringify({ id: ++seq, method: 'Page.screencastFrameAck', params: { sessionId: p.sessionId } }));
     if (done) return;
     const t = (p.metadata && p.metadata.timestamp ? p.metadata.timestamp : Date.now() / 1000) - w0;
-    if (t - last < 1 / FPS - 0.004) return;                       // 決めたコマ数より細かくは、残さない
+    if (t - last < 1 / FPS - 0.004) return;                       // Jangan meninggalkan detail lebih dari jumlah frame yang ditentukan.
     last = t;
     writes.push(writeFile(path.join(outDir, 'f' + String(n).padStart(5, '0') + '.jpg'), Buffer.from(p.data, 'base64')));
     times.push(+t.toFixed(4)); n++;
   };
   await cdp('Page.startScreencast', { format: 'jpeg', quality: 90, maxWidth: SIZE, maxHeight: SIZE, everyNthFrame: 1 });
-  // --probe: 絵と一緒に、数字も録る（頭の向きと、揺れ物の振れ角。1 秒に約 60 回）。揺れが何回・何秒つづくかは、絵を並べるより、数字の方が確か
+  // --probe: Catat angka beserta gambarnya (arah kepala dan sudut ayunan benda yang bergetar, kurang lebih 60 kali per detik). Mengetahui berapa kali dan berapa detik guncangan berlangsung lebih akurat dengan melihat angka dibandingkan dengan menyusun gambar.
   const probe = []; let probing = false;
   const probeTimer = PROBE ? setInterval(async () => {
     if (probing || done) return;
     probing = true;
-    try { const v = await ev('JSON.stringify([window.__state ? window.__state() : null, window.__phys ? window.__phys() : null])'); if (!done) probe.push([+(Date.now() / 1000 - w0).toFixed(4), ...JSON.parse(v)]); } catch (e) { /* 取れなかったコマは、とばす */ }
+    try { const v = await ev('JSON.stringify([window.__state ? window.__state() : null, window.__phys ? window.__phys() : null])'); if (!done) probe.push([+(Date.now() / 1000 - w0).toFixed(4), ...JSON.parse(v)]); } catch (e) { /*Lewati bingkai yang tidak dapat Anda ambil.*/ }
     probing = false;
   }, 16) : null;
   const key = async (k) => { const o = { key: k, text: k, code: /\d/.test(k) ? 'Digit' + k : 'Key' + k.toUpperCase(), windowsVirtualKeyCode: k.toUpperCase().charCodeAt(0) }; await cdp('Input.dispatchKeyEvent', Object.assign({ type: 'keyDown' }, o)); await cdp('Input.dispatchKeyEvent', Object.assign({ type: 'keyUp' }, o)); };

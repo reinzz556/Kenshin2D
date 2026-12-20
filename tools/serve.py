@@ -1,26 +1,26 @@
 # -*- coding: utf-8 -*-
-"""Keshin2D をブラウザで開く（start.bat・start.sh が使う。Python 3.8 以上の標準ライブラリだけで動く）。
+"""Buka Keshin2D di browser (dipakai oleh start.bat dan start.sh. Cukup pustaka standar Python 3.8 ke atas).
 
-  python tools/serve.py [--model 名前] [--port 番号] [--no-browser] [--query "URL に足す指定"]
+  python tools/serve.py [--model nama] [--port nomor] [--no-browser] [--query "opsi URL tambahan"]
 
-- このフォルダを http://127.0.0.1:<番号>/ で配り、ブラウザで index.html?model=<名前> を開く。
-- 番号（既定 8770）が使われていれば、空いている番号を探す（最大 20 個先まで）。
-- ブラウザは Google Chrome があれば Chrome、無ければ既定のブラウザ。
-- ブラウザにキャッシュさせない（Cache-Control: no-store）。python -m http.server のままだと、
-  エンジンの js を直しても、ブラウザが前の版を使い続けることがある。
-- 止めるとき: この窓で Ctrl+C を押すか、窓を閉じる。
+- Folder ini disajikan di http://127.0.0.1:<nomor>/ lalu browser membuka index.html?model=<nama>.
+- Kalau nomornya (bawaan 5066) sudah terpakai, cari nomor yang kosong (maksimal 20 nomor ke depan).
+- Browser memakai Google Chrome kalau ada; kalau tidak ada, browser bawaan.
+- Browser tidak diizinkan menyimpan cache (Cache-Control: no-store). Dengan python -m http.server,
+  setelah js mesin diubah, browser bisa saja tetap memakai versi lama.
+- Cara berhenti: tekan Ctrl+C di jendela ini, atau tutup jendelanya.
 """
 import argparse, errno, functools, http.server, json, os, shutil, subprocess, sys, threading, webbrowser
 
 import socket
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ADDR_IN_USE = {errno.EADDRINUSE, 10013, 10048}   # 10048 / 10013: Windows の「使われている」「使えない」
+ADDR_IN_USE = {errno.EADDRINUSE, 10013, 10048}   # 10048 / 10013: Windows "sedang dipakai" / "tidak bisa dipakai"
 
 
 class Server(http.server.ThreadingHTTPServer):
-    # Windows の SO_REUSEADDR は、ほかの処理が使っているポートにも重ねて結び付けてしまう（空いている番号へ移れない）。
-    # Windows では、そのポートを 1 つの処理だけが使う指定（SO_EXCLUSIVEADDRUSE）にする
+    # SO_REUSEADDR di Windows bisa menempel ke port yang sedang dipakai proses lain (tidak bisa pindah ke nomor kosong).
+    # Di Windows, pakai opsi yang membuat hanya 1 proses boleh memakai port itu (SO_EXCLUSIVEADDRUSE)
     allow_reuse_address = sys.platform != "win32"
     daemon_threads = True
 
@@ -40,7 +40,7 @@ class NoStore(http.server.SimpleHTTPRequestHandler):
         super().end_headers()
 
     def do_GET(self):
-        # モデルの一覧（画面の、モデルを選ぶ欄が読む）は、models/ の中を見て、そのつど作る（自分で作ったモデルも、一覧に出る）
+        # Daftar model (dibaca kotak pilih model di layar) dibuat setiap kali dari isi models/ (model buatan sendiri juga muncul)
         if self.path.split("?", 1)[0] == "/models/index.json":
             body = json.dumps({"models": list_models()}, ensure_ascii=False).encode("utf-8")
             self.send_response(200)
@@ -51,15 +51,15 @@ class NoStore(http.server.SimpleHTTPRequestHandler):
             return
         super().do_GET()
 
-    def log_message(self, fmt, *args):   # 1 回ごとの記録は出さない（失敗だけ出す）
+    def log_message(self, fmt, *args):   # Jangan catat setiap permintaan (hanya kesalahan)
         if len(args) > 1 and str(args[1])[:1] in "45":
             sys.stderr.write("  %s %s\n" % (args[1], args[0]))
 
 
 def list_models():
-    """モデルの一覧 [{"name": フォルダ名, "label": 表示名}, …]。
-    models/index.json（同梱のモデルの並びと表示名。このサーバーを使わない置き方 = GitHub Pages などでは、このファイルがそのまま読まれる）に、
-    models/ の中にある、ほかのモデル（model.json のあるフォルダ）を、名前の順で足す"""
+    """Daftar model [{"name": nama folder, "label": nama tampilan}, ...].
+    Urutan dan nama tampilan model bawaan diambil dari models/index.json (saat tidak memakai server ini = GitHub Pages dsb., file ini yang dibaca).
+    Model lain di models/ (folder yang punya model.json) ditambahkan, diurutkan menurut nama."""
     models = os.path.join(ROOT, "models")
     have = lambda name: os.path.isfile(os.path.join(models, name, "model.json"))
     out = []
@@ -69,7 +69,7 @@ def list_models():
                 if isinstance(m, dict) and isinstance(m.get("name"), str) and have(m["name"]):
                     out.append(m)
     except (OSError, ValueError, AttributeError):
-        pass   # 一覧のファイルが無い・読めないときは、フォルダを見た結果だけ
+        pass   # Kalau file daftar tidak ada atau tidak bisa dibaca, pakai hasil pemindaian folder saja
     seen = {m["name"] for m in out}
     if os.path.isdir(models):
         out += [{"name": d} for d in sorted(os.listdir(models)) if d not in seen and have(d)]
@@ -77,7 +77,7 @@ def list_models():
 
 
 def find_chrome():
-    """Google Chrome の起動のしかた（見つからなければ None）"""
+    """Cara menjalankan Google Chrome (None kalau tidak ditemukan)"""
     if sys.platform == "win32":
         for base in (os.environ.get("ProgramFiles"), os.environ.get("ProgramFiles(x86)"), os.environ.get("LOCALAPPDATA")):
             if base:
@@ -104,7 +104,7 @@ def open_browser(url):
         except OSError:
             pass
     webbrowser.open(url)
-    return "既定のブラウザ"
+    return "Browser bawaan"
 
 
 def bind(port):
@@ -115,38 +115,38 @@ def bind(port):
         except OSError as e:
             if e.errno not in ADDR_IN_USE and getattr(e, "winerror", None) not in ADDR_IN_USE:
                 raise
-    sys.exit("ポート %d〜%d が、どれも使われています。--port で別の番号を指定してください。" % (port, port + 20))
+    sys.exit("Port %d sampai %d semuanya sedang dipakai. Pakai --port untuk memilih nomor lain." % (port, port + 20))
 
 
 def main():
     for f in (sys.stdout, sys.stderr):
         try:
-            f.reconfigure(encoding="utf-8", line_buffering=True)   # 窓の外へ出したときも、すぐ・文字化けせずに出す
+            f.reconfigure(encoding="utf-8", line_buffering=True)   # Kalau output dialihkan, tetap tampil cepat dan tanpa mojibake
         except (AttributeError, ValueError):
             pass
-    ap = argparse.ArgumentParser(description="Keshin2D をブラウザで開く")
-    ap.add_argument("--model", default="usagi", help="開くモデル（models/ の中のフォルダ名。既定 usagi）")
-    ap.add_argument("--port", type=int, default=8770, help="使うポートの番号（既定 8770。使われていれば次の番号）")
-    ap.add_argument("--query", default="hair=1", help="URL に足す指定（既定 hair=1）")
-    ap.add_argument("--no-browser", action="store_true", help="ブラウザを開かない")
+    ap = argparse.ArgumentParser(description="Buka Keshin2D di browser")
+    ap.add_argument("--model", default="usagi", help="Model yang dibuka (nama folder di models/. Bawaan usagi)")
+    ap.add_argument("--port", type=int, default=5066, help="Nomor port yang dipakai (bawaan 5066. Kalau terpakai, pakai nomor berikutnya)")
+    ap.add_argument("--query", default="hair=1", help="Opsi tambahan untuk URL (bawaan hair=1)")
+    ap.add_argument("--no-browser", action="store_true", help="Jangan buka browser")
     o = ap.parse_args()
 
     models = os.path.join(ROOT, "models")
     if not os.path.isfile(os.path.join(models, o.model, "model.json")):
         have = sorted(d for d in os.listdir(models) if os.path.isfile(os.path.join(models, d, "model.json"))) if os.path.isdir(models) else []
-        sys.exit("モデル「%s」がありません（models/%s/model.json）。あるモデル: %s" % (o.model, o.model, ", ".join(have) or "なし"))
+        sys.exit("Model \"%s\" tidak ada (models/%s/model.json). Model yang tersedia: %s" % (o.model, o.model, ", ".join(have) or "tidak ada"))
 
     srv = bind(o.port)
     port = srv.server_address[1]
     url = "http://127.0.0.1:%d/index.html?model=%s%s" % (port, o.model, ("&" + o.query) if o.query else "")
-    print("Keshin2D を配っています: " + url)
+    print("Keshin2D sedang disajikan di: " + url)
     if not o.no_browser:
-        threading.Timer(0.3, lambda: print("  " + open_browser(url) + " で開きました")).start()
-    print("止めるとき: この窓で Ctrl+C を押すか、窓を閉じてください。")
+        threading.Timer(0.3, lambda: print("  Dibuka dengan " + open_browser(url))).start()
+    print("Cara berhenti: tekan Ctrl+C di jendela ini, atau tutup jendelanya.")
     try:
         srv.serve_forever()
     except KeyboardInterrupt:
-        print("\n止めました。")
+        print("\nSudah berhenti.")
     finally:
         srv.server_close()
 

@@ -1,26 +1,26 @@
-添付した 2 枚は、同じキャラクター「くろ」の基準画像です。作業フォルダにも同じものが base.png と nohair.png として置いてあります。
+Dua gambar terlampir adalah gambar standar dari karakter "Kuro" yang sama. File yang sama juga ditempatkan di folder kerja sebagai base.png dan nohair.png.
 
-- 1 枚目 base.png: 完成形（正面・ネコ耳の先から太ももの中ほどまで）
-- 2 枚目 nohair.png: 髪と、頭の上のネコ耳を取り除いたもの
+- base pertama.png: Gambar lengkap (tampak depan, dari ujung telinga kucing hingga pertengahan paha)
+- nohair.png ke-2: Rambut dan telinga kucing dihilangkan dari kepala
 
-画像生成ツール（image generation）を使って、次の絵を 1 枚だけ描き、作業フォルダに 04_back_hair.png という名前で保存してください。
+Gunakan alat pembuat gambar untuk menggambar gambar berikut dan simpan di folder kerja Anda sebagai 04_back_hair.png.
 
-## 描く絵: 04_back_hair（後ろ髪だけの絵）
+## Gambar yang akan digambar: 04_back_hair (gambar hanya rambut bagian belakang)
 
-キャラクター本体を描かず、後ろ髪だけを描いた絵です。
+Ini adalah gambar yang tidak menggambarkan karakter itu sendiri, hanya rambut bagian belakang.
 
-- 描くもの: 頭の後ろを覆う髪と、そこから首の後ろへ下りる、えり足の髪。えり足の毛先は、首の左右から肩の上へ、外はねぎみに下りる、とがった細い束（base.png で、首輪の左右に見えている髪）。色は、頭の後ろの上の方が、画面左は灰色がかった黒、画面右はクリーム色の淡い金髪。下へ行くと、画面左はくすんだオリーブグリーンを少しはさんで、毛先（首輪の高さより下）は、くすんだローズレッド（左右とも）。
-- 描かないもの: 顔、首、首輪と鎖、体、服、額にかかる前髪、頭のてっぺんを覆う前の髪、ほおの横を通って下りる顔の左右の前の髪の束、頭の上のネコ耳。
-- base.png で、頭・首・前の髪に隠れていた内側も、髪として全部描いてください。頭の後ろは、頭の丸みに沿った、穴のない一続きの髪の面になります。首の後ろも、えり足の毛先まで、髪の面が続きます。
-- 外側の毛先・流れ・長さの形と位置と色は、base.png と同じにしてください。奥の髪なので、前の髪より少しだけ暗い。線は、黒い、はっきりした細めの線。
+- Apa yang harus digambar: Rambut yang menutupi bagian belakang kepala dan rambut panjang yang tergerai dari sana hingga ke bagian belakang leher. Ujung rambut pada kerah berupa helaian tipis runcing yang tergerai dari sisi kiri dan kanan leher hingga puncak bahu, dan di bagian luar hingga garis leher (rambut terlihat di sisi kiri dan kanan kerah di base.png). Sedangkan untuk warnanya, bagian atas belakang kepala berwarna hitam keabu-abuan di sisi kiri layar, dan rambut pirang pucat berwarna krem ​​​​di sisi kanan layar. Ke bawah, sisi kiri layar berwarna hijau zaitun agak kusam, dan ujung rambut (di bawah kerah) berwarna merah mawar kusam (kiri dan kanan).
+- Yang tidak digambar: wajah, leher, kerah dan rantai, badan, pakaian, poni yang jatuh di dahi, rambut yang menutupi bagian atas kepala, helaian rambut di depan sisi kiri dan kanan wajah yang turun ke sisi pipi, telinga kucing di bagian atas kepala.
+- Gunakan base.png untuk menggambar seluruh kepala, leher, dan bagian dalam yang tersembunyi oleh rambut sebelumnya sebagai rambut. Bagian belakang kepala akan berupa bidang rambut yang bersambung tanpa lubang, mengikuti kebulatan kepala. Rambut berlanjut dari belakang leher hingga ujung kaki.
+- Bentuk, posisi, dan warna ujung, aliran, dan panjang rambut bagian luar harus sama dengan alas.png. Karena berada di bagian belakang rambutku, warnanya sedikit lebih gelap dibandingkan rambut depanku. Garisnya berupa garis hitam tipis dan bening.
 
-## 決まり
+## Aturan
 
-1. 必ず画像生成ツール（image generation）で描いてください。Python などのコードで切り抜く・貼り合わせる・塗りつぶす・図形を描く方法は使わないでください。コードを使ってよいのは、生成された画像ファイルを指定の名前で保存し直すときだけです。
-2. キャンバスは元の絵と同じ縦長 2:3（1024×1536）です。残すもの・描くものの位置・大きさ・形・色・線を、元の絵から動かさないでください。
-3. 絵柄（線の太さ、塗り方、色、ハイライトの入れ方）は元の絵と同じにしてください。
-4. 描き足す部分は、見えている部分と同じ絵柄・同じ密度で描いてください。ぼかしや単色で済ませないでください。
-5. 背景は透過にしてください。影・床・文字・光のにじみは入れないでください。
-6. 描くのは 1 回だけです。生成された画像のアルファ（不透明度）が 0 の所は、色が残っていても透過です。背景に光やもやが見えても、それは透明な画素の色が表示されているだけなので、描き直さないでください。
+1. Pastikan untuk menggambar menggunakan alat pembuat gambar. Harap jangan menggunakan metode seperti memotong, menempel, mengisi, atau menggambar bentuk menggunakan kode seperti Python. Kode tersebut hanya dapat digunakan untuk menyimpan file gambar yang dihasilkan dengan nama yang ditentukan.
+2. Tinggi kanvas sama dengan lukisan aslinya, 2:3 (1024 x 1536). Mohon jangan mengubah posisi, ukuran, bentuk, warna, atau garis yang Anda tinggalkan atau gambar dari gambar aslinya.
+3. Harap menjaga pola (ketebalan garis, metode pengisian, warna, metode penyorotan) sama dengan gambar aslinya.
+4. Silakan gambar area yang akan ditambahkan dengan pola dan kepadatan yang sama dengan area yang terlihat. Jangan puas dengan buram atau satu warna saja.
+5. Jadikan latar belakang transparan. Harap jangan menyertakan bayangan, lantai, teks, atau luntur cahaya.
+6. Hanya menggambar sekali. Jika alpha (opacity) dari gambar yang dihasilkan adalah 0, gambar akan tetap transparan meskipun ada warna yang tersisa. Meskipun Anda melihat cahaya atau kabut di latar belakang, itu hanyalah warna piksel transparan, jadi jangan menggambar ulang.
 
-最後に、保存したファイルの場所を 1〜2 行で報告してください。ほかのファイルは作らないでください。
+Terakhir, laporkan lokasi file yang disimpan dalam satu atau dua baris. Tolong jangan membuat file lain.

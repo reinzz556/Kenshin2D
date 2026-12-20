@@ -1,27 +1,27 @@
 # -*- coding: utf-8 -*-
-# build2.py の段階: エンジンの座標系へ合わせ、レイヤーの並び（spec）を作る
-# build2.py が、ほかの段階と同じ名前の場所（globals）で、順に実行する（ここだけで単独には動かない）。
-# もとは build2.py の 822〜1152 行目（Unlimited のリファクタリングの段階 1 で、書き方を変えずに分けた）
+# tahap build2.py: Membuat susunan lapisan (spesifikasi) sesuai dengan sistem koordinat mesin
+# build2.py dijalankan secara berurutan di lokasi bernama sama (global) dengan tahapan lainnya (tidak berjalan secara independen di sini).
+# Awalnya baris 822 hingga 1152 dari build2.py (dipisahkan pada tahap 1 dari refactoring Tanpa Batas tanpa mengubah gaya penulisan)
 
-# ---------- エンジンの座標系へ合わせる（頭頂 y=111、あご先 y=1167、顔の中心 x=1500。最初のモデル（パーツ分け済みの PSD）の座標）
+# ---------- Sejajarkan dengan sistem koordinat mesin (Puncak kepala y=111, Ujung dagu y=1167, Tengah muka x=1500. Koordinat model pertama (PSD dengan bagian sudah terbagi))
 S = 1056.0 / (chin - head_top)
 OW, OH, YMAX = 3000, 2362, 2360
-# 全身（char.json の body_ymax。書かなければ 2360 = 胸の下で切る、前と同じ）: 体の絵を、この高さ（モデルの座標）まで入れる。
-# 体の動きの支点（エンジンの bodyPivot）は 2360 のまま（上半身の動きは前と同じ。それより下は、なだらかに動かなくなる）
+# Seluruh badan (body_ymax di char.json. Jika tidak ditulis 2360 = dipotong di bawah dada, sama seperti sebelumnya): Sisipkan gambar badan setinggi ini (koordinat model).
+# Titik tumpu pergerakan bodi (Pivot bodi mesin) tetap di 2360 (pergerakan bodi bagian atas sama seperti sebelumnya. Apa pun yang berada di bawahnya tidak akan bergerak mulus)
 if CHAR.get("body_ymax"):
     YMAX = int(CHAR["body_ymax"]); OH = YMAX + 2
-# モデルの絵の右の端（char.json の body_xmax。書かなければ 3000 = 前と同じ）: 大きなしっぽ・羽が、右へはみ出すとき。置く絵は、extras.jobs の canvas_w で広げる
+# Tepi kanan gambar model (body_xmax di char.json. Jika tidak ditulis 3000 = sama seperti sebelumnya): Saat ekor/sayap besar menonjol ke kanan. Perluas gambar yang akan ditempatkan menggunakan canvas_w di extras.jobs
 if CHAR.get("body_xmax"):
     OW = int(CHAR["body_xmax"])
-PADY = int(CHAR.get('pad_top', 0))      # 頭頂より上へはみ出すパーツ（帽子など）のための余白。レイヤーの y は負になる
-PADX = int(CHAR.get('pad_left', 0))     # x=0 より左へはみ出すパーツ（広げた手など）のための余白。レイヤーの x は負になる
+PADY = int(CHAR.get('pad_top', 0))      # Margin untuk bagian yang menonjol di atas kepala (misalnya topi). lapisan y menjadi negatif
+PADX = int(CHAR.get('pad_left', 0))     # Margin untuk bagian yang menonjol ke kiri x=0 (misalnya tangan yang terulur). x lapisan menjadi negatif
 ox, oy = int(round(1500 - S * cxm)), int(round(111 - S * head_top))
 sw, sh = int(round(Ww * S)), int(round(Hh * S))
 
 
 def place(rgb, a):
     pm = np.dstack([rgb * a[..., None], a * 255]).astype(np.float32)
-    # もとの絵と同じ大きさの絵は、前と同じ（sw × sh）。下へはみ出す絵（全身の脚など。幅は同じで、高さだけ大きい）は、同じ倍率で縮める
+    # Gambar yang ukurannya sama dengan gambar aslinya sama seperti sebelumnya (sw×sh). Gambar yang menonjol ke bawah (seperti kaki seluruh tubuh; lebarnya sama, tetapi tingginya lebih besar) diperkecil dengan perbesaran yang sama.
     sm = cv2.resize(pm, (sw if pm.shape[1] == Ww else int(round(pm.shape[1] * sw / Ww)), sh if pm.shape[0] == Hh else int(round(pm.shape[0] * sh / Hh))), interpolation=cv2.INTER_AREA)
     c = np.zeros((OH + PADY, OW + PADX, 4), np.float32)
     xo, yo = ox + PADX, oy + PADY
@@ -34,13 +34,13 @@ def place(rgb, a):
 
 EMPTY = (np.zeros((Hh, Ww, 3), np.float32), np.zeros((Hh, Ww), np.float32))
 fr_rgb, fr_a = L["front"]
-# 「前髪だけ」「左右の横髪だけ」を別々に描かせた絵があれば、房ごとに別レイヤーにする（BANGS_ONLY・SIDE_ONLY）
+# Jika Anda memiliki gambar dengan "poni saja" dan "hanya rambut sisi kiri dan kanan" yang digambar secara terpisah, buat setiap helai menjadi lapisan terpisah (BANGS_ONLY/SIDE_ONLY)
 SIDE_R = SIDE_L = HAIR_BASE = None
 if os.environ.get("BANGS_ONLY") and os.environ.get("SIDE_ONLY"):
-    # 髪の下地: 分ける前の前髪の絵の、耳より上の部分。前髪と横髪が別々に動いてすき間ができたとき、
-    # 頭の肌ではなく髪が見えるようにする（横を向くと、こめかみに肌色が見えた）
-    # 髪のふちを、はっきりさせる。描かせた絵は、毛先や房のふちの不透明度がぼけていて（半透明の毛先・もや・細いひげ）、
-    # 肌の上で毛先が透けて見えた。不透明度 0.5 の線で切り、細いひげを落として、ふちだけを 1px ほどなめらかにする
+    # Pangkal rambut: Bagian atas telinga pada gambar poni sebelum dibelah. Saat poni dan rambut samping bergerak terpisah dan menimbulkan celah,
+    # Membuat rambut terlihat, bukan kulit di kepala (saat saya menoleh ke samping, saya bisa melihat warna kulit di pelipis)
+    # Menjadikan tepi rambut Anda jernih. Pada gambar yang saya gambar, opacity pada ujung rambut dan tepi rambut kabur (ujung rambut tembus pandang, kabut, kumis tipis),
+    # Ujung rambutnya terlihat di kulitnya. Potong dengan garis dengan opacity 0,5, hilangkan kumis tipisnya, dan ratakan bagian tepinya saja sekitar 1 piksel.
     def harden(a, r=5, keep=400):
         m = cv2.morphologyEx((a > 0.5).astype(np.uint8), cv2.MORPH_OPEN, ell(r))
         n_, lab_, st_, _ = cv2.connectedComponentsWithStats(m)
@@ -53,20 +53,20 @@ if os.environ.get("BANGS_ONLY") and os.environ.get("SIDE_ONLY"):
     sd_a[sd_a < 0.03] = 0
     if not CHAR.get("hair_soft_edge"):
         fr_a, sd_a = harden(fr_a), harden(sd_a)
-    # 髪の下地は、前髪のまわり（こめかみのすき間）だけにする。前は、横髪の写しを下までぼかして敷いていたので、
-    # 横髪が揺れると、動かない写しのぼけた切れ目が、ほおの上に見えた
-    # 広げるのは横へだけ（下へ広げると、前髪の毛先の下に、切り口の平らな髪が出る）
+    # Oleskan alas bedak pada rambut hanya di sekitar poni (di antara pelipis). Sebelumnya, saya telah menata salinan rambut samping saya, memburamkannya sampai ke bawah.
+    # Saat rambut sampingnya berayun, celah buram pada gambar tak bergerak muncul di atas pipinya.
+    # Rentangkan hanya ke samping (jika dibentangkan ke bawah, Anda akan melihat potongan rambut rata di bawah ujung poni)
     br = int(CHAR.get("hair_base_grow", 16))
     near_bangs = cv2.dilate((fr_a > 0.5).astype(np.uint8), np.ones((5, 2 * br + 1), np.uint8)) > 0
     HAIR_BASE = (base_rgb, (harden(base_a) if not CHAR.get("hair_soft_edge") else base_a) * soft(near_bangs, 1.2))
     SIDE_R = (sd_rgb, sd_a * (xx < cxm))
     SIDE_L = (sd_rgb, sd_a * (xx >= cxm))
-# char.json の neck_clean: 体の絵に残った「首の輪郭線の切れ端」を消す。
-# 首と体を分けるとき、首の輪郭線の外側が、体の側に細い縦の線で残ることがある（えりの中。左右 1 本ずつ）。体だけを描き直させた絵（extras）にも、
-# 見本から写って残る。この線は体について動くので、首が動くと、首のふちが 2 本に見える（「首が二重」）。
-# 直すのは、首のそば（首の形から 30 画素以内）にあって、色が首の線・肌に近い（赤み。服の色ではない）所だけ:
-#   服の外へ細く出ている所（幅 17 画素未満）は、消す。服の中（えりの裏など）に入っている所は、穴にせず、となりの服の色で塗る
-# 服そのものが赤・肌色のキャラでは、服まで直してしまうので、使わない（neck_clean を書かない）
+# char.json neck_clean: Menghapus "potongan garis leher" yang tersisa pada gambar tubuh.
+# Saat memisahkan leher dari badan, bagian luar garis leher mungkin tetap berupa garis vertikal tipis di sisi badan (di dalam kerah, satu di setiap sisi). Bahkan dalam gambar (ekstra) yang hanya tubuhnya saja yang digambar ulang,
+# Gambar tetap dari sampel. Garis ini bergerak mengikuti badan, sehingga ketika leher digerakkan, bagian tepi leher tampak memiliki dua sisi (“leher ganda”).
+# Hanya area dekat leher (dalam jarak 30 piksel dari bentuk leher) yang warnanya mendekati garis leher/kulit (kemerahan, bukan warna pakaian) yang harus dikoreksi:
+# Hapus area tipis yang menonjol di luar pakaian (lebarnya kurang dari 17 piksel). Untuk area di dalam pakaian (seperti bagian belakang kerah), catlah dengan warna pakaian di sebelahnya, bukan membuat lubang.
+# Jangan gunakan ini untuk karakter yang bajunya berwarna merah atau berwarna kulit, karena bajunya juga akan diperbaiki (jangan tulis neck_clean).
 NECK_MASK = None
 def cut_neck_slivers(rgb_, a_, name_):
     if NECK_MASK is None or not CHAR.get("neck_clean"):
@@ -74,15 +74,15 @@ def cut_neck_slivers(rgb_, a_, name_):
     near_ = cv2.dilate(NECK_MASK.astype(np.uint8), ell(61)) > 0
     op_ = a_ > 0.5
     b_, g_, r_ = rgb_[..., 0], rgb_[..., 1], rgb_[..., 2]
-    red_ = op_ & near_ & (r_ - b_ > 20) & (r_ - g_ > 20) & (r_ > 90)           # 首の輪郭線（赤茶）・肌の色。紺・黒・白の服は入らない
+    red_ = op_ & near_ & (r_ - b_ > 20) & (r_ - g_ > 20) & (r_ > 90)           # Kontur leher (coklat kemerahan) dan warna kulit. Pakaian berwarna biru tua, hitam, dan putih tidak diperbolehkan.
     if not red_.any():
         return rgb_, a_
-    red_ = (cv2.dilate(red_.astype(np.uint8), ell(5)) > 0) & near_ & (a_ > 0.02)      # 服の色とまじった、ふちの画素も
+    red_ = (cv2.dilate(red_.astype(np.uint8), ell(5)) > 0) & near_ & (a_ > 0.02)      # Piksel di bagian tepinya menyatu dengan warna pakaian.
     wide_ = cv2.morphologyEx((op_ & ~red_).astype(np.uint8), cv2.MORPH_OPEN, ell(17)) > 0
-    inside_ = red_ & (cv2.morphologyEx((wide_ | red_).astype(np.uint8), cv2.MORPH_OPEN, ell(17)) > 0)   # 服の中に入っている所
-    # 首の形（輪郭線を含む）と重なる所は、塗らずに消す（塗ると、その下にある首の輪郭線が、服の色で隠れて、線が途切れる）
+    inside_ = red_ & (cv2.morphologyEx((wide_ | red_).astype(np.uint8), cv2.MORPH_OPEN, ell(17)) > 0)   # apa yang ada di dalam pakaianmu
+    # Hapus bagian yang tumpang tindih dengan bentuk leher (termasuk garis tepinya) tanpa mengecat (jika dicat, garis leher di bawahnya akan tertutup oleh warna pakaian dan garisnya akan terputus)
     inside_ &= ~(cv2.dilate(NECK_MASK.astype(np.uint8), ell(3)) > 0)
-    out_ = red_ & ~inside_                                                              # 服の外へ、細く出ている所・首と重なる所
+    out_ = red_ & ~inside_                                                              # Area tipis yang menonjol di luar pakaian dan area yang tumpang tindih dengan leher
     rgb2_ = extend_fill(rgb_, op_ & ~red_, red_)
     ys_, xs_ = np.where(red_)
     print("neck_clean: %s に残っていた、首の線の切れ端を直しました（%d 画素。x %d〜%d y %d〜%d。消した %d・服の色で塗った %d）" % (
@@ -90,9 +90,9 @@ def cut_neck_slivers(rgb_, a_, name_):
     return rgb2_, a_ * (1 - np.clip(soft(out_, 0.7) * 1.6, 0, 1) * (~(inside_ | wide_)))
 
 
-# char.json の neck_clean: えりの裏（首の後ろに回っている、えりの内側）を、首の下に敷く 1 枚にする（レイヤー「えり裏」。体について動く）。
-# 体の絵は、首のあった所が、首の形の穴になっている。止まっていれば首が穴をふさぐが、首は頭について少し動くので（かしげ・横向き）、
-# 穴のふちと首の間にすき間が開き、後ろ髪や背景がのぞく。穴を、左右の えり の色でつないで塗った絵を、首の下に置く
+# neck_clean char.json: Jadikan bagian belakang kerah (bagian dalam kerah yang melingkari bagian belakang leher) menjadi satu lapisan yang berada di bawah leher (lapisan "bagian belakang kerah". Bergerak mengikuti badan).
+# Pada gambar badan terdapat lubang berbentuk leher yang merupakan tempat leher dulunya berada. Jika diam maka leher akan menutup lubang, namun karena leher bergerak sedikit bersama kepala (memiringkan/menyamping),
+# Sebuah celah terbuka antara tepi lubang dan leher, memungkinkan rambut belakang dan latar belakang terlihat keluar. Hubungkan lubang-lubang tersebut dengan warna kerah kiri dan kanan lalu letakkan gambar di bawah leher Anda.
 def collar_back(rgb_, a_):
     op_ = a_ > 0.5
     ys_, xs_ = np.where(NECK_MASK)
@@ -103,14 +103,14 @@ def collar_back(rgb_, a_):
     for y in range(int(ys_.min()), min(int(ys_.max()) + 40, a_.shape[0])):
         row = op_[y]
         if row[cx_]:
-            continue                                   # まん中が服 = 穴は、ここで終わり
+            continue                                   # Pakaian di tengah = lubang berakhir di sini
         lx_ = np.where(row[:cx_])[0]
         rx_ = np.where(row[cx_:])[0]
         if not len(lx_) or not len(rx_):
             continue
         xl_, xr_ = int(lx_.max()), cx_ + int(rx_.min())
         if xl_ < lim0_ or xr_ > lim1_:
-            continue                                   # 左右のどちらかに、えりが無い行（えりより上）
+            continue                                   # Barisan tanpa kerah baik di sisi kiri maupun kanan (di atas kerah)
         cl_, cr_ = rgb_[y, max(xl_ - 4, 0)], rgb_[y, min(xr_ + 4, a_.shape[1] - 1)]
         a0_, a1_ = max(xl_ - 4, 0), min(xr_ + 5, a_.shape[1])
         t_ = np.linspace(0, 1, a1_ - a0_, dtype=np.float32)[:, None]
@@ -123,43 +123,43 @@ def collar_back(rgb_, a_):
     return prgb_, np.clip(soft(pm_, 0.8) * 1.3 - 0.15, 0, 1) * pm_
 
 
-# 「首から下だけ」を 1 枚で描かせた絵があれば、首と体をそこから取る（NECKDOWN）。
-# 首と体の色・影・線がつながった絵なので、別々に描かせた首より自然になる
+# Jika ada gambar yang hanya memperlihatkan bagian leher dan badan dalam keadaan utuh, ambillah bagian leher dan badan dari situ (NECKDOWN).
+# Warna, bayangan, dan garis leher dan badan saling terhubung, sehingga terlihat lebih natural dibandingkan leher yang digambar terpisah.
 if os.environ.get("NECKDOWN"):
     D_rgb, D_a = load(os.environ["NECKDOWN"])
     D_a[D_a < 0.03] = 0
     db, dg, dr = D_rgb[..., 0], D_rgb[..., 1], D_rgb[..., 2]
-    # 服が白〜クリーム色のキャラは、赤と緑の差の下限を上げる（tone_rg_min）。肌の影が、青の少ない濃い色のキャラは、青の下限を下げる（tone_bmin。build.py と同じ項目）
-    toneD = (dr > CHAR.get('tone_rmin', 200)) & (dg > 125) & (db > CHAR.get('tone_bmin', 130)) & (dr - dg > CHAR.get('tone_rg_min', 8)) & (D_a > 0.9)      # tone_rmin: 肌の影が、赤の少ない色のキャラ（build.py と同じ項目）
+    # Untuk karakter yang bajunya berwarna putih hingga krem, naikkan batas bawah selisih merah dan hijau (tone_rg_min). Turunkan batas bawah warna biru untuk karakter dengan bayangan kulit gelap dengan sedikit warna biru (tone_bmin. Item yang sama seperti build.py)
+    toneD = (dr > CHAR.get('tone_rmin', 200)) & (dg > 125) & (db > CHAR.get('tone_bmin', 130)) & (dr - dg > CHAR.get('tone_rg_min', 8)) & (D_a > 0.9)      # tone_rmin: Karakter yang kulitnya kurang merah (item yang sama dengan build.py)
     old_a = L["40_neck"][1]
     oy_, ox_ = np.where(old_a > 0.5)
     lab_n, lab_ = cv2.connectedComponents(toneD.astype(np.uint8))
     ids_, cnt_ = np.unique(lab_[oy_, ox_][lab_[oy_, ox_] > 0], return_counts=True)
-    K = lab_ == ids_[np.argmax(cnt_)]                       # 首の肌
+    K = lab_ == ids_[np.argmax(cnt_)]                       # kulit leher
     cloth = largest(cv2.morphologyEx((~toneD & (D_a > 0.5)).astype(np.uint8), cv2.MORPH_OPEN, ell(15)))
-    # char.json の neck_clean: 首の輪郭線のうち、えりの裏（首の後ろに回るえり）と接している所は、服とつながった塊になるので「服」に入ってしまう。
-    # すると、その線は体の絵に残り（動かない赤い線）、首のほうは、えりの手前で輪郭線が途切れる。首の肌のすぐ外の、線の色（赤茶）の画素は、首に入れる
+    # char.json neck_clean : Bagian garis leher yang menyentuh bagian belakang kerah (kerah yang melingkari bagian belakang leher) menjadi gumpalan yang menempel pada pakaian, sehingga jatuh ke dalam "pakaian".
+    # Kemudian, garis itu tetap berada di badan (garis merah yang tidak bergerak), dan garis leher berakhir tepat sebelum kerah. Piksel warna garis (coklat kemerahan) tepat di luar kulit leher dimasukkan ke dalam leher.
     if CHAR.get("neck_clean"):
         nline_ = (cv2.dilate(K.astype(np.uint8), ell(int(CHAR.get("neck_grow", 15)))) > 0) & (D_a > 0.5) & (dr - db > 20) & (dr - dg > 20) & (dr > 90)
         print("neck_clean: 服から首へ移した、輪郭線の画素", int((cloth & nline_).sum()))
         cloth = cloth & ~nline_
-    # 首の肌から、輪郭線のぶんだけ外へ広げて首にする。線の太い絵柄では、線の外側が体のレイヤーに細い筋で残り、
-    # 首をかしげると、えりの中に動かない線が見える。char.json の neck_grow（既定 15）を大きくする
+    # Dari kulit leher, sebarkan sesuai garis kontur leher Anda. Untuk desain dengan garis tebal, bagian luar garis akan tetap berupa garis tipis pada lapisan bodi,
+    # Jika Anda memiringkan kepala, Anda dapat melihat garis di kerah yang tidak bergerak. Tingkatkan neck_grow (default 15) di char.json
     ring_ = (cv2.dilate(K.astype(np.uint8), ell(int(CHAR.get("neck_grow", 15)))) > 0) & (D_a > 0.05)
     if CHAR.get("neck_line_lum"):
-        # char.json の neck_line_lum: 広げた所へ入れるのは、首の輪郭線（この明るさより暗い画素）だけにする（書かなければ前と同じ）。
-        # 輪郭線を黒で描く絵柄で、えり・ヘッドホンなどが首に接しているキャラ用（輪郭線が赤茶の絵柄は neck_clean）。
-        #  (1) 「服」は、肌でない所を 15 画素で開いた、いちばん大きい塊。えりがリブ編みで、リブの影の線が肌に近い色だと、えりが影の線で
-        #      細かく切れて、首に接した切れ端が服から外れ、首のレイヤーに入る（首をかしげると、えりの切れ端が首と一緒に動く）。
-        #      → 明るい画素（えり）は、首に入れない
-        #  (2) 輪郭線が、暗い色の服（首の後ろを回るバンド・えりの裏）と接している所は、線と服が 1 つの太い塊になって「服」に入り、
-        #      線が体の絵に残る（首の輪郭線に切れ目ができ、首をかしげると、体に残った線の切れ端が見える）。
-        #      → char.json の neck_line_black（黒の明るさの上限。書かなければ、しない）: 首の肌の「左右の隣」にある、これより暗い画素（黒い輪郭線）は、
-        #        服から外して、首に入れる。こげ茶の服（明るさ 30 前後）は入れない値にする（線の芯は 0〜6。例 12）。
-        #        左右の隣だけにするのは、首の下にある服のふちの線（服のもの）を、首へ取らないため
+        # char.json neck_line_lum: Hanya garis leher (piksel yang lebih gelap dari kecerahan ini) yang harus disisipkan di area yang diperluas (jika tidak ditulis, sama seperti sebelumnya).
+        # Desain ini memiliki garis tepi hitam, dan diperuntukkan bagi karakter yang kerah, headphone, dll. bersentuhan dengan leher (desain dengan garis tepi coklat kemerahan adalah neck_clean).
+        # (1) “Pakaian” adalah massa terbesar 15 piksel yang bukan kulit. Jika kerahnya berusuk dan garis bayangan rusuknya berwarna mendekati kulit, maka kerahnya akan terlihat seperti garis bayangan.
+        # Dipotong kecil-kecil, dan bagian yang menyentuh leher terlepas dari pakaian dan masuk ke lapisan leher (saat Anda memutar kepala, potongan kerah itu bergerak mengikuti leher Anda).
+        # → Jangan memasang piksel terang (kerah) di leher Anda.
+        # (2) Apabila garis garis tersebut bersentuhan dengan pakaian berwarna gelap (ikatan di sekeliling leher belakang, bagian belakang kerah), maka garis dan pakaian tersebut menjadi satu kesatuan yang tebal dan masuk ke dalam "pakaian".
+        # Garis-garis tetap ada pada gambar tubuh (potongan muncul pada garis leher, dan ketika Anda memiringkan kepala, Anda dapat melihat tepi garis yang tersisa pada tubuh).
+        # → char.json neck_line_black (batas atas kecerahan hitam. Jika Anda tidak menulisnya, itu tidak akan berfungsi): Piksel yang lebih gelap (garis hitam) pada "tetangga kiri dan kanan" kulit leher adalah
+        # Lepaskan dari pakaian Anda dan letakkan di leher Anda. Tetapkan nilai yang tidak termasuk pakaian berwarna coklat tua (kecerahan sekitar 30) (inti garis adalah 0 sampai 6. Contoh 12).
+        # Alasan mengapa diletakkan hanya di samping kiri dan kanan adalah untuk mencegah agar pinggiran pakaian (baju) di bawah leher tidak tertarik ke leher.
         lum_ = 0.114 * db + 0.587 * dg + 0.299 * dr
         dark_ = ring_ & (lum_ < float(CHAR["neck_line_lum"]))
-        edge_ = (cv2.dilate(K.astype(np.uint8), ell(7)) > 0) & (D_a > 0.05)      # 肌と線の境目の、色のまじった画素
+        edge_ = (cv2.dilate(K.astype(np.uint8), ell(7)) > 0) & (D_a > 0.05)      # Piksel dengan warna campuran pada batas antara kulit dan garis
         if CHAR.get("neck_line_black"):
             gw_ = int(CHAR.get("neck_grow", 15))
             side_ = cv2.dilate(K.astype(np.uint8), np.ones((1, 2 * gw_ + 1), np.uint8)) > 0
@@ -173,40 +173,40 @@ if os.environ.get("NECKDOWN"):
     neckm = fill_holes(grown_)
     neckm = largest(neckm)
     bodym = largest((D_a > 0.02) & ~neckm)
-    # 襟の下へ少し塗り足す（列ごとに、首の下端の色を下へ延ばす）
-    # char.json の neck_clean: 首と、塗り足した所の境目を消す。
-    #   首の下の端（えりの線と接する所）の数画素は、えりの線とにじんだ色（明るい線）になっている。前は、下の端から 6 画素上の色を延ばし、
-    #   塗り足した所だけを横にならしていたので、境目に明るい線と、色の段が残った。ふだんは えりに隠れているが、首をかしげると、えりの上に出てきて、
-    #   首の下に、もう 1 枚 首があるように見える。→ 下の端から 14 画素上の色を、境目の帯ごと下へ延ばし、ならしは、境目から離れるほど強くする
+    # Tambahkan sedikit pada bagian bawah kerah (perpanjang warna pada bagian bawah leher ke bawah, baris demi baris)
+    # neck_clean dari char.json: Menghapus batas antara leher dan area yang ditambahkan.
+    # Beberapa piksel di tepi bawah leher (yang menyentuh garis kerah) memiliki warna yang kabur dengan garis kerah (garis terang). Di depan, rentangkan warna 6 piksel di atas tepi bawah,
+    # Karena saya hanya meratakan area yang telah saya tambahkan, garis terang dan gradasi warna tetap berada di batasnya. Biasanya bersembunyi di balik kerah, tapi saat Anda menoleh, ia muncul di atas kerah.
+    # Sepertinya ada leher lain di bawah leher. → Perluas warna 14 piksel di atas tepi bawah ke bawah bersama dengan pita pembatas, dan tingkatkan penghalusan saat menjauhi pembatas.
     nk = D_rgb.copy()
     grow_ = np.zeros((Hh, Ww), bool)
     clean_ = bool(CHAR.get("neck_clean"))
     up_ = 14 if clean_ else 6
-    deep_ = np.zeros((Hh, Ww), np.float32)                  # 延ばしはじめた行からの距離（neck_clean）
-    skrun_ = np.zeros((Hh, Ww), bool)                       # 肌の色を延ばした所（neck_clean）
-    okc_ = (toneD | nline_) if clean_ else None            # 延ばしてよい色（肌・首の輪郭線）。えりの黒い線・ボタンの色は、延ばさない
+    deep_ = np.zeros((Hh, Ww), np.float32)                  # Jarak dari garis yang mulai Anda perpanjang (neck_clean)
+    skrun_ = np.zeros((Hh, Ww), bool)                       # Dimana warna kulitnya memanjang (neck_clean)
+    okc_ = (toneD | nline_) if clean_ else None            # Warna yang dapat diperluas (kontur kulit/leher). Jangan memanjangkan garis hitam pada kerah atau warna kancing.
     for x in np.where(neckm.any(0))[0]:
         col = np.where(neckm[:, x])[0]
         b_ = col.max()
         s_ = max(b_ - up_, col.min())
         band_ok_ = clean_
         if clean_:
-            # 下の端から 14 画素より上で、いちばん下にある画素。肌を先に探し、無い列（輪郭線の列）だけ、線の色を使う
-            # （えりの切れ込みの中では、えりの黒い線と肌のまじった暗い画素が「線の色」に見える。それを延ばすと、切れ込みに暗い縦の筋が出る）
+            # Piksel terendah yang lebih dari 14 piksel di atas tepi bawah. Temukan kulitnya terlebih dahulu dan gunakan warna garis hanya pada baris yang hilang (baris outline)
+            # (Pada takik kerah, piksel gelap garis hitam kerah dan kulit tampak seperti ``warna garis.'' Jika Anda memanjangkannya, garis vertikal gelap akan muncul di takik.)
             s0_ = s_
             c0_ = int(col.min())
             sk_r = np.where(toneD[c0_:s0_ + 1, x])[0]
             ln_w = okc_[max(c0_, s0_ - 40):s0_ + 1, x]
             skin_s_ = True
             if len(sk_r) and s0_ - (c0_ + sk_r.max()) <= 40:
-                s_ = c0_ + int(sk_r.max())                              # 肌
+                s_ = c0_ + int(sk_r.max())                              # kulit
             elif ln_w.mean() >= 0.6:
-                s_ = max(c0_, s0_ - 40) + int(np.where(ln_w)[0].max())  # 輪郭線の列（上から下まで、線の色が続いている）
+                s_ = max(c0_, s0_ - 40) + int(np.where(ln_w)[0].max())  # Deretan garis outline (warna garis berlanjut dari atas ke bawah)
                 skin_s_ = False
             elif len(sk_r):
-                s_ = c0_ + int(sk_r.max())                              # 切れ込みの底など（ボタンの色がまじった所）: その列の、いちばん下の肌から延ばす
+                s_ = c0_ + int(sk_r.max())                              # Bagian bawah takik (tempat warna tombol dicampur): Perluas dari kulit bawah di baris itu.
             else:
-                s_ = max(b_ - 6, c0_); band_ok_ = False                 # 見つからない列は、前と同じ
+                s_ = max(b_ - 6, c0_); band_ok_ = False                 # Kolom yang hilang sama seperti sebelumnya
         nk[b_ + 1:b_ + 61, x] = D_rgb[s_, x]
         grow_[b_ + 1:b_ + 61, x] = True
         if band_ok_:
@@ -216,12 +216,12 @@ if os.environ.get("NECKDOWN"):
             if skin_s_:
                 skrun_[s_ + 1:s_ + 1 + n_, x] = True
     grow_ &= bodym
-    # 塗り足した所は、列ごとに色を延ばしただけなので縦すじになる。横にならす（襟に隠れる所だが、体が動くと少し見える）
+    # Area yang saya tambahkan warna hanya memperluas warna tiap kolomnya, sehingga menjadi garis vertikal. Meletakkannya (tersembunyi di balik kerah, tapi sedikit terlihat saat Anda bergerak)
     nb_ = cv2.GaussianBlur(nk * grow_[..., None], (0, 0), 14) / np.maximum(cv2.GaussianBlur(grow_.astype(np.float32), (0, 0), 14), 1e-3)[..., None]
     if clean_:
         w_ = np.clip((deep_ - up_) / 40.0, 0, 1)[..., None]
         nk = np.where(grow_[..., None], nk * (1 - w_) + nb_ * w_, nk)
-        # 肌の色を延ばした所（境目の帯と、えりの切れ込みの中）も、となりの列と色が段になるので、延ばしはじめから離れるほど、肌どうしでならす（輪郭線の列は、ならさない）
+        # Bahkan ketika warna kulit direntangkan (pada pita pembatas dan pada potongan kerah), baris dan warna yang berdekatan akan berada dalam tingkatan, jadi semakin jauh Anda dari awal peregangan, kulit akan semakin halus (jangan menghaluskan garis garis).
         sr_ = skrun_ & (neckm | grow_)
         nb2_ = cv2.GaussianBlur(nk * sr_[..., None], (0, 0), 5) / np.maximum(cv2.GaussianBlur(sr_.astype(np.float32), (0, 0), 5), 1e-3)[..., None]
         w2_ = (np.clip(deep_ / 10.0, 0, 1) * sr_)[..., None]
@@ -229,24 +229,24 @@ if os.environ.get("NECKDOWN"):
     else:
         nk = np.where(grow_[..., None], nb_, nk)
     na_ = np.maximum(soft(neckm, 0.8) * D_a, soft(grow_, 1.0))
-    # 首と、襟の下へ塗り足した部分の間に残る細い筋を埋める
+    # Isi garis tipis yang tersisa di antara leher dan area di bawah kerah.
     seam_ = (cv2.morphologyEx((neckm | grow_).astype(np.uint8), cv2.MORPH_CLOSE, ell(11)) > 0) & ~(cv2.erode((neckm | grow_).astype(np.uint8), ell(3)) > 0)
     nk = extend_fill(nk, (neckm | grow_) & ~seam_, seam_)
     na_ = np.maximum(na_, soft(cv2.morphologyEx((neckm | grow_).astype(np.uint8), cv2.MORPH_CLOSE, ell(11)) > 0, 0.8) * (cv2.dilate((na_ > 0.5).astype(np.uint8), ell(9)) > 0))
-    # char.json の neck_clean: 首のふちの外に出る、明るい細い筋を消す。
-    # 上の「筋を埋める」は、首の形の中を全部 不透明にするので、描かせた絵では半透明だった「輪郭線の外側のふち」まで不透明になる。
-    # そこの色は、背景を抜いたあとの残り（明るい色）なので、輪郭線の外に、明るい筋が 1 本出る（首が二重に見える原因の 1 つ）。
-    # ふち（描かせた絵が半透明の所）は、描かせた絵の不透明度に戻し、色は、すぐ内側の線の色にする。襟の下へ塗り足した所のそばは、そのまま
+    # char.json neck_clean: Menghapus garis tipis terang yang muncul di luar tepi leher.
+    # ``Garis pengisi'' di atas membuat seluruh bagian dalam leher menjadi buram, sehingga bahkan ``tepi luar garis luar'', yang semi-transparan pada gambar yang saya gambar, menjadi buram.
+    # Warna yang tersisa setelah latar belakang dihilangkan (warna cerah), sehingga satu garis terang muncul di luar garis luar (salah satu alasan mengapa leher tampak ganda).
+    # Tepinya (yang gambarnya semi-transparan) kembali ke opasitas gambar yang digambar, dan warnanya diatur ke warna garis tepat di dalamnya. Biarkan area di mana Anda menambahkannya di bawah kerah apa adanya.
     if CHAR.get("neck_clean"):
         half_ = neckm & (D_a < 0.9) & ~(cv2.dilate(grow_.astype(np.uint8), ell(7)) > 0)
         na_ = np.where(half_, np.minimum(na_, D_a), na_)
         nk = extend_fill(nk, (neckm & (D_a >= 0.9)) | grow_, half_)
         print("neck_clean: 首のふちの半透明の画素", int(half_.sum()))
-        # 輪郭線の色をそろえる。描かせた絵は、同じ 1 本の線でも、途中から明るい赤になることがある（えりのそばの数十画素）。
-        # 行ごと・左右ごとに、線の芯（いちばん緑の少ない画素）の色を見て、基準（線の芯の色の中央値）より明るければ、線の濃さに比例して基準へ寄せる
-        band_ = (neckm | grow_) & ~(cv2.erode((neckm | grow_).astype(np.uint8), ell(31)) > 0)      # ふちから 15 画素の帯
-        lt_ = np.clip((170.0 - nk[..., 1]) / 130.0, 0, 1) * band_                                  # 線らしさ（緑: 肌 170 以上 → 0、線 40 → 1）
-        lt_ = lt_ * ((nk[..., 2] - nk[..., 0] > 20) & (nk[..., 2] - nk[..., 1] > 20))              # 赤茶の線だけ（えりの黒い線とまじった画素は、入れない）
+        # Cocokkan dengan warna outline. Gambar yang digambar mungkin berubah menjadi merah terang di bagian tengah (beberapa lusin piksel di dekat kerah) meskipun itu adalah satu garis yang sama.
+        # Lihatlah warna inti garis (piksel dengan jumlah hijau paling sedikit) untuk setiap baris dan kiri dan kanan, dan jika lebih terang dari standar (warna median inti garis), pindahkan ke arah standar sesuai dengan kepadatan garis.
+        band_ = (neckm | grow_) & ~(cv2.erode((neckm | grow_).astype(np.uint8), ell(31)) > 0)      # Pita 15 piksel dari tepi
+        lt_ = np.clip((170.0 - nk[..., 1]) / 130.0, 0, 1) * band_                                  # Kemiripan garis (hijau: kulit 170 atau lebih tinggi → 0, garis 40 → 1)
+        lt_ = lt_ * ((nk[..., 2] - nk[..., 0] > 20) & (nk[..., 2] - nk[..., 1] > 20))              # Hanya garis coklat kemerahan (tidak termasuk piksel bercampur garis hitam di kerah)
         cx_n = int(np.where(neckm.any(0))[0].mean())
         cores_ = []
         rows_ = np.where(band_.any(1))[0]
@@ -259,7 +259,7 @@ if os.environ.get("NECKDOWN"):
             ref_ = np.median(np.array([c for _, _, c in cores_]), axis=0)
             nfix_ = 0
             for y, sl, c_ in cores_:
-                if c_[2] > ref_[2] + 25:                                                       # 赤が、基準より明るい行
+                if c_[2] > ref_[2] + 25:                                                       # Baris yang warna merahnya lebih terang dari standar
                     nk[y, sl] = np.clip(nk[y, sl] + lt_[y, sl][:, None] * (ref_ - c_)[None, :], 0, 255)
                     nfix_ += 1
             print("neck_clean: 輪郭線の色をそろえた行", nfix_, "基準の色(BGR)", ref_.round(0))
@@ -276,13 +276,13 @@ if os.environ.get("NECKDOWN"):
         if neck_frame(np.dstack((D_rgb[roi_], ba[roi_] * 255)).astype(np.uint8)) is not None:
             print("注意: 胴に首の輪郭線の候補。首と胴を別々に確認してください")
     print("neckdown: neck px", int(neckm.sum()), "body px", int(bodym.sum()))
-# 「首だけ」を描かせた絵があれば、あごに隠れる側まで描いてあるそれを使う（NECK_ONLY）
+# Jika Anda memiliki gambar yang hanya memperlihatkan bagian leher saja, gunakan gambar yang memperlihatkan sisi yang tersembunyi di balik dagu (NECK_ONLY)
 if os.environ.get("NECK_ONLY") and not os.environ.get("NECKDOWN"):
     nk_rgb, nk_a = load(os.environ["NECK_ONLY"])
     nk_a[nk_a < 0.03] = 0
     L["40_neck"] = (nk_rgb, nk_a)
 ear_rgb, ear_a = L["11_ears"]
-# (名前, パス, 素材, 非表示)   下から上の順
+# (Nama, Jalur, Material, Sembunyikan) Dari bawah ke atas
 spec = [
     ("後ろ髪2", "後ろ髪", L["back"], False),
     ("後ろ髪1R", "後ろ髪", L["tail_R"], False),
@@ -300,7 +300,7 @@ spec = [
     ("下唇線", "頭/顔/口", L["14_mouth_line"], False),
     ("リップ", "頭/顔/口", L.get("17_lip"), False),
 ] + [("口キー_" + k_, "頭/顔/口", KEY_MOUTH_IMG[k_], True) for k_ in KEY_MOUTH_IMG]
-for tom, mine in (("R", "L"), ("L", "R")):       # エンジンの R = 画面左 = こちらの _L
+for tom, mine in (("R", "L"), ("L", "R")):       # Mesin R = layar kiri = di sini _L
     p = "頭/顔/瞳" + tom
     spec += [
         ("白目" + tom, p, L["20_eye_white_" + mine], False),
@@ -310,26 +310,26 @@ for tom, mine in (("R", "L"), ("L", "R")):       # エンジンの R = 画面左
         ("二重" + tom, p, L["24_eyelid_crease_" + mine], bool(KEY_EYE_IMG)),
         ("アイライン線" + tom, p, L["22_lash_upper_" + mine], bool(KEY_EYE_IMG)),
     ]
-    # キーの形の目（まつげの絵。エンジンが、今のまぶたの線へ変形して重ねる）。under は、下まつげ・目尻の線・二重の線
-    # crease は、二重の線（半目のコマから取った 1 本。まつげの下に敷く）
+    # Mata berbentuk kunci (gambar bulu mata. Mesin mengubahnya menjadi garis kelopak mata saat ini dan tumpang tindih). under artinya bulu mata bagian bawah, garis sudut luar, garis ganda
+    # lipatan adalah garis ganda (satu garis diambil dari setengah bingkai; ditempatkan di bawah bulu mata)
     for k_ in [k2_ for k2_ in ("crease", "under", "corner") if k2_ in KEY_EYE_IMG] + [k2_ for k2_ in KEY_EYE_IMG if k2_ not in ("crease", "under", "corner")]:
         spec.append(("目キー_" + k_ + tom, p, KEY_EYE_IMG[k_][mine], k_ not in ("open", "crease", "under", "corner")))
 spec += [
     ("眉毛R", "頭/顔/眉毛", L["13_brow_L"], False),
     ("眉毛L", "頭/顔/眉毛", L["13_brow_R"], False),
-    ("前髪2", "頭/前髪", HAIR_BASE, False),               # 髪の下地（頭と一緒に動く）
-    ("前髪6", "頭/前髪", SIDE_R, False),                  # 画面左の横髪（前髪より大きく揺れる）
-    ("前髪7", "頭/前髪", SIDE_L, False),                  # 画面右の横髪
-    ("前髪1", "頭/前髪", (fr_rgb, fr_a), False),          # 前髪と頭頂。途中で切ると継ぎ目が出るので切らない
+    ("前髪2", "頭/前髪", HAIR_BASE, False),               # Pangkal rambut (bergerak bersama kepala)
+    ("前髪6", "頭/前髪", SIDE_R, False),                  # Rambut samping di sisi kiri layar (lebih berayun daripada poni)
+    ("前髪7", "頭/前髪", SIDE_L, False),                  # Rambut samping di sisi kanan layar
+    ("前髪1", "頭/前髪", (fr_rgb, fr_a), False),          # Poni dan bagian atas kepala. Jangan memotong bagian tengahnya karena akan membuat jahitan.
 ]
-# 帽子（頭頂より上へはみ出してよい。頭と一緒に動き、ふちだけ少し揺れる）と、髪飾り（頭について動く。曲げない）
+# Topi (boleh menonjol di atas bagian atas kepala. Digerakkan bersama kepala, hanya bagian tepinya yang sedikit bergoyang) dan hiasan rambut (digerakkan bersama kepala; jangan ditekuk)
 for env_, nm_, path_ in (("HAT", "帽子", "頭/帽子"), ("ORNAMENT", "髪飾り", "頭/ピン留め")):
     if os.environ.get(env_):
         r_, a_ = load(os.environ[env_])
         a_[a_ < 0.03] = 0
-        # 描かれた位置が、基準画像とずれたときの直し（char.json の hat_shift・ornament_shift。[x, y]、3 倍の絵での画素。書かなければ、しない = 前と同じ）。
-        # 「基準と同じ場所に」と頼んでも、小さな飾りだけの絵は、ずれて描かれることがある（形と大きさは合っていて、位置だけ 40 画素以上 下、など）。
-        # 基準画像の飾りと、描かせた絵の飾りの、同じ色の面の重心を、3 倍の絵で測って、その差を書く（描き直しを重ねない）
+        # Koreksi bila posisi gambar menyimpang dari gambar referensi (hat_shift/ornament_shift di char.json. [x, y], piksel dalam 3 kali gambar. Jika tidak ditulis jangan = sama seperti sebelumnya).
+        # Bahkan jika Anda meminta pengguna untuk ``meletakkannya di tempat yang sama dengan standar,'' gambar yang hanya memiliki hiasan kecil mungkin akan tergambar keluar dari tempatnya (bentuk dan ukurannya benar, namun posisinya 40 piksel atau lebih di bawahnya, dll.).
+        # Ukur pusat gravitasi permukaan warna yang sama dari hiasan gambar standar dan hiasan gambar yang digambar dengan ukuran 3 kali ukuran gambar, dan tuliskan selisihnya (jangan ulangi gambar ulang)
         sh_ = CHAR.get(env_.lower() + "_shift")
         if sh_:
             Mt = np.float32([[1, 0, sh_[0]], [0, 1, sh_[1]]])

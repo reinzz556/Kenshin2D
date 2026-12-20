@@ -1,31 +1,31 @@
-添付した画像 src.png（作業フォルダにも同じものがあります）は、小悪魔をモチーフにした女の子のキャラクター「あくまちゃん」の全身の絵です。もう 1 枚の items.png は、src.png の小物を拡大して並べた見本です（左から: 画面右の前髪に留めた X 字のヘアピン、首のチョーカーと金具、パーカーの胸の金色の柄と文字。くすんだ灰色は見本の枠）。
+Gambar terlampir src.png (yang sama juga ada di folder kerja) adalah gambar seluruh tubuh karakter perempuan "Akuma-chan" dengan motif setan kecil. Item.png lainnya adalah contoh aksesori yang diperbesar dari src.png (dari kiri: jepit rambut berbentuk X pada poni di sisi kanan layar, kalung dan perlengkapan logam di sekitar leher, pola emas dan huruf di bagian dada hoodie. Abu-abu kusam adalah bingkai sampel).
 
-画像生成ツール（image generation）を使って、このキャラクターを次の条件で描き直した絵を 1 枚だけ描き、作業フォルダに 00_base.png という名前で保存してください。2D アバター（パーツに分けて動かすモデル）の、パーツ分けの基準になる絵です。
+Gunakan alat pembuatan gambar untuk menggambar satu gambar karakter ini dengan ketentuan berikut, dan simpan di folder kerja Anda sebagai 00_base.png. Ini adalah gambar yang menjadi acuan untuk membagi bagian-bagian avatar 2D (model yang dapat dibagi menjadi beberapa bagian dan dipindahkan).
 
-## 描く絵: 00_base（正面の基準画像）
+## Gambar yang akan digambar: 00_base (gambar referensi depan)
 
-- 向き: 真正面。顔の中心線がキャンバスの左右中央にあり、垂直（首をかしげない）。体も正面で、肩は水平。左右の目の高さをそろえる。それ以外（等身、顔と体の大きさの比、髪の量、目つき、絵柄）は src.png のままにします。
-- 範囲と大きさ: 背中の左右に広がったコウモリの羽が、**左右とも切れずに全部入ること**をいちばん優先します。羽の左の先から右の先までの幅が、キャンバスの幅の約 92%（左右に 4% ずつの余白）になる大きさで、キャラクターを描きます。上は、頭の黒いツノのいちばん高い所の上に 4〜6% の余白。下は、そのまま体を描き続けて、パーカーのすその下の、ひざのあたりまで（下の端で、髪の毛先と脚が切れてよい）。
-- 表情: 目は普通に開いて正面を見る。目つきは src.png と同じ（大きくて丸い目）。口は閉じて、口角が上がった、いたずらっぽい軽いほほえみ（口は開けない。歯もキバも見せない）。眉は平常（前髪に隠れる、細い眉）。
-- ポーズ: 両手は、src.png のまま、パーカーのおなかのポケットに入れる（手は見えない）。腕は体の横に沿わせる。腕・手が、顔・髪の前に重ならない。
-- ツノ: 頭の左右、こめかみの上から、黒っぽい紺色のツノが 1 本ずつ生えています。根元から外へ張り出し、外側へ大きく弧を描いてから、先は上へ（少し内側へ）向いて、とがっています。つやのある塗りで、ふちに紫がかった光。**ツノの形・長さ・太さ・曲がり方は、src.png のまま**にし、左右の形をそろえる程度にとどめます。
-- 羽: 背中の左右から、黒っぽい紺色のコウモリの羽が 1 枚ずつ、肩の高さで横へ大きく広がっています（体の後ろ。髪の後ろ）。骨が 3 本ほどあり、下のふちは、とがった波の形。羽の形と大きさは src.png のまま。
-- しっぽ: この絵には描かない（パーカーの後ろに隠れているものとして、描かない）。
-- 髪: 風になびかせない。とても長い、まっすぐの髪（下の端で切れてよい）。色は、画面左の側が、白に近い淡いピンク、画面右の側が、淡いラベンダー（明るい青紫）。毛先へ行くほど、淡い水色〜青へ変わる。頭のてっぺんで、まん中から分かれる。前髪は、束に分かれて目の上まで下り、まん中の細い束が両目の間へ下りる。顔の左右に、ほほと胸にかかる長い髪の束。髪の量と、まっすぐ下りる流れを、src.png のまま保ちます。
-- ヘアピン: 画面右の前髪（こめかみの上）に、細い 2 本の棒を交差させた X 字のヘアピンが 1 つ（くすんだ紫がかった灰色、細い暗い線のふち）。形は items.png の見本のとおり。
-- チョーカー: 首に、黒っぽい紺色の細いチョーカー。まん中に、小さな四角い銀色の金具（items.png の見本のとおり）。
-- 服: ゆったりした、黒っぽい灰紺色（くすんだ濃い紺に近い黒）のパーカー（フードは首の後ろ）。首元から、金色の 2 本のひもが下がり、先に小さな結び目。胸に、金色（淡い黄土色）の、コウモリの形の柄（広げた羽のまん中に、どくろの顔）と、その下に「HARA HETTA」の文字（大文字の英字。綴りをこのとおりに）。形は items.png の見本のとおり。おなかに大きなポケット（両手が入っている）。袖は長く、ゆったり。すそは太ももの上のあたりで、すその裏地が金色にのぞく。パーカーの下は、黒いタイツの脚（ひざのあたりで切れてよい）。元の絵のデザインを変えません。
-- 瞳: ローズピンク〜紫がかったピンク。ふちは濃いピンク〜赤紫。上に白い大きな光と、小さな光。
-- 肌: 白に近い、淡いピンクの肌。ほほに淡い赤み。
-- 光: 正面からの均一な光。強い落ち影、逆光、エフェクトは付けない。
-- デザインと絵柄: 髪型・髪色・目の形と色・ツノ・羽・服・飾りを変えない。線は、黒ではなく、暗い紫〜紺の細めの線。塗りは、淡い色の、やわらかいアニメ塗り（髪は、ピンクと青紫のグラデーション）。首の影は、あごの下の淡いピンクの影。色合いも元の絵に合わせる。年齢の印象も、src.png のまま。
+- Arah: Langsung ke depan. Garis tengah wajah berada di tengah sisi kiri dan kanan kanvas, vertikal (jangan memiringkan kepala). Badan di depan, dan bahu horizontal. Sejajarkan mata kiri dan kanan pada ketinggian yang sama. Biarkan sisanya (ukuran hidup, rasio ukuran wajah dan tubuh, jumlah rambut, mata, pola) sebagai src.png.
+- Jangkauan dan ukuran: Prioritas utama adalah memastikan sayap kelelawar, yang terbentang di sisi kiri dan kanan punggung, terpasang sempurna tanpa terpotong di kedua sisinya. Gambarlah karakternya sehingga lebar dari ujung kiri sayap ke ujung kanan kira-kira 92% lebar kanvas (margin 4% di setiap sisi). Di bagian atas terdapat margin 4-6% di atas titik tertinggi tanduk hitam di kepala. Untuk bagian bawah, lanjutkan menggambar badan hingga mencapai lutut, di bawah ujung hoodie (Anda bisa memotong ujung rambut dan kaki di bagian bawah).
+- Ekspresi wajah: Mata terbuka normal dan pandangan lurus ke depan. Matanya sama dengan src.png (matanya besar dan bulat). Mulut tertutup dan sudut mulut terangkat membentuk senyuman ringan dan nakal (mulut tidak terbuka; tidak ada gigi atau taring yang terlihat). Alisnya normal (alis tipis tersembunyi di balik poni).
+- Pose : Letakkan kedua tangan sebagai src.png di saku perut hoodie (tangan tidak terlihat). Letakkan lengan Anda di sepanjang sisi tubuh. Jangan biarkan lengan dan tangan Anda tumpang tindih di depan wajah atau rambut Anda.
+- Tanduk: Tanduk berwarna biru tua tumbuh di setiap sisi kepala, di atas pelipis. Ia memanjang keluar dari alasnya, menggambar busur besar ke luar, lalu ujungnya mengarah ke atas (sedikit ke dalam) dan menjadi runcing. Catnya mengkilap, dengan kilau keunguan di sekeliling tepinya. **Biarkan bentuk, panjang, ketebalan, dan lekukan tanduk seperti pada src.png**, dan biarkan bentuk kiri dan kanan tetap sama.
+- Sayap: Pada setiap sisi punggung, satu sayap kelelawar berwarna biru tua terbentang lebar setinggi bahu (bagian belakang badan, di belakang rambut). Ia memiliki sekitar tiga tulang, dan tepi bawahnya berbentuk seperti gelombang runcing. Bentuk dan ukuran sayapnya tetap seperti src.png.
+- Ekor: Tidak digambar di gambar ini (Saya tidak akan menggambarnya karena tersembunyi di balik hoodie).
+- Rambut: Jangan biarkan tertiup angin. Rambut lurus sangat panjang (bisa dipotong ujung bawah). Warnanya merah muda pucat, hampir putih, di sisi kiri layar, dan lavender pucat (biru cerah-ungu) di sisi kanan layar. Semakin dekat Anda ke ujung rambut, semakin berubah warnanya dari biru muda pucat menjadi biru. Itu terpisah dari bagian tengah di bagian atas kepala. Poninya terbagi menjadi gumpalan yang berada di atas matanya, dan gumpalan tipis di tengah berada di antara matanya. Helaian rambut panjang di kedua sisi wajah, menutupi pipi dan dada. Pertahankan jumlah rambut dan aliran lurus ke bawah seperti src.png.
+- Jepit Rambut: Pada bagian poni di sisi kanan layar (di atas pelipis), terdapat jepit rambut berbentuk X dengan dua batang tipis yang saling bersilangan (abu-abu keunguan kusam, bertepi garis gelap tipis). Bentuknya seperti yang ditunjukkan pada item.png.
+- Choker : Kalung tipis berwarna biru tua yang melingkari leher. Di tengahnya ada fitting logam perak persegi kecil (seperti yang ditunjukkan pada contoh item.png).
+- Pakaian: Hoodie longgar berwarna abu-abu tua-biru tua (hampir biru tua kusam) (tudungnya ada di belakang leher). Dua tali emas tergantung di lehernya, masing-masing dengan simpul kecil di ujungnya. Di bagian dada terdapat pola berbentuk kelelawar berwarna emas (oker muda) (wajah tengkorak dan tulang bersilang di tengah sayap yang terentang), dan di bawahnya terdapat tulisan "HARA HETTA" (huruf kapital, dieja persis seperti yang ditunjukkan). Bentuknya seperti yang ditunjukkan pada item.png. Saku besar di bagian perut (berisi kedua tangan). Lengannya panjang dan longgar. Kelimannya tepat di atas paha, dan lapisan kelimannya berwarna emas. Di bawah hoodie ada bagian kaki celana ketat hitam (bisa dipotong di bagian lutut). Itu tidak mengubah desain asli gambar.
+- Mata: Rose pink hingga pink keunguan. Tepinya berwarna merah jambu tua hingga ungu kemerahan. Lampu putih besar di atas dan lampu kecil.
+- Kulit : Kulit berwarna merah muda pucat, hampir putih. Kemerahan ringan di pipi.
+- Cahaya: Cahaya seragam dari depan. Tidak ada bayangan, cahaya latar, atau efek yang kuat.
+- Desain dan pola: Jangan mengubah gaya rambut, warna rambut, bentuk dan warna mata, tanduk, sayap, pakaian, atau dekorasi. Garisnya bukan hitam, melainkan garis tipis berwarna ungu tua hingga biru tua. Pewarnaannya adalah pewarnaan anime yang lembut dan pucat (rambutnya gradasi warna pink dan biru-ungu). Bayangan di leher merupakan bayangan merah muda pucat di bawah dagu. Sesuaikan warna dengan gambar aslinya. Kesan umur juga sama dengan src.png.
 
-## 決まり
+## Aturan
 
-1. 必ず画像生成ツールで描いてください。Python などのコードで切り抜く・貼り合わせる・塗りつぶす・図形を描く方法は使わないでください。コードを使ってよいのは、生成された画像ファイルを指定の名前で保存し直すときだけです。
-2. キャンバスは縦長 2:3（1024×1536）です。
-3. 背景は透過にしてください。透過にできないときは単色の緑 #00FF00 で塗ってください。影・床・文字（パーカーの「HARA HETTA」のほか）・エフェクトは入れないでください。items.png の灰色の枠は、見本の枠なので、描かないでください。
-4. キャラクターは 1 人だけ、1 つの絵だけを描いてください（設定画のように複数並べない。items.png の並びも描かない）。
-5. 描くのは 1 回だけです。生成された画像のアルファ（不透明度）が 0 の所は、色が残っていても透過です。背景に光やもやが見えても、それは透明な画素の色が表示されているだけなので、描き直さないでください。
+1. Pastikan untuk menggambar menggunakan alat pembuat gambar. Harap jangan menggunakan metode seperti memotong, menempel, mengisi, atau menggambar bentuk menggunakan kode seperti Python. Kode tersebut hanya dapat digunakan untuk menyimpan file gambar yang dihasilkan dengan nama yang ditentukan.
+2. Ukuran kanvas 2:3 (1024 x 1536).
+3. Jadikan latar belakang transparan. Jika Anda tidak bisa membuatnya transparan, catlah dengan satu warna hijau #00FF00. Harap jangan menyertakan bayangan, lantai, teks (selain "HARA HETTA" Parker), atau efek. Bingkai abu-abu di items.png adalah bingkai sampel, jadi mohon jangan menggambarnya.
+4. Harap menggambar hanya satu karakter dan hanya satu gambar (jangan menyusun banyak karakter seperti gambar pengaturan, dan jangan menggambar garis item.png).
+5. Hanya menggambar sekali. Jika alpha (opacity) dari gambar yang dihasilkan adalah 0, gambar akan tetap transparan meskipun ada warna yang tersisa. Meskipun Anda melihat cahaya atau kabut di latar belakang, itu hanyalah warna piksel transparan, jadi jangan menggambar ulang.
 
-最後に、保存したファイルの場所と、画像生成ツールで描いたかどうかを 2〜3 行で報告してください。ほかのファイルは作らないでください。
+Terakhir, dalam beberapa baris, beri tahu kami lokasi file yang Anda simpan dan apakah Anda menggambarnya dengan generator gambar. Tolong jangan membuat file lain.

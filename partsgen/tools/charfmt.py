@@ -1,24 +1,23 @@
 # -*- coding: utf-8 -*-
-"""char.json の書き方の版（"format"）ごとの初期値を入れる（Keshin2D Unlimited）。
+"""Masukkan nilai awal untuk setiap versi ("format") char.json (Keshin2D Unlimited).
 
-  "format": 2    Unlimited の書き方。書かなかった項目に、build/format2_defaults.json の値を入れる
-                 （全身・ふわふわの動き・顔の仕上げ・カメラの口。値は usagi で決めた物）。
-  "style": "cool" 表情のスタイル（"format": 2 と一緒に書く）。format2_defaults.json の上に、build/format2_style_cool.json を重ねる
-                 （クール系: 横長の舟形の口・片側の八重歯・ハの字にしない眉・落ち着いた動き。値は kuro で決めた物）。
-                 書かない・"cute" なら、format2_defaults.json だけ（前と同じ）。知らない値は、止まって知らせる
-  書かない       止まって知らせる（前の書き方 = 初期値を入れない互換モードは、ろてじんさんのシステムから分けたときに外した）。
+  "format": 2 Cara menulis Tidak Terbatas. Masukkan nilai dari build/format2_defaults.json ke dalam item yang tidak ditulis.
+                 (Seluruh tubuh, gerakan halus, penyelesaian wajah, mulut kamera. Nilai ditentukan oleh USAGI).
+  "style": "keren" Gaya ekspresi wajah (ditulis bersama dengan "format": 2). Pembuatan lapisan/format2_style_cool.json di atas format2_defaults.json
+                 (Tipe keren: mulut berbentuk perahu lonjong, gigi ganda di satu sisi, alis tidak membentuk garis melengkung, gerakan tenang. Nilai ditentukan oleh kuro).
+                 Kalau tidak tertulis/"imut", cukup format2_defaults.json (sama seperti sebelumnya). Jika Anda tidak tahu nilainya, berhentilah dan beri tahu saya.
+  Jangan menulis, menghentikan dan memberi tahu (cara penulisan sebelumnya = mode kompatibilitas yang tidak memasukkan nilai awal telah dihapus ketika dipisahkan dari sistem Rotejin).
 
-char.json を読む道具（common.py・build.py・eye.py・extras.py・pipeline.py）が、読んだすぐあとに with_defaults を通す。
+Alat yang membaca char.json (common.py, build.py, eye.py, extras.py, pipeline.py) lolos with_defaults segera setelah membacanya.
 
-知らない項目の名前（つづりのまちがいなど。効かないだけで、何も言われない）は、unknown_keys で拾う（pipeline.py が知らせる。止めない）。
-知っている名前: 一番上は build/char_keys.json。tune・eyeTune・bodyY の中は、エンジン（js/）。layer_ops の op は、build/ops/ のファイル名。
-"""
+Nama item yang tidak dikenal (seperti nama yang salah eja, dll., tidak berfungsi dan tidak mengatakan apa-apa) diambil oleh unknown_keys (pipeline.py akan memberi tahu Anda, itu tidak akan menghentikan Anda).
+Nama yang dikenal: build/char_keys.json di atas. Di dalam tune, eyeTune, dan bodyY adalah mesinnya (js/). op di layer_ops adalah nama file build/ops/."""
 import os, re, glob, json, copy, difflib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 DEFAULTS_PATH = os.path.join(HERE, "build", "format2_defaults.json")
-# 表情のスタイル（char.json の "style"）。"cute" は format2_defaults.json そのもの。ほかは build/format2_style_<名前>.json を重ねる
+# Gaya ekspresi wajah ("gaya" di char.json). "imut" adalah format2_defaults.json itu sendiri. Selebihnya, overlay build/format2_style_<名前>.json
 STYLES = ("cute", "cool")
 STYLE_PATH = os.path.join(HERE, "build", "format2_style_%s.json")
 KEYS_PATH = os.path.join(HERE, "build", "char_keys.json")
@@ -26,11 +25,11 @@ KEYS_PATH = os.path.join(HERE, "build", "char_keys.json")
 
 def known_keys():
     """{"top": 一番上の名前, "tune"・"eyeTune"・"bodyY": 中の名前, "op": layer_ops の op の名前}。中の名前は、使う所（エンジン・道具）から読む"""
-    # js/ の下のフォルダも読む（名前は js/ からの相対。直下の presets.js は "presets.js" のまま）
+    # Baca juga folder di bawah js/ (nama relatif terhadap js/. presets.js tepat di bawah tetap "presets.js")
     js = {os.path.relpath(p, os.path.join(ROOT, "js")).replace(os.sep, "/"): open(p, encoding="utf-8").read()
           for p in glob.glob(os.path.join(ROOT, "js", "**", "*.js"), recursive=True)}
 
-    def preset(name):     # js/presets.js の export const <name> = [ { key: '…', … }, … ];
+    def preset(name):     # ekspor const <name> di js/presets.js = [ { kunci: '…', … }, … ];
         m = re.search(r"export const %s = \[(.*?)\n\];" % name, js.get("presets.js", ""), re.S)
         return set(re.findall(r"key: '(\w+)'", m.group(1))) if m else set()
     body = set()
@@ -102,7 +101,7 @@ def with_defaults(char):
     if char.get("format") != 2:
         raise SystemExit("char.json に \"format\": 2 がありません（または知らない版 %r）。Unlimited の書き方のキャラは \"format\": 2 と書きます"
                          "（partsgen/chars/_template/char.json と同じ）" % (char.get("format"),))
-    # "style" は、書いたときだけ char に残る（書かなければ、何も足さない = 前と同じ）
+    # "style" tetap di char hanya ketika ditulis (jika tidak ditulis, tidak ada yang ditambahkan = sama seperti sebelumnya)
     for k, v in style_defaults(char.get("style")).items():
         if k not in char:
             char[k] = copy.deepcopy(v)

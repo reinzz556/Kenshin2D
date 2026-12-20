@@ -30,7 +30,7 @@ def cheek(im):
     d = cv2.distanceTransform(np.pad(mask.astype("uint8"), 1), cv2.DIST_L2, 5)[1:-1, 1:-1]
     d /= d.max()
     lum = a[:, :, :3] @ [.299, .587, .114]
-    # 頭の下半分の左右。目・口・鼻、輪郭線を避けた頬だけを使う。
+    # Sisi kiri dan kanan bagian bawah kepala. Gunakan hanya bagian pipi saja, hindari bagian mata, mulut, hidung, dan garis kontur.
     h, w = mask.shape
     band = slice(int(h*.67), int(h*.76))
     values = []

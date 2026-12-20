@@ -1,11 +1,11 @@
-// ST（いくつものファイルが読み書きする、そのときの値）の表と、エンジンの中身を、つき合わせる。ブラウザは使わない（リファクタリング B5）。
-//   node partsgen/tools/state_check.mjs          表と中身が合っているか
-//   node partsgen/tools/state_check.mjs --print  中身から見つけた「書く所・読む所」を出す（表を直すときに使う）
-// 書く所: ST.名前 に代入する所（=・+=・-=・++・--）。読む所: それ以外で ST.名前 が出てくる所（ST.track[k] = … のように、中身を書き換える所も入る）。
-// 確かめること:
-// 1. エンジンが使う ST の項目は、全部 js/state.js の表にある。表の項目は、全部使われている
-// 2. 表の「書く所」「読む所」が、エンジンの中身と同じ
-// 3. どの項目も、2 つ以上のファイルで使う（1 つのファイルの中だけなら、そのファイルの LOC に置く）。書く所と読む所の両方がある
+// Cocokkan tabel ST (nilai yang dibaca/ditulis oleh beberapa file pada saat itu) dengan isi mesin. Jangan gunakan browser (Refactoring B5).
+// node partsgen/tools/state_check.mjs Apakah tabelnya sesuai dengan isinya?
+// node partsgen/tools/state_check.mjs --print Menampilkan "tempat menulis/membaca" yang ditemukan dari konten (digunakan saat mengoreksi tabel)
+// Tempat menulis : Tempat pengganti Nama ST (=・+=・-=・++・--). Tempat membaca: Tempat lain di mana nama ST. muncul (termasuk tempat di mana isinya ditulis ulang, misalnya ST.track[k] = …).
+// Memastikan:
+// 1. Semua item ST yang digunakan oleh mesin ada di tabel js/state.js. Semua item dalam tabel digunakan
+// 2. “Tempat menulis” dan “tempat membaca” pada tabel sama dengan isi mesin.
+// 3. Gunakan setiap item di lebih dari satu file (jika hanya ada dalam satu file, masukkan ke dalam LOC file tersebut). Ada tempat menulis dan ada tempat membaca.
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -16,7 +16,7 @@ const JS = join(ROOT, 'js');
 const files = [];
 (function walk(d) { for (const e of readdirSync(d, { withFileTypes: true })) { const p = join(d, e.name); if (e.isDirectory()) walk(p); else if (e.name.endsWith('.js')) files.push(p); } })(JS);
 
-const found = {};   // 名前 → { w: Set, r: Set }
+const found = {};   // Nama → { w: Himpunan, r: Himpunan }
 for (const f of files) {
   const rel = relative(JS, f).replace(/\\/g, '/');
   if (rel === 'state.js') continue;

@@ -1,21 +1,20 @@
 # -*- coding: utf-8 -*-
-"""placecolor.py <キャラ名> <番号> --color R,G,B [--tol 28]
+"""placecolor.py <キャラ名> <番号> --warna R,G,B [--tol 28]
 
-追加で描かせた絵（extras.jobs の番号）を、**その物だけにある色の面**（例: 動物の耳の内側のピンク、飾りの水色）で、もとの絵（3 倍の絵）の同じ物に合わせて、
-手置きの値（char.json の extras.jobs.<番号>.place）を出す。絵は書き換えない（値を出すだけ）。
+Cocokkan gambar tambahan (nomor pekerjaan tambahan) dengan objek yang sama pada gambar asli (3x gambar) menggunakan **permukaan warna yang hanya ada untuk objek tersebut** (misalnya merah muda di dalam telinga hewan, hiasan biru muda),
+Menghasilkan nilai yang ditempatkan tangan (extras.jobs.<番号>.place of char.json). Jangan menulis ulang gambarnya (beri saja nilainya).
 
-`PY place` の自動の位置合わせ（点の対応・形）は、模様の少ない絵や、もとの絵で一部が隠れている物（髪に隠れた耳の付け根）では、
-拡大率が小さめに出たり（一致 0.85 でも、拡大率が 7% 小さかった）、まったく外れたりする（拡大率 0.15）。
-`extras_refit.py`（アフィンで合わせ直す）も、まわりに似た色の物（白い髪）があると、横に 2 割 伸ばすことがあった。
-その物だけにある色の面は、もとの絵でも、描かせた絵でも、同じ形で取れるので、面積と重心から、拡大率と位置が決まる。
+Penyelarasan otomatis `PY place` (korespondensi/bentuk titik) tidak akan berfungsi dengan baik untuk gambar dengan sedikit pola atau untuk objek yang sebagian tersembunyi dalam gambar aslinya (pangkal telinga tersembunyi oleh rambut).
+Terkadang perbesarannya terlalu kecil (dengan kecocokan 0,85, perbesarannya menjadi 7% lebih kecil), atau hilang sama sekali (perbesarannya 0,15).
+`extras_refit.py` (diselaraskan kembali dengan affine) juga terkadang meregang 20% ​​secara horizontal jika terdapat objek dengan warna serupa (rambut putih) di sekitarnya.
+Permukaan berwarna yang khas pada benda tersebut dapat diambil bentuknya sama baik lukisan asli maupun lukisan, sehingga perbesaran dan posisinya ditentukan oleh luas dan pusat gravitasi.
 
-出す値:
-  place  [拡大率, 左, 上]                 拡大率 = 面積の比の平方根。位置 = 面の重心を合わせる
-  place4 [横の拡大率, 縦の拡大率, 左, 上]   面の箱の幅・高さの比。描かせた絵の縦横の比が、もとの絵と数 % 違うとき
-  それぞれ、もとの絵の面との重なり（IoU。1 に近いほど合っている）も出す。重なりの大きい方を、char.json に書いて、PY place <キャラ名> <番号>。
+Nilai keluaran:
+  tempat [perbesaran, kiri, atas] perbesaran = akar kuadrat perbandingan luas. Posisi = sejajarkan pusat gravitasi permukaan
+  place4 [perbesaran horizontal, perbesaran vertikal, kiri, atas] Rasio lebar/tinggi kotak di permukaan. Jika rasio aspek gambar yang digambar berbeda dari gambar aslinya sebesar beberapa poin persentase.
+  Untuk masing-masing, tumpang tindih (IoU) dengan bidang gambar aslinya juga ditampilkan. Tulis tumpang tindih yang lebih besar di char.json dan PY tempat <キャラ名> <番号>.
 
---color は、probe.py で、もとの絵のその面の色を測って書く。--tol は、その色からの、R・G・B の差の上限（書かなければ 28）。
-"""
+--color mengukur dan menulis warna sisi gambar asli tersebut menggunakan probe.py. --tol adalah batas atas selisih R, G, dan B dari warna tersebut (28 jika tidak ditulis)."""
 import sys, os, json, argparse
 import numpy as np, cv2
 from PIL import Image

@@ -1,15 +1,15 @@
 # -*- coding: utf-8 -*-
-# build2.py の段階: 絵の読み込みと、共通の小さな関数（alpha_full など）
-# build2.py が、ほかの段階と同じ名前の場所（globals）で、順に実行する（ここだけで単独には動かない）。
-# もとは build2.py の 10〜80 行目（Unlimited のリファクタリングの段階 1 で、書き方を変えずに分けた）
+# tahap build2.py: memuat gambar dan fungsi kecil umum (alpha_full dll.)
+# build2.py dijalankan secara berurutan di lokasi bernama sama (global) dengan tahapan lainnya (tidak berjalan secara independen di sini).
+# Awalnya baris 10 hingga 80 dari build2.py (dipisahkan pada tahap 1 dari refactoring Tanpa Batas tanpa mengubah gaya penulisan)
 
 
-# 道具が作る、決まった名前のレイヤーのうち、後処理（layer_ops）・ピンの分け方が、書かなかったときの相手として使う物（ひとまとめにした表。
-# Unlimited のリファクタリングの段階 2）。キャラに依る名前（腕左・スカートなど）は、道具には書かず、char.json にだけ書く
+# Di antara lapisan dengan nama tetap yang dibuat oleh alat, lapisan yang digunakan sebagai mitra ketika pasca-pemrosesan (layer_ops) dan pembagian pin tidak ditulis (tabel yang merangkumnya).
+# Tahap refactoring tanpa batas 2). Nama yang bergantung pada karakter (lengan kiri, rok, dll) tidak ditulis di tools, tetapi hanya di char.json.
 LAYER_NAMES = {"face": "輪郭ベース", "hat": "帽子", "pin": "髪飾り", "sclera": ["白目R", "白目L"]}
 
-# 描かせた絵は、不透明な所の不透明度が 254 のことがある（255 でない）。そのまま重ねると、どのレイヤーも 0.4% 透けて、
-# 顔の下の首の形が、顔を透かしてうっすら見える。char.json の alpha_full（例 250）以上を、完全な不透明として扱う（既定は何もしない）
+# Gambar yang digambar mungkin memiliki opasitas 254 (bukan 255) di area buram. Jika berlapis sebagaimana adanya, setiap lapisan akan menjadi 0,4% transparan,
+# Bentuk leher di bawah wajah terlihat samar-samar melalui wajah. Perlakukan char.json alpha_full (mis. 250) atau lebih tinggi sebagai buram sepenuhnya (default tidak menghasilkan apa-apa)
 ALPHA_FULL = CHAR.get("alpha_full")
 
 
@@ -62,7 +62,7 @@ for n in ["10_head", "11_ears", "12_nose", "13_brow_L", "13_brow_R", "14_mouth_l
          ["%s_%s" % (k, s) for k in ("20_eye_white", "21_iris", "22_lash_upper", "23_lash_lower", "24_eyelid_crease") for s in "LR"]:
     L[n] = part(n)
 if os.path.exists(os.path.join(pdir, "17_lip.png")):
-    L["17_lip"] = part("17_lip")       # 唇の塗り（口と一緒に動く）
+    L["17_lip"] = part("17_lip")       # Lukisan bibir (bergerak dengan mulut)
 
 def extend_fill(rgb, mask, grow):
     """grow のうち mask の外を、いちばん近い mask 内の色で埋める"""

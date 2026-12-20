@@ -1,41 +1,41 @@
-添付した 2 枚のうち、1 枚目（mouth.png。作業フォルダにも同じものがあります）は、あるキャラクターの顔の、鼻の下からあご先までを拡大した絵です。閉じた口（やわらかくほほえんだ口）が写っています。横 3:縦 2 です。
+Gambar pertama dari dua gambar yang saya lampirkan (mulut.png, yang juga ada di folder kerja saya) adalah gambar wajah karakter yang diperbesar dari bagian bawah hidung hingga ujung dagu. Foto menunjukkan mulut yang tertutup (mulut yang lembut dan tersenyum). 3 secara horizontal: 2 secara vertikal.
 
-画像生成ツール（image generation）を使って、次の絵を 1 枚だけ描き、作業フォルダに {OUT}.png という名前で保存してください。
+Gunakan alat pembuat gambar untuk menggambar gambar berikut dan simpan sebagai {OUT}.png di folder kerja Anda.
 
-## 描く絵: {OUT}（同じ口の、表情の差分シート。横長 3:2、1536×1024。縦 3 × 横 3 の 9 コマ）
+## Gambar yang akan digambar: {OUT} (Lembar perbedaan ekspresi wajah mulut yang sama. Horizontal 3:2, 1536 x 1024. 9 frame 3 vertikal x 3 horizontal)
 
-アニメの表情の「口の差分」を、同じ絵師が 1 枚のシートに描いたものです。2D アバターの口として、このシートのコマを使って、表情ごとの口を作ります。
-だから、**9 コマとも、同じキャラクターの同じ口に見えること**、そして**このキャラクターらしく、かわいいこと**がいちばん大事です。口の線の太さと色、口の中の色（やわらかい赤〜ピンク）、舌の色、歯の白さは、どのコマでも同じ描き方です。口の中心の位置は、どのコマでも添付の絵と同じです。
+Artis yang sama menggambar "perbedaan mulut" dari ekspresi wajah anime dalam satu lembar. Gunakan potongan pada lembar ini sebagai mulut avatar 2D Anda untuk membuat mulut untuk setiap ekspresi wajah.
+Oleh karena itu, yang terpenting adalah kesembilan bingkai tersebut terlihat seperti mulut karakter yang sama** dan lucu serta sesuai dengan karakternya**. Ketebalan dan warna garis mulut, warna bagian dalam mulut (merah lembut hingga merah muda), warna lidah, dan putihnya gigi semuanya digambar sama di setiap panel. Posisi bagian tengah mulut pada setiap frame sama seperti pada gambar terlampir.
 
-コマの並び（左上から右へ、上の段から下の段へ）:
+Susunan bingkai (kiri atas ke kanan, baris atas ke baris bawah):
 
-- コマ 1（上段・左）: 添付の絵そのまま（閉じた口）。何も変えません。
-- コマ 2（上段・中）: 「ω」の口（ねこ口）。閉じた口の線が、まん中で小さく上へとがり、その左右が下へ丸くふくらむ、アルファベットの w を丸くした形。幅は、コマ 1 の口と同じくらい。
-- コマ 3（上段・右）: 波打つ口（もにょもにょ・困った口）。閉じた口の線が、ゆるい波（〜を 1 回半）になった形。幅はコマ 1 と同じくらい。口角は上がりも下がりもしません。
-- コマ 4（中段・左）: 歯を見せて、にっと笑う口（食いしばった歯）。横に広く開き、上下の歯が合わさった白い面が見えます。歯と歯の境目に、細い横線が 1 本。口角は上がります。口の外形は、上のふちがほぼ平らで、下のふちが浅い弧（横長のかまぼこ形）。縦の開きは小さめ。
-- コマ 5（中段・中）: 逆三角形に大きく開いた口（「わーい」と喜ぶ口）。上のふちが平らな線で、下がすぼまった、角の丸い逆三角形（▽）。上のふちのすぐ下に、上の歯の白い帯。口の中は赤く、下に舌の丸みが見えます。口角は上がっています。
-- コマ 6（中段・右）: 小さな丸い口（「ぽかん」「おっ」）。小さな縦長の丸。幅はコマ 1 の口の 3 割ほど。口の中は赤く、歯は見えません。
-- コマ 7（下段・左）: 得意げに開いた口（にやり）。横に広く、縦は中くらいに開いた口。上のふちは平らで、上の歯の白い帯が見え、下のふちは浅い弧。口角がしっかり上がります（コマ 5 より横に広く、縦は半分ほど）。
-- コマ 8（下段・中）: 小さな三角の口（むっとして、とがらせた口）。上へとがった小さな山形（△ の上 2 辺だけのような、閉じた線）。幅はコマ 1 の口の 4 割ほど。
-- コマ 9（下段・右）: 驚いて四角く開いた口（「えっ」）。横長の、角の丸い四角形に開いた口。幅はコマ 1 の 7 割ほど、縦は幅の 6 割ほど。口の中は赤く、上の歯が細く見えます。口角は下がりぎみ。
+- Bingkai 1 (baris atas, kiri): Sama seperti gambar terlampir (mulut tertutup). Saya tidak akan mengubah apa pun.
+- Bingkai 2 (atas/tengah): mulut "ω" (mulut kucing). Garis mulut yang tertutup sedikit mengarah ke atas di tengah, dan sisi kiri dan kanan garis menonjol ke bawah, menyerupai huruf W yang membulat. Lebarnya sama dengan mulut bingkai 1.
+- Panel 3 (atas, kanan): Mulut bergelombang (monyomonyo/mulut bermasalah). Garis mulut yang tertutup membentuk gelombang lembut (~ satu setengah). Lebarnya hampir sama dengan bingkai 1. Sudut mulut tidak naik atau turun.
+- Bingkai 4 (barisan tengah, kiri): Mulut yang menyeringai memperlihatkan giginya (gigi terkatup). Ini terbuka lebar ke samping, memperlihatkan permukaan putih tempat pertemuan gigi atas dan bawah. Terdapat garis horizontal tipis di antara gigi. Sudut mulutmu terangkat. Bentuk luar mulut adalah tepi atas hampir rata dan tepi bawah melengkung dangkal (panjang horizontal, bentuk setengah silinder). Bukaan vertikalnya kecil.
+- Bingkai 5 (barisan tengah/tengah): Mulut terbuka lebar berbentuk segitiga terbalik (mulut bertuliskan "Wow!" dengan gembira). Segitiga terbalik (▽) dengan sudut membulat dan garis datar di bagian atas dan bagian bawah cekung. Pita putih pada gigi atas tepat di bawah tepi atas. Bagian dalam mulutnya berwarna merah dan lidahnya yang membulat terlihat di bagian bawah. Sudut mulutnya terangkat.
+- Panel 6 (barisan tengah, kanan): Mulut bulat kecil (“celah”, “oh”). Lingkaran vertikal kecil. Lebarnya sekitar 30% dari mulut bingkai 1. Bagian dalam mulut berwarna merah dan gigi tidak terlihat.
+- Panel 7 (baris bawah, kiri): Mulut terbuka dengan bangga (menyeringai). Mulutnya lebar secara horizontal dan sedang secara vertikal. Tepi atas rata, memperlihatkan garis putih pada gigi atas, dan tepi bawah berbentuk busur dangkal. Sudut mulut terangkat dengan kuat (lebih lebar secara horizontal dari bingkai 5, dan sekitar setengah secara vertikal).
+- Panel 8 (bawah/tengah): Mulut segitiga kecil (mulut cemberut dan lancip). Tanda pangkat kecil yang mengarah ke atas (garis tertutup seperti dua sisi atas △). Lebarnya sekitar 40% dari mulut bingkai 1.
+- Panel 9 (bawah, kanan): Mulut terbuka karena terkejut (``hah?''). Mulutnya lonjong dan persegi panjang dengan sudut membulat. Lebarnya sekitar 70% dari frame 1, dan tingginya sekitar 60% dari lebarnya. Bagian dalam mulut berwarna merah dan gigi atas terlihat tipis. Sudut mulut terkulai.
 
-変えないもの: 鼻（上のふちに写っている点と光）、あごの輪郭線の位置と形、ほほの赤み、肌の色と影、線の太さと色、絵の範囲と大きさ。口だけが、コマごとに違います。
+Hal-hal yang tidak berubah: hidung (titik dan cahaya di tepi atas), posisi dan bentuk garis rahang, kemerahan pada pipi, warna dan bayangan kulit, ketebalan dan warna garis, rentang dan ukuran gambar. Hanya mulutnya yang berbeda untuk setiap frame.
 
-## このキャラクターの歯（キバ）
+## Gigi karakter ini (taring)
 
-2 枚目の添付（fang.png）は、同じキャラクターの、元の絵の、歯を見せて笑う口です。歯の形の見本としてだけ使います（口の大きさ・位置・絵柄・閉じた口の形は、mouth.png に合わせます）。
-このキャラクターは、上の歯の、画面右寄りに、小さなとがったキバが 1 本あります（上の歯の下のふちから、下へ小さな三角にとがる。口の幅の 1 割ほど）。
-- 上の歯が見えるコマでは、上の歯の画面右寄りの同じ所に、このキバを 1 本だけ描きます。白で、歯と同じ線でふちどります。左右に 2 本にしません。
-- 閉じた口のコマ・歯の見えないコマには描きません。
-- 歯の白さ・口の中の色は、ほかのコマと同じです。
+Lampiran kedua (fang.png) adalah mulut karakter yang sama dari gambar aslinya, memperlihatkan seringai lebar. Gunakan hanya sebagai contoh bentuk gigi (ukuran mulut, posisi, pola, dan bentuk mulut tertutup harus sesuai dengan mulut.png).
+Karakter ini memiliki tonjolan kecil dan tajam di sisi kanan atas layar (titik segitiga kecil mengarah ke bawah dari tepi bawah gigi atas. Sekitar 10% dari lebar mulut).
+- Untuk bingkai yang memperlihatkan gigi atas, gambarlah hanya satu taring di tempat yang sama di sisi kanan layar dengan gigi atas. Warnanya putih dan memiliki batas yang sejajar dengan gigi Anda. Jangan letakkan dua di kiri dan kanan.
+- Jangan menggambar pada bingkai dengan mulut tertutup atau bingkai yang giginya tidak terlihat.
+- Keputihan gigi dan warna bagian dalam mulut sama dengan potongan lainnya.
 
-## 決まり
+## Aturan
 
-1. 必ず画像生成ツール（image generation）で描いてください。Python などのコードで切り抜く・貼り合わせる・塗りつぶす・図形を描く方法は使わないでください。コードを使ってよいのは、生成された画像ファイルを指定の名前で保存し直すときだけです。
-2. 絵柄（線の太さ・線の色、塗り方、色、ハイライトの入れ方）は、添付の絵とまったく同じにしてください。9 コマとも、同じ絵師が同じ日に描いた差分に見えること。
-3. コマは、縦 3 × 横 3 の、同じ大きさの 9 コマです。コマとコマの間に、枠線・余白・文字・番号を入れないでください（となりのコマと、すき間なく接します）。
-4. どのコマも、添付の絵と同じ構図・同じ範囲・同じ大きさです。コマの中で、絵を拡大・縮小したり、位置をずらしたりしないでください。「変えるもの」に書いた所だけが、コマごとに違います。
-5. 背景・透過は気にしなくてかまいません（添付の絵のままの地の色でよい）。
-6. 描くのは 1 回だけです。
+1. Pastikan untuk menggambar menggunakan alat pembuat gambar. Harap jangan menggunakan metode seperti memotong, menempel, mengisi, atau menggambar bentuk menggunakan kode seperti Python. Kode tersebut hanya dapat digunakan untuk menyimpan file gambar yang dihasilkan dengan nama yang ditentukan.
+2. Desain (ketebalan garis, warna garis, cara pengisian, warna, cara penyorotan) harus sama persis dengan gambar terlampir. Kesembilan bingkai tersebut tampak seperti perbedaan yang digambar oleh seniman yang sama pada hari yang sama.
+3. Terdapat 9 bingkai dengan ukuran yang sama, 3 vertikal x 3 horizontal. Jangan menyisipkan bingkai, margin, karakter, atau angka di antara bingkai (mereka akan menyentuh bingkai yang berdekatan tanpa ada celah).
+4. Semua bingkai memiliki komposisi, luas, dan ukuran yang sama seperti gambar terlampir. Mohon untuk tidak memperbesar atau memperkecil gambar atau menggeser posisinya di dalam bingkai. Satu-satunya hal yang berbeda dari satu bingkai ke bingkai lainnya adalah apa yang tertulis di bagian ``hal yang perlu diubah''.
+5. Tidak perlu khawatir dengan background/transparansinya (warna background seperti pada gambar terlampir boleh saja).
+6. Hanya menggambar sekali.
 
-最後に、保存したファイルの場所を 1〜2 行で報告してください。ほかのファイルは作らないでください。
+Terakhir, laporkan lokasi file yang disimpan dalam satu atau dua baris. Tolong jangan membuat file lain.

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
-# build2.py の段階: レイヤーの後処理（char.json の layer_ops）の、髪のあとの分を行う（layer_cut_top・hat_parts・layer_order など）。
-# 髪より前の分と、layer_ops の書き方は s70_layer_ops.py。処理の中身は build/ops/<名前>.py
-# build2.py が、ほかの段階と同じ名前の場所（globals）で、順に実行する（ここだけで単独には動かない）。
+# tahap build2.py: Lakukan pasca-pemrosesan lapisan (layer_ops di char.json) setelah rambut (layer_cut_top, hat_parts, layer_order, dll.).
+# Bagian sebelum rambut dan cara penulisan layer_ops adalah s70_layer_ops.py. Isi prosesnya adalah build/ops/<名前>.py
+# build2.py dijalankan secara berurutan di lokasi bernama sama (global) dengan tahapan lainnya (tidak berjalan secara independen di sini).
 
 run_layer_ops_(LAYER_OPS_POST)

@@ -1,37 +1,37 @@
-添付した絵（作業フォルダにも同じものがあります）は、あるキャラクターの全体の絵です。
+Gambar terlampir (ada juga yang sama di folder kerja) merupakan gambar utuh dari suatu karakter tertentu.
 
-- chara.png: キャラクターの完成した絵（とても長い、まっすぐの髪の、小悪魔の女の子。髪は、画面左の側が白に近い淡いピンク、画面右の側が淡いラベンダーで、毛先へ行くほど淡い水色〜青。頭の左右に、黒っぽい紺色のツノ。背中に、黒っぽい紺色のコウモリの羽。画面右の前髪に、X 字のヘアピン。黒っぽい灰紺色のパーカー。くすんだ緑は背景）。
+- chara.png: Gambar karakter yang sudah selesai (gadis iblis kecil dengan rambut sangat panjang dan lurus. Rambutnya berwarna merah muda pucat, hampir putih di sisi kiri layar, lavender pucat di sisi kanan layar, dan biru muda pucat hingga biru ke arah ujung. Tanduk biru tua di sisi kiri dan kanan kepala. Sayap kelelawar biru tua di belakang. Di poni di sisi kanan layar, Jepit rambut dengan hoodie abu-abu tua. Latar belakangnya hijau kusam.
 
-このキャラクターを、Live2D の 2D アバターとして動かします。髪は「房」というパーツに分けて、房ごとに揺らします。そのために、まず、**髪型を、パーツに分けやすい形に整理した、このキャラクターの完成絵（キービジュアル）**を 1 枚作ります。この絵を見て髪型を決め、あとで、この絵のとおりに髪のパーツを作ります。
+Pindahkan karakter ini sebagai avatar 2D di Live2D. Bagilah rambut Anda menjadi beberapa bagian yang disebut ``jumbai'' dan kibaskan setiap jumbainya. Untuk melakukan ini, pertama-tama, buat gambar lengkap (key visual) dari karakter ini dengan gaya rambut yang disusun menjadi beberapa bagian yang mudah dibagi. Lihatlah gambar ini untuk menentukan gaya rambut, dan kemudian buat bagian rambut sesuai gambar.
 
-画像生成ツール（image generation）を使って、次の絵を 1 枚だけ描き、作業フォルダに {OUT}.png という名前で保存してください。
+Gunakan alat pembuat gambar untuk menggambar gambar berikut dan simpan sebagai {OUT}.png di folder kerja Anda.
 
-## 描く絵: {OUT}（髪型を整理した、キャラクターの完成絵）
+## Gambar yang akan digambar: {OUT} (Gambar karakter lengkap dengan gaya rambut terorganisir)
 
-### 変えないもの（chara.png のまま）
-- 顔（目・眉・鼻・口・ほほ・輪郭）、表情、顔の向き（正面）、頭の左右の 2 本のツノ（形・長さ・曲がり方・色）、X 字のヘアピン、背中の 2 枚のコウモリの羽、首とチョーカー、服（パーカー・ひも・胸の柄と「HARA HETTA」の文字・ポケットに入れた手）、脚。位置・大きさ・絵柄・色を変えません。
-- 構図: chara.png と同じ範囲・同じ大きさ・同じ位置。中央へ寄せたり、拡大・縮小したりしません。まわりのくすんだ緑の余白も、そのままです。
-- 髪型の印象: 束に分かれた前髪（目の上まで。まん中の細い束が、両目の間へ下りる。毛先は、とがった細い束）。頭のてっぺんの、まん中の分け目。顔の左右に、ほおにかかって下りる髪の束。後ろの髪は、肩の後ろから、体と腕の左右を通って、下の端（ひざのあたり）まで、長く、まっすぐ下りる髪（ウェーブしない。毛先は、とがった細い束がそろう）。髪の全体の外形（シルエット）・長さ・量は chara.png と同じ。
-- 髪の色: 画面左の側は、白に近い淡いピンク（メインの色は RGB 249,220,243 あたり）。画面右の側は、淡いラベンダー（191,177,250 あたり）。影は、青紫（155,130,212 あたり）。毛先へ行くほど、淡い水色〜青（160,155,230 から、さらに青へ）。ハイライトは、白に近い淡い色。線は、暗い紫の細めの線。chara.png の色のままです（ピンクとラベンダーのグラデーション）。
+### Hal-hal yang tidak akan berubah (tetap sebagai chara.png)
+- Wajah (mata, alis, hidung, mulut, pipi, kontur), ekspresi wajah, arah wajah (depan), dua tanduk di sisi kiri dan kanan kepala (bentuk, panjang, cara menekuk, warna), jepit rambut berbentuk X, dua sayap kelelawar di punggung, leher dan kalung, baju (hoodie, tali, pola dada dan tulisan "HARA HETTA", tangan di saku), kaki. Posisi, ukuran, pola, dan warna tidak akan berubah.
+- Komposisi: Rentang yang sama, ukuran yang sama, posisi yang sama dengan chara.png. Itu tidak akan dipusatkan atau diperbesar/diperkecil. Ruang hijau kusam disekitarnya masih utuh.
+- Kesan gaya rambut: Poni terbagi menjadi gumpalan (sampai bagian atas mata. Gumpalan tipis di tengah turun ke sela-sela mata. Ujung rambut berupa gumpalan tipis dengan ujung lancip). Belah tengah di bagian atas kepala. Helaian rambut tergerai di sisi kiri dan kanan wajah hingga menutupi pipi. Rambut bagian belakang panjang dan lurus ke bawah mulai dari bahu belakang, turun ke kedua sisi badan dan lengan, serta turun ke ujung bawah (sekitar lutut) (tidak bergelombang. Ujung rambut tersusun tipis, helaian runcing). Bentuk keseluruhan (siluet), panjang, dan jumlah rambut sama dengan chara.png.
+- Warna rambut: Sisi kiri layar berwarna merah muda pucat, mendekati putih (warna utama sekitar RGB 249.220.243). Sisi kanan layar berwarna lavender pucat (sekitar 191.177.250). Bayangannya berwarna biru-ungu (sekitar 155.130.212). Semakin dekat Anda ke ujung rambut, semakin terang warna biru muda menjadi biru (dari 160.155.230 menjadi biru). Sorotannya adalah warna pucat mendekati putih. Garisnya berupa garis tipis berwarna ungu tua. Warnanya tetap sama dengan chara.png (gradasi pink dan lavender).
 
-### 変えるもの: 髪の描き方（ここが大事）
-プロのイラストレーターが、Live2D 用にパーツ分けする前提で描いた髪にします。細い毛束をたくさん重ねて量で見せるのではなく、**役目のはっきりしたパーツ**で、髪型の全体を、まとまりよく組み立てます。まっすぐな長い髪の「さらさら」は、房の外形（まっすぐ長く下りて、毛先がとがって分かれる形）で表し、細い毛筋では表しません。
+### Hal yang perlu diubah: Cara menggambar rambut (ini penting)
+Rambutnya digambar oleh ilustrator profesional dengan premis membaginya menjadi beberapa bagian untuk Live2D. Daripada melapisi banyak helai rambut tipis agar terlihat tebal, gunakan bagian-bagian dengan peran yang jelas untuk menyusun keseluruhan gaya rambut secara kohesif. ``Kehalusan'' rambut panjang dan lurus ditunjukkan oleh bentuk luar rambutnya (rambut lurus panjang dengan ujung runcing), bukan dari helaian rambut yang tipis.
 
-- **大きさに差を付けます。** 大きな面（髪のかたまりを作る）、中くらいの房、細い筋（1 本だけ長く下りる毛）の 3 種類を組み合わせます。同じ大きさの房を、ただ並べません。
-- **前髪**: 額をおおう房を 5〜6 つほど。まん中の細い房 1 つ（両目の間へ下りる）、その左右に、目の上へ下りる房を 1〜2 つずつ、さらに外側（こめかみ）に 1 つずつ。房の並び・流れる向き・毛先の高さと形は、chara.png の前髪のまま（毛先は、とがった束。1 つの房の毛先は 2〜3 本に分かれる）。chara.png より長くしません。房どうしは、ふちを重ねて、額にすき間を作りません。X 字のヘアピンは、画面右の前髪の上に、そのまま乗っています。
-- **頭頂**: まん中の分け目から左右へ流れる、大きな面を 1 つずつ。ツノの根元は、この面の上に乗っています（ツノは変えない）。
-- **顔の横の髪**: こめかみから、ほおの横を通って、あごの下・胸の上まで下りる房を、左右に 1 つずつ。
-- **後ろ髪**: 顔・前の髪の後ろに見える髪。頭の後ろの丸い面から、肩の後ろを通って、体と腕の左右を下の端まで、まっすぐ長く下りる大きな房を、左右に 2〜3 つずつほど。毛先は、とがった細い束がそろいます。前の髪より、少し暗い色にします（奥にある髪）。
-- 房 1 つ 1 つは、根元から毛先まで、なめらかな曲線の輪郭を持つ、はっきりした形です。輪郭線は、暗い紫で、どの房も同じ太さ。
-- 房の中には、髪の流れを示す線を、少しだけ入れます（1 つの房に 2〜4 本）。細い毛筋で埋めません。
-- 塗りは、アニメのセル塗り: メインの淡いピンク・淡いラベンダー、青紫の影（房の重なりの下、房の片側）、白に近いハイライト（頭の丸みに沿った、ひとつながりの帯）。にじみ・細かいつやは使いません。
-- **髪型の全体が、1 つのまとまった形に見えること。** 前髪・横の髪・後ろ髪が、分け目から同じ流れでつながり、外形（シルエット）が、きれいな 1 つの形になるようにします。顔とのバランス（前髪の高さ、前髪が目にかかる量、横の髪が顔にかかる量）は、chara.png と同じにします。
+- **Perbedaan ukuran. ** Gabungkan tiga jenis: helai besar (menciptakan gumpalan rambut), helai sedang, dan coretan tipis (satu helai rambut panjang). Kami tidak hanya menyusun tandan dengan ukuran yang sama.
+- **Poni** : Kurang lebih 5 sampai 6 helai yang menutupi dahi. Satu jumbai sempit di tengah (di bawah sela-sela mata), satu atau dua jumbai di setiap sisinya yang turun di atas mata, dan satu di bagian luar (di pelipis). Susunan jumbai, arah mengalir, serta tinggi dan bentuk ujung rambut sama dengan poni di chara.png (ujung rambut berbentuk jumbai lancip. Ujung satu jumbai terbagi menjadi 2 hingga 3 helai). Tidak lebih lama dari chara.png. Tepi jumbai harus tumpang tindih agar tidak ada celah di dahi. Jepit rambut berbentuk X terletak di atas poni di sisi kanan layar.
+- **Bagian atas kepala**: Satu sisi besar mengalir dari belahan tengah ke kiri dan kanan. Pangkal tanduk bertumpu pada permukaan ini (tanduk tidak akan berubah).
+- **Rambut di sisi wajah**: Rambut dari pelipis, di sepanjang sisi pipi, dan di bawah dagu dan di atas dada, satu di setiap sisi.
+- **Rambut belakang**: Rambut terlihat di belakang wajah/rambut depan. Dari permukaan bulat di bagian belakang kepala, melewati bagian belakang bahu, dan turun ke sisi tubuh dan lengan hingga ke tepi bawah, dua atau tiga jumbai besar di setiap sisi. Ujung rambut tersusun dalam helaian tipis dan runcing. Jadikan rambut sedikit lebih gelap dari rambut sebelumnya (rambut di belakang).
+- Setiap jumbai memiliki bentuk yang berbeda dengan garis lengkung halus dari akar hingga ujung. Garis luarnya berwarna ungu tua, dan semua jumbai memiliki ketebalan yang sama.
+- Di dalam helaian, tambahkan beberapa garis untuk menunjukkan aliran rambut (2-4 garis per helai). Itu tidak dipenuhi garis rambut tipis.
+- Pewarnaannya adalah lukisan anime cel: warna utama merah muda pucat/lavendel muda, bayangan biru-ungu (di bawah tumpang tindih jumbai, di satu sisi jumbai), dan highlight hampir putih (pita kontinu di sepanjang kebulatan kepala). Jangan gunakan noda atau semir halus.
+- **Keseluruhan gaya rambut harus terlihat seperti satu bentuk yang kohesif. **Pastikan poni, rambut samping, dan rambut belakang tersambung dalam aliran yang sama sejak belahan, sehingga outline (siluet) menjadi satu bentuk yang rapi. Keseimbangan wajah (tinggi poni, jumlah poni yang menutupi mata, jumlah rambut samping yang menutupi wajah) harus sama dengan chara.png.
 
-## 決まり
+## Aturan
 
-1. 必ず画像生成ツール（image generation）で描いてください。Python などのコードで切り抜く・貼り合わせる・塗りつぶす方法は使わないでください。コードを使ってよいのは、生成された画像ファイルを指定の名前で保存し直すときだけです。
-2. キャンバスは chara.png と同じ形・同じ大きさ（縦長）です。左右を反転しないでください。
-3. 背景は、chara.png と同じ、くすんだ緑（RGB 157,184,160）の単色にします。文字（パーカーの「HARA HETTA」のほか）・番号・枠は入れません。
-4. 描くのは 1 回だけです。
+1. Pastikan untuk menggambar menggunakan alat pembuat gambar. Mohon untuk tidak menggunakan cara seperti memotong, menempel, dan mengisi menggunakan kode seperti Python. Kode tersebut hanya dapat digunakan untuk menyimpan file gambar yang dihasilkan dengan nama yang ditentukan.
+2. Kanvas memiliki bentuk dan ukuran (vertikal) yang sama dengan chara.png. Jangan membalik ke kiri dan ke kanan.
+3. Latar belakangnya harus berwarna hijau kusam (RGB 157.184.160) yang sama dengan chara.png. Jangan sertakan huruf (selain "HARA HETTA" pada hoodie), angka, atau bingkai.
+4. Hanya menggambar sekali.
 
-最後に、保存したファイルの場所を 1〜2 行で報告してください。ほかのファイルは作らないでください。
+Terakhir, laporkan lokasi file yang disimpan dalam satu atau dua baris. Tolong jangan membuat file lain.

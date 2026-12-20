@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
-# build2.py の段階: model.json を書き出す
-# build2.py が、ほかの段階と同じ名前の場所（globals）で、順に実行する（ここだけで単独には動かない）。
-# もとは build2.py の 2415〜2593 行目（Unlimited のリファクタリングの段階 1 で、書き方を変えずに分けた）
+# tahap build2.py: ekspor model.json
+# build2.py dijalankan secara berurutan di lokasi bernama sama (global) dengan tahapan lainnya (tidak berjalan secara independen di sini).
+# Awalnya baris 2415-2593 dari build2.py (dipisahkan pada tahap 1 dari refactoring Tanpa Batas tanpa mengubah gaya penulisan)
 
 MODEL = {"view": CHAR["view"]} if CHAR.get("view") else {}
-MODEL["fit"] = {"s": round(float(S), 6), "ox": ox, "oy": oy}      # 3 倍の絵の座標 → モデルの座標（x' = ox + s・x）。基準画像と同じ縮尺で並べる道具（fidscale.py）が使う
+MODEL["fit"] = {"s": round(float(S), 6), "ox": ox, "oy": oy}      # Koordinat gambar 3x → koordinat model (x' = ox + s・x). Digunakan oleh alat (fidscale.py) yang menyusun gambar pada skala yang sama dengan gambar referensi
 MODEL.update({"size": [OW, max(6000, YMAX + 200)], "yMax": YMAX, "tune": TUNE, "params": PARAMS_DEF, "neck": {"complete": bool(os.environ.get("NECKDOWN") or os.environ.get("NECK_ONLY"))}, "layers": layers, "curves": curves})
-# 揺れ物の動かし方（エンジンの physics）。レイヤーがそろっているものだけ渡す。physics_tune は、画面の「今の調整値を書き出す」で出した値
+# Cara menggerakan benda yang berayun (fisika mesin). Lewati hanya yang memiliki lapisan yang sama. Physics_tune adalah nilai yang diperoleh dari "Ekspor nilai penyesuaian saat ini" di layar
 PHYS = []
 LAYER_NAMES_ = {l_["name"] for l_ in layers}
 LAYER_BY_ = {l_["name"]: l_ for l_ in layers}
@@ -46,9 +46,9 @@ def phys_preset_(p):
 
 
 for p_ in [phys_preset_(q_) for q_ in EXTRAS.get("physics", [])]:
-    # "base": true の揺れ物は、追加で描かせたレイヤーでなくても（結んだ髪 後ろ髪1R・1L など、元からあるレイヤーでも）、モデルにあれば渡す。書かなければ前と同じ
+    # Objek ayunan dengan "dasar": true diteruskan ke model meskipun itu bukan lapisan tambahan yang digambar (meskipun itu adalah lapisan yang sudah ada, seperti rambut diikat, rambut belakang 1R, 1L, dll.). Kalau tidak ditulis sama saja seperti sebelumnya
     if not all(n_ in EXTRA_NAMES or (p_.get("base") and n_ in LAYER_NAMES_) for n_ in p_["layers"]):
-        # 入れない揺れ物を、黙って落とさない
+        # Jangan diam-diam menjatuhkan benda gemetar yang tidak dapat dimasukkan ke dalamnya.
         miss_ = [n_ for n_ in p_["layers"] if n_ not in EXTRA_NAMES and n_ not in LAYER_NAMES_]
         if miss_:
             print("extras: 揺れ物 %s は入れません（レイヤー %s が、モデルにありません。extras.layers の絵が、まだ置かれていないか、名前が違います）" % (p_.get("id"), "・".join(miss_)))
@@ -58,10 +58,10 @@ for p_ in [phys_preset_(q_) for q_ in EXTRAS.get("physics", [])]:
     if all(n_ in EXTRA_NAMES or (p_.get("base") and n_ in LAYER_NAMES_) for n_ in p_["layers"]):
         e_ = dict(p_, **(CHAR.get("physics_tune", {}).get(p_["id"], {})))
         if isinstance(e_.get("frame"), dict):
-            # 固い板（エンジンの makeFrame）: 付いている点を、支点（最初のレイヤーの箱の中の割合）から出し、"follow": "auto" なら、その点を覆う房を選ぶ
+            # Papan padat (mesin makeFrame): ambil titik terlampir dari titik tumpu (proporsi di dalam kotak lapisan pertama), dan jika "ikuti": "otomatis" pilih berkas yang menutupi titik tersebut.
             fr_, l0_, pv_ = dict(e_["frame"]), LAYER_BY_[e_["layers"][0]], e_.get("pivot", [0.5, 0])
             if fr_.get("pin"):
-                # "frame": {"pin": <レイヤーの名前>}: extras.pins に書いた飾り（花など）と、同じ板に乗る（付いている点・房は、その飾りの物を使う）
+                # "frame": {"pin": <レイヤーの名前>}: Berkendara di papan yang sama dengan hiasan (bunga, dll.) yang ditulis dengan pin tambahan (gunakan titik dan jumbai terlampir dari hiasan itu)
                 print("frame: %s は、飾り %s の板に乗る" % (e_["id"], fr_["pin"]))
             else:
                 if "anchor" not in fr_:
@@ -74,24 +74,24 @@ for p_ in [phys_preset_(q_) for q_ in EXTRAS.get("physics", [])]:
 if PHYS:
     MODEL["physics"] = PHYS
 if PIN_EYES_META:
-    # ピンの飾りの目（エンジンの model.pinEyes）。左から side −1・1
+    # Mata hiasan pin (model mesin.pinEyes). Dari sisi kiri −1・1
     for k2_, it2_ in enumerate(sorted(PIN_EYES_META, key=lambda e: e["center"][0])):
         it2_["side"] = -1 if k2_ == 0 else 1
         it2_["rx"], it2_["ry"] = PIN_EYES_CFG.get("rx", 14), PIN_EYES_CFG.get("ry", 8)
     MODEL["pinEyes"] = dict({k_: v_ for k_, v_ in PIN_EYES_CFG.items() if k_ not in ("pins", "rx", "ry")}, items=PIN_EYES_META)
 if PIN_PIECES:
     MODEL["rigidPins"] = {n_: {"anchor": c_, "follow": cover_clump_(*c_)} for n_, c_ in PIN_PIECES.items()}
-    # pin_frames（書かなければ前と同じ）: {"髪飾り1": {"surf": "side", "z": 0.28, "zx": 0.65}} のように、ピンごとの板の動かし方を足す・上書きする
-    #（頭の横に張り出したピン。頭の髪の面の端では、横を向いたときの大きさの差・奥への回り込みが弱い）
+    # pin_frames (sama seperti sebelumnya jika tidak ditulis): Tambahkan/timpa cara papan bergerak untuk setiap pin, seperti {"hair ornamen 1": {"surf": "side", "z": 0.28, "zx": 0.65}}
+    #(Peniti yang menonjol di bagian samping kepala. Di ujung rambut bagian samping kepala, perbedaan ukuran dan lilitannya ke belakang lemah jika melihat ke samping)
     for n_, fv_ in (CHAR.get("pin_frames") or {}).items():
         if n_ in MODEL["rigidPins"]:
             MODEL["rigidPins"][n_].update(fv_)
     print("rigidPins:", {n_: v_["follow"] for n_, v_ in MODEL["rigidPins"].items()})
-# char.json の extras.pins: {"<レイヤーの名前>": {"follow": "auto", "anchor": [0.5, 0.5]}}（書かなければ前と同じ）
-#   追加で描かせた髪飾り（花など、揺らさない本体）を、留めている房に付いた固い板にする（エンジンの rigidPins。pin_split と同じ動き）。
-#   anchor は、付いている点（そのレイヤーの箱の中の割合。書かなければ、まん中）。follow は、房の名前か "auto"（その点を覆う、いちばん上の前の髪の房）。
-#   同じ飾りに付いた揺れ物（リボン・鎖）は、extras.physics に "frame": {"pin": "<レイヤーの名前>"} と書いて、同じ板に乗せる。
-#   前は、髪飾りの全部を、エンジンの決まった 1 点で動かしていて、横を向くと、留めている髪より約 40 画素 遅れて動いた（付け根が滑る）
+# char.json extras.pins: {"<レイヤーの名前>": {"follow": "auto", "anchor": [0.5, 0.5]}} (sama seperti sebelumnya jika tidak ditulis)
+# Buatlah hiasan rambut tambahan yang digambar (badan yang tidak goyang, misalnya bunga) ke dalam pelat padat yang ditempelkan pada rumbai (Pin kaku mesin. Gerakannya sama seperti pin_split).
+# Anchor adalah titik yang menempel (proporsi kotak pada layer tersebut. Jika tidak ditulis maka akan berada di tengah). follow adalah nama jumbai atau "auto" (jumbai depan atas yang menutupi titik).
+# Untuk benda berayun (pita dan rantai) yang diikatkan pada hiasan yang sama, tuliskan "frame": {"pin": "<レイヤーの名前>"} pada extras.physics dan letakkan pada papan yang sama.
+# Sebelumnya, semua aksesori rambut dipindahkan pada satu titik tetap di mesin, namun ketika saya menoleh ke samping, aksesori tersebut bergerak sekitar 40 piksel lebih lambat dari rambut yang saya pegang di tempatnya (alasnya tergelincir).
 for n_, sp_ in (EXTRAS.get("pins") or {}).items():
     if n_ not in LAYER_BY_:
         print("extras.pins: %s は入れません（その名前のレイヤーが、モデルにありません）" % n_)
@@ -102,35 +102,35 @@ for n_, sp_ in (EXTRAS.get("pins") or {}).items():
     MODEL.setdefault("rigidPins", {})[n_] = {"anchor": a_, "follow": cover_clump_(*a_) if fo_ == "auto" else fo_}
     print("extras.pins: %s 付いている点 %s 房 %s" % (n_, a_, MODEL["rigidPins"][n_]["follow"]))
 if CHAR.get("talkDemo"):
-    MODEL["talkDemo"] = CHAR["talkDemo"]            # 「口パクデモ」のせりふ（ひらがな）
+    MODEL["talkDemo"] = CHAR["talkDemo"]            # Baris "Demo sinkronisasi bibir" (Hiragana)
 if CHAR.get("mouthShapes"):
-    MODEL["mouthShapes"] = CHAR["mouthShapes"]      # 母音ごとの口の形（画面の「母音の口の形」で決めて書き出した値）
+    MODEL["mouthShapes"] = CHAR["mouthShapes"]      # Bentuk mulut untuk setiap vokal (nilai ditentukan dan ditulis menggunakan "Bentuk Mulut Vokal" di layar)
 if CHAR.get("body_ymax"):
-    MODEL["bodyPivot"] = 2360                       # 体の動きの支点（全身でも、上半身の動きは前と同じにする）
+    MODEL["bodyPivot"] = 2360                       # Titik tumpu gerak tubuh (gerakan tubuh bagian atas harus sama seperti sebelumnya, bahkan seluruh tubuh)
 if CHAR.get("eyeTune"):
-    MODEL["eyeTune"] = CHAR["eyeTune"]              # 瞳の動き（ぷるん・うるみ・視線のはずみ。画面の「瞳の動き」で決めて書き出した値）
+    MODEL["eyeTune"] = CHAR["eyeTune"]              # Gerakan mata (gemuk, basah, momentum pandangan. Nilai ditentukan dan ditulis berdasarkan “gerakan mata” di layar)
 if LOCK_META and CLUMP_:
-    MODEL["hairClumps"] = LOCK_META                 # 房ごとの、揺れ方の種類・根元・毛先（エンジンが、この軸に沿って、長さを変えずに曲げる）
+    MODEL["hairClumps"] = LOCK_META                 # Jenis ayunan, akar, dan ujung setiap jumbai (mesin membengkokkannya sepanjang sumbu ini tanpa mengubah panjangnya)
 if LOCK_META and CLUMP_:
     CHAR["hair_rigid"] = list(CHAR.get("hair_rigid", [])) + ["前髪下地"]
 if CHAR.get("hair_rigid"):
-    MODEL["hairRigid"] = CHAR["hair_rigid"]        # 頭に付けたまま動かす髪のレイヤー名（編み込み・お団子など。揺らすと、ぶらぶらして見える）
+    MODEL["hairRigid"] = CHAR["hair_rigid"]        # Nama lapisan rambut yang bisa digerakkan sambil menempel di kepala (kepang, sanggul, dll. Kalau diayunkan terlihat menjuntai)
 if CHAR.get("hat"):
-    MODEL["hat"] = CHAR["hat"]          # 帽子のふちの揺れ（{"sway": 前髪の揺れに対する倍率}）
+    MODEL["hat"] = CHAR["hat"]          # Goyangan tepi topi ({"sway": pembesaran ayunan poni})
 if [n_ for n_ in HAT_PARTS if n_ in LAYER_NAMES_]:
-    MODEL["hatParts"] = [n_ for n_ in HAT_PARTS if n_ in LAYER_NAMES_]   # 帽子から分けたレイヤー（char.json の hat_parts）。エンジンは、帽子のドームの高さを、帽子と、これらを合わせた範囲で決める
+    MODEL["hatParts"] = [n_ for n_ in HAT_PARTS if n_ in LAYER_NAMES_]   # Lapisan dipisahkan dari topi (hat_parts di char.json). Mesin menentukan ketinggian kubah topi, dan jangkauan gabungannya.
 if KEY_EYE and KEY_EYE_IMG:
     kb_ = KEY_EYE_BOX; kcw_, kch_ = KEY_EYE["canvas"]
     sxk_, syk_ = (kb_[2] - kb_[0]) / float(kcw_), (kb_[3] - kb_[1]) / float(kch_)
     KE_ = {}
-    RNG_ = {}                                          # キーの線が届いている x の範囲（モデルの画素）
-    for tom in "RL":                                   # R = 画面左（見本のまま）、L = 画面右（左右を返して置いた）
+    RNG_ = {}                                          # Kisaran x yang dicapai garis kunci (piksel model)
+    for tom in "RL":                                   # R = sisi kiri layar (sebagai contoh), L = sisi kanan layar (kiri dan kanan dibalik)
         c_ = curves["eye" + tom]
         xs_ = np.arange(c_["xa"], c_["xb"] + 1)
         KE_[tom] = {}
         for nm_, k_ in KEY_EYE["keys"].items():
             kx_ = np.arange(k_["xa"], k_["xb"] + 1, dtype=np.float32)
-            adj_ = key_eye_adj_(nm_)                     # key_eye_adjust（s21_keyshape.py）。絵と同じだけ、線も縮め・ずらす
+            adj_ = key_eye_adj_(nm_)                     # key_eye_adjust(s21_keyshape.py). Kecilkan dan geser garis dengan jumlah yang sama seperti gambar.
             if adj_ is None:
                 if tom == "R":
                     wx_, wdy_ = cxL_ + (kb_[0] + (kx_ + 0.5) * sxk_ - cxL_) * KSX_, 0.0
@@ -150,9 +150,9 @@ if KEY_EYE and KEY_EYE_IMG:
             KE_[tom][nm_] = {"T": conv_(k_["T"]), "B": conv_(k_["B"]), "L": conv_(k_["L"]), "closed": bool(k_.get("closed"))}
             RNG_[(tom, nm_)] = (float(mx_.min()), float(mx_.max()), adj_)
             if nm_ == "open":
-                # 知らせるだけ（書き出しは変えない）: 開いた目の線（上のふち T・下のふち B）が、目頭の端から、同じ値のまま平らに続く列の数
-                # （シートの白目が、目の枠の絵より目頭の側で短く、端の値で延びた所）。多いと、目頭で、まつげの帯の折れ・白目のかけらが出やすい
-                # （kuro の L: 20 列）。R の目頭 = 右の端、L = 左の端。PY calib の「4 目頭の段」と同じ数え方
+                # Beri tahu saja (jangan ubah awal): Banyaknya baris yang garis mata terbuka (tepi atas T, tepi bawah B) berlanjut mendatar dari sudut mata dalam dengan nilai yang sama.
+                # (Bagian putih mata pada lembaran lebih pendek pada sudut mata bagian dalam dibandingkan gambar pada bingkai mata, dan memanjang hingga nilai tepi). Jika jumlahnya terlalu banyak, pita bulu mata bisa putus dan serpihan putihnya bisa muncul di sudut dalam mata.
+                # (L di kuro: kolom 20). R sudut dalam = tepi kanan, L = tepi kiri. Metode penghitungan yang sama dengan "baris dalam ke-4" kalib PY
                 To_, Bo_ = KE_[tom]["open"]["T"], KE_[tom]["open"]["B"]
                 if tom == "L":
                     To_, Bo_ = To_[::-1], Bo_[::-1]
@@ -163,17 +163,17 @@ if KEY_EYE and KEY_EYE_IMG:
                     print("  目のキー %s: 開いた目の線が、目頭の端から %d 列、平らに延びる（目頭を 7 倍に拡大して、折れ・白目のかけらを見る。"
                           "PY calib の「4 目頭の段」）" % (tom, fl_))
             if CHAR.get("key_eye_trim"):
-                # キーの線が無い列（シートの白目の外）では、目の開き（L − B）を 0 にする（char.json の key_eye_trim: true。書かなければ前と同じ）。
-                # モデルの白目の絵（目の枠の絵から取る）が、シートの白目より、目頭・目尻の側へ広いと、線の無い列は、端の値のまま平らに延びる。
-                # まつげの帯は、そこで細くなって下がるので、帯の上・外に、白目が、薄い色のかけらとして出る（目頭で、幅 20・高さ 10 ほど出た例がある）
+                # Untuk kolom tanpa garis kunci (di luar bagian putih lembar), atur bukaan mata (L − B) ke 0 (char.json key_eye_trim: true; jika tidak ditulis, sama seperti sebelumnya).
+                # Jika gambar bagian putih mata model (diambil dari gambar bingkai mata) lebih lebar ke arah sudut dalam dan sudut luar dibandingkan bagian putih lembaran, maka baris tanpa garis akan memanjang rata dengan nilai di tepinya.
+                # Pita bulu mata menjadi lebih tipis dan lebih rendah pada titik tersebut, sehingga bagian putih mata tampak seperti potongan berwarna pucat di atas dan di luar pita (ada kasus dimana bulu mata dengan lebar sekitar 20cm dan tinggi 10cm muncul di sudut dalam mata)
                 out_ = (xs_ < mx_.min()) | (xs_ > mx_.max())
                 KE_[tom][nm_]["L"] = [b_ if o_ else l_ for b_, l_, o_ in zip(KE_[tom][nm_]["B"], KE_[tom][nm_]["L"], out_)]
             ksl_ = CHAR.get("key_eye_slope")
             if ksl_:
-                # 目の開き（L − B）が、目尻・目頭の端から増える速さに上限を付ける（char.json の key_eye_slope = 1 列あたりのモデルの画素。書かなければ前と同じ）。
-                # 白目の端が縦にまっすぐ切れて取れたキー（にらみの目: 目尻の影の所で、開きが 1 列で 65 画素とんだ例がある）で、白目が目尻の外へ四角くはみ出すのを、くさび形に閉じる。
-                # 数 1 つなら、全部のキーの両端（前と同じ）。{"glare": {"outer": 3.5}} のように書くと、そのキーの、目尻（outer）・目頭（inner）・両方（both）だけ
-                #（"default" に書いた物は、書かなかったキーに効く）。数 1 つで、開いた目の目頭まで削ると、視線を動かしたとき、瞳が肌の色で切れた（usagi・akuma）
+                # Beri batas atas kecepatan peningkatan bukaan mata (L − B) dari sudut luar dan dalam mata (key_eye_slope di char.json = model piksel per kolom; jika tidak ditulis, sama seperti sebelumnya).
+                # Gunakan kunci yang dipotong lurus vertikal dari tepi putih mata (mata menatap: ada contoh bukaan 65 piksel dalam satu baris pada bayangan sudut luar mata) untuk menutup persegi putih mata yang menonjol di luar sudut luar mata dalam bentuk baji.
+                # Jika angkanya 1, kedua ujung semua tombol (sama seperti sebelumnya). Jika ditulis seperti {"glare": {"outer": 3.5}}, yang ditampilkan hanya sudut luar, sudut dalam, dan kedua kunci tersebut.
+                #(Apa yang Anda tulis di "default" akan berfungsi pada kunci yang tidak Anda tulis.) Jika Anda memotong ke sudut dalam mata terbuka dengan angka, saat Anda menggerakkan pandangan, pupil akan terpotong sesuai warna kulit Anda (usagi・akuma)
                 if isinstance(ksl_, dict):
                     sd_ = ksl_.get(nm_, ksl_.get("default"))
                     sd_ = {"both": sd_} if isinstance(sd_, (int, float)) else (sd_ or {})
@@ -182,13 +182,13 @@ if KEY_EYE and KEY_EYE_IMG:
                 Bv_ = np.asarray(KE_[tom][nm_]["B"], np.float32); o_ = np.maximum(np.asarray(KE_[tom][nm_]["L"], np.float32) - Bv_, 0)
                 o0_ = o_.copy()
                 fwd_, bwd_ = range(len(o_)), range(len(o_) - 1, -1, -1)
-                # 画面左の目（R）は、左の端が目尻。画面右の目（L）は、左の端が目頭
-                sweeps_ = [("outer", fwd_), ("inner", bwd_)] if tom == "R" else [("inner", fwd_), ("outer", bwd_)]   # 左の端から先（前と同じ順）
+                # Untuk mata kiri (kanan) pada layar, tepi kirinya merupakan sudut luar mata. Untuk mata kanan (L) pada layar, ujung kirinya merupakan sudut mata bagian dalam.
+                sweeps_ = [("outer", fwd_), ("inner", bwd_)] if tom == "R" else [("inner", fwd_), ("outer", bwd_)]   # Mulai dari tepi kiri (urutan sama seperti sebelumnya)
                 for side_, rng_ in sweeps_:
                     v_ = sd_.get(side_, sd_.get("both"))
                     if v_ is None:
                         continue
-                    ms_ = float(v_); prev_ = 0.0                         # 端の外は、開き 0（目尻・目頭で、白目を閉じる）
+                    ms_ = float(v_); prev_ = 0.0                         # Bagian luar tepinya, buka 0 (tutup bagian putih mata pada sudut luar dan dalam mata)
                     for i_ in rng_:
                         if o_[i_] > prev_ + ms_:
                             o_[i_] = prev_ + ms_
@@ -198,10 +198,10 @@ if KEY_EYE and KEY_EYE_IMG:
                 if nm_ == "open" and cut_ >= 10:
                     print("注意: key_eye_slope が、開いた目（%s）の白目を、最大 %.0f 画素 削りました。視線を動かすと、瞳が肌の色で切れます。"
                           "{\"glare\": {\"outer\": 3.5}} のように、キーと片側を指定します" % (tom, cut_))
-    # key_eye_adjust の dx で横へずらしたキー（auto_calib の closed が足した物も）: 線が目の端まで届かない列は、端の値のまま平らに延びていた
-    # （np.interp）。開いた目の線は、目頭で下へ曲がって細くなるので、その差だけ、開いた目の絵が、目頭で上へ引き伸ばされた（akuma: まばたきの途中・
-    # 半目で、目頭の先が上へはねた。目頭の手前 30 列での段差 20〜45 画素）。届かない列は、端の値から、開いた目の線の変わり方に沿って延ばす。
-    # そのキーの絵は、そこに何も描かれていないので、変わらない。dx を書かなければ（auto_calib も足さなければ）、前と同じ
+    # Tombol digeser secara horizontal sebesar dx dari key_eye_adjust (juga ditambahkan dengan ditutupnya auto_calib): Kolom yang garisnya tidak mencapai tepi mata tetap rata dengan nilai tepinya.
+    # (np.interp). Garis mata terbuka melengkung ke bawah pada sudut mata bagian dalam dan menjadi lebih tipis, sehingga gambar mata terbuka melebar ke atas pada sudut mata bagian dalam (akuma: kedipan tengah).
+    # Saat aku setengah menutup mataku, sudut mataku mengarah ke atas. 20 hingga 45 piksel dalam 30 baris di depan sudut mata bagian dalam). Untuk kolom yang tidak dapat dijangkau, perpanjang dari nilai akhir sepanjang perubahan garis mata terbuka.
+    # Gambar pada kunci itu tidak berubah karena tidak ada yang tergambar di atasnya. Jika tidak menulis dx (juga tidak menambahkan auto_calib), sama seperti sebelumnya
     for tom in "RL":
         if "open" not in KE_[tom]:
             continue
@@ -220,13 +220,13 @@ if KEY_EYE and KEY_EYE_IMG:
                 if not len(idx_):
                     continue
                 n_ext_ += len(idx_)
-                # 上のふち T は、開いた目の線と同じだけ動かし、帯の太さ（B − T）は、端の列での、開いた目との太さの比のまま（形の相似）
+                # Pindahkan tepi atas T sebanyak garis mata terbuka, dan jaga ketebalan pita (B - T) sama dengan ketebalan mata terbuka di baris akhir (kesamaan bentuk)
                 th_o_ = ko_["B"] - ko_["T"]
                 r_ = float(v_["B"][e_] - v_["T"][e_]) / max(float(th_o_[e_]), 1.0)
                 v_["T"][idx_] = v_["T"][e_] + (ko_["T"][idx_] - ko_["T"][e_])
                 v_["B"][idx_] = v_["T"][idx_] + np.maximum(th_o_[idx_] * r_, 2.0)
                 if CHAR.get("key_eye_trim"):
-                    v_["L"][idx_] = v_["B"][idx_]          # 線の無い列は、目の開き 0（上の key_eye_trim と同じ）
+                    v_["L"][idx_] = v_["B"][idx_]          # Kolom tanpa garis memiliki bukaan mata 0 (sama seperti key_eye_trim di atas)
                 else:
                     v_["L"][idx_] = np.maximum(v_["L"][e_] + (ko_["L"][idx_] - ko_["L"][e_]), v_["B"][idx_])
             for c_ in "TBL":
@@ -235,7 +235,7 @@ if KEY_EYE and KEY_EYE_IMG:
                 print("目キー %s%s: 線の届かない %d 列を、開いた目の線に沿って延ばしました（key_eye_adjust の dx %+d）" % (nm_, tom, n_ext_, int(adj_[2])))
     MODEL["keyEye"] = KE_
     if "open" in KE_.get("R", {}) and "U" in curves.get("eyeR", {}):
-        # 目のシートの開いた目と、目の枠の絵（31。基準画像の目の位置と開き）の、高さと開きの比べ（モデルの画素。まん中の 5 割の平均）
+        # Perbandingan tinggi dan bukaan mata terbuka pada lembar mata dan gambar bingkai mata (31. Posisi mata dan bukaan pada gambar referensi) (piksel model. Rata-rata 50% bagian tengah)
         cv_ = curves["eyeR"]; ko_ = KE_["R"]["open"]
         def m50_(v_):
             v_ = np.asarray(v_, np.float32); q_ = len(v_) // 4
@@ -248,10 +248,10 @@ if KEY_EYE and KEY_EYE_IMG:
         if oh_ / max(fh_, 1) <= 1.06 and CHAR.get("key_eye_rest") is not None and float(CHAR["key_eye_rest"]) < 0.95:
             print("  注意: シートの開いた目は、見開いていません（%.2f 倍）。key_eye_rest %.2f は、上まぶたを下げすぎ、細めた目を混ぜて平らにします" % (oh_ / max(fh_, 1), float(CHAR["key_eye_rest"])))
     if (KEY_EYE.get("crease") or {}).get("key") in KEY_EYE["keys"] and "crease" in KEY_EYE_IMG:
-        MODEL["keyEyeCrease"] = KEY_EYE["crease"]["key"]       # 二重の線（目キー_crease）を取ったコマの名前。エンジンは、そのコマの線を基準に動かす
+        MODEL["keyEyeCrease"] = KEY_EYE["crease"]["key"]       # Nama bingkai yang garis gandanya (eye key_crease) telah dihapus. Mesin bergerak berdasarkan garis rangka tersebut.
         if auto_on_("crease") and "keyEyeCreaseFollow" not in RAW_CHAR and os.path.isfile(os.path.join(KEY_DIR, "eye_crease.png")):
-            # auto_calib の crease: 二重の線が、目を開けたとき、帯の上に見える動く割合（keyEyeCreaseFollow）を決める（シートの絵の座標で測る）。
-            # 0.4（エンジンの既定）で、開いた目の帯の上のふちとの余裕が、モデルで 6 画素に足りなければ、余裕が約 10 画素になる割合（0.4〜0.92）
+            # lipatan di auto_calib: Garis ganda menentukan laju pergerakan (keyEyeCreaseFollow) yang terlihat pada pita saat mata dibuka (diukur dengan koordinat gambar pada lembar).
+            # Pada 0,4 (default mesin), jika margin antara tepi atas pita mata terbuka dan tepi atas kurang dari 6 piksel pada model, margin menjadi sekitar 10 piksel (0,4 hingga 0,92)
             ck_ = KEY_EYE["crease"]["key"]; ko_, kc_ = KEY_EYE["keys"]["open"], KEY_EYE["keys"][ck_]
             ca_ = imread_rgba(os.path.join(KEY_DIR, "eye_crease.png"))[..., 3].astype(np.float32)
             A_, D_ = [], []
@@ -263,7 +263,7 @@ if KEY_EYE and KEY_EYE_IMG:
                 to_, tc_ = ko_["T"][x_ - ko_["xa"]], kc_["T"][x_ - kc_["xa"]]
                 A_.append(to_ - yc_); D_.append(to_ - tc_)
             if A_:
-                pm_ = syk_ * KSY_ * S                                    # シートの 1 画素 = モデルの何画素か
+                pm_ = syk_ * KSY_ * S                                    # 1 piksel pada lembar = berapa piksel pada model
                 A_, D_ = float(np.median(A_)), float(np.median(D_))
                 g4_ = (A_ - D_ * 0.4) * pm_
                 print("auto_calib: 二重の線の、開いた目での余裕（0.4 のとき）%+.1f（モデルの画素）" % g4_)
@@ -272,32 +272,32 @@ if KEY_EYE and KEY_EYE_IMG:
                     MODEL["keyEyeCreaseFollow"] = f_; AUTO_LOG["keyEyeCreaseFollow"] = f_
                     print("auto_calib: keyEyeCreaseFollow = %.2f（開いた目で、帯の上に約 10 画素）" % f_)
     if CHAR.get("key_eye_rest") is not None:
-        # ふだんの目の開き（開きの値 1）を、シートの「開いた目」のコマの何割にするか。シートの開いた目が、基準画像より開いて描かれたときに、1 より小さくする
+        # Berapa persentase bingkai "mata terbuka" pada lembaran yang harus ditetapkan untuk bukaan mata normal (nilai bukaan 1)? Buatlah lebih kecil dari 1 ketika mata terbuka lembaran digambar lebih lebar dari gambar referensi.
         MODEL["keyEyeRest"] = float(CHAR["key_eye_rest"])
 if KEY_MOUTH and KEY_MOUTH_IMG:
     mb2_ = KEY_MOUTH["box"]; kcw_, kch_ = KEY_MOUTH["canvas"]
     syk_ = (mb2_[3] - mb2_[1]) / float(kch_)
-    kmb_ = {nm_: key_mouth_box(nm_) for nm_ in KEY_MOUTH["keys"]}            # キーごとの、左の端・上の端・幅・高さ（key_mouth_scale）
+    kmb_ = {nm_: key_mouth_box(nm_) for nm_ in KEY_MOUTH["keys"]}            # Tepi kiri, tepi atas, lebar, dan tinggi untuk setiap tombol (key_mouth_scale)
     MODEL["keyMouth"] = {"keys": {nm_: {"xa": round(ox + S * (kmb_[nm_][0] + k_["xa"] * kmb_[nm_][2] / float(kcw_)), 1),
                                         "xb": round(ox + S * (kmb_[nm_][0] + (k_["xb"] + 1) * kmb_[nm_][2] / float(kcw_)), 1),
                                         "U": [round(float(oy + S * (kmb_[nm_][1] + v_ * kmb_[nm_][3] / float(kch_))), 1) for v_ in k_["U"]],
                                         "Lo": [round(float(oy + S * (kmb_[nm_][1] + v_ * kmb_[nm_][3] / float(kch_))), 1) for v_ in k_["Lo"]], "open": bool(k_["open"])}
-                                  for nm_, k_ in ((n_, KEY_MOUTH["keys"][km_src(n_)]) for n_ in KEY_MOUTH["keys"])}}   # key_mouth_alias: 線も、使う絵のキーのもの
-# eyeLineClip: true で、下まつげ・目尻の線・二重の線を、顔の輪郭の内側だけに描く（奥の目が輪郭をまたぐキャラ。書かなければ前と同じ）
-# diffAttach: {"涙": "eye", "汗": "eye"} のように、表情の差分を、目と同じ動きにする（目のすぐ下に描いた涙・汗の粒。書かなければ、肌の面）
-# browTune: {"minAngle": -0.25, "pinchOnNeg": 1.0, "pinchX": 14, "pinchY": 7}（クール系。眉をハの字にせず、その分を眉間寄せに変える。書かなければ前と同じ）
-# motionScale: 揺れの大きさの倍率 {"sway": 髪と飾り, "body": 体の動き, "bangs"・"side": 前髪・横髪だけ（書かなければ sway と同じ）}（エンジンが、使う人の好みに掛ける。書かなければ 1 = 前と同じ）
-# style: 表情のスタイル（"cool" など。書いたときだけ model.json に入る。エンジンは、おまかせのデモの台本を選ぶのに使う）
-# hairWrap: 後ろの房を、形を保ったまま、頭のまわりを回る塊として動かす強さ（0〜1。エンジンの HAIR_WRAP。頭の横に大きく張り出した房があるキャラ）
-# bodyTurn3d・legCurve・hipLean・hipStatic・mouseRoll・headSpring・bodyY・legIK: 体のひねり・脚の重心・首のかしげ・頭の追いかけ方（エンジンの同じ名前の項目。書かなければ前と同じ）
+                                  for nm_, k_ in ((n_, KEY_MOUTH["keys"][km_src(n_)]) for n_ in KEY_MOUTH["keys"])}}   # key_mouth_alias: Garis tersebut juga merupakan bagian dari kunci gambar yang digunakan
+# eyeLineClip : true untuk menggambar bulu mata bagian bawah, garis sudut luar, dan garis ganda hanya di dalam outline wajah (karakter yang mata belakangnya melintasi outline. Jika tidak digambar akan sama seperti sebelumnya)
+# diffAttach: {"tears": "eye", "sweat": "eye"}, perbedaan ekspresi wajah dibuat bergerak sama seperti mata (tetesan air mata/keringat digambar tepat di bawah mata. Kalau tidak digambar, di sisi kulit)
+# browTune: {"minAngle": -0.25, "pinchOnNeg": 1.0, "pinchX": 14, "pinchY": 7} (Gaya keren. Jangan membuat alis menjadi persegi, tetapi ubah alis menjadi persegi. Kalau tidak ditulis sama seperti sebelumnya)
+# motionScale: Perbesaran besaran goyangan {"sway": rambut dan dekorasi, "body": gerakan tubuh, "poni"/"side": poni/rambut samping saja (sama seperti goyangan jika tidak ditulis)} (Mesin akan menerapkannya sesuai keinginan pengguna. Jika tidak ditulis, 1 = sama seperti sebelumnya)
+# style: Gaya wajah (seperti "keren". Masukkan model.json hanya saat ditulis. Mesin menggunakannya untuk memilih skrip untuk demo otomatis.)
+# hairWrap: Kekuatan menggerakkan rambut di belakang sebagai massa yang mengelilingi kepala dengan tetap mempertahankan bentuknya (0 banding 1. HAIR_WRAP mesin. Karakter dengan jumbai besar mencuat di sisi kepala)
+# bodyTurn3d・legCurve・hipLean・hipStatic・mouseRoll・headSpring・bodyY・legIK: Body twist, pusat gravitasi kaki, kemiringan leher, pelacakan kepala (item dengan nama yang sama di mesin. Jika tidak ditulis, sama seperti sebelumnya)
 for k_ in ("browAmp", "browTint", "browTune", "lashOver", "lidShadow", "expr", "exprHide", "pinAttach", "mouthKeySharp", "keyMouthShapes", "noseAxis", "hairWrap", "diffAttach", "eyeLineClip", "hatDome",
            "bodyTurn3d", "legCurve", "hipLean", "hipStatic", "mouseRoll", "headSpring", "bodyY", "legIK", "keyEyeUnderFade", "keyMouthSmile", "camMouth", "exprAlt", "format", "keyEyeCreaseFollow", "keyEyeCreaseSmooth", "puruCamSync", "style", "motionScale"):
     if CHAR.get(k_) is not None:
-        MODEL[k_] = CHAR[k_]                        # 眉の動きの大きさ、キャラごとの表情の足し・上書き。pinAttach: 髪飾りの動き（"skin" = 頭の面に沿う）
+        MODEL[k_] = CHAR[k_]                        # Besar kecilnya pergerakan alis, penambahan/penimpaan ekspresi wajah setiap karakter. pinAttach : Gerakan hiasan rambut (“kulit” = sepanjang permukaan kepala)
 if CHAR.get("iris_hl_split"):
-    MODEL["hlFollow"] = float(CHAR.get("hl_follow", 1.0))   # 瞳の光を、下りてきた上まぶたの下へ押し下げる強さ（エンジン。0〜1）
+    MODEL["hlFollow"] = float(CHAR.get("hl_follow", 1.0))   # Kekuatan untuk menekan cahaya dari mata ke bagian bawah kelopak mata atas (Mesin. 0 hingga 1)
 if EYE_MARKS is not None and "目の下の印" in LAYER_NAMES_:
-    MODEL["eyeAttach"] = ["目の下の印"]             # エンジンが、このレイヤーを、目と同じ動きにする（顔の輪郭の内側だけに描く）
+    MODEL["eyeAttach"] = ["目の下の印"]             # Mesin akan membuat lapisan ini bergerak dengan cara yang sama seperti mata (hanya menggambar di dalam garis luar wajah)
 json.dump(MODEL,
           open(os.path.join(out, "model.json"), "w", encoding="utf-8"), ensure_ascii=False)
 f = curves["face"]
@@ -310,6 +310,6 @@ print("hair px", int(hm.sum()), "mouth open px", int(mo.sum()), "tongue px", int
 for l in layers:
     print(l["name"], l["path"], l["x"], l["y"], l["w"], l["h"])
 if AUTO_LOG and os.environ.get("EXTRAS_DIR"):
-    # auto_calib で決めた値（char.json に書いていない物だけ）。手で決めるときは、この値を char.json に写して直す
+    # Nilai ditentukan oleh auto_calib (hanya yang tidak tertulis di char.json). Saat memutuskan secara manual, salin nilai ini ke char.json dan perbaiki.
     os.makedirs(os.path.join(os.environ["EXTRAS_DIR"], "_check"), exist_ok=True)
     json.dump(AUTO_LOG, open(os.path.join(os.environ["EXTRAS_DIR"], "_check", "auto_calib.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)

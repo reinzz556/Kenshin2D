@@ -1,25 +1,25 @@
-添付した画像 base.png（作業フォルダにも同じものがあります）は、キャラクター「あくまちゃん」の正面の基準画像です。
+Gambar terlampir base.png (yang sama juga ada di folder kerja) adalah gambar standar bagian depan karakter "Akuma-chan".
 
-画像生成ツール（image generation）を使って、次の絵を 1 枚だけ描き、作業フォルダに 01_base_nohair.png という名前で保存してください。
+Gunakan alat pembuat gambar untuk menggambar gambar berikut dan simpan di folder kerja Anda sebagai 01_base_nohair.png.
 
-## 描く絵: 01_base_nohair（髪と頭の飾り・羽を取り除いた絵）
+## Gambar yang akan digambar: 01_base_nohair (gambar dengan rambut, hiasan kepala dan bulu dihilangkan)
 
-base.png から、次のものを全部取り除いた絵です。
+Ini adalah gambar yang diperoleh dengan menghapus semua hal berikut dari base.png.
 
-- 取り除くもの: 髪の毛の全部（前髪、頭頂の髪、顔の横の髪の束、肩と胸と腕にかかる髪、背中と体の後ろへ長く下りる髪）、頭の左右の黒いツノ（2 本とも、根元まで全部）、X 字のヘアピン、背中の左右のコウモリの羽（2 枚とも、全部）。
-- 頭は、髪の生え際より上も肌色でなめらかに丸く描く（丸坊主の頭）。頭の形は自然な丸みにする。頭の左右に、髪に隠れていた人の耳を描く（ふつうの大きさの、肌色の耳。左右 1 つずつ、目と鼻の間の高さ）。
-- 髪に隠れていた 額・眉（左右とも端から端まで。細い眉）・こめかみ・耳・ほほ・首・肩・パーカーの肩と袖と脇・フード を、すべて描き足す。羽に隠れていた所（パーカーの肩と腕の外側）も描き足す。
-- 肌や服に落ちていた髪の影は消す。
-- ほほの淡い赤みは、base.png と同じ位置・同じ色で残す。
-- 顔のパーツ（目・眉・鼻・口）、顔の輪郭、首、あごの下の淡いピンクの影、チョーカーと金具、体、服（黒っぽい灰紺色のパーカー、金色のひも、胸の金色のコウモリの柄と「HARA HETTA」の文字、ポケットに入れた手、すそ、脚）の位置・大きさ・形・色・線は base.png とまったく同じにする。表情も同じ。
+- Hal-hal yang harus dihilangkan: Semua rambutmu (poni, rambut di atas kepala, helaian rambut di sisi wajah, rambut di bahu, dada dan lengan, rambut panjang di punggung dan badan), tanduk hitam di sisi kiri dan kanan kepala (keduanya, sampai ke akar), jepit rambut berbentuk X, dan sayap kelelawar di sisi kiri dan kanan punggung (keduanya, semuanya).
+- Gambarlah kepala dalam bentuk bulat halus di atas garis rambut menggunakan warna kulit (kepala yang dicukur). Jagalah kepala Anda dalam bentuk bulat alami. Gambarlah telinga manusia yang tersembunyi di rambut di sisi kiri dan kanan kepala (telinga berukuran normal, berwarna daging, satu di setiap sisi, setinggi antara mata dan hidung).
+- Gambarlah semua bagian yang tersembunyi di rambut, seperti dahi, alis (alis tipis di kedua sisi), pelipis, telinga, pipi, leher, bahu, bahu, lengan dan sisi hoodie, serta tudung. Tambahkan bagian yang tersembunyi di balik sayap (bagian luar bahu dan lengan hoodie).
+- Hapus bayangan rambut pada kulit dan pakaian Anda.
+- Biarkan sedikit kemerahan pada pipi dengan posisi dan warna yang sama dengan base.png.
+- Posisi, ukuran, bentuk, warna, dan garis bagian wajah (mata, alis, hidung, mulut), garis wajah, leher, bayangan merah muda pucat di bawah dagu, kalung dan perlengkapan logam, badan, pakaian (hoodie abu-abu tua-gelap, benang emas, pola kelelawar emas di dada dan tulisan "HARA HETTA", tangan di saku, keliman, kaki) harus sama persis dengan alas.png. Ekspresi yang sama.
 
-## 決まり
+## Aturan
 
-1. 必ず画像生成ツールで描いてください。Python などのコードで切り抜く・貼り合わせる・塗りつぶす・図形を描く方法は使わないでください。コードを使ってよいのは、生成された画像ファイルを指定の名前で保存し直すときだけです。
-2. キャンバスは base.png と同じ縦長 2:3（1024×1536）です。キャラクターの位置・大きさ・向きを base.png から動かさないでください。
-3. 絵柄（線の太さと色 = 暗い紫〜紺の細めの線、塗り方、色、ハイライトの入れ方）は base.png と同じにしてください。
-4. 描き足す部分は、見えている部分と同じ密度で描き込んでください。ぼかしや単色で済ませないでください。
-5. 背景は透過にしてください。透過にできないときは単色の緑 #00FF00 で塗ってください。影・床・文字（パーカーの「HARA HETTA」のほか）・光のにじみは入れないでください。
-6. 描くのは 1 回だけです。生成された画像のアルファ（不透明度）が 0 の所は、色が残っていても透過です。背景に光やもやが見えても、それは透明な画素の色が表示されているだけなので、描き直さないでください。
+1. Pastikan untuk menggambar menggunakan alat pembuat gambar. Harap jangan menggunakan metode seperti memotong, menempel, mengisi, atau menggambar bentuk menggunakan kode seperti Python. Kode tersebut hanya dapat digunakan untuk menyimpan file gambar yang dihasilkan dengan nama yang ditentukan.
+2. Kanvas memiliki tinggi yang sama dengan base.png, 2:3 (1024×1536). Mohon jangan mengubah posisi, ukuran, atau orientasi karakter dari base.png.
+3. Pola (ketebalan dan warna garis = garis tipis ungu tua hingga biru laut, cara pengisian, warna, dan cara penyorotan) harus sama dengan base.png.
+4. Silakan gambar area yang ingin Anda tambahkan dengan kepadatan yang sama dengan area yang terlihat. Jangan puas dengan buram atau satu warna saja.
+5. Jadikan latar belakang transparan. Jika Anda tidak bisa membuatnya transparan, catlah dengan satu warna hijau #00FF00. Harap jangan menyertakan bayangan, lantai, teks (selain ``HARA HETTA'' pada hoodie), atau luntur tipis.
+6. Hanya menggambar sekali. Jika alpha (opacity) dari gambar yang dihasilkan adalah 0, gambar akan tetap transparan meskipun ada warna yang tersisa. Meskipun Anda melihat cahaya atau kabut di latar belakang, itu hanyalah warna piksel transparan, jadi jangan menggambar ulang.
 
-最後に、保存したファイルの場所と、画像生成ツールで描いたかどうかを 2〜3 行で報告してください。ほかのファイルは作らないでください。
+Terakhir, dalam beberapa baris, beri tahu kami lokasi file yang Anda simpan dan apakah Anda menggambarnya dengan generator gambar. Tolong jangan membuat file lain.

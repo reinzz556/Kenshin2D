@@ -1,5 +1,5 @@
-// ボディトラッキング（js/bodypose.js）の、点から値を出す所の確かめ。カメラ・ブラウザは使わない。
-// 作った点（体を少し動かした姿勢）で、値の向き（+ / -）・鏡映しの入れ替わり・肩上げと伸び上がりの切り分け・見えない点の扱いを確かめる。
+// Periksa di mana nilai dikeluarkan dari titik pelacakan tubuh (js/bodypose.js). Jangan gunakan kamera atau browser.
+// Dengan menggunakan titik yang Anda buat (posisikan dengan sedikit menggerakkan tubuh Anda), periksa arah nilai (+/-), pertukaran pantulan cermin, perbedaan antara mengangkat dan meluruskan bahu, dan penanganan titik-titik yang tidak terlihat.
 //   node partsgen/tools/bodypose_check.mjs
 import { measurePose, averagePose, evalBodyPose, createBodyTracker } from '../../js/bodypose.js';
 
@@ -7,7 +7,7 @@ let fail = 0, n = 0;
 const ok = (cond, msg) => { n++; if (!cond) { fail++; console.log('NG ' + msg); } else console.log('ok ' + msg); };
 const near0 = (v) => Math.abs(v) < 0.05;
 
-// 正面の姿勢（生のカメラの映像の座標。11 その人の左肩は、映像の右寄り）
+// Postur depan (koordinat gambar mentah kamera. 11 Bahu kiri orang tersebut berada di sebelah kanan gambar)
 function pose(o = {}) {
   const lm = Array.from({ length: 33 }, () => ({ x: 0.5, y: 0.5, z: 0, visibility: 0.1 }));
   const P = (i, x, y, z = 0, v = 0.99) => { lm[i] = { x, y, z, visibility: v }; };
@@ -22,7 +22,7 @@ const ev = (o, mirror) => evalBodyPose(pose(o), null, base, mirror);
 
 for (const mirror of [true, false]) {
   const sg = mirror ? 1 : -1, tag = mirror ? '鏡映し' : '鏡映しなし';
-  const L = mirror ? 'shL' : 'shR', R = mirror ? 'shR' : 'shL';   // その人の左肩が映る側
+  const L = mirror ? 'shL' : 'shR', R = mirror ? 'shR' : 'shL';   // Sisi dimana bahu kiri orang tersebut dipantulkan
   let v = ev({ d: [[12, 'z', 0.08], [11, 'z', -0.08]] }, mirror);
   ok(v.yaw * sg > 0.3, `${tag}: 自分の右を向く → yaw ${sg > 0 ? '+' : '-'}（${v.yaw.toFixed(2)}）`);
   v = ev({ d: [[11, 'y', -0.03]] }, mirror);
@@ -43,7 +43,7 @@ for (const mirror of [true, false]) {
 ok(measurePose(pose({ vis: [11] })) === null, '肩が見えない（visibility 0.2）→ 使わないコマ（null）');
 ok(evalBodyPose(pose({ vis: [12] }), null, base, true) === null, '見えない肩で evalBodyPose → null（エラーにならない）');
 ok(measurePose(null) === null && measurePose([]) === null, '点が無い → null');
-{ // 追う所: 基準を 10 コマで合わせ、その間は w 0。合わせたあと w が 1 へ。見失うと 0.25 秒たってから下がる
+{ // Tempat mengejar: Cocokkan standar dalam 10 frame, w 0 selama waktu tersebut. Setelah digabungkan, w menjadi 1. Jika Anda melupakannya, w akan turun setelah 0,25 detik.
   const bt = { w: 0, yaw: 0, shL: 0, shR: 0, roll: 0, shiftX: 0, shiftY: 0, calibrating: false };
   const tr = createBodyTracker(bt);
   tr.recalib();

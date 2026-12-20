@@ -56,8 +56,8 @@ OpenCV と Real-ESRGAN は日本語のパスを読めないので、英数字だ
 import sys, os, argparse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-# 中身は、役目ごとのファイル（リファクタリング C5。前は、このファイル 1 つ）: 共通 pipe_common.py・絵を描かせる pipe_draw.py・
-# 組み立てと書き出し pipe_build.py・キー pipe_key.py・確かめと記録 pipe_check.py
+# Isinya adalah file untuk setiap peran (refactoring C5. Sebelumnya, ada satu file ini): common pipe_common.py・pipe_draw.py untuk menggambar・
+# Perakitan dan ekspor pipe_build.py・Key pipe_key.py・Periksa dan catat pipe_check.py
 from pipe_common import setup
 from pipe_draw import eye_ref, eyec_ref, brow_ref, ear_ref, head_ref, extra_ref, full_src_ref, alpha_report, draw_one, try_, _archive_existing, _job_spec, _prepare_refs, draw, prep, ingest
 from pipe_build import upscale, place, face, model

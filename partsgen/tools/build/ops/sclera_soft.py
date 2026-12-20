@@ -1,14 +1,14 @@
 # -*- coding: utf-8 -*-
-# layer_ops の処理「sclera_soft」: 白目と肌の境目を、肌の色へなじませる
-# 実行役は build/s70_layer_ops.py（char.json の layer_ops の順に呼ぶ）。ほかの段階と同じ名前の場所（globals）で動く（spec・CHAR・np・cv2 など）。
-# 前は s70_layer_ops.py の、いちばん外の if だった（Unlimited のリファクタリングの段階 2 で、中身を変えずに関数にした。continue → return）
+# layer_ops memproses "sclera_soft": memadukan batas antara bagian putih mata dan kulit dengan warna kulit
+# Pelaksananya adalah build/s70_layer_ops.py (panggil dalam urutan layer_ops dari char.json). Berjalan di lokasi (global) dengan nama yang sama dengan tahapan lainnya (spec, CHAR, np, cv2, dll.).
+# Sebelumnya adalah if terluar dari s70_layer_ops.py (pada tahap 2 Unlimited refactoring, saya menjadikannya fungsi tanpa mengubah isinya. lanjutkan → kembali)
 
-# ---------- 白目と肌の境目を、肌の色へなじませる（char.json の layer_ops の {"op": "sclera_soft", ...}、前の書き方では sclera_soft。書かなければ、しない = 前と同じ）
-#   {"tint_px": 15, "strength": 0.72, "blur": 2.5, "top_keep": 0.25, "ref": "輪郭ベース"}（"skin_rgb": [R, G, B] で肌の色を決めてもよい）
-#   色: 白目のふちから内側 tint_px 画素で、肌の色へ 2 次の曲線で寄せる（不透明度は変えないので、白目の形で切り抜く瞳は、ふちでも透けない）。
-#   不透明度: ふちを、対称のガウスで blur だけぼかす（0.5 の所は動かないので、まぶたの線 lid_curves・まばたきは、ずれない）。
-#   白目の上の部分（高さの top_keep より上）と、暗い所（上まぶたの影）は、どちらも変えない。目頭のふちに輪郭線の無い絵で、白目の切り抜きが、
-#   肌の上に、くっきり見えた（usagi）
+# ---------- Padukan batas antara bagian putih mata dan kulit dengan warna kulit ({"op": "sclera_soft", ...} dari layer_ops di char.json, sclera_soft pada format sebelumnya. Jika tidak ditulis jangan = sama seperti sebelumnya)
+# {"tint_px": 15, "strength": 0.72, "blur": 2.5, "top_keep": 0.25, "ref": "contour-based"} ("skin_rgb": [R, G, B] dapat digunakan untuk menentukan warna kulit)
+# Warna: Tint_px piksel di dalam dari tepi mata putih, menggunakan kurva kuadrat agar sesuai dengan warna kulit (opacity tidak berubah, sehingga potongan mata dalam bentuk putih mata tidak akan transparan bahkan di bagian tepinya).
+# Opacity: Buramkan tepinya dengan Gaussian blur by blur yang simetris (pada 0,5 tidak bergerak, sehingga garis kelopak mata lid_curves dan kedipan tidak bergeser).
+# Baik area di atas bagian putih mata (di atas ketinggian top_keep) maupun area gelap (bayangan kelopak mata atas) tidak berubah. Gambar tidak memiliki garis luar di sudut mata, dan bagian putih mata terpotong.
+# Itu terlihat jelas di kulit (usagi)
 def op_sclera_soft(ss_, k_):
     names_ = [n_ for n_, *_ in spec]
     if ss_.get("skin_rgb"):
@@ -42,7 +42,7 @@ def op_sclera_soft(ss_, k_):
         wz_ = np.clip((yn_ - top_k_) / 0.18, 0.0, 1.0) * np.clip((lum_ - 220.0) / 20.0, 0.0, 1.0)
         t_ = (np.clip(1.0 - dist_ / max(1.0, tint_px_), 0.0, 1.0) ** 2) * strength_ * wz_
         out_f_ = f_ * (1.0 - t_[..., None]) + skin_bgr_[None, None, :] * t_[..., None]
-        out_f_ = np.where((a_ > 0.1)[..., None], out_f_, skin_bgr_[None, None, :])     # ぼかして外へ広がる所が、黒ずまないように
+        out_f_ = np.where((a_ > 0.1)[..., None], out_f_, skin_bgr_[None, None, :])     # Agar area yang buram dan menyebar tidak menjadi gelap.
         out_a_ = a_
         if blur_s_ > 0:
             ab_ = cv2.GaussianBlur(a_.astype(np.float32), (0, 0), blur_s_)

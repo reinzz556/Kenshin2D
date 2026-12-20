@@ -1,15 +1,15 @@
 # -*- coding: utf-8 -*-
-# layer_ops の処理「hat_parts」: 帽子の絵の一部を、別のレイヤーに分ける
-# 実行役は build/s70_layer_ops.py（char.json の layer_ops の順に呼ぶ）。ほかの段階と同じ名前の場所（globals）で動く（spec・CHAR・np・cv2 など）。
-# 前は s85_layer_order.py の、いちばん外のループだった（Unlimited のリファクタリングの段階 2 で、中身を変えずに関数にした。continue → return）
+# layer_ops process "hat_parts": Pisahkan bagian gambar topi ke dalam layer lain
+# Pelaksananya adalah build/s70_layer_ops.py (panggil dalam urutan layer_ops dari char.json). Berjalan di lokasi (global) dengan nama yang sama dengan tahapan lainnya (spec, CHAR, np, cv2, dll.).
+# Sebelumnya merupakan loop terluar dari s85_layer_order.py (pada tahap 2 refactoring Unlimited, dibuat menjadi fungsi tanpa mengubah isinya. lanjutkan → kembali)
 
-# ---------- 帽子の絵の一部を、別のレイヤーに分ける（char.json の hat_parts。書かなければ、しない = 前と同じ）
-#   [{"name": レイヤー名, "box": [x0, y0, x1, y1], "cut": [x0, y0, x1, y1]}, ...]（3 倍の絵の画素）
-#   同じ 1 つの硬い物でも、髪との重なりが、場所で違う物に使う（ヘッドホン: 頭の上のバンドと金具は髪の上、耳のカップは、外側の髪の手前・顔の横の房の奥）。
-#   box に入る所を、別のレイヤー（パスは帽子と同じ = エンジンは、同じ面・同じ式で動かす。分けた所のつなぎ目は、ずれない）にして、帽子のすぐ下へ入れる。
-#   帽子からは、cut に入る所を抜く（省略で box と同じ）。box を cut より広く取ると、その差の所は、両方のレイヤーに同じ絵が入る
-#   （2 枚は、別々の網で動かすので、ぴったり切り分けると、つなぎ目に、細いすき間が出ることがある）。重ね順は、下の layer_order で決める。
-#   エンジンには、分けたレイヤーの名前を hatParts として渡す（帽子のドームの高さを、分けた全部を合わせた範囲で決める）
+# ---------- Pisahkan bagian gambar topi menjadi beberapa lapisan (hat_parts di char.json. Kalau tidak ditulis jangan dikerjakan = sama seperti sebelumnya)
+# [{"nama": nama lapisan, "kotak": [x0, y0, x1, y1], "potong": [x0, y0, x1, y1]}, ...] (3x piksel gambar)
+# Sekalipun itu benda keras yang sama, gunakan untuk hal yang berbeda tergantung di mana benda itu tumpang tindih dengan rambut Anda (headphone: tali pengikat dan perlengkapan logam di bagian atas kepala Anda berada di atas rambut Anda, penutup telinga berada di depan rambut bagian luar dan di belakang helaian rambut di sisi wajah Anda).
+# Buatlah bagian yang masuk ke dalam kotak tersebut menjadi lapisan tersendiri (jalurnya sama dengan topi = mesin bergerak pada bidang yang sama dan dengan rumus yang sama. Sambungan tempat dipisahkan tidak akan bergeser) dan letakkan tepat di bawah topi.
+# Dari topi, keluarkan bagian yang akan dipotong (sama seperti kotak jika dihilangkan). Jika kotaknya lebih lebar dari potongannya, perbedaannya adalah gambar yang sama akan ada di kedua lapisan.
+# (Kedua potongan tersebut dipindahkan menggunakan jaring terpisah, jadi jika Anda memotongnya dengan tepat, mungkin ada celah tipis di jahitannya.) Urutan penumpukan ditentukan oleh layer_order di bawah.
+# Berikan nama lapisan yang terbagi ke mesin sebagai hatParts (ketinggian kubah topi ditentukan oleh rentang gabungan dari semua lapisan yang terbagi)
 HAT_PARTS = []
 
 

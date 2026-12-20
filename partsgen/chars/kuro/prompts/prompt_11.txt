@@ -1,25 +1,25 @@
-添付した 2 枚は、同じキャラクターの絵です（作業フォルダにも同じものがあります）。
+Kedua gambar yang saya lampirkan memiliki karakter yang sama (saya juga memiliki gambar yang sama di folder kerja saya).
 
-- nohair.png: 髪のないキャラクターの、もとの絵
-- front1.png: nohair.png から「首から下だけ」を残し、隠れていた首の上側を描き足した絵（ほぼ完成）
+- nohair.png : Gambar asli karakter tanpa rambut
+- front1.png: Gambar diambil dari nohair.png, hanya menyisakan "dari leher ke bawah" dan menambahkan bagian atas leher yang tersembunyi (hampir selesai)
 
-front1.png の、首の色だけを直した絵を 1 枚描き、作業フォルダに 11_neck_down.png という名前で保存してください。
+Buatlah gambar front1.png dengan hanya warna lehernya yang dikoreksi, dan simpan di folder kerja Anda sebagai 11_neck_down.png.
 
-## 直すところ（首の色だけ）
-- front1.png で描き足した、首の上側（黒い V 字の影より上の、丸く閉じた部分）が、暗い茶色（RGB 189,136,124 あたり）になっています。ここを、**少し明るい、肌の影の色（RGB 226,173,159 あたり）の 1 色**で塗り直してください。ぼかし・グラデーションは作りません。
-- 黒い V 字の影の下、首輪のすぐ上の、首の左右に見える影は、front1.png では少し暗く（RGB 215,154,140 あたり）なっています。ここを、nohair.png と同じ色（RGB 226,173,159 あたり）に戻してください。
+## Yang harus diperbaiki (hanya warna leher)
+- Bagian atas leher (bagian membulat di atas bayangan hitam berbentuk V) yang ditambahkan di front1.png kini berwarna coklat tua (sekitar RGB 189.136.124). Cat ulang area ini dengan warna bayangan kulit yang sedikit lebih terang (sekitar RGB 226.173.159). Tidak ada keburaman atau gradasi yang akan tercipta.
+- Bayangan di bawah bayangan hitam berbentuk V, tepat di atas kerah, dan di sisi kiri dan kanan leher sedikit lebih gelap (sekitar RGB 215.154.140) di front1.png. Harap kembalikan ini ke warna yang sama dengan nohair.png (sekitar RGB 226.173.159).
 
-## 変えないもの（front1.png のまま）
-- 首の形・太さ・左右の黒い輪郭線の位置、上の端の丸い形。
-- 黒い V 字の影（形・位置・大きさ・とがった先の高さ）。
-- 首輪・バックル・細い黒い帯・銀の輪・鎖・体・服・手・ズボンなど、首から下の全部。位置・形・色・影・線を 1 画素も動かしません。
-- 透明な背景（頭・顔のあった所は透明のまま）。
+## Hal-hal yang tidak dapat diubah (tetap seperti front1.png)
+- Bentuk dan ketebalan leher, posisi garis hitam kiri dan kanan, serta bentuk tepi atas yang membulat.
+- Bayangan hitam berbentuk V (bentuk, posisi, ukuran, tinggi ujung lancip).
+- Semuanya mulai dari leher ke bawah, termasuk kerah, gesper, ikat pinggang hitam tipis, cincin perak, rantai, badan, baju, tangan, celana, dll. Posisi, bentuk, warna, bayangan, dan garis tidak bergerak satu piksel pun.
+- Latar belakang transparan (kepala/wajah tetap transparan).
 
-## 決まり
+## Aturan
 
-1. 必ず画像生成ツール（image generation）で描いてください。Python などのコードで切り抜く・貼り合わせる・塗りつぶす・図形を描く方法は使わないでください。コードを使ってよいのは、生成された画像ファイルを指定の名前で保存し直すときだけです。
-2. キャンバスは front1.png と同じ縦長 2:3（1024×1536）です。左右を反転しないでください。
-3. 背景は透過にしてください。影・床・文字・光のにじみは入れないでください。
-4. 描くのは 1 回だけです。生成された画像のアルファ（不透明度）が 0 の所は、色が残っていても透過です。
+1. Pastikan untuk menggambar menggunakan alat pembuat gambar. Harap jangan menggunakan metode seperti memotong, menempel, mengisi, atau menggambar bentuk menggunakan kode seperti Python. Kode tersebut hanya dapat digunakan untuk menyimpan file gambar yang dihasilkan dengan nama yang ditentukan.
+2. Kanvas memiliki ukuran vertikal yang sama dengan front1.png, 2:3 (1024×1536). Jangan membalik ke kiri dan ke kanan.
+3. Jadikan latar belakang transparan. Harap jangan menyertakan bayangan, lantai, teks, atau luntur cahaya.
+4. Hanya menggambar sekali. Jika alpha (opacity) dari gambar yang dihasilkan adalah 0, gambar akan tetap transparan meskipun ada warna yang tersisa.
 
-最後に、保存したファイルの場所を 1〜2 行で報告してください。ほかのファイルは作らないでください。
+Terakhir, laporkan lokasi file yang disimpan dalam satu atau dua baris. Tolong jangan membuat file lain.

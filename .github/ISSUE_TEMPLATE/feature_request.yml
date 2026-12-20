@@ -1,43 +1,43 @@
-name: 要望 / Feature request
-description: こんな機能や動きがほしい / Suggest an improvement
-title: "[要望]: "
+name: Permintaan / Feature request
+description: Ingin fitur atau gerakan seperti ini / Suggest an improvement
+title: "[Permintaan]: "
 labels:
   - enhancement
 body:
   - type: textarea
     id: problem
     attributes:
-      label: 困っていること・したいこと / Problem
+      label: Masalah · yang ingin dilakukan / Problem
     validations:
       required: true
 
   - type: textarea
     id: proposal
     attributes:
-      label: ほしい機能や動き / Proposed solution
+      label: Fitur atau gerakan yang diinginkan / Proposed solution
     validations:
       required: true
 
   - type: textarea
     id: alternatives
     attributes:
-      label: ほかに考えた方法 / Alternatives considered
+      label: Cara lain yang dipertimbangkan / Alternatives considered
     validations:
       required: false
 
   - type: dropdown
     id: area
     attributes:
-      label: どの部分か / Area
+      label: Bagian mana / Area
       options:
-        - 顔の動き・表情 / Motion and expressions
-        - 口・マイクの口パク / Mouth and lip sync
-        - Web カメラ / Webcam tracking
-        - 髪・飾りの揺れ / Hair and accessory physics
-        - 操作パネル・設定 / Control panel and settings
-        - OBS・配信での使い方 / OBS and streaming
-        - キャラ作り（partsgen） / Character creation (partsgen)
-        - ドキュメント / Documentation
-        - その他 / Other
+        - Gerakan wajah · ekspresi / Motion and expressions
+        - Mulut · gerak mulut mikrofon / Mouth and lip sync
+        - Webcam / Webcam tracking
+        - Ayunan rambut · hiasan / Hair and accessory physics
+        - Panel kontrol · pengaturan / Control panel and settings
+        - OBS · pemakaian saat siaran / OBS and streaming
+        - Pembuatan karakter (partsgen) / Character creation (partsgen)
+        - Dokumentasi / Documentation
+        - Lainnya / Other
     validations:
       required: true
